@@ -1,0 +1,19 @@
+# Godot 4
+game/.godot/
+*.translation
+
+# Exports & builds
+exports/
+builds/
+
+# Blender backup files
+*.blend1
+*.blend2
+*.blend@
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp

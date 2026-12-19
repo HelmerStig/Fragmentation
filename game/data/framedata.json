@@ -1,0 +1,22 @@
+{
+  "moves": {
+    "light-punch":         { "startup": 4,  "active": 3, "recovery": 8,  "damage": 40,  "chip": 4,  "hitstun": 13, "blockstun": 9,  "hitLevel": "high", "pushback": 2.4, "meterGain": 8,  "limb": "hand_r", "reach": 1.15 },
+    "medium-punch":        { "startup": 7,  "active": 4, "recovery": 12, "damage": 70,  "chip": 8,  "hitstun": 17, "blockstun": 12, "hitLevel": "mid",  "pushback": 3.4, "meterGain": 12, "limb": "hand_r", "reach": 1.32 },
+    "strong-punch":        { "startup": 10, "active": 5, "recovery": 17, "damage": 105, "chip": 12, "hitstun": 22, "blockstun": 15, "hitLevel": "mid",  "pushback": 4.8, "meterGain": 16, "limb": "hand_r", "reach": 1.45 },
+    "light-kick":          { "startup": 5,  "active": 3, "recovery": 9,  "damage": 45,  "chip": 5,  "hitstun": 14, "blockstun": 10, "hitLevel": "mid",  "pushback": 2.6, "meterGain": 8,  "limb": "foot_r", "reach": 1.25 },
+    "medium-kick":         { "startup": 8,  "active": 4, "recovery": 13, "damage": 75,  "chip": 9,  "hitstun": 18, "blockstun": 13, "hitLevel": "mid",  "pushback": 3.8, "meterGain": 12, "limb": "foot_r", "reach": 1.42 },
+    "strong-kick":         { "startup": 11, "active": 5, "recovery": 18, "damage": 115, "chip": 14, "hitstun": 24, "blockstun": 16, "hitLevel": "mid",  "pushback": 5.2, "meterGain": 18, "limb": "foot_r", "reach": 1.55 },
+    "light-punch-low":     { "startup": 4,  "active": 3, "recovery": 8,  "damage": 35,  "chip": 4,  "hitstun": 12, "blockstun": 9,  "hitLevel": "mid",  "pushback": 2.2, "meterGain": 7,  "limb": "hand_r", "reach": 1.12 },
+    "medium-punch-low":    { "startup": 7,  "active": 4, "recovery": 12, "damage": 65,  "chip": 7,  "hitstun": 16, "blockstun": 12, "hitLevel": "mid",  "pushback": 3.2, "meterGain": 11, "limb": "hand_r", "reach": 1.28 },
+    "strong-punch-low":    { "startup": 9,  "active": 5, "recovery": 16, "damage": 95,  "chip": 11, "hitstun": 21, "blockstun": 15, "hitLevel": "mid",  "pushback": 4.2, "meterGain": 15, "limb": "hand_r", "reach": 1.32 },
+    "light-kick-low":      { "startup": 5,  "active": 3, "recovery": 9,  "damage": 40,  "chip": 4,  "hitstun": 13, "blockstun": 10, "hitLevel": "low",  "pushback": 2.4, "meterGain": 8,  "limb": "foot_r", "reach": 1.28 },
+    "medium-kick-low":     { "startup": 8,  "active": 4, "recovery": 13, "damage": 70,  "chip": 8,  "hitstun": 17, "blockstun": 13, "hitLevel": "low",  "pushback": 3.4, "meterGain": 12, "limb": "foot_r", "reach": 1.44 },
+    "heavy-kick-low-sweep":{ "startup": 10, "active": 5, "recovery": 20, "damage": 100, "chip": 12, "hitstun": 26, "blockstun": 16, "hitLevel": "low",  "pushback": 4.6, "meterGain": 16, "limb": "foot_r", "reach": 1.56, "knockdown": true },
+    "light-punch-jump":    { "startup": 5,  "active": 6, "recovery": 8,  "damage": 45,  "chip": 5,  "hitstun": 15, "blockstun": 11, "hitLevel": "overhead", "pushback": 2.4, "meterGain": 8,  "limb": "hand_r", "reach": 1.15 },
+    "medium-punch-jump":   { "startup": 7,  "active": 6, "recovery": 10, "damage": 75,  "chip": 8,  "hitstun": 18, "blockstun": 13, "hitLevel": "overhead", "pushback": 3.0, "meterGain": 12, "limb": "hand_r", "reach": 1.28 },
+    "strong-punch-jump":   { "startup": 9,  "active": 7, "recovery": 12, "damage": 100, "chip": 11, "hitstun": 22, "blockstun": 15, "hitLevel": "overhead", "pushback": 3.8, "meterGain": 15, "limb": "hand_r", "reach": 1.38 },
+    "light-kick-jump":     { "startup": 5,  "active": 7, "recovery": 8,  "damage": 50,  "chip": 5,  "hitstun": 15, "blockstun": 11, "hitLevel": "overhead", "pushback": 2.6, "meterGain": 8,  "limb": "foot_r", "reach": 1.25 },
+    "medium-kick-jump":    { "startup": 7,  "active": 7, "recovery": 10, "damage": 80,  "chip": 9,  "hitstun": 19, "blockstun": 13, "hitLevel": "overhead", "pushback": 3.4, "meterGain": 12, "limb": "foot_r", "reach": 1.38 },
+    "strong-kick-jump":    { "startup": 9,  "active": 8, "recovery": 12, "damage": 110, "chip": 13, "hitstun": 23, "blockstun": 16, "hitLevel": "overhead", "pushback": 4.2, "meterGain": 16, "limb": "foot_r", "reach": 1.48 }
+  }
+}
