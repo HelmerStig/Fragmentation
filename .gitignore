@@ -17,3 +17,6 @@ Thumbs.db
 desktop.ini
 *.log
 *.tmp
+
+# Backup locali dei prototipi
+/archivio-locale/

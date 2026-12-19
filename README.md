@@ -1,105 +1,55 @@
-# Fragmentation — 2.5D / 3D Arcade Fighter (Godot 4)
+﻿# Fragmentation
 
-Picchiaduro **2.5D** (gameplay su piano 2D X/Y a 60 FPS + grafica, luci, ombre e telecamera 3D) in **Godot 4.7.2 (Forward+)** con pipeline nativa **Blender → glTF 2.0 (`.glb`)**.
+Progetto in pausa dopo le prove di stile. La prossima versione partirà da un progetto Godot 4 pulito. La direzione scelta è un picchiaduro su piano 2D con combattenti disegnati e fondali con profondità 3D.
 
----
+**Traguardo iniziale** — Due persone scelgono un combattente, giocano un incontro completo sullo stesso dispositivo e possono chiedere la rivincita. Un solo stage, curato fino alla qualità visiva prevista per il gioco. Il resto del roster viene dopo questa verifica.
 
-## Stato iniziale del progetto (Milestone 0 — Completata)
+## Da dove ripartire
 
-Il repository è stato inizializzato da zero con i moduli agnostici portati da `wedoo-fighters-godot` (ripuliti da qualsiasi dipendenza 2D o riferimento ai roster precedenti) e un prototipo 2.5D già giocabile e verificato in Godot 4.7.2 con **0 errori e 0 warning**.
+- [Reference dei personaggi](<REFERENCE PERSONAGGI/PNG/>) contiene 29 immagini. Alcune sono varianti. Prima di assegnare gli identificativi, raggruppare le varianti e scegliere i due combattenti del primo incontro.
+- Il riferimento tecnico locale è `F:\Personali\wedoo-fighters-godot`. Leggere prima `README.md`, `GODOT_HANDOFF.md` e i test effettivi. Usare il progetto come riferimento per comportamento e strumenti, mantenendo Fragmentation indipendente dalle sue cartelle e dai suoi roster.
+- L'[archivio locale del prototipo](archivio-locale/prototipo-2026-12-19.zip) conserva le prove Blender, gli sprite, entrambe le demo, gli script, il vecchio README e le modifiche locali. È escluso da Git. Per rivederlo, estrarlo in una cartella separata. Per rigenerare gli sprite, affiancare la cartella delle reference al vecchio `game/`.
+- Per il confronto visivo, aprire nell'archivio `assets_src/characters/droga_2d_godot.png`, `droga_2d_jab.png` e `droga_v4_godot.png`. La demo 2D animava un solo disegno articolato. Richiede pose nuove soprattutto per torsioni, mani e cambi di appoggio.
 
-### Cosa è già pronto
+## Cosa riprendere da WEDOO
 
-1. **Configurazione Godot 4.7.2 & Git LFS**
-   - `game/project.godot`: Forward+, 60 FPS fisici fissi, MSAA 3D, viewport `1920×1200`, autoload `GameConfig` e `AudioManager`, mappa controlli completa **P1/P2 tastiera + doppio joypad**.
-   - `.gitattributes`: Git LFS attivo per `*.glb`, `*.fbx`, `*.blend`, `*.psd`, texture (`*.png`, `*.webp`, `*.tga`, `*.exr`, `*.hdr`) e audio (`*.ogg`, `*.wav`, `*.mp3`).
-   - `.gitignore`: esclude `game/.godot/`, `exports/`, `builds/`, backup Blender (`*.blend1`, `*.blend2`).
+Percorsi relativi alla sua cartella `game/`. Le voci indicano cosa studiare quando si riparte. Nessun modulo è già stato importato.
 
-2. **Moduli core agnostici (portati dal 2D)**
-   - `game/scripts/core/game_config.gd`: configurazione globale (`vs_cpu`, `cpu_difficulty`, `debug_mode`, toggle fullscreen `F11` / `Alt+Enter`, `user://settings.cfg`).
-   - `game/scripts/core/audio_manager.gd` + `game/default_bus_layout.tres`: gestione bus `BGM`, `SFX`, `Ambient`, `UI` con crossfade BGM e pool SFX.
-   - `game/scripts/fighter/input_buffer.gd`: buffer direzionale numpad `1..9`, motion arcade (`236`, `214`, `623`, doppi quarti) e comandi Super semplificati (`QCF/QCB + LP+MP` e tasti rapidi).
-   - `game/scripts/fighter/combat_timing.gd`: finestre di **Counter Hit** e **Perfect Guard** a 60 FPS.
-   - `game/data/framedata.json`: frame data dei 18 colpi normali (in piedi, accovacciato, in salto) con portate e pushback calibrati in metri 3D.
+| Area | Riferimenti | Scelta per Fragmentation |
+|---|---|---|
+| Input e tempi | `scripts/fighter/input_buffer.gd`, `combat_timing.gd` | Riprodurre comandi relativi al lato, finestre di input e regole di parata con test a 60 tick/s. |
+| Combattimento | `scripts/fighter/fighter.gd`, `scripts/match/match_scene.gd` | Dividere responsabilità tra movimento, esecuzione mosse, risoluzione dei colpi e round. Tenere le eccezioni dei personaggi fuori dal codice comune. |
+| Collisioni | `scripts/fighter/hitbox_capsule.gd`, `hurtbox_rig.gd`, `scripts/ui/hitbox_editor.gd` | Portare la visualizzazione fotogramma per fotogramma e il salvataggio delle correzioni. Usare coordinate locali coerenti con il piede di appoggio e lo specchio. |
+| Dati | `scripts/core/data_loader.gd`, `data_overrides/` | Definire un manifest locale per personaggio. Separare dati generati e correzioni manuali. Evitare dipendenze dal sottomodulo WEDOO. |
+| Atmosfera | `scripts/stage/`, `scripts/vfx/`, `scripts/core/audio_manager.gd` | Studiare i dettagli ambientali di Porta Palazzo e Porta Susa. Creare scenografie, suoni e una regia originali. |
+| Verifica | `tests/combat_timing.tscn`, `combo_pace.tscn`, `gameplay_regressions.tscn`, `super_finish.tscn` | Trasformare i casi rilevanti in prove indipendenti, comprese inversione dei lati e conclusione del round durante una super. |
 
-3. **Pipeline Blender → Godot**
-   - Sorgenti Blender (fuori da `res://`): `assets_src/characters/`, `assets_src/animations/`, `assets_src/stages/`.
-   - Asset pronti per Godot: `game/assets/characters/`, `game/assets/animations/`, `game/assets/stages/`, `game/assets/audio/{bgm,sfx}/`.
-   - `scripts/export-blend-to-glb.py`: script Python headless per esportare `.blend → .glb` (glTF 2.0, Y-up, modificatori applicati, skinning, NLA strips, materiali e texture).
-   - `scripts/export-assets.ps1`: batch exporter PowerShell incrementale (`assets_src/ → game/assets/`).
+## Direzione grafica proposta
 
-4. **Prototipo giocabile 2.5D (Milestone 0)**
-   - `game/scenes/match/match_3d.tscn` + `game/scripts/match/match_3d.gd`: arena 3D di test (pavimento riflettente, linee neon, pilastri di profondità, luci direzionali + rim + bloom) con loop a 60 FPS e separazione pushbox.
-   - `game/scripts/fighter/fighter_3d.gd`: state machine 2.5D completa (`IDLE`, `WALK`, `CROUCH`, `JUMP`, `ATTACK`, `BLOCK_STAND/CROUCH`, `HITSTUN`, `KNOCKDOWN`, `KO`), supporta il caricamento diretto di un `.glb` tramite `model_glb_path` (agganciando automaticamente `AnimationPlayer`), con fallback su **2 manichini 3D articolati** per testare subito il combattimento.
-   - `game/scripts/match/camera_25d.gd`: telecamera dinamica con tracking del punto medio, zoom automatico in base alla distanza e camera shake sugli impatti.
-   - `game/scripts/ui/fight_hud_3d.gd`: barre vita con damage trail, barre Super, timer 99s, banner `FIGHT! / COUNTER! / K.O.!` e legenda comandi.
+**Personaggi.** Preservare silhouette, espressioni, pennellate e pieghe delle reference. Usare un modello 3D quando aiuta a trovare le pose. Disegnare a mano i fotogrammi chiave di anticipo, contatto, estensione e recupero. Riservare il movimento per parti a respiro, capi d'abbigliamento e accessori. Verificare sempre alla scala effettiva di gioco.
 
----
+**Primo stage candidato.** Un tetto urbano dopo la pioggia, al crepuscolo. Separare cielo e skyline, edifici intermedi, piano del combattimento e dettagli vicini alla camera. Usare insegne, vapore e pozzanghere con riflessi spezzati. Il centro dietro ai combattenti rimane leggibile. Una sola azione ambientale riconoscibile, per esempio un treno in transito tra i palazzi, dà ritmo alla scena.
 
-## Struttura del repository
+**Luce e impatti.** Confrontare lo sprite originale con una versione dotata di maschere per pelle, stoffa e metallo, luce laterale e ombra ai piedi. Provare le mappe di normali su pochi fotogrammi prima di estenderle. Differenziare colpo leggero, pesante, parata e contrattacco con forma, durata e suono. Riservare rallentamenti e movimenti di camera più ampi alle super e al KO. Prevedere intensità ridotta per lampi e vibrazioni.
 
-```text
-Fragmentation/
-├── assets_src/                 # File sorgenti Blender (.blend) — fuori da res://
-│   ├── characters/             # Un file <id>.blend per personaggio (rig umanoide)
-│   ├── animations/             # Libreria animazioni condivise (.blend -> .glb)
-│   └── stages/                 # Diorami 3D degli stage (.blend)
-├── REFERENCE PERSONAGGI/       # Tavole e reference visive dei personaggi
-├── exports/                    # Build standalone generate (ignorato da Git)
-├── scripts/
-│   ├── export-blend-to-glb.py  # Script Python Blender headless (.blend -> .glb)
-│   └── export-assets.ps1       # Batch exporter PowerShell (assets_src/ -> game/assets/)
-└── game/                       # Progetto Godot 4.7.2 (apri game/project.godot)
-    ├── assets/
-    │   ├── characters/         # Modelli .glb importati in Godot
-    │   ├── animations/         # Librerie animazioni .glb condivise
-    │   ├── stages/             # Stage .glb importati in Godot
-    │   └── audio/              # bgm/ e sfx/ (.ogg / .wav)
-    ├── data/
-    │   └── framedata.json      # Frame data e parametri 3D dei colpi base
-    ├── default_bus_layout.tres # Bus audio BGM / SFX / Ambient / UI
-    ├── scenes/
-    │   └── match/match_3d.tscn # Prototipo giocabile Milestone 0
-    └── scripts/
-        ├── core/               # GameConfig, AudioManager
-        ├── fighter/            # InputBuffer, CombatTiming, Fighter3D
-        ├── match/              # Match3D, Camera25D
-        └── ui/                 # FightHud3D
-```
+**Regola di confronto.** Riprendere lo stesso scambio a camera fissa, prima con fondale neutro e poi con tutti gli effetti. Se si perde la lettura di un pugno o di una parata, ridurre contrasto o movimento del fondale e rivedere la durata degli effetti.
 
----
+## Piano di lavoro
 
-## Convenzioni Blender → Godot
+| Fase | Lavoro | Quando passare oltre |
+|---|---|---|
+| 0 · Preproduzione | Scegliere due silhouette diverse, per esempio Droga e un avversario più massiccio. Preparare una tavola di scala, palette e tre inquadrature di gioco. Inventariare dipendenze e test WEDOO. | Approvati un fotogramma di guardia, un impatto e un KO alla dimensione di gioco. Definiti dispositivo di prova, comandi e proporzioni dello schermo. |
+| 1 · Base giocabile | Nuovo progetto Godot, simulazione 2D a 60 tick/s, due sagome, input locale, cambio lato, limiti arena, salto, parata, colpo e reset. | Una sequenza di input registrata produce lo stesso esito a 30, 60 e 120 FPS di rendering. Nessuna dipendenza dal repository vicino. |
+| 2 · Produzione di uno sprite | Completare per Droga guardia, passo avanti e indietro, pugno, parata e reazione. Definire atlante, durate in tick, pivot, ancore per mani e testa, zone di attacco e vulnerabilità, eventi audio e VFX. | Importazione ripetibile, piedi stabili, controlli frame per frame e correzioni conservate alla rigenerazione. Misurati tempo per mossa e memoria texture. |
+| 3 · Prova visiva | Costruire il tetto, la camera con parallasse, l'illuminazione, l'HUD essenziale e gli impatti. Applicare la prova di confronto. | Registrazione di 20 secondi leggibile sia a 16:9 sia a 16:10. Verificati 60 FPS sul dispositivo scelto anche durante l'effetto più costoso, con budget di 16,7 ms per frame. |
+| 4 · Primo incontro | Secondo lottatore, attacchi alti e bassi, presa, una speciale e una super a testa, danni, barra, timer, caduta, KO, selezione e rivincita. | Due giocatori completano tre incontri consecutivi con tastiera e pad. Testati angoli, scambio di lato, parate, combo e KO durante una super. |
+| 5 · Espansione | Rivedere costi e qualità, poi aggiungere allenamento, CPU, personaggi e stage in piccoli gruppi. Pianificare build ed eventuali modalità ulteriori. | Ogni aggiunta supera le prove comuni, ha una scheda dei costi e mantiene i tempi di rendering concordati. |
 
-1. **Scala**: `1 unità Blender = 1 metro Godot` (personaggio alto ~`1.75 m`–`1.85 m`, piedi appoggiati a `Z = 0` in Blender / `Y = 0` in Godot).
-2. **Orientamento**: personaggio rivolto verso il fronte standard in Blender; `Fighter3D` ruota automaticamente `VisualRoot` verso `+X` (destra) o `-X` (sinistra).
-3. **Scheletro condiviso**: usa lo stesso rig umanoide (Mixamo / AccuRIG / Rigify) per tutti i personaggi così le animazioni base in `assets_src/animations/` si riusano su tutto il roster.
-4. **Esportazione automatica**:
-   ```powershell
-   # Esporta tutti i .blend modificati in game/assets/*.glb
-   .\scripts\export-assets.ps1
+## Prima sessione alla ripresa
 
-   # Esporta solo una categoria
-   .\scripts\export-assets.ps1 -Category characters
-   .\scripts\export-assets.ps1 -Category stages
+1. Aprire le reference e le due catture di Droga. Scegliere il secondo personaggio e annotare perché la sua silhouette funziona contro la prima.
+2. Avviare un incontro WEDOO e documentare il comportamento di un passo, un pugno parato e un contrattacco. Individuare i dati e i test corrispondenti.
+3. Preparare le tre immagini della fase 0. Scegliere la resa che mantiene leggibili volto, mani e linea dei piedi.
+4. Registrare le decisioni in una scheda di produzione. Stimare il roster solo dopo aver misurato la realizzazione di un set di mosse completo.
 
-   # Forza riesportazione completa
-   .\scripts\export-assets.ps1 -Force
-   ```
-
----
-
-## Comandi (Prototipo Milestone 0)
-
-- **P1**: `W A S D` movimento/salto/crouch · `U I O` pugni (LP/MP/HP) · `J K L` calci (LK/MK/HK) · `H` Special · `Spazio` Super
-- **P2**: Frecce movimento · Numpad `4 5 6` pugni · Numpad `1 2 3` calci · Numpad `0` Special
-- **Utilità**: `R` reset round · `F11` / `Alt+Enter` schermo intero
-
----
-
-## Prossimi passi consigliati (Milestone 1)
-
-1. **Primo personaggio `.glb` su `Fighter3D`**: esportare il primo modello umanoide da Blender/Mixamo in `game/assets/characters/<id>.glb`, collegare `AnimationTree` (blending fluido tra `idle`, `walk`, `attack`, `hitstun`) e agganciare hitbox/hurtbox alle ossa tramite `BoneAttachment3D`.
-2. **Libreria animazioni condivisa**: importare il set base (~25–30 clip) in `game/assets/animations/` riutilizzabile da tutto il roster.
-3. **Sistema Combo, Special, Super & Telecamera Cinematica**: collegare `InputBuffer` a Special/Super 3D con `GPUParticles3D` e zoom/orbita di `Camera25D` durante il Super Freeze.
-4. **Primo stage 3D reale + CPU AI**: sostituire l'arena prototipo con il primo diorama `.glb` da `assets_src/stages/` e adattare la CPU AI in metri.
+La scena di confronto, la conversione in massa delle reference e le modalità aggiuntive rimangono fuori dal primo traguardo.
