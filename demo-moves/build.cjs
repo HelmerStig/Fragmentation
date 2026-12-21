@@ -33,6 +33,8 @@ const sources = {
     JumpForward:'Trimmed/JumpForward', JumpBackward:'Trimmed/JumpBackward', AirHurt:'Trimmed/AirHurt',
     DashForward:'Trimmed/DashForward', DashBackward:'Trimmed/DashBackward',
     Dizzy:'Trimmed/Dizzy', Intro:'Trimmed/Intro', TimeOver:'Trimmed/TimeOver',
+    StandingLightPunch:'Trimmed/StandingLightPunch', StandingMediumPunch:'Trimmed/StandingMediumPunch',
+    StandingHeavyPunch:'Trimmed/StandingHeavyPunch',
     Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'}
 };
 const catalog = [];

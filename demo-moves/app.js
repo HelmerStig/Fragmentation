@@ -224,7 +224,8 @@ function render(){
     box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
     $('#gallery').append(box);
     const canvas=box.querySelector('canvas');
-    canvas.width=galleryMode?256:c.cells[0][2];canvas.height=galleryMode?256:c.cells[0][3];
+    const height=c.cells[0][3];
+    canvas.width=canvas.height=galleryMode?height/3:height;
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
     if(observer){
@@ -275,11 +276,21 @@ function tick(t){
     card.shown=i;
     if(!im.naturalWidth){box.querySelector('small').textContent='File mancante · '+c.file+'.png';continue}
     const [x,y,w,h]=c.cells[i];
-    const scale=ctx.canvas.width/w;
+    const scale=ctx.canvas.width/h;
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
-    ctx.clearRect(0,0,w,h);
-    ctx.drawImage(im,x*ratio,y*ratio,w*ratio,h*ratio,0,offset,w,h);
+    ctx.clearRect(0,0,h,h);
+    if(w>h){
+      // The whip atlas has 192 extra pixels on each side. Keep the fighter
+      // at 1:1 and fit just the outer links into the square preview.
+      const pad=(w-h)/2;
+      const left=30, right=630;
+      ctx.drawImage(im,(x+pad-18)*ratio,y*ratio,(left+18)*ratio,h*ratio,0,offset,left,h);
+      ctx.drawImage(im,(x+pad+left)*ratio,y*ratio,(right-left)*ratio,h*ratio,left,offset,right-left,h);
+      ctx.drawImage(im,(x+pad+right)*ratio,y*ratio,(w-pad-right)*ratio,h*ratio,right,offset,h-right,h);
+    }else{
+      ctx.drawImage(im,x*ratio,y*ratio,w*ratio,h*ratio,0,offset,w,h);
+    }
     if(phase>=0){
       if(hurt)hurtFx.draw(ctx,c.move,phase,hitMode,c.name);
       else guardFx.draw(ctx,c.move,phase,c.name);

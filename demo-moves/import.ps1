@@ -59,7 +59,9 @@ foreach($name in $settings.PSObject.Properties.Name){
  }
  $cols=[int][Math]::Ceiling([Math]::Sqrt($count))
  $size=768
- $img=[Drawing.Bitmap]::new(($cols*$size),([int][Math]::Ceiling($count/$cols)*$size))
+ $whip=$Character -eq 'Slave' -and $name -eq 'StandingHeavyPunch'
+ $cellWidth=if($whip){1152}else{$size}
+ $img=[Drawing.Bitmap]::new(($cols*$cellWidth),([int][Math]::Ceiling($count/$cols)*$size))
  $g=[Drawing.Graphics]::FromImage($img)
  $g.CompositingMode=[Drawing.Drawing2D.CompositingMode]::SourceCopy
  $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
@@ -79,7 +81,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   }
   if($r.frame){$r=$r.frame}
   if($r.w -ne $size -or $r.h -ne $size){throw "Unexpected cell $name $key"}
-  $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
+  $x=($i%$cols)*$cellWidth;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
   if($Character -eq 'Slave' -and $name -in 'Idle','WalkForward','Crouch','Jump','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched'){
@@ -98,6 +100,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
   if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
+  if($Character -eq 'Slave' -and $name -like 'Standing*Punch'){$dx=-20}
   if($Character -eq 'Slave' -and $name -in 'Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
    # Slave performs his intro in place, unlike KKK's walking entrance.
    $dx=-20
@@ -170,8 +173,9 @@ foreach($name in $settings.PSObject.Properties.Name){
   }
   $top=[Math]::Max(0,-$dy);$h=$size-[Math]::Abs($dy)
   $left=[Math]::Max(0,-$dx);$w=$size-[Math]::Abs($dx)
+  if($whip){$dx=172;$left=0;$w=$size}
   $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$top+$dy),$w,$h),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$top),$w,$h),[Drawing.GraphicsUnit]::Pixel)
-  $frames["$i"]=@{x=$x;y=$y;w=$size;h=$size;sourceFrame=$sourceIndex;offsetY=$dy}
+  $frames["$i"]=@{x=$x;y=$y;w=$cellWidth;h=$size;sourceFrame=$sourceIndex;offsetY=$dy}
   if($prefix){$frames["$i"].source=if($i -lt $prefix){$sel.windup.source}else{$base}}
   if($dx){$frames["$i"].offsetX=$dx}
  }
@@ -181,8 +185,17 @@ foreach($name in $settings.PSObject.Properties.Name){
    [ChainAlpha]::RestoreLinks($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
   }
  }
+ if($whip -and (Get-FileHash "$root/AutoSprite/$base.png").Hash -eq '1C90533B0A6C3BCC2147DB72656D0A84E44BB4B71651AF130296A340C1A66226'){
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  foreach($cell in $frames.Values){
+   [ChainAlpha]::WhipTip($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
+  }
+ }
  $g.Dispose();$src.Dispose()
  $chainSources=@{
+  StandingLightPunch='B2D02A5F2AF61F8DEEE29AF29A584DE21F1A0C1489BB1393138DD3897C4FE093'
+  StandingMediumPunch='C6367C646642CFDE7BAA48F4181F4194CD46CF51535EF0704FFEA1E6EB48459E'
+  StandingHeavyPunch='1C90533B0A6C3BCC2147DB72656D0A84E44BB4B71651AF130296A340C1A66226'
   Victory01='9AE4F558B3526D52BF52769C7C5C9F59FE9DFBE3327064DAEEC804770BEFB785'
   Victory02='C842EF2C98E7DB3DC0EF5150C9728EE207C99695A4E47FD3E702473D33D54E9B'
   Victory03='584E72AAD4FDC9F3BC6F14CB56D1E3EC1FE9EF578D248563C4264E55263B120B'
@@ -209,7 +222,10 @@ foreach($name in $settings.PSObject.Properties.Name){
  if($Character -eq 'Slave' -and $chainSources[$name] -and (Get-FileHash "$root/AutoSprite/$base.png").Hash -eq $chainSources[$name]){
   if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
   $cleared=0
-  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y,$name)}
+  foreach($cell in $frames.Values){
+   $origin=if($whip){$cell.x+$cell.offsetX}else{$cell.x}
+   $cleared+=[ChainAlpha]::Clean($img,$origin,$cell.y,$name)
+  }
   Write-Output "Chain background pixels cleared: $cleared"
  }
  # Remove the neutral grey trail from the four swing frames. The robe is warm ivory.
@@ -246,6 +262,7 @@ foreach($name in $settings.PSObject.Properties.Name){
  $fps=if($a.meta.fps){$a.meta.fps}else{24}
  $fps*=$sel.speedMultiplier
  $meta=@{image="$name.png";fps=$fps;duration_s=$count/$fps;size=@{w=$img.Width;h=$img.Height};frame_size=@{w=$size;h=$size};pivot=@{x=0.4974;y=0.8034}}
+ if($whip){$meta.frame_size.w=$cellWidth;$meta.pivot.x=574/$cellWidth}
  $img.Dispose()
  [IO.File]::WriteAllText("$dest/$name.json",(@{frames=$frames;meta=$meta}|ConvertTo-Json -Depth 8))
 }

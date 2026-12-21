@@ -1,4 +1,28 @@
 {
+  "StandingLightPunch": {
+    "id": "cmxxr4cww000clzcdksjz65d5",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 48,
+    "sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+    "speedMultiplier": 1
+  },
+  "StandingMediumPunch": {
+    "id": "cmxxr4hjl001j492vy0zoapdm",
+    "frameCount": 56,
+    "loopStart": 3,
+    "loopEnd": 55,
+    "sequence": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55],
+    "speedMultiplier": 1
+  },
+  "StandingHeavyPunch": {
+    "id": "cmxxr45fp000g492vxfv57hnd",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 49,
+    "sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 17, 20, 21, 22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+    "speedMultiplier": 1
+  },
   "Victory01": {
     "id": "cmxxqyzcp000z29wjw12q1p2m",
     "frameCount": 56,

@@ -135,14 +135,17 @@ for(const [move,prep,active,recovery] of [
   ['JumpingLightPunch',4,5,10],['JumpingMediumPunch',6,6,14],['JumpingHeavyPunch',10,5,19],
   ['JumpingLightKick',5,5,10],['JumpingMediumKick',7,6,14],['JumpingHeavyKick',11,5,20]
 ]){
-  const m=moves[move];
-  assert.equal(m.loop,false);
-  assert.equal(m.impact_tick,prep);
-  assert.equal(m.duration_ticks,prep+active+recovery);
+  const attacks=[moves[move]];
+  if(/^Standing.*Punch$/.test(move))attacks.push(data.find(m=>m.character==='Slave'&&m.move===move));
   assert.equal(t.attackFor({name:'Other',move}),undefined);
-  for(const [phase,n] of Object.entries({startup:prep,active,recovery})){
-    const ticks=m.frames.filter(f=>f.phase===phase).reduce((a,f)=>a+f.duration_ticks,0);
-    assert(Math.abs(ticks-n)<1e-8);
+  for(const m of attacks){
+    assert.equal(m.loop,false);
+    assert.equal(m.impact_tick,prep);
+    assert.equal(m.duration_ticks,prep+active+recovery);
+    for(const [phase,n] of Object.entries({startup:prep,active,recovery})){
+      const ticks=m.frames.filter(f=>f.phase===phase).reduce((a,f)=>a+f.duration_ticks,0);
+      assert(Math.abs(ticks-n)<1e-8);
+    }
   }
 }
 assert.equal(moves.CrouchingHeavyKick.on_hit,moves.SweepKnockdown.move);

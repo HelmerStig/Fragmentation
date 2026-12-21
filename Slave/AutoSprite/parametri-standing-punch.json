@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "StandingLightPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE short lead jab. Snap the raised fist on screen RIGHT straight forward at nose height, elbow straight, shoulder lifted. Keep torso upright, rear fist close to ribs. Brief extension then immediately retract. Chain hangs DOWN beneath the striking knuckles with a small delayed swing. Both boots planted. Return smoothly to exact opening guard. Two separate dark chains firmly gripped, links follow wrists with delayed momentum. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter and chains on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "StandingMediumPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE compact rear body hook. Dip shoulders, draw rear fist on screen LEFT back beside pouch, twist hips and shoulders powerfully to swing that bent arm across the belly and forward toward screen RIGHT at stomach height. Keep elbow bent at a right angle, opposite fist guarding cheek. Lean forward and freeze briefly at the end of the hook. Chains hang below fists, swinging low. Both boots planted. Return smoothly to exact opening guard. Two separate dark chains firmly gripped, links follow wrists with delayed momentum. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter and chains on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "StandingHeavyPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE horizontal CHAIN WHIP. Wind the long iron chain back across the chest, lean back LEFT, then flick the wrist toward screen RIGHT. Keep elbow bent close to ribs. Chain unfurls like a whip. At full reach the linked chain itself stretches taut in a long horizontal line from fist toward RIGHT edge at chest height, free metal tip far beyond knuckles. Hold that silhouette for a beat, then let chain fall in a slack curve. Shorter chain hangs at opposite hip. Both boots planted. Return smoothly to exact opening guard. Two separate dark chains firmly gripped, links follow wrists with delayed momentum. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter and chains on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

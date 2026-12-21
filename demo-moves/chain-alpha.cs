@@ -4,6 +4,18 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public static class ChainAlpha {
+    // At full extension the chain crosses the source cell's right edge.
+    // Height at edge, horizontal reach beyond edge, vertical drift, arc.
+    static readonly int[,] whip = {
+        {224,149,-28,3},{237,166,-14,2},{242,172,-3,1},{260,162,9,1},
+        {270,155,25,2},{296,140,45,2},{319,120,56,0},{353,96,44,-4},
+        {376,68,24,-6},{399,36,6,-5}
+    };
+    public static void WhipTip(Graphics g, int x, int y, int frame) {
+        int k = frame - 27;
+        if (k < 0 || k >= whip.GetLength(0)) return;
+        DrawLinks(g,x+764,y+whip[k,0],whip[k,1],whip[k,3],whip[k,2],1.28f);
+    }
     // Missing span of the raised chain at the source atlas boundary.
     // Source frame, first and last visible link centres, arch height.
     static readonly int[,] spans = {
@@ -16,7 +28,10 @@ public static class ChainAlpha {
         if (frame < 15 || frame > 26) return;
         int row = frame - 15;
         int left = x + spans[row,1], width = spans[row,2] - spans[row,1], h = spans[row,3];
-        int count = Math.Max(2,(int)Math.Round(width / 15.0));
+        DrawLinks(g,left,y+3,width,h,0,1f);
+    }
+    static void DrawLinks(Graphics g,int left,int y,int width,int h,int drift,float scale) {
+        int count = Math.Max(2,(int)Math.Round(width / (15.0*scale)));
         var saved = g.Save();
         g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -26,8 +41,9 @@ public static class ChainAlpha {
             for (int i=0; i<=count; i++) {
                 float t = (float)i / count;
                 var link = g.Save();
-                g.TranslateTransform(left + width*t, y + 3 - 4*h*t*(1-t));
-                g.RotateTransform((float)(Math.Atan2(4*h*(2*t-1),width)*180/Math.PI));
+                g.TranslateTransform(left + width*t, y + drift*t - 4*h*t*(1-t));
+                g.RotateTransform((float)(Math.Atan2(drift+4*h*(2*t-1),width)*180/Math.PI));
+                g.ScaleTransform(scale,scale);
                 int r = i%2==0 ? 6 : 2;
                 g.DrawEllipse(edge,-11,-r,22,2*r);
                 g.DrawEllipse(metal,-11,-r,22,2*r);
@@ -44,10 +60,14 @@ public static class ChainAlpha {
         bool hurt = move.StartsWith("Hurt");
         bool fullWidth = move == "SweepKnockdown" || move == "WakeUp" || move == "JumpForward" || move == "JumpBackward"
             || move == "DashForward" || move == "DashBackward"
+            || (move.StartsWith("Standing") && move.EndsWith("Punch"))
             || move == "Dizzy" || move == "Intro" || move == "TimeOver" || move.StartsWith("Victory");
         bool dynamicPose = fullWidth || guard || hurt || move == "Crouch" || move == "Jump";
         int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
+        if (move == "StandingLightPunch") core = 0xf3eae9;
+        if (move == "StandingMediumPunch") core = 0xf1e9ea;
+        if (move == "StandingHeavyPunch") core = 0xf4edeb;
         if (move == "HurtHigh") core = 0xf2e9e9;
         if (move == "HurtMedium") core = 0xede0dc;
         if (move == "HurtLow") core = 0xf6efef;
