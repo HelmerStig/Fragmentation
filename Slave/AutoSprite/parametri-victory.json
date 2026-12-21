@@ -1,0 +1,36 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Victory01 SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation facing RIGHT. Triumph. Straighten tall, lift the fist on screen RIGHT above the head in one strong salute. Keep the opposite fist at the hip. Look up at the raised fist with a proud grin, chest out. Long chain trails the rising fist then hangs vertically beside the shoulder, gently swinging. Finish fist high. Hold final pose for last quarter. Both boots planted. Keep separate broken iron chains gripped one per fist, longer RIGHT, shorter LEFT by pouch. Links lag behind wrists and settle with gravity. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame."
+    },
+    {
+      "name": "Victory02 SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation facing RIGHT. Quiet respect. Lower the head, slowly bring the fist from screen LEFT diagonally across the body and press it over the heart. The opposite arm relaxes by the thigh, long chain pooling on floor. Bow from the waist once, then straighten with fist still over heart and a solemn nod. Hold final pose for last quarter. Both boots planted. Keep separate broken iron chains gripped one per fist, longer RIGHT, shorter LEFT by pouch. Links lag behind wrists and settle with gravity. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame."
+    },
+    {
+      "name": "Victory03 SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation facing RIGHT. Roar of relief. Sink into a wide powerful half squat, pull both fists down beside the hips, elbows drawn back. Throw head back, open mouth in a triumphant roar, chest raised. Chain ends slap the ground and settle beside the boots. Finish low, head tilted upward. Hold final pose for last quarter. Both boots planted. Keep separate broken iron chains gripped one per fist, longer RIGHT, shorter LEFT by pouch. Links lag behind wrists and settle with gravity. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame."
+    }
+  ]
+}

@@ -43,7 +43,8 @@ public static class ChainAlpha {
         bool guard = move == "Block" || move == "CrouchBlock";
         bool hurt = move.StartsWith("Hurt");
         bool fullWidth = move == "SweepKnockdown" || move == "WakeUp" || move == "JumpForward" || move == "JumpBackward"
-            || move == "DashForward" || move == "DashBackward";
+            || move == "DashForward" || move == "DashBackward"
+            || move == "Dizzy" || move == "Intro" || move == "TimeOver" || move.StartsWith("Victory");
         bool dynamicPose = fullWidth || guard || hurt || move == "Crouch" || move == "Jump";
         int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
@@ -57,6 +58,12 @@ public static class ChainAlpha {
         if (move == "JumpBackward") core = 0xf4ebe9;
         if (move == "DashForward") core = 0xf9f2f1;
         if (move == "DashBackward") core = 0xf4ebea;
+        if (move == "Dizzy") core = 0xf6eeed;
+        if (move == "Victory01") core = 0xf0e0da;
+        if (move == "Victory02") core = 0xf6eae7;
+        if (move == "Victory03") core = 0xf6eae5;
+        if (move == "Intro") core = 0xf9f3f4;
+        if (move == "TimeOver") core = 0xf7ebe3;
         int removed = 0;
         var cell = new Rectangle(x, y, 768, 768);
         var data = sheet.LockBits(cell, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);

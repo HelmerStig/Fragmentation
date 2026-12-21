@@ -98,7 +98,11 @@ foreach($name in $settings.PSObject.Properties.Name){
   # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
   if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
-  if($name -in 'Intro','TimeOver'){
+  if($Character -eq 'Slave' -and $name -in 'Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
+   # Slave performs his intro in place, unlike KKK's walking entrance.
+   $dx=-20
+   $dy=617-$r.trim.y-$r.trim.h
+  }elseif($name -in 'Intro','TimeOver'){
    $dy=617-$r.trim.y-$r.trim.h
    if($name -eq 'Intro'){
     # Translate the two marching steps, stopping in the Idle cell position.
@@ -179,6 +183,12 @@ foreach($name in $settings.PSObject.Properties.Name){
  }
  $g.Dispose();$src.Dispose()
  $chainSources=@{
+  Victory01='9AE4F558B3526D52BF52769C7C5C9F59FE9DFBE3327064DAEEC804770BEFB785'
+  Victory02='C842EF2C98E7DB3DC0EF5150C9728EE207C99695A4E47FD3E702473D33D54E9B'
+  Victory03='584E72AAD4FDC9F3BC6F14CB56D1E3EC1FE9EF578D248563C4264E55263B120B'
+  Dizzy='6035570F92696D5AB75F129F398350230A996E4481147AF88ECF920B7D1BCDDB'
+  Intro='2FB843AB876B5CB2EA4678FA60BC88FEA7BC8E24D9B193A38B43DF62C628B1BB'
+  TimeOver='FA165405FE253BA12BEEE58A5AF659C50C77CADD5553E24253175B7A452373E7'
   DashForward='6DB2A61BB9ED32725549495EB467F31680F6CE9F69CE38F404292D10155EF155'
   DashBackward='FA5844366712649065E281B5DF4687B08639F105C6FFB9AD26B23395114D61AF'
   JumpForward='E146CB682DB9242D6092431BA431CF5313FBB4843900F42D3BEEBD2DFC4BDF09'

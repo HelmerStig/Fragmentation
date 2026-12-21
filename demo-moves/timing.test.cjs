@@ -66,9 +66,12 @@ for(const name of ['HurtHigh','HurtMedium','HurtLow','HurtCrouched']){
 }
 assert.equal(moves.HurtMedium.start,8);
 for(const name of ['Victory01','Victory02','Victory03']){
-  assert.equal(moves[name].loop,false);
-  assert.equal(moves[name].frames.length,56);
-  assert.equal(moves[name].duration_ticks,112);
+  for(const character of ['KKK','Slave']){
+    const victory=data.find(m=>m.character===character && m.move===name);
+    assert.equal(victory.loop,false);
+    assert.equal(victory.frames.length,56);
+    assert.equal(victory.duration_ticks,112);
+  }
 }
 for(const name of ['JumpForward','JumpBackward']){
   assert.equal(moves[name].duration_ticks,45);
@@ -97,6 +100,13 @@ for(const name of ['DashForward','DashBackward']){
   assert.notEqual(dash.texture,moves[name].texture);
 }
 assert.equal(moves.Dizzy.loop,true);
+for(const name of ['Dizzy','Intro','TimeOver']){
+  const clip=data.find(m=>m.character==='Slave'&&m.move===name);
+  assert.equal(clip.loop,name==='Dizzy');
+  assert.equal(clip.fps,30);
+  assert.notEqual(clip.texture,moves[name].texture);
+  assert.equal(clip.impact_tick,null);
+}
 assert.equal(moves.HeavyKnockback.loop,false);
 assert.equal(moves.KO.loop,false);
 assert.equal(moves.KO.landing_tick,moves.KO.frames[40].at_tick);

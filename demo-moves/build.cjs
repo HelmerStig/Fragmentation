@@ -31,7 +31,9 @@ const sources = {
     SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp',
     HeavyKnockback:'Trimmed/HeavyKnockback', KO:'Trimmed/KO',
     JumpForward:'Trimmed/JumpForward', JumpBackward:'Trimmed/JumpBackward', AirHurt:'Trimmed/AirHurt',
-    DashForward:'Trimmed/DashForward', DashBackward:'Trimmed/DashBackward'}
+    DashForward:'Trimmed/DashForward', DashBackward:'Trimmed/DashBackward',
+    Dizzy:'Trimmed/Dizzy', Intro:'Trimmed/Intro', TimeOver:'Trimmed/TimeOver',
+    Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'}
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {

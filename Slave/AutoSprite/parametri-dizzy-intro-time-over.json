@@ -1,0 +1,38 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Dizzy SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": true,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT throughout. One seamless loop of unsteady swaying in place. Both boots planted. Knees go soft, wrists droop. Head hangs heavily tracing a slow oval as shoulders sway forward, back and around to the starting silhouette. The loose chain ends swing like heavy pendulums a beat behind the wrists. Continuous movement across loop seam. Both fists keep separate broken iron chains, long on screen RIGHT and shorter LEFT by pouch. Preserve lengths, muscular proportions, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "Intro SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT throughout. One deliberate pre-fight ritual in place. Both boots planted wide. Straighten proudly, pull both fists up to the chest, then spread elbows and fists apart with a single powerful outward jerk. Both chains whip outward briefly then drop under their own weight. Lift chin in defiance and settle into exact opening fighting guard. Both fists keep separate broken iron chains, long on screen RIGHT and shorter LEFT by pouch. Preserve lengths, muscular proportions, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "TimeOver SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT throughout. One exhausted defeat. Shoulders sag, both arms lower. Sink onto rear knee on screen LEFT with front boot planted RIGHT. Rest rightmost forearm on raised thigh. Bow head deeply. Heavy chain ends reach the floor first and gather in loose piles as hands descend. Stay still on one knee for final quarter. Both fists keep separate broken iron chains, long on screen RIGHT and shorter LEFT by pouch. Preserve lengths, muscular proportions, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame."
+    }
+  ]
+}

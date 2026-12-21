@@ -1,4 +1,46 @@
 {
+  "Victory01": {
+    "id": "cmxxqyzcp000z29wjw12q1p2m",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "Victory02": {
+    "id": "cmxxqyyij000v29wjffzm6327",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "Victory03": {
+    "id": "cmxxqz11j001329wjt56g7aq0",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "Dizzy": {
+    "id": "cmxxqpzlo00057ez1iij0ll6o",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 24,
+    "speedMultiplier": 1
+  },
+  "Intro": {
+    "id": "cmxxqpxua003vtlvh6vfhslua",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 39,
+    "speedMultiplier": 1
+  },
+  "TimeOver": {
+    "id": "cmxxqpt4w00017ez1gx6yq9ea",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 35,
+    "speedMultiplier": 1
+  },
   "DashForward": {
     "id": "cmxxql53r00ctxdv4bgplxm75",
     "frameCount": 56,

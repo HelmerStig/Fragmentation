@@ -18,7 +18,15 @@ const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backwar
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
-  Victory01:'Victory 01 · Arrogante',Victory02:'Victory 02 · Risata',Victory03:'Victory 03 · Scherno'};
+  Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
+const victoryLabels={
+  KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
+  Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}
+};
+function clipLabel(c){
+  const gesture=victoryLabels[c.name]?.[c.move];
+  return gesture?names[c.move]+' · '+gesture:names[c.move];
+}
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 let observer=null, galleryMode=false;
 function visibility(card,visible){
@@ -102,7 +110,7 @@ arc.onchange=()=>{
 const fields=['fps','start','end','loop','hold','extra','impact','phases',...attackFields];
 function populate(card){
   const {c,track}=card;
-  $('#editing').textContent=c.name+' / '+names[c.move];
+  $('#editing').textContent=c.name+' / '+clipLabel(c);
   $('#phaseRow').hidden=!timing.hasPhases(c);
   $('#arcRow').hidden=!c.move.startsWith('Jumping');
   const attack=timing.attackFor(c);
@@ -181,7 +189,7 @@ function render(){
   const single=clips.find(c=>timing.key(c)===requested);
   const route=single||[...roster,...moves].includes(requested)?requested:'roster';
   const home=route==='roster', profile=roster.includes(route);
-  const title=single?names[single.move]:home?'Il roster':names[route]||route;
+  const title=single?clipLabel(single):home?'Il roster':names[route]||route;
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
   $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':'Per mossa';
@@ -207,7 +215,7 @@ function render(){
   cards=list.map(c=>{
     const shared=clips.some(x=>x.move===c.move&&x.name!==c.name);
     const target=home||editing?c.name:shared?timing.key(c):c.move;
-    const text=profile?names[c.move]:c.name;
+    const text=profile?clipLabel(c):c.name;
     const track=timing.make(c,config(c));
     const count=clips.filter(x=>x.name===c.name).length;
     const desc=home?count+(count===1?' mossa':' mosse'):track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
