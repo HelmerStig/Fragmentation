@@ -35,6 +35,10 @@ const sources = {
     Dizzy:'Trimmed/Dizzy', Intro:'Trimmed/Intro', TimeOver:'Trimmed/TimeOver',
     StandingLightPunch:'Trimmed/StandingLightPunch', StandingMediumPunch:'Trimmed/StandingMediumPunch',
     StandingHeavyPunch:'Trimmed/StandingHeavyPunch',
+    StandingLightKick:'Trimmed/StandingLightKick', StandingMediumKick:'Trimmed/StandingMediumKick',
+    StandingHeavyKick:'Trimmed/StandingHeavyKick',
+    CrouchingLightPunch:'Trimmed/CrouchingLightPunch', CrouchingMediumPunch:'Trimmed/CrouchingMediumPunch',
+    CrouchingHeavyPunch:'Trimmed/CrouchingHeavyPunch',
     Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'}
 };
 const catalog = [];

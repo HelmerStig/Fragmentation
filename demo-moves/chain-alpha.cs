@@ -4,6 +4,33 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public static class ChainAlpha {
+    // The aligned kick cells have 20 px of spare space after the source edge.
+    public static void FinishKick(Bitmap sheet,int x,int y,string move,int frame) {
+        if (frame < 14 || frame > 35) return;
+        if (move == "StandingLightKick" && frame == 16) {
+            using (var g = Graphics.FromImage(sheet)) {
+                g.TranslateTransform(x+762,y+235);
+                g.RotateTransform(90);
+                DrawLinks(g,0,0,94,10,0,1.12f);
+            }
+            return;
+        }
+        // Round the exposed ends without moving the boot or scaling the fighter.
+        for (int j=0; j<415; j++) {
+            if (sheet.GetPixel(x+767,y+j).A<100) continue;
+            int start=j;
+            while (j<415 && sheet.GetPixel(x+767,y+j).A>=100) j++;
+            double radius=(j-start)*.5;
+            for(int row=start;row<j;row++) {
+                double t=(row+.5-start)/radius-1;
+                int reach=(int)(Math.Min(14,radius)*Math.Sqrt(1-t*t));
+                for(int u=0;u<reach;u++) {
+                    var p=sheet.GetPixel(x+767-u,y+row);
+                    sheet.SetPixel(x+768+u,y+row,u>=reach-2?Color.FromArgb(p.A,42,30,31):p);
+                }
+            }
+        }
+    }
     // At full extension the chain crosses the source cell's right edge.
     // Height at edge, horizontal reach beyond edge, vertical drift, arc.
     static readonly int[,] whip = {
@@ -60,12 +87,15 @@ public static class ChainAlpha {
         bool hurt = move.StartsWith("Hurt");
         bool fullWidth = move == "SweepKnockdown" || move == "WakeUp" || move == "JumpForward" || move == "JumpBackward"
             || move == "DashForward" || move == "DashBackward"
-            || (move.StartsWith("Standing") && move.EndsWith("Punch"))
+            || move.StartsWith("Standing")
             || move == "Dizzy" || move == "Intro" || move == "TimeOver" || move.StartsWith("Victory");
         bool dynamicPose = fullWidth || guard || hurt || move == "Crouch" || move == "Jump";
         int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
         if (move == "StandingLightPunch") core = 0xf3eae9;
+        if (move == "StandingLightKick") core = 0xfcfaf2;
+        if (move == "StandingMediumKick") core = 0xf3eae8;
+        if (move == "StandingHeavyKick") core = 0xf3e9e7;
         if (move == "StandingMediumPunch") core = 0xf1e9ea;
         if (move == "StandingHeavyPunch") core = 0xf4edeb;
         if (move == "HurtHigh") core = 0xf2e9e9;

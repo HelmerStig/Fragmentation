@@ -136,7 +136,7 @@ for(const [move,prep,active,recovery] of [
   ['JumpingLightKick',5,5,10],['JumpingMediumKick',7,6,14],['JumpingHeavyKick',11,5,20]
 ]){
   const attacks=[moves[move]];
-  if(/^Standing.*Punch$/.test(move))attacks.push(data.find(m=>m.character==='Slave'&&m.move===move));
+  if(/^Standing.*(Punch|Kick)$|^Crouching.*Punch$/.test(move))attacks.push(data.find(m=>m.character==='Slave'&&m.move===move));
   assert.equal(t.attackFor({name:'Other',move}),undefined);
   for(const m of attacks){
     assert.equal(m.loop,false);

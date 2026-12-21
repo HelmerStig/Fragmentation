@@ -100,7 +100,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
   if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
-  if($Character -eq 'Slave' -and $name -like 'Standing*Punch'){$dx=-20}
+  if($Character -eq 'Slave' -and $name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dx=-20}
   if($Character -eq 'Slave' -and $name -in 'Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
    # Slave performs his intro in place, unlike KKK's walking entrance.
    $dx=-20
@@ -193,6 +193,9 @@ foreach($name in $settings.PSObject.Properties.Name){
  }
  $g.Dispose();$src.Dispose()
  $chainSources=@{
+  StandingLightKick='CA894B3153D3F59F23ABAA9A2385A43FFEDD2F87E9B199D49520017D3F65B956'
+  StandingMediumKick='80CDF2E25BC330F6E4C7B75E1B4166C76E22A1EA52569B9EF4B2599BE7FF549D'
+  StandingHeavyKick='6B464C2F4FBD57597DA85EB7B4FF229A9807037C167AEE298974B978D2A56FD4'
   StandingLightPunch='B2D02A5F2AF61F8DEEE29AF29A584DE21F1A0C1489BB1393138DD3897C4FE093'
   StandingMediumPunch='C6367C646642CFDE7BAA48F4181F4194CD46CF51535EF0704FFEA1E6EB48459E'
   StandingHeavyPunch='1C90533B0A6C3BCC2147DB72656D0A84E44BB4B71651AF130296A340C1A66226'
@@ -225,6 +228,9 @@ foreach($name in $settings.PSObject.Properties.Name){
   foreach($cell in $frames.Values){
    $origin=if($whip){$cell.x+$cell.offsetX}else{$cell.x}
    $cleared+=[ChainAlpha]::Clean($img,$origin,$cell.y,$name)
+   if($name -like 'Standing*Kick'){
+    [ChainAlpha]::FinishKick($img,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$name,$cell.sourceFrame)
+   }
   }
   Write-Output "Chain background pixels cleared: $cleared"
  }

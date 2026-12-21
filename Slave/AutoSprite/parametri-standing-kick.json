@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "StandingLightKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE quick low lead kick. Shift weight to rear boot on screen LEFT. Snap the front boot out to screen RIGHT at shin height, toes up. Keep kicking foot below opposite knee, torso tall and fists guarding. Brief extension then immediately retract. Return to exact opening stance. Remain in place with one support foot grounded. Both fists retain separate broken iron chains, long on RIGHT and short LEFT beside pouch. Heavy links trail the wrists with delayed momentum and settle after the kick. Preserve muscular build, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body, boots and chains inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "StandingMediumKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE forceful rear push kick. Plant front foot, lean shoulders LEFT and chamber the rear knee tightly to chest. Drive the sole of the rear boot straight toward screen RIGHT at waist height. Hold fully extended horizontal leg briefly. Draw knee back then lower foot. Elbows pull back to balance. Return to exact opening stance. Remain in place with one support foot grounded. Both fists retain separate broken iron chains, long on RIGHT and short LEFT beside pouch. Heavy links trail the wrists with delayed momentum and settle after the kick. Preserve muscular build, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body, boots and chains inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "StandingHeavyKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE powerful high roundhouse kick. Pivot on planted lead boot, swing rear knee up and rotate hips sharply. Lean torso LEFT, sweep rear leg in a rising arc to screen RIGHT at head height. Pause at full extension with boot above shoulders. Arms counterbalance toward LEFT. Fold knee and unwind smoothly. Return to exact opening stance. Remain in place with one support foot grounded. Both fists retain separate broken iron chains, long on RIGHT and short LEFT beside pouch. Heavy links trail the wrists with delayed momentum and settle after the kick. Preserve muscular build, scarf, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body, boots and chains inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

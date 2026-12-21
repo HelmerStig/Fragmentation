@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "StandingMediumKick Lead SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side view fighter facing RIGHT. A single lead-leg push kick to waist height. The boot on the LEFT side of the picture directly under the belt pouch stays flat glued to its starting spot from first frame to last. Shift weight LEFT over this supporting boot. Lift ONLY the boot on the RIGHT side of the picture straight up in front of the belly, knee bent. Extend this same RIGHTMOST boot horizontally toward screen RIGHT at stomach level, sole forward, heel leading. Hold for a beat, bend the same knee, lower it to the original mark. Return to exact opening stance. Lean torso back LEFT, keep elbows tucked and fists guarding chest. Both separate heavy chains remain gripped and hang down, swaying slightly with delayed momentum. Preserve muscular build, scarf, hip pouch, clothing and hand-painted shading. Only original fighter on plain empty background throughout. Fixed camera, constant scale, full body and chain tips within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

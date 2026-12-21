@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "CrouchingLightPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Remain in the original deep squat throughout, hips low and boots fixed. Exactly ONE quick lead jab. ONLY the raised fist on screen RIGHT extends horizontally straight ahead at shoulder height to screen RIGHT, then retracts. Keep the fist on screen LEFT motionless beside the belt pouch. Long chain hangs under the extended fist with a slight delayed swing. Return to exact opening low guard. Preserve two separate gripped chains with heavy links, pouch, scarf, muscular build and hand-painted shading. Only original fighter on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    },
+    {
+      "name": "CrouchingMediumPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Remain in the original deep squat throughout, hips low and boots fixed. Exactly ONE rear cross. Keep the raised fist from screen RIGHT tucked against cheek in guard. ONLY the low fist beside the pouch on screen LEFT attacks. Twist torso and drive this rear arm visibly across the front of the chest, extending diagonally down toward screen RIGHT at knee height. The short chain trails this moving fist. Hold the extension briefly then unwind. Return to exact opening low guard. Preserve two separate gripped chains with heavy links, pouch, scarf, muscular build and hand-painted shading. Only original fighter on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    },
+    {
+      "name": "CrouchingHeavyPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Remain in the original deep squat throughout, hips low and boots fixed. Exactly ONE low chain lash at ankle height. Draw the raised hand down and back to the belly, then flick it underhand toward screen RIGHT. Keep elbow bent. The long iron chain unfurls horizontally just above the floor toward the RIGHT edge, tip far beyond knuckles. Hold taut for a beat, let it fall and pull it back. The opposite fist stays by the hip. Return to exact opening low guard. Preserve two separate gripped chains with heavy links, pouch, scarf, muscular build and hand-painted shading. Only original fighter on plain empty background throughout. Fixed camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    }
+  ]
+}

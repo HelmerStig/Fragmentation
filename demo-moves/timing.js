@@ -8,6 +8,9 @@ const timing = (() => {
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'Slave/StandingLightKick':{description:'Calcio rapido al ginocchio',start:1,impact:6,activeEnd:7,end:16,startup:5,active:2,recovery:9},
+    'Slave/StandingMediumKick':{description:'Calcio frontale al corpo con la gamba avanzata',start:1,impact:10,activeEnd:13,end:25,startup:8,active:3,recovery:15},
+    'Slave/StandingHeavyKick':{description:'Calcio circolare alto con torsione del busto',start:1,impact:11,activeEnd:15,end:38,startup:12,active:4,recovery:23},
     'Slave/StandingLightPunch':{description:'Jab corto al volto',start:1,impact:7,activeEnd:10,end:31,startup:4,active:2,recovery:8},
     'Slave/StandingMediumPunch':{description:'Gancio al corpo con rotazione del busto',start:1,impact:18,activeEnd:32,end:51,startup:6,active:3,recovery:13},
     'Slave/StandingHeavyPunch':{description:'Frustata orizzontale con la punta della catena',start:1,impact:19,activeEnd:22,end:40,startup:10,active:4,recovery:20},
