@@ -1,0 +1,30 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Block SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One clear defensive STANDING HIGH BLOCK in a side-view 2D arcade fighting game. Face RIGHT throughout. Smooth deliberate slow motion using the entire clip. Maintain standing guard height. Raise both bent arms up and across the hood to form a strong crossed forearm shield in front of the face on screen right, wrists above eye level, elbows guarding upper chest. Brace against one invisible strike from the right with a small recoil to the left. Hold the clear blocking silhouette through the middle third. Ease back to the exact starting pose. Boots firmly anchored at their original pixels. Subtle cloth compression and follow-through. Preserve ivory robe, concealed face, hands, brown boots, original hand-painted sprite and plain background. Only this one character, locked camera, exact original padding and scale."
+    },
+    {
+      "name": "Crouch Block SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One clear defensive LOW CROUCH BLOCK in a side-view 2D arcade fighting game. Face RIGHT throughout. Smooth deliberate slow motion using the entire clip. Stay in this exact deep squat throughout. Remain low at the original crouched head height. Bring both elbows close together, leading forearm angled down toward the front knee on screen right, rear hand shielding the chest. Form a compact low shield covering belly and knee. Brace against one invisible strike from the right with a small recoil to the left. Hold the clear blocking silhouette through the middle third. Ease back to the exact starting pose. Boots firmly anchored at their original pixels. Subtle cloth compression and follow-through. Preserve ivory robe, concealed face, hands, brown boots, original hand-painted sprite and plain background. Only this one character, locked camera, exact original padding and scale."
+    }
+  ]
+}

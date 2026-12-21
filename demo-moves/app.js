@@ -1,8 +1,16 @@
 ﻿const $ = selector => document.querySelector(selector);
-const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump'};
+const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
+  Block:'Blocco alto',CrouchBlock:'Blocco basso'};
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 const images = new Map();
 const bar = $('#time');
+const guardButton=$('#guard');
+let guardEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+guardButton.setAttribute('aria-pressed',String(guardEnabled));
+guardButton.onclick=()=>{
+  guardEnabled=!guardEnabled;
+  guardButton.setAttribute('aria-pressed',String(guardEnabled));
+};
 let crtEnabled=true, crtFallback=false;
 const crtToggle=$('#crt');
 function updateCrtLabel(){
@@ -19,6 +27,78 @@ crtToggle.onclick=()=>{
   }
 };
 let cards=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+const storageKey='fragmentation.timings.v1';
+let settings={}, editing=false;
+try{
+  settings=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};
+}catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
+function config(c){
+  return settings[timing.key(c)]||timing.preset(c);
+}
+function describe(card){
+  const {track,c,box}=card;
+  const ticks=track.ms*.06;
+  box.querySelector('small').textContent=track.frames.length+' frame · '+c.cells[0][2]+' px · '+track.cfg.fps+' fps base';
+  $('#summary').textContent=Number(ticks.toFixed(2))+' tick · '+Math.round(track.ms)+' ms';
+}
+const fields=['fps','start','end','loop','hold','extra','impact','phases'];
+function populate(card){
+  const {c,track}=card;
+  $('#editing').textContent=c.name+' / '+names[c.move];
+  $('#phaseRow').hidden=c.move!=='Jump'||c.cells.length!==51;
+  for(const id of fields){
+    const el=$('#'+id);
+    if(el.type==='checkbox')el.checked=track.cfg[id];
+    else el.value=track.cfg[id];
+    if(['start','end','impact','hold'].includes(id))el.max=c.cells.length;
+  }
+  $('#extra').disabled=!track.cfg.hold;
+  bar.min=track.cfg.start;bar.max=track.cfg.end;
+  describe(card);
+}
+function applyConfig(next,focusFrame){
+  const card=cards[0],{c}=card;
+  const frame=focusFrame??timing.sample(card.track,elapsed).frame;
+  card.track=timing.make(c,next);
+  settings[timing.key(c)]=card.track.cfg;
+  populate(card);
+  goToFrame(frame);
+  card.shown=-1;
+  try{
+    localStorage.setItem(storageKey,JSON.stringify(settings));
+    $('#saved').textContent='Salvato in questo browser';
+  }catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
+}
+$('#editor').onsubmit=e=>e.preventDefault();
+for(const id of fields){
+  const el=$('#'+id);
+  el.onchange=()=>{
+    const next={...cards[0].track.cfg};
+    next[id]=el.type==='checkbox'?el.checked:Number(el.value);
+    if(id==='end'&&next.end<next.start)next.end=next.start;
+    if(id==='hold'&&next.hold&&!next.extra)next.extra=6;
+    if(['impact','hold'].includes(id)&&next[id]){
+      next[id]=Math.max(next.start,Math.min(next.end,next[id]));
+      play(false);
+    }
+    applyConfig(next,['start','end','impact','hold'].includes(id)&&next[id]?next[id]:undefined);
+  };
+}
+for(const id of ['impact','hold']){
+  $('#mark'+id[0].toUpperCase()+id.slice(1)).onclick=()=>{
+    $('#'+id).value=bar.value;
+    $('#'+id).onchange();
+  };
+}
+$('#reset').onclick=()=>applyConfig(timing.preset(cards[0].c),1);
+$('#source').onclick=()=>applyConfig(timing.preset(cards[0].c,true),1);
+$('#download').onclick=()=>{
+  const data=timing.exportData(clips,config);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='fragmentation-moves.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
 function play(value){
   playing=value;
   $('#play').textContent=value?'Pausa':'Riproduci';
@@ -38,10 +118,15 @@ function render(){
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
     '<strong>Per mossa</strong>'+moves.map(n=>link(n,names[n])).join('');
   const list=clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
+  editing=!home&&!profile&&list.length===1;
+  $('#editor').hidden=!editing;
+  $('#workbench').classList.toggle('editing',editing);
+  guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   $('#gallery').replaceChildren();
   cards=list.map(c=>{
     const target=profile?c.move:c.name, text=profile?names[c.move]:c.name;
-    const desc=home?clips.filter(x=>x.name===c.name).length+' mosse':c.cells.length+' frame · '+c.cells[0][2]+' px · '+Math.round(c.cells.length*1000/c.ms)+' fps';
+    const track=timing.make(c,config(c));
+    const desc=home?clips.filter(x=>x.name===c.name).length+' mosse':track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
     const box=document.createElement('article');
     box.className='animation-card';
     box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
@@ -54,43 +139,68 @@ function render(){
       im.src='../'+c.file+'.png';
       images.set(c.file,im);
     }
-    return {c,im:images.get(c.file),ctx:canvas.getContext('2d'),shown:-1,box};
+    return {c,track,im:images.get(c.file),ctx:canvas.getContext('2d'),shown:-1,box};
   });
   elapsed=0;last=0;
-  bar.max=list[0].cells.length-1;
+  bar.min=cards[0].track.cfg.start;bar.max=cards[0].track.cfg.end;
+  bar.value=bar.min;
+  if(editing)populate(cards[0]);
+  play(true);
   window.scrollTo(0,0);
 }
 function tick(t){
-  if(playing && last)elapsed+=(t-last)*Number($('#speed').value);
-  last=t;
+  const ready=cards.every(card=>card.im.complete);
+  if(ready && playing && last)elapsed+=(t-last)*Number($('#speed').value);
+  last=ready?t:0;
   for(const [index,card] of cards.entries()){
     const {c,im,ctx,box}=card;
-    const n=c.cells.length,i=Math.floor((elapsed%c.ms)*n/c.ms);
+    const {track}=card;
+    const preview=!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
+    const sample=timing.sample(track,preview);
+    const i=sample.frame-1;
     if(!index){
-      bar.value=i;
-      $('output').textContent=(i+1)+' / '+n;
+      bar.value=sample.frame;
+      $('output').textContent=sample.frame+' / '+track.cfg.end;
+      if(editing&&sample.ended&&playing)play(false);
     }
-    if(!im.complete || card.shown===i)continue;
+    const phase=guardEnabled&&!sample.ended?guardFx.phase(c,sample.time,track.impactMs):-1;
+    if(!im.complete || (card.shown===i && card.phase===phase))continue;
+    card.phase=phase;
     card.shown=i;
     if(!im.naturalWidth){box.querySelector('small').textContent='File mancante · '+c.file+'.png';continue}
     const [x,y,w,h]=c.cells[i];
     ctx.setTransform(mirror?-1:1,0,0,1,mirror?w:0,0);
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(im,x,y,w,h,0,0,w,h);
+    if(phase>=0)guardFx.draw(ctx,c.move,phase);
     ctx.resetTransform();
     if(crtEnabled)crt.render(ctx.canvas,elapsed);
   }
   requestAnimationFrame(tick);
 }
+function goToFrame(frame){
+  const {track}=cards[0];
+  const bounded=Math.min(track.cfg.end,Math.max(track.cfg.start,frame));
+  bar.value=bounded;
+  elapsed=track.frames[bounded-track.cfg.start].at_tick*1000/60;
+  last=0;
+}
 function seek(delta){
   play(false);
-  const c=cards[0].c,n=c.cells.length;
-  elapsed=((Number(bar.value)+delta+n)%n+.001)*c.ms/n;
+  const {start,end}=cards[0].track.cfg;
+  const target=Number(bar.value)+delta;
+  goToFrame(target>end?start:target<start?end:target);
+}
+function togglePlay(){
+  if(!playing&&editing&&elapsed>=cards[0].track.ms)elapsed=0;
+  play(!playing);
+  last=0;
 }
 bar.oninput=()=>seek(0);
 $('#prev').onclick=()=>seek(-1);
 $('#next').onclick=()=>seek(1);
-$('#play').onclick=()=>play(!playing);
+$('#play').onclick=togglePlay;
+$('#restart').onclick=()=>{elapsed=0;last=0;play(true)};
 $('#flip').onclick=()=>{
   mirror=!mirror;
   $('#flip').setAttribute('aria-pressed',String(mirror));
@@ -101,7 +211,7 @@ $('#bg').onclick=()=>{
 };
 window.addEventListener('keydown',e=>{
   if(e.target.closest('button,input,select,a'))return;
-  if(e.code==='Space'){e.preventDefault();play(!playing)}
+  if(e.code==='Space'){e.preventDefault();togglePlay()}
   if(e.key==='ArrowRight')seek(1);
   if(e.key==='ArrowLeft')seek(-1);
 });

@@ -1,4 +1,4 @@
-﻿{
+{
   "Jump": {
     "id": "cmxx1u67n00g712ye95sfmg6o",
     "frameCount": 51,
@@ -26,5 +26,19 @@
     "loopStart": 0,
     "loopEnd": 52,
     "speedMultiplier": 2
+  },
+  "Block": {
+    "id": "cmxx2nn9u00m5nzwvh3gqehid",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchBlock": {
+    "id": "cmxx2qlfh00qtb3cduz98o743",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
   }
 }

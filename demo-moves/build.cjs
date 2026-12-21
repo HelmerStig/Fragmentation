@@ -2,7 +2,8 @@
 const path = require('node:path');
 const root = path.dirname(__dirname);
 const sources = {
-  KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump' }
+  KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump',
+    Block: 'Trimmed/Block', CrouchBlock: 'Trimmed/CrouchBlock' }
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {

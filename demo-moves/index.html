@@ -10,6 +10,8 @@
 <script defer src="crt-webgl.js"></script>
 <script defer src="stage-effects.js"></script>
 <script defer src="sprite-crt.js"></script>
+<script defer src="guard-fx.js"></script>
+<script defer src="timing.js"></script>
 <script defer src="app.js"></script>
 <body>
 <aside>
@@ -23,16 +25,41 @@
 <h1></h1>
 <section id="controls" aria-label="Riproduzione">
 <button id="play">Pausa</button>
+<button id="restart">Ricomincia</button>
 <button id="prev" title="Fotogramma precedente" aria-label="Fotogramma precedente">◀</button>
 <button id="next" title="Fotogramma successivo" aria-label="Fotogramma successivo">▶</button>
 <select id="speed" aria-label="Velocità"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
 <button id="flip" aria-pressed="false">Specchia</button>
 <button id="bg">Sfondo</button>
 <button id="crt" aria-pressed="true">CRT stage: attivo</button>
+<button id="guard" aria-pressed="true" hidden>Effetto parata</button>
 <input id="time" type="range" min="0" max="55" value="0" aria-label="Fotogramma">
 <output></output>
 </section>
+<div id="workbench">
 <div id="gallery"></div>
+<form id="editor" hidden autocomplete="off">
+<small>Editor · 60 Hz</small>
+<h2 id="editing"></h2>
+<div id="summary"></div>
+<div class="fields">
+<label>FPS base<input id="fps" type="number" min="1" max="120"></label>
+<label class="check"><input id="loop" type="checkbox"> Loop</label>
+<label>Primo frame<input id="start" type="number" min="1"></label>
+<label>Ultimo frame<input id="end" type="number" min="1"></label>
+<label>Impatto<input id="impact" type="number" min="0"></label>
+<label>Hold frame<input id="hold" type="number" min="0"></label>
+<button id="markImpact" type="button">Impatto qui</button>
+<button id="markHold" type="button">Hold qui</button>
+</div>
+<label>Durata extra del fermo (tick)<input id="extra" type="number" min="0" max="600"></label>
+<label class="check" id="phaseRow"><input id="phases" type="checkbox">Salto SF6 · 4 + 38 + 3 a 60 FPS</label>
+<div class="hint">Preset KKK ispirato a SF6. Un tick dura 1/60 s. Usa 0 per togliere impatto o fermo.</div>
+<div class="actions"><button id="reset" type="button">Reset · SF6</button><button id="source" type="button">Tempi AutoSprite</button></div>
+<button id="download" type="button">Esporta tutte le mosse · JSON</button>
+<div id="saved" role="status"></div>
+</form>
+</div>
 <noscript>Attiva JavaScript per visualizzare le animazioni.</noscript>
 </main>
 </body></html>

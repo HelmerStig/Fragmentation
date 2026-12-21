@@ -38,7 +38,7 @@ $root=Join-Path $PSScriptRoot '../KKK'
 $dest=Join-Path $root 'Trimmed'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json
-foreach($name in 'Idle','WalkForward','Crouch','Jump'){
+foreach($name in $settings.PSObject.Properties.Name){
  $sel=$settings.$name
  $a=Get-Content "$root/AutoSprite/$name.json" -Raw | ConvertFrom-Json
  $src=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$name.png").Path)
