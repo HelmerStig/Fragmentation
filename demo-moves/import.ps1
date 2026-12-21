@@ -62,6 +62,15 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($r.w -ne $size -or $r.h -ne $size){throw "Unexpected cell $name $key"}
   $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
+  if($name -in 'SweepKnockdown','Grounded','WakeUp'){
+   # Keep native proportions. Align the floor independently of the pose.
+   $bottom=$r.trim.y+$r.trim.h
+   $lift=0
+   if($name -eq 'SweepKnockdown' -and $i -gt 10 -and $i -lt 31){
+    $lift=[int](46*[Math]::Sin([Math]::PI*($i-10)/21))
+   }
+   $dy=617-$lift-$bottom
+  }
   if($name -eq 'Jump'){
    $rect=[Drawing.Rectangle]::new($r.x,$r.y,$size,$size)
    $d=$src.LockBits($rect,1,[Drawing.Imaging.PixelFormat]::Format32bppArgb)

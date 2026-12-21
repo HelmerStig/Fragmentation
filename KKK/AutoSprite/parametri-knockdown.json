@@ -1,0 +1,44 @@
+{
+  "pose": {
+    "character_id": "cmxw5p7lw00mgmwwludjladpm",
+    "name": "Grounded Supine",
+    "prompt": "Single full-body side-scroller sprite of the same fighter lying flat on his back after a fall. Strict side view. Hooded head on the LEFT of the picture, face concealed and angled upward, boots on the RIGHT. Back, pelvis and heels rest on the same horizontal baseline at 80% of canvas height, exactly where the standing boots rested. One knee slightly bent, other leg extended. Near arm relaxed alongside the torso, hand on ground. Ivory robe folds naturally around legs. Match the original fighter's anatomy, size, colors, shading and hand-painted outlines. Center the horizontal body at canvas midpoint with generous empty space above. Full hood and boots inside the frame. Same plain empty background."
+  },
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Sweep Knockdown SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite, locked side view. Exactly ONE backward fall from standing guard. Both boots abruptly slip forward to screen RIGHT and lift clear of the ground, knees soft. Hips drop first as shoulders tip backward toward screen LEFT. Arms spread reflexively. The body rotates as one continuous falling arc until horizontal. Hips then upper back settle on the floor, followed by heels and hood. Let the robe settle softly. Finish lying on the back, hood LEFT and boots RIGHT, holding the exact supplied final pose. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Retain the ivory robe, concealed face, brown boots, hand-painted shading, full body within frame."
+    },
+    {
+      "name": "Grounded SlowMo Turbo",
+      "kind": "custom",
+      "loop": true,
+      "first_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "last_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite, locked side view. A seamless breathing loop lying on the back, hood on screen LEFT and boots RIGHT. Exactly one subtle shallow breath. Chest rises only a few pixels during the first half, then settles gently to the opening silhouette. Only the fabric over the ribs moves. Head, hands, shoulders, hips, knees and heels stay resting in the exact same positions throughout. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Retain the ivory robe, concealed face, brown boots, hand-painted shading, full body within frame."
+    },
+    {
+      "name": "Wake Up SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite, locked side view. Exactly ONE continuous recovery from lying on the back, hood LEFT and boots RIGHT. Tuck chin, draw knees in and roll shoulders up into a seated position. Press the near palm against the floor behind the hip, draw both boots beneath the body, transfer weight forward through a low squat. Extend legs, raise hands and settle into the exact supplied standing guard facing screen RIGHT. Hold steady for the final beat. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Retain the ivory robe, concealed face, brown boots, hand-painted shading, full body within frame."
+    }
+  ]
+}

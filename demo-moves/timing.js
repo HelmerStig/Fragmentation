@@ -19,6 +19,9 @@ const timing = (() => {
       Idle:{fps:30},WalkForward:{fps:60},WalkBackward:{fps:48},
       Crouch:{fps:120,start:8,loop:false},
       Jump:{fps:60,loop:false,phases:true},
+      SweepKnockdown:{fps:90,loop:false},
+      Grounded:{fps:24,loop:true},
+      WakeUp:{fps:90,loop:false},
       Block:{fps:120,start:11,end:50,loop:false},
       CrouchBlock:{fps:120,start:17,end:42,loop:false}
     };

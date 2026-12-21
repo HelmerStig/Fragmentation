@@ -5,7 +5,8 @@ const sources = {
   KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump',
     Block: 'Trimmed/Block', CrouchBlock: 'Trimmed/CrouchBlock',
     HurtHigh:'Trimmed/HurtHigh', HurtMedium:'Trimmed/HurtMedium',
-    HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched' }
+    HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',
+    SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp' }
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {

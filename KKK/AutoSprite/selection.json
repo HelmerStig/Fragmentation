@@ -1,4 +1,25 @@
 {
+  "WakeUp": {
+    "id": "cmxx43c5k00bhq5b1s3638ixk",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "SweepKnockdown": {
+    "id": "cmxx438yx00bdq5b1j7abg752",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Grounded": {
+    "id": "cmxx42wak0040df95zcmgkyiv",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
   "HurtCrouched": {
     "id": "cmxx3o1v5007bq5b19m9z5y2c",
     "frameCount": 56,

@@ -1,7 +1,8 @@
 ﻿const $ = selector => document.querySelector(selector);
 const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
-  HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched'};
+  HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
+  SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up'};
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 const images = new Map();
 const bar = $('#time');
