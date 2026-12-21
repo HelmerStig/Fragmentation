@@ -28,4 +28,9 @@ for(const name of ['HurtHigh','HurtMedium','HurtLow','HurtCrouched']){
   assert.equal(fx.phase(m,ms,null),-1);
 }
 assert.equal(moves.HurtMedium.start,8);
+for(const name of ['Victory01','Victory02','Victory03']){
+  assert.equal(moves[name].loop,false);
+  assert.equal(moves[name].frames.length,56);
+  assert.equal(moves[name].duration_ticks,112);
+}
 console.log('OK',clips.length);

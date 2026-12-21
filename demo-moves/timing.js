@@ -9,6 +9,7 @@ const timing = (() => {
     const impact={Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2}[c.move]||0;
     cfg.impact=impact<=n?impact:0;
     if(source)return cfg;
+    if(c.move.startsWith('Victory'))return normalize(c,{...cfg,fps:30,loop:false});
     if(c.move.startsWith('Hurt')){
       // Skip the incoming streak baked into Medium frames 6 and 7.
       const start={HurtHigh:8,HurtMedium:8,HurtLow:8,HurtCrouched:1}[c.move];

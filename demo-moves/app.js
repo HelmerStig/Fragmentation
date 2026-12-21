@@ -2,7 +2,8 @@
 const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
-  SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up'};
+  SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
+  Victory01:'Victory 01 · Arrogante',Victory02:'Victory 02 · Risata',Victory03:'Victory 03 · Scherno'};
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 const images = new Map();
 const bar = $('#time');

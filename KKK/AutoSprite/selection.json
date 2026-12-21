@@ -1,4 +1,25 @@
 {
+  "Victory01": {
+    "id": "cmxx4kqkz004313q38pu19evj",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Victory02": {
+    "id": "cmxx4kt0v004713q3wu33pxy3",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Victory03": {
+    "id": "cmxx4kx5m0095df9506542c4n",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
   "WakeUp": {
     "id": "cmxx43c5k00bhq5b1s3638ixk",
     "frameCount": 56,

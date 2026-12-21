@@ -1,0 +1,36 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Victory 01 SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation, facing screen RIGHT throughout. Arrogant composure. Slowly straighten from the opening guard. Fold both arms firmly across the chest, one forearm tucked under the other, elbows clearly sticking out. Lift chin slightly and lean back with quiet pride. Finish motionless with arms still folded. Smooth deliberate motion, hold the final pose for the last quarter. Both boots stay planted on their original marks. Subtle cloth follow-through. Original hood fully conceals the face throughout. Preserve the ivory robe, brown boots, hand-painted sprite style and proportions. Only this one fighter on the same plain empty background throughout. Locked camera, original padding and scale, full body visible."
+    },
+    {
+      "name": "Victory 02 SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation, facing screen RIGHT throughout. Eerie silent laughter. Relax the guard, rest one palm across the belly and let the other hand hang loose. Tilt the hood back a little and give two clear rhythmic shoulder and chest pulses in one silent chuckle. Settle with head bowed, one hand still resting on the belly. Smooth deliberate motion, hold the final pose for the last quarter. Both boots stay planted on their original marks. Subtle cloth follow-through. Original hood fully conceals the face throughout. Preserve the ivory robe, brown boots, hand-painted sprite style and proportions. Only this one fighter on the same plain empty background throughout. Locked camera, original padding and scale, full body visible."
+    },
+    {
+      "name": "Victory 03 SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One side-scrolling fighting game victory animation, facing screen RIGHT throughout. Dismissive taunt. Shift weight slightly onto the rear leg, one hand resting at the hip. Extend the other forearm toward screen right at waist height, palm up. Give one short dismissive outward flick of the wrist, then leave the arm extended low, palm facing down. Look down toward the lower right with a mocking head tilt. Smooth deliberate motion, hold the final pose for the last quarter. Both boots stay planted on their original marks. Subtle cloth follow-through. Original hood fully conceals the face throughout. Preserve the ivory robe, brown boots, hand-painted sprite style and proportions. Only this one fighter on the same plain empty background throughout. Locked camera, original padding and scale, full body visible."
+    }
+  ]
+}
