@@ -1,0 +1,18 @@
+﻿<!doctype html><html lang="it"><meta charset="utf-8"><title>KKK · Walk Backward</title>
+<style>body{background:#121619;color:#eee;font:16px system-ui;margin:3vh auto;text-align:center}canvas{display:block;width:min(92vw,73vh);margin:1em auto;background:#48515a;border-radius:12px}button,select{background:#293239;color:white;border:0;border-radius:6px;padding:10px}input{width:32%;accent-color:coral}output{display:inline-block;width:6em}</style>
+<h2>KKK · Walk Backward · SlowMo</h2><canvas width="768" height="768"></canvas>
+<button id="play">Pausa</button> <input aria-label="Fotogramma" id="frame" type="range" min="0" max="55" value="0"><output></output>
+<select aria-label="Velocità" id="speed"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select>
+<button id="bg">Sfondo</button>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d'),im=new Image(),f=document.querySelector('#frame'),p=document.querySelector('#play');
+let time=0,last=0,run=true,k=0;
+function draw(t){if(run&&last)time=(time+(t-last)*Number(document.querySelector('#speed').value))%2333;last=t;const i=Math.floor(time*56/2333);f.value=i;ctx.clearRect(0,0,768,768);const src=55-i;ctx.drawImage(im,src%8*768,Math.floor(src/8)*768,768,768,0,0,768,768);document.querySelector('output').value=(i+1)+' / 56';requestAnimationFrame(draw)}
+function toggle(r){run=r;p.textContent=r?'Pausa':'Riproduci'}
+p.onclick=()=>toggle(!run);f.oninput=()=>{toggle(false);time=(+f.value+.1)*2333/56};
+document.querySelector('#bg').onclick=()=>c.style.background=['#48515a','#eee','#171b20'][++k%3];
+im.onload=()=>requestAnimationFrame(draw);im.src='WalkBackward.png';
+</script></html>
+
+
+

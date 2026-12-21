@@ -4,6 +4,10 @@ Progetto in pausa dopo le prove di stile. La prossima versione partirà da un pr
 
 **Traguardo iniziale** — Due persone scelgono un combattente, giocano un incontro completo sullo stesso dispositivo e possono chiedere la rivincita. Un solo stage, curato fino alla qualità visiva prevista per il gioco. Il resto del roster viene dopo questa verifica.
 
+## Camminata in Godot 4
+
+Per KKK, importare una sola animazione ciclica `walk_forward` da `KKK/WalkForward/`. In avanzamento riprodurla in ordine normale, in arretramento riprodurla al contrario. Se il combattente cambia direzione durante il passo, invertire la velocità mantenendo il fotogramma corrente. Lo sprite resta rivolto verso l’avversario. Escludere la prova separata `KKK/WalkBackward/` dall’importazione.
+
 ## Da dove ripartire
 
 - [Reference dei personaggi](<REFERENCE PERSONAGGI/PNG/>) contiene 29 immagini. Alcune sono varianti. Prima di assegnare gli identificativi, raggruppare le varianti e scegliere i due combattenti del primo incontro.

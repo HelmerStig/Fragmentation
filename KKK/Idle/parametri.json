@@ -1,0 +1,21 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "pro",
+  "durationSec": 4,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 64,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "kind": "custom",
+      "name": "Idle SlowMo",
+      "loop": true,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Seamless four-second fighting-game idle loop, continuous slow motion with tiny evenly spaced changes across all 64 frames. Preserve the exact supplied 2D hand-painted arcade sprite, facing right, full body in the same fixed side view. Keep the white background, original scale, framing and wide padding. Both brown boots stay firmly planted at the same pixels. One smooth breathing and weight-shift cycle: gently rise and rock back, then flex the knees and lean slightly forward into the same crouched guard, ease back to the exact opening stance at the loop seam. Curled fingers subtly flex, both hands stay in guard. Hood tip and ivory robe folds follow the shoulders with restrained secondary motion. Maintain the concealed face, silhouette, colors and ink contours throughout. Camera locked."
+    }
+  ]
+}

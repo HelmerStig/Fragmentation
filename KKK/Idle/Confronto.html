@@ -1,0 +1,19 @@
+﻿<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KKK · Idle SlowMo</title>
+<style>body{background:#12151a;color:#eee;font:16px system-ui;margin:4vh auto;width:min(94%,1050px)}main{display:flex;gap:12px}section{width:50%;min-width:0}canvas{width:100%;background:var(--bg,#526071);border-radius:8px}b{color:#ffce86}button,select{color:white;background:#2c3542;padding:10px;border:none;border-radius:6px;margin:6px 0}input{width:100%;accent-color:#ffce86}small{display:block;color:#bbc4d0;margin:6px 0}</style>
+<h2>KKK · Idle SlowMo</h2><main></main><input aria-label="Posizione" type="range" min="0" max="3999" value="0">
+<button id="play">Pausa</button> <select aria-label="Confronto"><option>Durata uguale · 4 s</option><option>Velocità originale</option></select> <button id="bg">Sfondo</button>
+<script>
+const $=q=>document.querySelector(q),range=$('input');let run=true,t=0,last=0,k=0;
+const data=[['PRO','KKK_idle.png',64,8,4000,15],['Turbo','Turbo.png',56,8,2333,5]];
+const ready=data.map(async ([name,url,n,cols,d,cost])=>{
+const el=document.createElement('section');$('main').append(el);
+el.innerHTML='<b>'+name+'</b> · '+cost+' crediti<small></small><canvas></canvas><output></output>';
+const im=new Image();im.src=url;await im.decode();const c=el.querySelector('canvas'),w=c.width=c.height=im.width/cols,ctx=c.getContext('2d');
+el.querySelector('small').textContent=n+' frame · '+w+' px · '+d/1000+' s';
+return ()=>{const ms=$('select').selectedIndex?d:4000,i=Math.floor(t%ms*n/ms);ctx.clearRect(0,0,w,w);ctx.drawImage(im,i%cols*w,Math.floor(i/cols)*w,w,w,0,0,w,w);el.querySelector('output').textContent=(i+1)+' / '+n};
+});
+function toggle(r){run=r;$('#play').textContent=r?'Pausa':'Riproduci'}
+range.oninput=()=>{toggle(false);t=+range.value};$('#play').onclick=()=>toggle(!run);$('select').onchange=()=>t=0;
+$('#bg').onclick=()=>document.body.style.setProperty('--bg',['#526071','#161616','#eee'][++k%3]);
+Promise.all(ready).then(draws=>requestAnimationFrame(function tick(now){if(run&&last)t=t+now-last;last=now;range.value=t%4000;draws.forEach(fn=>fn());requestAnimationFrame(tick)}))
+</script></html>

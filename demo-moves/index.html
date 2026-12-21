@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fragmentation · Archivio mosse</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="crt.css">
+<script defer src="catalog.js"></script>
+<script defer src="crt-presets.js"></script>
+<script defer src="crt-webgl.js"></script>
+<script defer src="stage-effects.js"></script>
+<script defer src="sprite-crt.js"></script>
+<script defer src="app.js"></script>
+<body>
+<aside>
+<a class="brand" href="#roster"><i></i> FRAGMENTATION</a>
+<small>Archivio mosse</small>
+<nav aria-label="Catalogo"></nav>
+</aside>
+<main>
+<header><a href="#roster">Personaggi</a>　/　<span id="crumb"></span></header>
+<p id="label"></p>
+<h1></h1>
+<section id="controls" aria-label="Riproduzione">
+<button id="play">Pausa</button>
+<button id="prev" title="Fotogramma precedente" aria-label="Fotogramma precedente">◀</button>
+<button id="next" title="Fotogramma successivo" aria-label="Fotogramma successivo">▶</button>
+<select id="speed" aria-label="Velocità"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+<button id="flip" aria-pressed="false">Specchia</button>
+<button id="bg">Sfondo</button>
+<button id="crt" aria-pressed="true">CRT stage: attivo</button>
+<input id="time" type="range" min="0" max="55" value="0" aria-label="Fotogramma">
+<output></output>
+</section>
+<div id="gallery"></div>
+<noscript>Attiva JavaScript per visualizzare le animazioni.</noscript>
+</main>
+</body></html>

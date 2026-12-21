@@ -1,0 +1,21 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 64,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "kind": "custom",
+      "name": "Walk Forward SlowMo Turbo",
+      "loop": true,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Seamless two-second side-view fighting game WALK FORWARD cycle facing RIGHT. One complete deliberate alternating stride with two distinct footfalls, continuous smooth slow motion across all 64 frames. The character walks forward on a treadmill, staying centered in the exact original padding. Rear boot pushes off, lifts clear, passes the planted leg, lands heel first ahead on the right. Transfer weight and repeat with the opposite leg, returning smoothly to the original wide stance. Each supporting boot tracks left at constant speed along the same floor line. Show both brown boots distinctly below the moving robe hem. Knees remain flexed, torso leans forward, both hands stay raised in the original claw guard with subtle shoulder counterrotation. Hood tip and ivory robe sway with each step. Preserve the supplied hand-painted arcade sprite, hidden face, clothing, linework and proportions, fixed scale, flat white background, locked camera, whole character always visible."
+    }
+  ]
+}

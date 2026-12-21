@@ -1,0 +1,21 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 64,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "kind": "custom",
+      "name": "Jump SlowMo Turbo",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One smooth two-second 2D fighting game Jump animation with fine evenly spaced changes across 64 frames. Exact original hand-painted arcade sprite facing RIGHT, same scale, fixed camera, wide original padding, white background. Stay centered horizontally. Keep both claw hands guarding and the face concealed under the ivory hood. In-place airborne pose cycle for a game engine that moves the sprite vertically. Pin the crown of the hood and head at EXACTLY their first-frame screen height throughout. Head and shoulders steady. Draw both boots UP toward the hips, knees bending tightly beneath the robe, one knee higher than the other, cloth hem folds upward revealing boots. Hold the compact midair silhouette at the middle, then extend legs downward smoothly until both boots regain the exact original stance. All motion is leg tuck, arms and fabric below the fixed head."
+    }
+  ]
+}

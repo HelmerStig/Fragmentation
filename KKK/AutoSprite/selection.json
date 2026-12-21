@@ -1,0 +1,30 @@
+﻿{
+  "Jump": {
+    "id": "cmxx1u67n00g712ye95sfmg6o",
+    "frameCount": 51,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Crouch": {
+    "id": "cmxx1s5ct005cs450scgzgrc3",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 24,
+    "speedMultiplier": 2
+  },
+  "WalkForward": {
+    "id": "cmxw648ms00wdky7ja36rtnob",
+    "frameCount": 56,
+    "loopStart": 2,
+    "loopEnd": 45,
+    "speedMultiplier": 2
+  },
+  "Idle": {
+    "id": "cmxw5wsnu004014oepbzs62v3",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 52,
+    "speedMultiplier": 2
+  }
+}

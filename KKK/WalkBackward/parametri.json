@@ -1,0 +1,21 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 64,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "kind": "custom",
+      "name": "Walk Backward SlowMo Turbo",
+      "loop": true,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Seamless two-second side-view fighting game WALK BACKWARD loop. Facing RIGHT throughout, retreating toward the LEFT side of the picture. Keep the hood, chest, toes and raised claw guard directed at an opponent on the RIGHT. Animate a deliberate backward walk in place on a treadmill with two alternating backward steps. The front boot lifts, swings back toward screen LEFT past the supporting leg, and lands toe first behind the body. Roll weight onto the heel. The other boot repeats the backward step. Each grounded boot travels smoothly toward screen RIGHT along the floor while the lifted boot travels LEFT. Keep the body centered, knees flexed, subtle weight shifts, hands guarding, both boots visible under swaying ivory robe. Return smoothly to the original wide stance. Continuous slow motion across all 64 frames. Exact original padded framing, scale and hand-painted 2D arcade artwork, concealed face, fixed camera and white background."
+    }
+  ]
+}

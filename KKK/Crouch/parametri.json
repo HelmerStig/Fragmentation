@@ -1,0 +1,21 @@
+﻿{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 64,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "kind": "custom",
+      "name": "Crouch SlowMo Turbo",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One smooth two-second 2D fighting game Crouch animation with fine evenly spaced changes across 64 frames. Exact original hand-painted arcade sprite facing RIGHT, same scale, fixed camera, wide original padding, white background. Stay centered horizontally. Keep both claw hands guarding and the face concealed under the ivory hood. Brown boot soles firmly rooted at their original floor positions. Lower the hips and hood smoothly into a DEEP defensive squat, knees fully bent, chest leaning forward and both hands shielding the concealed face. Ivory robe bunches and spreads near the ankles. Hold the lowest crouch steadily across the middle third of the clip for a game hold frame. Rise smoothly back into the exact opening guard."
+    }
+  ]
+}
