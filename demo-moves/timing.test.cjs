@@ -5,7 +5,7 @@ for(const c of clips){
   const track=t.make(c,t.preset(c));
   for(const f of track.frames)assert.equal(t.sample(track,f.at_tick*1000/60).frame,f.frame);
   assert(Math.abs(t.make(c,t.preset(c,true)).ms-c.ms)<1);
-  const extended=t.make(c,{...track.cfg,hold:track.cfg.start,extra:6});
+  const extended=t.make(c,{...track.cfg,hold:track.cfg.start,extra:track.cfg.extra+6});
   assert.equal(extended.ticks,track.ticks+6);
   assert.equal(t.sample(extended,extended.ms).ended,!track.cfg.loop);
 }
@@ -17,4 +17,15 @@ for(const [phase,n] of Object.entries({takeoff:4,air:38,landing:3})){
 }
 assert.equal(moves.Block.impact_tick,1);
 assert.equal(moves.CrouchBlock.impact_tick,1);
+const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/hurt-fx.js','utf8')+';hurtFx');
+for(const name of ['HurtHigh','HurtMedium','HurtLow','HurtCrouched']){
+  const m=moves[name], ms=m.impact_tick*1000/60;
+  assert.equal(m.loop,false);
+  assert.equal(m.hold,m.impact);
+  assert.equal(fx.phase(m,ms-1,ms),-1);
+  assert.equal(fx.phase(m,ms,ms),0);
+  assert.equal(fx.phase(m,ms+311,ms),-1);
+  assert.equal(fx.phase(m,ms,null),-1);
+}
+assert.equal(moves.HurtMedium.start,8);
 console.log('OK',clips.length);

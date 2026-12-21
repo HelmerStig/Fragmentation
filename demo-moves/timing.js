@@ -6,9 +6,14 @@ const timing = (() => {
   function preset(c,source=false){
     const n=c.cells.length;
     const cfg={fps:Math.round(n*1000/c.ms),start:1,end:n,loop:true,impact:0,hold:0,extra:0};
-    const impact={Block:13,CrouchBlock:19}[c.move]||0;
+    const impact={Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2}[c.move]||0;
     cfg.impact=impact<=n?impact:0;
     if(source)return cfg;
+    if(c.move.startsWith('Hurt')){
+      // Skip the incoming streak baked into Medium frames 6 and 7.
+      const start={HurtHigh:8,HurtMedium:8,HurtLow:8,HurtCrouched:1}[c.move];
+      return normalize(c,{...cfg,start,end:48,fps:120,loop:false,hold:impact,extra:4});
+    }
     // Fragmentation playback choices. Only the jump uses Ryu's 4+38+3 reference.
     const options={
       Idle:{fps:30},WalkForward:{fps:60},WalkBackward:{fps:48},

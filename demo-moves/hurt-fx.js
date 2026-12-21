@@ -1,0 +1,73 @@
+// Coordinates in the original 768 px cells. The player supplies the mirror transform.
+const hurtFx=(()=>{
+  const points={
+    HurtHigh:[460,240,1.05], HurtMedium:[431,377,1],
+    HurtLow:[483,583,.68], HurtCrouched:[446,344,.88]
+  };
+  const supports=move=>Object.hasOwn(points,move);
+  function phase(c,time,impact){
+    if(!supports(c.move)||impact==null)return -1;
+    const age=time-impact;
+    return age>=0&&age<310?age/310:-1;
+  }
+  // Fixed trajectories keep the same pattern while scrubbing and replaying.
+  const drops=Array.from({length:48},(_,i)=>{
+    const rand=k=>((i+1)*k)%101/101;
+    const side=i%4===0?1:-1;
+    const angle=(rand(37)-.5)*1.32-.41;
+    const speed=92+rand(61)*256;
+    return {dx:side*speed*Math.cos(angle),dy:speed*Math.sin(angle),
+      size:2+rand(43)**3*10,life:.53+rand(23)*.47};
+  });
+  function burst(ctx,r,color,offset){
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12+offset;
+      const length=r*(i%2?.18:i%6===0?1:.53);
+      ctx.lineTo(Math.cos(a)*length,Math.sin(a)*length*.83);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  function draw(ctx,move,t,mode){
+    const [x,y,scale]=points[move];
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    if(mode===2){
+      for(const {dx,dy,size,life} of drops){
+        if(t>=life)continue;
+        const u=t/life;
+        const travel=.06+t*(1.55-.66*t);
+        const h=dy*travel+242*t*t;
+        if(y+h*scale>616)continue;
+        const radius=size*(1-u*u);
+        ctx.save();
+        ctx.translate(dx*travel,h);
+        ctx.rotate(Math.atan2(dy*(1.55-1.32*t)+484*t,dx*(1.55-1.32*t)));
+        ctx.globalAlpha=Math.min(1,(1-u)*4);
+        ctx.fillStyle='#65081d';
+        ctx.beginPath();
+        ctx.moveTo(-radius*(1+8*(1-u)**3),0);
+        ctx.arc(0,0,radius,-Math.PI/2,Math.PI/2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle=size>6?'#c81029':'#f32b39';
+        ctx.beginPath();
+        ctx.ellipse(-radius*.4,-radius*.22,radius*1.17,radius*.54,0,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if(t<.34){
+      const p=t/.34;
+      ctx.globalAlpha=1-p*p;
+      burst(ctx,114+p*68,mode===2?'#a50b23':'#ff751e',-.22);
+      burst(ctx,88+p*42,'#ffb74c',.06);
+      burst(ctx,72*(1-p),'#fffce3',-.22);
+    }
+    ctx.restore();
+  }
+  return {supports,phase,draw};
+})();

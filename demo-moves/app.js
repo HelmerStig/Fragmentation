@@ -1,11 +1,25 @@
 ﻿const $ = selector => document.querySelector(selector);
 const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
-  Block:'Blocco alto',CrouchBlock:'Blocco basso'};
+  Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
+  HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched'};
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 const images = new Map();
 const bar = $('#time');
 const guardButton=$('#guard');
 let guardEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hurtButton=$('#hurt');
+let hitMode=guardEnabled?2:0;
+function updateHit(){
+  hurtButton.textContent=['Hit · spento','Hit · classico','Hit · sangue'][hitMode];
+  hurtButton.setAttribute('aria-pressed',String(hitMode>0));
+}
+updateHit();
+hurtButton.onclick=()=>{
+  hitMode=(hitMode+2)%3;
+  updateHit();
+  for(const card of cards)card.shown=-1;
+  if(editing)$('#restart').onclick();
+};
 guardButton.setAttribute('aria-pressed',String(guardEnabled));
 guardButton.onclick=()=>{
   guardEnabled=!guardEnabled;
@@ -122,6 +136,7 @@ function render(){
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
+  hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move));
   $('#gallery').replaceChildren();
   cards=list.map(c=>{
     const target=profile?c.move:c.name, text=profile?names[c.move]:c.name;
@@ -163,7 +178,9 @@ function tick(t){
       $('output').textContent=sample.frame+' / '+track.cfg.end;
       if(editing&&sample.ended&&playing)play(false);
     }
-    const phase=guardEnabled&&!sample.ended?guardFx.phase(c,sample.time,track.impactMs):-1;
+    const hurt=hurtFx.supports(c.move);
+    const fx=hurt?hurtFx:guardFx;
+    const phase=(hurt?hitMode:guardEnabled)&&!sample.ended?fx.phase(c,sample.time,track.impactMs):-1;
     if(!im.complete || (card.shown===i && card.phase===phase))continue;
     card.phase=phase;
     card.shown=i;
@@ -172,7 +189,7 @@ function tick(t){
     ctx.setTransform(mirror?-1:1,0,0,1,mirror?w:0,0);
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(im,x,y,w,h,0,0,w,h);
-    if(phase>=0)guardFx.draw(ctx,c.move,phase);
+    if(phase>=0)fx.draw(ctx,c.move,phase,hitMode);
     ctx.resetTransform();
     if(crtEnabled)crt.render(ctx.canvas,elapsed);
   }

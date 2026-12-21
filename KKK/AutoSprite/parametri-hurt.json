@@ -1,0 +1,48 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "HurtHigh SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One involuntary hit reaction in a side-view 2D arcade fighting game. Face RIGHT throughout. A single invisible blow catches the chin from screen right. The hooded head snaps back and tilts upward first, shoulders trailing left, chest opening and hands dropping apart. Hips stay centered, both boots planted. The hood tip trails the head, then settles as the chin comes back down. React immediately, reach a strong readable recoil silhouette by the first third, briefly suspend at maximum recoil, then smoothly recover to the exact starting pose over the remaining frames. Subtle cloth follow-through. Preserve ivory robe, concealed face, hands, brown boots and hand-painted sprite style. Only the original fighter on the same plain background. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "HurtMedium SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One involuntary hit reaction in a side-view 2D arcade fighting game. Face RIGHT throughout. A single invisible blow sinks into the stomach from screen right. The belly recoils sharply left, spine curling into a deep C, shoulders and hood folding forward over the waist. Elbows draw inward after contact, hands clutch the abdomen. Knees soften, both boots stay planted. Uncurl from the waist. React immediately, reach a strong readable recoil silhouette by the first third, briefly suspend at maximum recoil, then smoothly recover to the exact starting pose over the remaining frames. Subtle cloth follow-through. Preserve ivory robe, concealed face, hands, brown boots and hand-painted sprite style. Only the original fighter on the same plain background. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "HurtLow SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One involuntary hit reaction in a side-view 2D arcade fighting game. Face RIGHT throughout. A single invisible impact strikes the front boot on the RIGHT of the picture. The toes jerk upward, the front knee buckles and the boot recoils a short distance left just above the ground. Weight shifts onto the firmly planted rear boot. The torso stays almost upright, arms spread slightly for balance. Set the front boot back on its original mark. React immediately, reach a strong readable recoil silhouette by the first third, briefly suspend at maximum recoil, then smoothly recover to the exact starting pose over the remaining frames. Subtle cloth follow-through. Preserve ivory robe, concealed face, hands, brown boots and hand-painted sprite style. Only the original fighter on the same plain background. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "HurtCrouched SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One involuntary hit reaction in a side-view 2D arcade fighting game. Face RIGHT throughout. Stay in the same deep squat throughout, hips close to heels, both boots anchored. A single invisible blow from screen right hits the upper chest. Shoulders jerk left, hood lags then dips forward as the chest compresses toward the thighs. Hands fall apart and elbows splay outward. Recover entirely within the low crouch, head always at or below its starting height. React immediately, reach a strong readable recoil silhouette by the first third, briefly suspend at maximum recoil, then smoothly recover to the exact starting pose over the remaining frames. Subtle cloth follow-through. Preserve ivory robe, concealed face, hands, brown boots and hand-painted sprite style. Only the original fighter on the same plain background. Locked camera, constant scale, full body and original padding."
+    }
+  ]
+}

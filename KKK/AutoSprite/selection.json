@@ -1,4 +1,32 @@
 {
+  "HurtCrouched": {
+    "id": "cmxx3o1v5007bq5b19m9z5y2c",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtMedium": {
+    "id": "cmxx3n81h0071q5b19g4o0uwd",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtLow": {
+    "id": "cmxx3m86e0066q5b1rqb1lsuq",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtHigh": {
+    "id": "cmxx3j0500042q5b1f549znky",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
   "Jump": {
     "id": "cmxx1u67n00g712ye95sfmg6o",
     "frameCount": 51,

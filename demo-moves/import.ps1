@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([string[]]$Moves)
+$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 function Clear-JumpBackground([Drawing.Bitmap]$sheet,$frames) {
  # Contours in 4x inspection coordinates, indexed from frame 1.
@@ -39,6 +40,7 @@ $dest=Join-Path $root 'Trimmed'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json
 foreach($name in $settings.PSObject.Properties.Name){
+ if($Moves -and $name -notin $Moves){continue}
  $sel=$settings.$name
  $a=Get-Content "$root/AutoSprite/$name.json" -Raw | ConvertFrom-Json
  $src=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$name.png").Path)
