@@ -1,0 +1,38 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "SweepKnockdown SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE backward fall. Both boots abruptly slip forward to screen RIGHT and rise, hips drop first, shoulders tip backward toward screen LEFT. Arms spread. Rotate in one continuous arc until horizontal. Hips then upper back land, heels follow. Finish fully stretched out flat on the back, head LEFT and boots RIGHT, centered along floor. Hold still for last quarter. Both fists retain their separate iron chains. Heavy links trail wrists, swing then settle in loose coils on floor. Preserve muscular proportions, scarf, pouch and costume. Same size from head to heels throughout. Only this fighter on plain empty background, fixed camera. Keep whole body and chains in frame."
+    },
+    {
+      "name": "HeavyKnockback SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Exactly ONE powerful backward recoil. Chest snaps back first, shoulders whip toward screen LEFT, hands fling apart, both boots lift clear of the floor. Whole body floats briefly in a shallow backward arc, boots trailing RIGHT. Land hips then shoulders, heels follow. Finish fully stretched out flat on the back, head LEFT and boots RIGHT, centered along floor. Hold still for last quarter. Both fists retain their separate iron chains. Heavy links trail wrists, swing then settle in loose coils on floor. Preserve muscular proportions, scarf, pouch and costume. Same size from head to heels throughout. Only this fighter on plain empty background, fixed camera. Keep whole body and chains in frame. Match the supplied resting pose exactly.",
+      "last_frame_pose_id": "cmxxozox4000sskpdfpt1dx67"
+    },
+    {
+      "name": "KO SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. One dramatic final collapse. Chin jerks up, chest arches, arms go limp. Stay upright for a beat, knees buckle deeply, hips sink straight down, torso topples backward toward screen LEFT. Back and shoulders land heavily. Finish fully stretched out flat on the back, head LEFT and boots RIGHT, centered along floor. Hold still for last quarter. Both fists retain their separate iron chains. Heavy links trail wrists, swing then settle in loose coils on floor. Preserve muscular proportions, scarf, pouch and costume. Same size from head to heels throughout. Only this fighter on plain empty background, fixed camera. Keep whole body and chains in frame. Match the supplied resting pose exactly.",
+      "last_frame_pose_id": "cmxxozox4000sskpdfpt1dx67"
+    }
+  ]
+}

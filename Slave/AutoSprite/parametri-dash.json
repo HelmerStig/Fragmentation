@@ -1,0 +1,30 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "DashForward SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT throughout. One explosive forward dash in place. Dip low and drive chest RIGHT. Rear leg extends powerfully LEFT, front knee drives RIGHT. Elbows sweep back, scarf and chains trail LEFT. Catch weight on front boot then bring rear boot under hips. One burst only. Anchor hips horizontally. Finish in exact opening guard. Two separate heavy iron chains stay gripped one per fist. Preserve lengths. Links lag behind wrists, swing past on braking and settle under gravity. Keep dark metal links distinct. Preserve muscular proportions, clothing, pouch and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "DashBackward SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT throughout. One evasive backdash in place. Push off the front boot, recoil hips and shoulders toward screen LEFT in a short low skimming hop. Front boot stretches RIGHT, fists remain up, scarf and chains trail RIGHT. Catch the weight on the rear boot, draw front foot back. One burst only. Anchor hips horizontally. Finish in exact opening guard. Two separate heavy iron chains stay gripped one per fist. Preserve lengths. Links lag behind wrists, swing past on braking and settle under gravity. Keep dark metal links distinct. Preserve muscular proportions, clothing, pouch and hand-painted shading. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

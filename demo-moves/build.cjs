@@ -24,7 +24,14 @@ const sources = {
     HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',
     SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp',
     Victory01:'Trimmed/Victory01',Victory02:'Trimmed/Victory02',Victory03:'Trimmed/Victory03' },
-  Slave: {Idle:'Trimmed/Idle', WalkForward:'Trimmed/WalkForward'}
+  Slave: {Idle:'Trimmed/Idle', WalkForward:'Trimmed/WalkForward', Crouch:'Trimmed/Crouch', Jump:'Trimmed/Jump',
+    Block:'Trimmed/Block', CrouchBlock:'Trimmed/CrouchBlock',
+    HurtHigh:'Trimmed/HurtHigh', HurtMedium:'Trimmed/HurtMedium',
+    HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',
+    SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp',
+    HeavyKnockback:'Trimmed/HeavyKnockback', KO:'Trimmed/KO',
+    JumpForward:'Trimmed/JumpForward', JumpBackward:'Trimmed/JumpBackward', AirHurt:'Trimmed/AirHurt',
+    DashForward:'Trimmed/DashForward', DashBackward:'Trimmed/DashBackward'}
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {
@@ -39,7 +46,7 @@ for (const [name, moves] of Object.entries(sources)) {
         cells.some(([x,y,a,b])=>x<0 || y<0 || x+a>w || y+b>h || a<=0 || b<=0)) throw Error(file);
     const entry = {name,move,file,ms:Math.round(meta.duration_s*1000),cells};
     catalog.push(entry);
-    if(name==='KKK' && move==='WalkForward') catalog.push({...entry,move:'WalkBackward',cells:[...cells].reverse()});
+    if(move==='WalkForward' && !moves.WalkBackward) catalog.push({...entry,move:'WalkBackward',cells:[...cells].reverse()});
   }
 }
 fs.writeFileSync(path.join(__dirname,'catalog.js'),'const clips = '+JSON.stringify(catalog)+';\n');

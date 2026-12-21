@@ -1,0 +1,29 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Grounded SlowMo Turbo",
+      "first_frame_pose_id": "cmxxozox4000sskpdfpt1dx67",
+      "loop": true,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Locked side-scroller view. Seamless loop. Stay lying flat on the back head LEFT boots RIGHT. Exactly one subtle shallow breath. Chest rises a few pixels during first half, then settles gently to the exact opening silhouette. Only fabric over ribs moves. Head, hands, iron chains, pouch, shoulders, hips, knees and heels rest motionless in their exact starting positions throughout. Only original fighter on plain empty background throughout. Preserve muscular proportions, hand-painted shading, clothing and scarf. Fixed camera, constant scale, full body and chains within frame."
+    },
+    {
+      "name": "WakeUp SlowMo Turbo",
+      "first_frame_pose_id": "cmxxozox4000sskpdfpt1dx67",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Locked side-scroller view. One powerful grounded recovery. From lying on his back head LEFT boots RIGHT, tuck chin, bend knees, roll shoulders forward, brace the rear fist on the ground, draw both boots under hips and push up through a low squat to the exact standing guard facing RIGHT. One continuous rise in place. Keep both separate heavy chains gripped. Links drag on the floor, then lift sequentially and swing with delayed momentum, long chain on screen RIGHT and shorter chain LEFT by pouch. Settle into supplied final stance. Only original fighter on plain empty background throughout. Preserve muscular proportions, hand-painted shading, clothing and scarf. Fixed camera, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

@@ -6,6 +6,34 @@ const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
 assert.equal(slave.loop,true);
 assert.equal(slave.duration_ticks,105);
 assert.notEqual(slave.texture,moves.Idle.texture);
+const slaveWalk=data.find(m=>m.character==='Slave'&&m.move==='WalkForward');
+const slaveBack=data.find(m=>m.character==='Slave'&&m.move==='WalkBackward');
+assert.equal(slaveBack.loop,true);
+assert.equal(slaveBack.duration_ticks,90);
+assert.equal(slaveBack.texture,slaveWalk.texture);
+const crouch=data.find(m=>m.character==='Slave'&&m.move==='Crouch');
+const jump=data.find(m=>m.character==='Slave'&&m.move==='Jump');
+for(const [move,loop,fps] of [['Grounded',true,24],['WakeUp',false,90]]){
+  const recovery=data.find(m=>m.character==='Slave'&&m.move===move);
+  assert.equal(recovery.loop,loop);
+  assert.equal(recovery.fps,fps);
+  assert.notEqual(recovery.texture,moves[move].texture);
+  assert(recovery.frames.length>1);
+  assert.equal(recovery.landing_tick,null);
+}
+for(const move of ['Block','CrouchBlock']){
+  const guard=data.find(m=>m.character==='Slave'&&m.move===move);
+  assert.equal(guard.loop,false);
+  assert(guard.impact_tick>0 && guard.impact_tick<guard.duration_ticks);
+  assert.notEqual(guard.texture,moves[move].texture);
+}
+assert.deepEqual([crouch.frames.length,crouch.duration_ticks,crouch.loop],[26,13,false]);
+assert.deepEqual([jump.frames.length,jump.duration_ticks,jump.loop],[35,45,false]);
+for(const [phase,expected] of Object.entries({takeoff:4,air:38,landing:3})){
+  const ticks=jump.frames.filter(f=>f.phase===phase).reduce((sum,f)=>sum+f.duration_ticks,0);
+  assert(Math.abs(ticks-expected)<1e-8);
+}
+assert.deepEqual(slaveBack.frames.map(f=>f.region),slaveWalk.frames.map(f=>f.region).reverse());
 for(const c of clips){
   const track=t.make(c,t.preset(c));
   for(const f of track.frames)assert.equal(t.sample(track,f.at_tick*1000/60).frame,f.frame);
@@ -24,13 +52,17 @@ assert.equal(moves.Block.impact_tick,1);
 assert.equal(moves.CrouchBlock.impact_tick,1);
 const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/hurt-fx.js','utf8')+';hurtFx');
 for(const name of ['HurtHigh','HurtMedium','HurtLow','HurtCrouched']){
-  const m=moves[name], ms=m.impact_tick*1000/60;
+ for(const character of ['KKK','Slave']){
+  const m=data.find(c=>c.character===character && c.move===name), ms=m.impact_tick*1000/60;
+  assert(m.impact>=m.start && m.impact<m.end);
+  assert.equal(m.frames.find(f=>f.frame===m.impact).duration_ticks,4.5);
   assert.equal(m.loop,false);
   assert.equal(m.hold,m.impact);
   assert.equal(fx.phase(m,ms-1,ms),-1);
   assert.equal(fx.phase(m,ms,ms),0);
   assert.equal(fx.phase(m,ms+311,ms),-1);
   assert.equal(fx.phase(m,ms,null),-1);
+ }
 }
 assert.equal(moves.HurtMedium.start,8);
 for(const name of ['Victory01','Victory02','Victory03']){
@@ -41,12 +73,29 @@ for(const name of ['Victory01','Victory02','Victory03']){
 for(const name of ['JumpForward','JumpBackward']){
   assert.equal(moves[name].duration_ticks,45);
   assert.equal(moves[name].loop,false);
+  const directional=data.find(m=>m.character==='Slave'&&m.move===name);
+  assert.equal(directional.duration_ticks,45);
+  assert.equal(directional.loop,false);
+  for(const [phase,expected] of Object.entries({takeoff:4,air:38,landing:3})){
+    const ticks=directional.frames.filter(f=>f.phase===phase).reduce((sum,f)=>sum+f.duration_ticks,0);
+    assert(Math.abs(ticks-expected)<1e-8);
+  }
 }
+const slaveAirHurt=data.find(m=>m.character==='Slave'&&m.move==='AirHurt');
+assert.equal(slaveAirHurt.loop,false);
+assert.equal(slaveAirHurt.impact_tick,0);
+assert(slaveAirHurt.landing_tick>0 && slaveAirHurt.landing_tick<slaveAirHurt.duration_ticks);
 assert.equal(moves.AirHurt.impact_tick,0);
 assert(fx.supports('AirHurt'));
 assert.equal(moves.AirHurt.loop,false);
 assert.equal(moves.DashForward.loop,false);
 assert.equal(moves.DashBackward.loop,false);
+for(const name of ['DashForward','DashBackward']){
+  const dash=data.find(m=>m.character==='Slave'&&m.move===name);
+  assert.equal(dash.loop,false);
+  assert.equal(dash.duration_ticks,moves[name].duration_ticks);
+  assert.notEqual(dash.texture,moves[name].texture);
+}
 assert.equal(moves.Dizzy.loop,true);
 assert.equal(moves.HeavyKnockback.loop,false);
 assert.equal(moves.KO.loop,false);
@@ -54,6 +103,15 @@ assert.equal(moves.KO.landing_tick,moves.KO.frames[40].at_tick);
 assert(moves.KO.impact_tick<moves.KO.landing_tick);
 assert(moves.KO.frames[10].duration_ticks>moves.KO.frames[38].duration_ticks);
 assert(fx.supports('KO')&&fx.supports('HeavyKnockback'));
+for(const [move,contact] of Object.entries({SweepKnockdown:26,HeavyKnockback:31,KO:42})){
+  const fall=data.find(m=>m.character==='Slave'&&m.move===move);
+  assert.equal(fall.loop,false);
+  assert.equal(fall.landing_tick,fall.frames.find(f=>f.frame===contact).at_tick);
+  if(move!=='SweepKnockdown'){
+    assert.equal(fall.hold,fall.impact);
+    assert(fall.impact_tick>0 && fall.impact_tick<fall.landing_tick);
+  }
+}
 for(const name of ['Intro','TimeOver']){
   assert.equal(moves[name].loop,false);
   assert.equal(moves[name].frames.length,56);

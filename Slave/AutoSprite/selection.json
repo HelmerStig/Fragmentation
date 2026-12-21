@@ -1,4 +1,174 @@
 {
+  "DashForward": {
+    "id": "cmxxql53r00ctxdv4bgplxm75",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 48,
+    "sequence": [0,1,2,3,4,5,6,7,8,9,10,36,37,38,39,40,42,45,48],
+    "speedMultiplier": 1
+  },
+  "DashBackward": {
+    "id": "cmxxql5fy00cxxdv439afcrs1",
+    "frameCount": 56,
+    "loopStart": 3,
+    "loopEnd": 48,
+    "sequence": [3,4,5,6,7,8,10,11,12,13,14,15,16,17,18,19,20,21,23,24,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48],
+    "speedMultiplier": 1
+  },
+  "JumpForward": {
+    "id": "cmxxq80t60038f08l99nonlne",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 51,
+    "speedMultiplier": 1,
+    "sequence": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 47, 48, 49, 50, 51]
+  },
+  "JumpBackward": {
+    "id": "cmxxq80mw0034f08ltrgbhpcp",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 45,
+    "speedMultiplier": 1
+  },
+  "AirHurt": {
+    "id": "cmxxq7p300070pz3xbfn1uy52",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 46,
+    "speedMultiplier": 1,
+    "sequence": [0, 1, 2, 3, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]
+  },
+  "Grounded": {
+    "id": "cmxxp7ffw005xwr12qq1u6ha6",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 47,
+    "speedMultiplier": 1
+  },
+  "WakeUp": {
+    "id": "cmxxp7tvb00087g4zlqh6genm",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "HeavyKnockback": {
+    "id": "cmxxp2gxb002ddwc9wdzaz74t",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "KO": {
+    "id": "cmxxp2qlq002hdwc9bcytuitf",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "SweepKnockdown": {
+    "id": "cmxxoyr480005b1oruzhrlep8",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1,
+    "poseId": "cmxxozox4000sskpdfpt1dx67"
+  },
+  "HurtHigh": {
+    "id": "cmxxoky6s00d2jwtr41m3y7ex",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 46,
+    "speedMultiplier": 1
+  },
+  "HurtMedium": {
+    "id": "cmxxopavz00hv12k2opz7x6v6",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 47,
+    "sequence": [0,1,2,3,4,5,6,7,8,10,12,15,18,21,24,27,30,33,35,36,37,38,39,40,41,42,43,44,45,46,47],
+    "speedMultiplier": 1
+  },
+  "HurtLow": {
+    "id": "cmxxopva700i412k2to0fdcaq",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 44,
+    "speedMultiplier": 1
+  },
+  "HurtCrouched": {
+    "id": "cmxxop68600hmqsjhsqo6zalz",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 44,
+    "speedMultiplier": 1
+  },
+  "Block": {
+    "id": "cmxxo3kv9009s12k26helqx85",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 50,
+    "speedMultiplier": 1
+  },
+  "CrouchBlock": {
+    "id": "cmxxo43gt007xkfwac19jw1fk",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 55,
+    "speedMultiplier": 1
+  },
+  "Crouch": {
+    "id": "cmxxnuogf00uag5b5q5auonr3",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 25,
+    "speedMultiplier": 1,
+    "poseId": "cmxxnwfvn00ulg5b5prs4saia"
+  },
+  "Jump": {
+    "id": "cmxxnutvi008nqsjhx1jp21dp",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 48,
+    "speedMultiplier": 1,
+    "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      7,
+      8,
+      47,
+      48
+    ]
+  },
   "WalkForward": {
     "id": "cmxxni0q6000pkfwaxgo5wjid",
     "frameCount": 56,

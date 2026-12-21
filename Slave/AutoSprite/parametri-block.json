@@ -1,0 +1,30 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Block SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. One defensive guard and release. Stay standing. Snap both forearms up together into a tight high guard in front of the face, fists at brow level, chin tucked behind the wrists. Both boots planted. By the first third the guard is locked. Shoulders rock slightly back once while bracing. Hold firm for a beat, then return smoothly to the exact opening stance. TWO SEPARATE heavy iron chains, one held firmly in each fist throughout. Long chain on screen RIGHT and shorter chain on screen LEFT beside the pouch. Each rigid link pivots slightly later than its neighbor, the open broken tips follow the wrists with delayed momentum. Preserve both lengths, grips and dark metal outlines. Subtle red scarf and pouch follow-through. Preserve original face, muscular build and clothing. Only this one fighter on plain empty background, constant scale, full chains and body within original padding. Fixed camera. Only body movement and cloth and chain physics."
+    },
+    {
+      "name": "CrouchBlock SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. One defensive guard and release. Stay in this deep squat throughout, hips low. Draw both elbows tight against the ribs and brace both forearms together in front of the belly and bent leading knee, fists close below chin. Both boots planted. By the first third the guard is locked. Shoulders rock slightly back once while bracing. Hold firm for a beat, then return smoothly to the exact opening stance. TWO SEPARATE heavy iron chains, one held firmly in each fist throughout. Long chain on screen RIGHT and shorter chain on screen LEFT beside the pouch. Each rigid link pivots slightly later than its neighbor, the open broken tips follow the wrists with delayed momentum. Preserve both lengths, grips and dark metal outlines. Subtle red scarf and pouch follow-through. Preserve original face, muscular build and clothing. Only this one fighter on plain empty background, constant scale, full chains and body within original padding. Fixed camera. Only body movement and cloth and chain physics."
+    }
+  ]
+}

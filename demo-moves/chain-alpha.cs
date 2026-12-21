@@ -4,19 +4,69 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public static class ChainAlpha {
+    // Missing span of the raised chain at the source atlas boundary.
+    // Source frame, first and last visible link centres, arch height.
+    static readonly int[,] spans = {
+        {15,491,611,28},{16,479,606,33},{17,470,600,37},
+        {18,457,592,39},{19,447,590,40},{20,438,582,38},
+        {21,431,577,34},{22,429,548,28},{23,424,535,23},
+        {24,425,516,14},{25,414,503,9},{26,404,445,5}
+    };
+    public static void RestoreLinks(Graphics g, int x, int y, int frame) {
+        if (frame < 15 || frame > 26) return;
+        int row = frame - 15;
+        int left = x + spans[row,1], width = spans[row,2] - spans[row,1], h = spans[row,3];
+        int count = Math.Max(2,(int)Math.Round(width / 15.0));
+        var saved = g.Save();
+        g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using (var edge = new Pen(Color.FromArgb(38,24,28),7))
+        using (var metal = new Pen(Color.FromArgb(89,73,74),3))
+        using (var shine = new Pen(Color.FromArgb(173,153,148),1.5f)) {
+            for (int i=0; i<=count; i++) {
+                float t = (float)i / count;
+                var link = g.Save();
+                g.TranslateTransform(left + width*t, y + 3 - 4*h*t*(1-t));
+                g.RotateTransform((float)(Math.Atan2(4*h*(2*t-1),width)*180/Math.PI));
+                int r = i%2==0 ? 6 : 2;
+                g.DrawEllipse(edge,-11,-r,22,2*r);
+                g.DrawEllipse(metal,-11,-r,22,2*r);
+                g.DrawArc(shine,-11,-r,22,2*r,210,65);
+                g.Restore(link);
+            }
+        }
+        g.Restore(saved);
+    }
     // Each original atlas has a slightly different background palette.
-    public static int Clean(Bitmap sheet, int x, int y, bool walking) {
-        int core = walking ? 0xf3e8e5 : 0xf6ecea;
+    public static int Clean(Bitmap sheet, int x, int y, string move) {
+        bool walking = move != "Idle";
+        bool guard = move == "Block" || move == "CrouchBlock";
+        bool hurt = move.StartsWith("Hurt");
+        bool fullWidth = move == "SweepKnockdown" || move == "WakeUp" || move == "JumpForward" || move == "JumpBackward"
+            || move == "DashForward" || move == "DashBackward";
+        bool dynamicPose = fullWidth || guard || hurt || move == "Crouch" || move == "Jump";
+        int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
+        if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
+        if (move == "HurtHigh") core = 0xf2e9e9;
+        if (move == "HurtMedium") core = 0xede0dc;
+        if (move == "HurtLow") core = 0xf6efef;
+        if (move == "HurtCrouched") core = 0xe8d8d7;
+        if (move == "SweepKnockdown") core = 0xfbf7f6;
+        if (move == "WakeUp") core = 0xefe4e3;
+        if (move == "JumpForward") core = 0xf0e6e5;
+        if (move == "JumpBackward") core = 0xf4ebe9;
+        if (move == "DashForward") core = 0xf9f2f1;
+        if (move == "DashBackward") core = 0xf4ebea;
         int removed = 0;
         var cell = new Rectangle(x, y, 768, 768);
         var data = sheet.LockBits(cell, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
         try {
             var pixels = new int[768 * 768];
-            for (int j = 150; j < 560; j++)
+            for (int j = 0; j < 720; j++)
                 Marshal.Copy(IntPtr.Add(data.Scan0, j * data.Stride), pixels, j * 768, 768);
-            for (int j = 155; j < (walking ? 555 : 535); j++) {
-                for (int i = walking ? 65 : 110; i < 710; i++) {
-                    if (walking ? !(i >= 535 || (i < 320 && j >= 330)) :
+            for (int j = dynamicPose ? 1 : 155; j < (dynamicPose ? 719 : walking ? 555 : 535); j++) {
+                for (int i = dynamicPose ? 1 : walking ? 65 : 110; i < (dynamicPose ? 767 : 710); i++) {
+                    if (dynamicPose ? (!fullWidth && i >= 310 && i < 508 && !(guard && (j > 540 || i > 415))) : walking ? !(i >= 535 || (i < 320 && j >= 330)) :
                         !(i >= 535 || (i < 330 && j >= 400) || (i >= 274 && i < 330 && j >= 340))) continue;
                     int k = j * 768 + i;
                     if ((pixels[k] & 0xffffff) != core) continue;

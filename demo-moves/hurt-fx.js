@@ -5,6 +5,12 @@ const hurtFx=(()=>{
     HurtHigh:[460,240,1.05], HurtMedium:[431,377,1],
     HurtLow:[483,583,.68], HurtCrouched:[446,344,.88], AirHurt:[452,310,1]
   };
+  const slavePoints={
+    AirHurt:[409,251,1],
+    HeavyKnockback:[425,296,1.15], KO:[417,182,1.3],
+    HurtHigh:[419,177,1.05], HurtMedium:[442,322,1],
+    HurtLow:[516,579,.68], HurtCrouched:[428,302,.88]
+  };
   const supports=move=>Object.hasOwn(points,move);
   function phase(c,time,impact){
     if(!supports(c.move)||impact==null)return -1;
@@ -32,8 +38,8 @@ const hurtFx=(()=>{
     ctx.closePath();
     ctx.fill();
   }
-  function draw(ctx,move,t,mode){
-    const [x,y,scale]=points[move];
+  function draw(ctx,move,t,mode,character){
+    const [x,y,scale]=(character==='Slave' && slavePoints[move]) || points[move];
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(scale,scale);

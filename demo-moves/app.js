@@ -272,7 +272,10 @@ function tick(t){
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(im,x*ratio,y*ratio,w*ratio,h*ratio,0,offset,w,h);
-    if(phase>=0)fx.draw(ctx,c.move,phase,hitMode);
+    if(phase>=0){
+      if(hurt)hurtFx.draw(ctx,c.move,phase,hitMode,c.name);
+      else guardFx.draw(ctx,c.move,phase,c.name);
+    }
     if(landing>=0)hurtFx.landing(ctx,landing,hitMode);
     ctx.resetTransform();
     if(crtEnabled&&!galleryMode)crt.render(ctx.canvas,elapsed);

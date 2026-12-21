@@ -82,9 +82,18 @@ foreach($name in $settings.PSObject.Properties.Name){
   $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
-  if($Character -eq 'Slave' -and $name -in 'Idle','WalkForward'){
+  if($Character -eq 'Slave' -and $name -in 'Idle','WalkForward','Crouch','Jump','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched'){
    $dx=382-[int]($a.meta.pivot.x*$size)
-   $dy=if($name -eq 'WalkForward'){617-$r.trim.y-$r.trim.h}else{617-[int]($a.meta.pivot.y*$size)}
+   # The saved low guard uses the original Crouch canvas, with a new estimated pivot.
+   if($name -in 'CrouchBlock','HurtCrouched'){$dx=-20}
+   $dy=617-$r.trim.y-$r.trim.h
+   # Anchor the rear boot instead of following the lowest moving chain link.
+   if($name -eq 'HurtCrouched'){$dy=-1}
+   if($name -eq 'Jump' -and $sourceIndex -ge 10 -and $sourceIndex -le 34){
+    # Top of the head in the central band, ignoring chain tips and scarf.
+    $head=@(46,37,29,25,21,19,16,15,14,13,13,13,13,14,16,17,19,21,24,27,31,34,39,39,42)
+    $dy=134-$head[$sourceIndex-10]
+   }
   }
   # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
@@ -97,11 +106,31 @@ foreach($name in $settings.PSObject.Properties.Name){
     $dx=[int](-224*(1-$t*$t*(3-2*$t)))
    }
   }
-  if($name -in 'DashForward','DashBackward','JumpForward','JumpBackward'){
+  if($Character -eq 'Slave' -and $name -in 'JumpForward','JumpBackward'){
+   $dx=-20
+   $dy=617-$r.trim.y-$r.trim.h
+   # Anchor the crown, ignoring swinging chain tips above the head.
+   if($name -eq 'JumpForward' -and $sourceIndex -ge 7 -and $sourceIndex -le 23){
+    $head=@(106,96,89,72,68,61,60,61,62,69,74,85,95,103,116,141,164)
+    $dy=134-$head[$sourceIndex-7]
+   }
+   if($name -eq 'JumpBackward' -and $sourceIndex -ge 6 -and $sourceIndex -le 35){
+    $head=@(112,114,114,111,107,103,99,97,94,93,91,91,91,92,94,96,100,103,107,110,117,121,128,133,141,147,157,165,178,186)
+    $dy=134-$head[$sourceIndex-6]
+   }
+  }elseif($Character -eq 'Slave' -and $name -in 'DashForward','DashBackward'){
+   # Chain swing changes the bounding box independently of the stance.
+   $dx=[Math]::Max(-20,1-[int]$r.trim.x)
+   $dy=617-$r.trim.y-$r.trim.h
+  }elseif($name -in 'DashForward','DashBackward','JumpForward','JumpBackward'){
    $dx=382-[int]($r.trim.x+$r.trim.w/2)
    $dy=if($name.StartsWith('Jump')){151-$r.trim.y}else{617-$r.trim.y-$r.trim.h}
   }
-  if($name -eq 'AirHurt'){
+  if($name -eq 'AirHurt' -and $Character -eq 'Slave'){
+   $dx=-20
+   $offsets=@(120,120,121,127,116,112,108,104,97,96,94,92,87,81,73,62,50,35,15,0,-12)
+   $dy=if($i -lt $offsets.Count){$offsets[$i]}else{617-$r.trim.y-$r.trim.h}
+  }elseif($name -eq 'AirHurt'){
    # Match Jump's hood anchor, then ease onto the Grounded baseline.
    $t=[Math]::Min(1.0,$sourceIndex/26.0)
    $dy=[int](140+16*$t-54*[Math]::Sin([Math]::PI*$t))
@@ -110,8 +139,12 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($name -in 'SweepKnockdown','Grounded','WakeUp','HeavyKnockback','KO'){
    # Keep native proportions. Align the floor independently of the pose.
    $bottom=$r.trim.y+$r.trim.h
+   if($Character -eq 'Slave'){$dx=-20}
    $lift=0
-   if($name -eq 'HeavyKnockback' -and $i -gt 17 -and $i -lt 35){
+   if($Character -eq 'Slave' -and $name -eq 'HeavyKnockback'){
+    # Preserve the airborne arc in the source until the first contact.
+    $lift=[Math]::Max(0,617-$bottom)
+   }elseif($name -eq 'HeavyKnockback' -and $i -gt 17 -and $i -lt 35){
     $lift=[int](78*[Math]::Sin([Math]::PI*($i-17)/18))
    }
    if($name -eq 'KO' -and $i -gt 39 -and $i -lt 45){
@@ -122,7 +155,7 @@ foreach($name in $settings.PSObject.Properties.Name){
    }
    $dy=617-$lift-$bottom
   }
-  if($name -eq 'Jump'){
+  if($Character -eq 'KKK' -and $name -eq 'Jump'){
    $rect=[Drawing.Rectangle]::new($r.x,$r.y,$size,$size)
    $d=$src.LockBits($rect,1,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
    try{
@@ -138,15 +171,35 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($prefix){$frames["$i"].source=if($i -lt $prefix){$sel.windup.source}else{$base}}
   if($dx){$frames["$i"].offsetX=$dx}
  }
+ if($Character -eq 'Slave' -and $name -eq 'AirHurt' -and (Get-FileHash "$root/AutoSprite/AirHurt.png").Hash -eq 'F06679E3DA3BEA648FB2DB48DB214E95EF331052A593FB711911AD3C8173DB0E'){
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  foreach($cell in $frames.Values){
+   [ChainAlpha]::RestoreLinks($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
+  }
+ }
  $g.Dispose();$src.Dispose()
  $chainSources=@{
+  DashForward='6DB2A61BB9ED32725549495EB467F31680F6CE9F69CE38F404292D10155EF155'
+  DashBackward='FA5844366712649065E281B5DF4687B08639F105C6FFB9AD26B23395114D61AF'
+  JumpForward='E146CB682DB9242D6092431BA431CF5313FBB4843900F42D3BEEBD2DFC4BDF09'
+  JumpBackward='73C22F4FB8BFD3271D396BE3D2422564FDB3A85C8B91BD49B8BB314B687354C1'
+  WakeUp='8729801B6E64801840E2B14D8A1012E6C3CA58586C9BD732610FF7DE30A01B29'
+  SweepKnockdown='6BA02CD35B2BC2E383AF309EBB4119C97111E2AFFD58179F18BB2BD99083F697'
+  HurtHigh='032676007CEE7751B3280F4FF7E8703593A7DD87047239CB5A527ECDDC03B4D6'
+  HurtMedium='5A8BCCBBD3D34D05CDD9440A18703D6973B476606C739BBD71475422661BC976'
+  HurtLow='622E7F5381DC28608CFF9042CB95A591A7D184890667FFD884B2F875197EDC43'
+  HurtCrouched='D939E03F20DEAF4082272EBEDE34E0C3ACEAB9030E384BED8AFA0B64400F5643'
+  Block='2B5238B70644AB38E7F045D71A3EBE4C2534485EA6249BFEA8F3D537A814F12B'
+  CrouchBlock='16DC3EFE615F2402F607B09A191A01BAE94F197FB817EDB301A3B9109804910C'
+  Crouch='29BE2A76F2ABCA337AF7C2925A3583A2F3C7E9D291780EA3DEBB1F4DECE6B1A6'
+  Jump='57D9F7FE4C56553B1B6F356B1A13542F2BC9D6C94EDA9DAAD7009EE0BC352A61'
   Idle='54A7D0B75D4A850CF8D589A86E72D3B5BE1F1B6EEE0C830DDC29D12B25EB8B5D'
   WalkForward='DC0D549075D4C236AD2EA293E01D4F728EDF15B963AEF6726D51B9D1506B518B'
  }
  if($Character -eq 'Slave' -and $chainSources[$name] -and (Get-FileHash "$root/AutoSprite/$base.png").Hash -eq $chainSources[$name]){
   if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
   $cleared=0
-  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y,($name -eq 'WalkForward'))}
+  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y,$name)}
   Write-Output "Chain background pixels cleared: $cleared"
  }
  # Remove the neutral grey trail from the four swing frames. The robe is warm ivory.

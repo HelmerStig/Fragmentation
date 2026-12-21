@@ -1,0 +1,48 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "HurtHigh SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller reaction animation facing RIGHT, exactly ONE flinch. Head snaps back and chin tilts upward, shoulders trail LEFT, chest opens, fists drop apart. Hips centered and boots planted. Clear recoil by first third. Hold a beat then smoothly recover to the exact opening stance. Only one flinch. Alone on plain empty background throughout. Heavy iron chains remain gripped, one in each fist. Longer chain screen RIGHT, shorter chain LEFT beside pouch. Tips lag behind the wrists, swing past with momentum then settle under gravity. Keep both chains distinct and fully visible. Only body, scarf, pouch and chains move. Camera and scale fixed."
+    },
+    {
+      "name": "HurtMedium SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller reaction animation facing RIGHT, exactly ONE flinch. Belly pulls sharply inward, torso folds forward at waist, shoulders round, elbows draw against stomach and head dips. Knees soften, both boots planted. Clear recoil by first third. Hold a beat then smoothly recover to the exact opening stance. Only one flinch. Alone on plain empty background throughout. Heavy iron chains remain gripped, one in each fist. Longer chain screen RIGHT, shorter chain LEFT beside pouch. Tips lag behind the wrists, swing past with momentum then settle under gravity. Keep both chains distinct and fully visible. Only body, scarf, pouch and chains move. Camera and scale fixed."
+    },
+    {
+      "name": "HurtLow SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller reaction animation facing RIGHT, exactly ONE flinch. Front boot on screen RIGHT jerks back off the ground toward the other ankle, toes pointing down, front knee buckles inward. All weight shifts onto planted rear boot, torso leans away, arms spread to balance. Clear recoil by first third. Hold a beat then smoothly recover to the exact opening stance. Only one flinch. Alone on plain empty background throughout. Heavy iron chains remain gripped, one in each fist. Longer chain screen RIGHT, shorter chain LEFT beside pouch. Tips lag behind the wrists, swing past with momentum then settle under gravity. Keep both chains distinct and fully visible. Only body, scarf, pouch and chains move. Camera and scale fixed."
+    },
+    {
+      "name": "HurtCrouched SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller reaction animation facing RIGHT, exactly ONE flinch. Stay low in this deep squat throughout. Both boots planted. Head and shoulders jerk LEFT together, upper body twists away and compresses lower over the back knee. Fists pull apart. Clear recoil by first third. Hold a beat then smoothly recover to the exact opening stance. Only one flinch. Alone on plain empty background throughout. Heavy iron chains remain gripped, one in each fist. Longer chain screen RIGHT, shorter chain LEFT beside pouch. Tips lag behind the wrists, swing past with momentum then settle under gravity. Keep both chains distinct and fully visible. Only body, scarf, pouch and chains move. Camera and scale fixed."
+    }
+  ]
+}

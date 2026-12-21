@@ -3,7 +3,9 @@ const timing = (() => {
   const hz=60;
   // Sheet length, last preparation frame, last airborne frame (1-based).
   const jumps={Jump:[51,7,42],JumpForward:[41,12,31],JumpBackward:[40,4,35]};
-  const hasPhases=c=>jumps[c.move]?.[0]===c.cells.length;
+  const slaveJumps={Jump:[35,10,31],JumpForward:[32,7,24],JumpBackward:[46,6,36]};
+  const jumpPhases=c=>(c.name==='Slave'?slaveJumps:jumps)[c.move];
+  const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
     'KKK/JumpingLightKick':{description:'Calcio corto a ginocchio raccolto',start:1,impact:7,activeEnd:10,end:20,startup:5,active:5,recovery:10},
@@ -30,36 +32,40 @@ const timing = (() => {
   function preset(c,source=false){
     const n=c.cells.length;
     const cfg={fps:Math.round(n*1000/c.ms),start:1,end:n,loop:true,impact:0,hold:0,extra:0};
-    const impact={Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2,AirHurt:1}[c.move]||0;
+    const slaveImpact=c.name==='Slave' && {HurtHigh:8,HurtMedium:4,HurtLow:3,HurtCrouched:5}[c.move];
+    const impact=slaveImpact||{Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2,AirHurt:1}[c.move]||0;
     cfg.impact=impact<=n?impact:0;
     if(source)return cfg;
     if(attackFor(c))return normalize(c,{...cfg,...attackFor(c),fps:60,loop:false});
     if(c.move.startsWith('Victory'))return normalize(c,{...cfg,fps:30,loop:false});
     if(c.move.startsWith('Hurt')){
+      if(slaveImpact)return normalize(c,{...cfg,start:Math.max(1,impact-2),fps:120,loop:false,hold:impact,extra:4});
       // Skip the incoming streak baked into Medium frames 6 and 7.
       const start={HurtHigh:8,HurtMedium:8,HurtLow:8,HurtCrouched:1}[c.move];
       return normalize(c,{...cfg,start,end:48,fps:120,loop:false,hold:impact,extra:4});
     }
     // Fragmentation playback choices. Only the jump uses Ryu's 4+38+3 reference.
     const options={
-      Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:c.name==='Slave'?40:60},WalkBackward:{fps:48},
-      Crouch:{fps:120,start:8,loop:false},
+      Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:c.name==='Slave'?40:60},WalkBackward:{fps:c.name==='Slave'?32:48},
+      Crouch:{fps:120,start:c.name==='Slave'?1:8,loop:false},
       Jump:{fps:60,loop:false,phases:true},
       JumpForward:{fps:60,loop:false,phases:true},
       JumpBackward:{fps:60,loop:false,phases:true},
       DashForward:{fps:60,loop:false},
       DashBackward:{fps:120,loop:false},
-      HeavyKnockback:{fps:84,loop:false,impact:7,hold:7,extra:5},
+      HeavyKnockback:{fps:84,loop:false,impact:c.name==='Slave'?5:7,hold:c.name==='Slave'?5:7,extra:5},
       Dizzy:{fps:30,loop:true},
       Intro:{fps:30,loop:false},
       TimeOver:{fps:30,loop:false},
-      KO:{fps:54,loop:false,impact:10,hold:10,extra:7},
+      KO:{fps:54,loop:false,impact:c.name==='Slave'?4:10,hold:c.name==='Slave'?4:10,extra:7},
       AirHurt:{fps:75,loop:false,hold:1,extra:4},
       SweepKnockdown:{fps:90,loop:false},
       Grounded:{fps:24,loop:true},
       WakeUp:{fps:90,loop:false},
-      Block:{fps:120,start:11,end:50,loop:false},
-      CrouchBlock:{fps:120,start:17,end:42,loop:false}
+      Block:{fps:120,start:c.name==='Slave'?8:11,end:50,loop:false},
+      CrouchBlock:c.name==='Slave'
+        ?{fps:120,start:6,end:n,impact:10,loop:false}
+        :{fps:120,start:17,end:42,loop:false}
     };
     return normalize(c,{...cfg,...options[c.move]});
   }
@@ -77,6 +83,9 @@ const timing = (() => {
   }
   function make(c,config){
     const cfg=normalize(c,config), frames=[];
+    const landingFrame=c.name==='Slave'
+      ? {SweepKnockdown:26,HeavyKnockback:31,KO:42,AirHurt:27}[c.move]
+      : c.move==='KO'?41:null;
     let ticks=0;
     for(let i=cfg.start;i<=cfg.end;i++){
       let weight=1,phase=null;
@@ -89,12 +98,12 @@ const timing = (() => {
           phase='recovery';weight=cfg.recovery/(cfg.end-cfg.activeEnd);
         }
       }
-      if(c.move==='KO' && cfg.impact && i>=cfg.impact && i<41){
+      if(c.move==='KO' && cfg.impact && i>=cfg.impact && i<landingFrame){
         // Ease out of half speed before the body reaches the floor.
         weight+=Math.max(0,1-(i-cfg.impact)/18);
       }
       if(cfg.phases){
-        const [n,a,b]=jumps[c.move];
+        const [n,a,b]=jumpPhases(c);
         [phase,weight]=i<=a?['takeoff',4/a]:i<=b?['air',38/(b-a)]:['landing',3/(n-b)];
       }
       const duration=weight*hz/cfg.fps+(i===cfg.hold?cfg.extra:0);
@@ -103,7 +112,7 @@ const timing = (() => {
     }
     const ms=Math.round(ticks*1000/hz*1e6)/1e6;
     const impact=frames.find(f=>f.frame===cfg.impact);
-    const landing=c.move==='KO'?frames.find(f=>f.frame===41):null;
+    const landing=landingFrame?frames.find(f=>f.frame===landingFrame):null;
     return {cfg,frames,ms,ticks:Number(ticks.toFixed(9)),impactTick:impact?.at_tick??null,impactMs:impact?impact.at_tick*1000/hz:null,
       landingTick:landing?.at_tick??null,landingMs:landing?landing.at_tick*1000/hz:null};
   }

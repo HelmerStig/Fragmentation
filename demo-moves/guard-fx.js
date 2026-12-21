@@ -4,6 +4,7 @@ const guardFx = (() => {
     Block: [12, 548, 218],
     CrouchBlock: [18, 464, 427]
   };
+  const slaveAnchors = {Block:[12,526,193], CrouchBlock:[9,527,412]};
   const duration = 230, radius = 128;
   const layer = document.createElement('canvas');
   layer.width = layer.height = radius*2;
@@ -107,11 +108,11 @@ const guardFx = (() => {
     const age=time-impactMs;
     return age>=0 && age<duration?age/duration:-1;
   }
-  function draw(ctx,move,t){
+  function draw(ctx,move,t,character){
     if(gpu===undefined){
       try{gpu=init()}catch(error){console.warn(error);gpu=null}
     }
-    const [,x,y]=anchors[move];
+    const [,x,y]=(character==='Slave'?slaveAnchors:anchors)[move];
     ctx.save();
     ctx.translate(x,y);
     ctx.globalCompositeOperation='lighter';

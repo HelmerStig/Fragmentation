@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "JumpForward SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. One forward jump pose cycle in place. Briefly bend knees. Project chest and leading knee RIGHT, rear leg folded behind to LEFT, elbows bent in guard. Hold diagonal airborne pose. Keep head at original standing height during flight, hips horizontally centered. Extend boots, cushion landing with bent knees, return to exact opening stance. Keep two separate iron chains firmly gripped, longer on screen RIGHT, shorter LEFT near pouch. Heavy links follow wrists with delayed momentum. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background, constant scale, locked camera, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "JumpBackward SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. One backward jump pose cycle in place. Briefly bend knees. Lean shoulders back LEFT, tuck both knees toward screen RIGHT, leading boot farther right, fists raised defensively. Hold diagonal airborne pose. Keep head at original standing height during flight, hips horizontally centered. Extend boots, cushion landing with bent knees, return to exact opening stance. Keep two separate iron chains firmly gripped, longer on screen RIGHT, shorter LEFT near pouch. Heavy links follow wrists with delayed momentum. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background, constant scale, locked camera, full body and chains within frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    },
+    {
+      "name": "AirHurt SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighter facing RIGHT. Starting airborne, one immediate flinch. Chest snaps back, shoulders fall LEFT, hands spread, boots swing RIGHT. Rotate backward in one continuous arc. Land hips then shoulders and heels. Chains trail the fists then settle in coils. Finish motionless on back head LEFT boots RIGHT in supplied resting pose. Keep two separate iron chains firmly gripped, longer on screen RIGHT, shorter LEFT near pouch. Heavy links follow wrists with delayed momentum. Preserve muscular build, scarf, clothing and hand-painted style. Only original fighter on plain empty background, constant scale, locked camera, full body and chains within frame.",
+      "last_frame_pose_id": "cmxxozox4000sskpdfpt1dx67"
+    }
+  ]
+}

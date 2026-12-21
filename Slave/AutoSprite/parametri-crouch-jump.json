@@ -1,0 +1,29 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Crouch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. One deliberate descent into a low defensive squat. Bend both knees deeply, hips sink between the heels, chest inclined slightly forward. Both boots stay planted in their original positions. Keep the raised fist guarding the face and the other fist by the hip. The dangling chains lag behind the wrists and then hang downward. The lowest links settle naturally against the floor beside the boots. Hold the deep stable crouched guard through the last half of the clip, finishing crouched. TWO SEPARATE heavy iron chains, one held firmly in each fist throughout. Long chain on screen RIGHT and shorter chain on screen LEFT beside the pouch. Each rigid link pivots slightly later than its neighbor, the open broken tips follow the wrists with delayed momentum. Preserve both lengths, grips and dark metal outlines. Subtle red scarf and pouch follow-through. Preserve original face, muscular build and clothing. Only this one fighter on plain empty background, constant scale, full chains and body within original padding."
+    },
+    {
+      "name": "Jump SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. One vertical jump pose cycle in place. Briefly compress the knees, then pull both boots up and tuck the knees powerfully toward the chest. Keep head at the same screen height during flight, like a camera tracking the fighter. Hold a strong airborne silhouette, legs tucked, fists up. The chain ends trail down on takeoff, float outward near the apex, then rise slightly as the legs extend for landing. Bend knees to cushion landing and return to the exact opening stance. Keep hips centered. TWO SEPARATE heavy iron chains, one held firmly in each fist throughout. Long chain on screen RIGHT and shorter chain on screen LEFT beside the pouch. Each rigid link pivots slightly later than its neighbor, the open broken tips follow the wrists with delayed momentum. Preserve both lengths, grips and dark metal outlines. Subtle red scarf and pouch follow-through. Preserve original face, muscular build and clothing. Only this one fighter on plain empty background, constant scale, full chains and body within original padding."
+    }
+  ]
+}
