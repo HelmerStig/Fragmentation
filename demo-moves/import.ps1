@@ -82,9 +82,9 @@ foreach($name in $settings.PSObject.Properties.Name){
   $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
-  if($Character -eq 'Slave' -and $name -eq 'Idle'){
+  if($Character -eq 'Slave' -and $name -in 'Idle','WalkForward'){
    $dx=382-[int]($a.meta.pivot.x*$size)
-   $dy=617-[int]($a.meta.pivot.y*$size)
+   $dy=if($name -eq 'WalkForward'){617-$r.trim.y-$r.trim.h}else{617-[int]($a.meta.pivot.y*$size)}
   }
   # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
@@ -139,10 +139,14 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($dx){$frames["$i"].offsetX=$dx}
  }
  $g.Dispose();$src.Dispose()
- if($Character -eq 'Slave' -and $name -eq 'Idle' -and (Get-FileHash "$root/AutoSprite/Idle.png").Hash -eq '54A7D0B75D4A850CF8D589A86E72D3B5BE1F1B6EEE0C830DDC29D12B25EB8B5D'){
+ $chainSources=@{
+  Idle='54A7D0B75D4A850CF8D589A86E72D3B5BE1F1B6EEE0C830DDC29D12B25EB8B5D'
+  WalkForward='DC0D549075D4C236AD2EA293E01D4F728EDF15B963AEF6726D51B9D1506B518B'
+ }
+ if($Character -eq 'Slave' -and $chainSources[$name] -and (Get-FileHash "$root/AutoSprite/$base.png").Hash -eq $chainSources[$name]){
   if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
   $cleared=0
-  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y)}
+  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y,($name -eq 'WalkForward'))}
   Write-Output "Chain background pixels cleared: $cleared"
  }
  # Remove the neutral grey trail from the four swing frames. The robe is warm ivory.

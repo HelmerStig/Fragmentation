@@ -42,7 +42,7 @@ const timing = (() => {
     }
     // Fragmentation playback choices. Only the jump uses Ryu's 4+38+3 reference.
     const options={
-      Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:60},WalkBackward:{fps:48},
+      Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:c.name==='Slave'?40:60},WalkBackward:{fps:48},
       Crouch:{fps:120,start:8,loop:false},
       Jump:{fps:60,loop:false,phases:true},
       JumpForward:{fps:60,loop:false,phases:true},

@@ -24,7 +24,7 @@ const sources = {
     HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',
     SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp',
     Victory01:'Trimmed/Victory01',Victory02:'Trimmed/Victory02',Victory03:'Trimmed/Victory03' },
-  Slave: {Idle:'Trimmed/Idle'}
+  Slave: {Idle:'Trimmed/Idle', WalkForward:'Trimmed/WalkForward'}
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {

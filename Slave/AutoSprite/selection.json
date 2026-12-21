@@ -1,4 +1,11 @@
 {
+  "WalkForward": {
+    "id": "cmxxni0q6000pkfwaxgo5wjid",
+    "frameCount": 56,
+    "loopStart": 2,
+    "loopEnd": 49,
+    "speedMultiplier": 1
+  },
   "Idle": {
     "id": "cmxxm4l0q00ezr450pglags37",
     "frameCount": 56,
