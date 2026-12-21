@@ -3,6 +3,21 @@ const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backwar
 const unique = key => [...new Set(clips.map(c=>c[key]))];
 const images = new Map();
 const bar = $('#time');
+let crtEnabled=true, crtFallback=false;
+const crtToggle=$('#crt');
+function updateCrtLabel(){
+  crtToggle.textContent=crtEnabled?(crtFallback?'CRT stage: base':'CRT stage: attivo'):'CRT stage: disattivato';
+  crtToggle.setAttribute('aria-pressed',String(crtEnabled));
+}
+const crt=MovesSpriteCrt.create(document,()=>{crtFallback=true;updateCrtLabel()});
+crtToggle.onclick=()=>{
+  crtEnabled=!crtEnabled;
+  updateCrtLabel();
+  for(const card of cards){
+    crt.decorate(card.box.querySelector('.stage'),card.ctx.canvas,crtEnabled);
+    card.shown=-1;
+  }
+};
 let cards=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
 function play(value){
   playing=value;
@@ -28,10 +43,12 @@ function render(){
     const target=profile?c.move:c.name, text=profile?names[c.move]:c.name;
     const desc=home?clips.filter(x=>x.name===c.name).length+' mosse':c.cells.length+' frame · '+c.cells[0][2]+' px · '+Math.round(c.cells.length*1000/c.ms)+' fps';
     const box=document.createElement('article');
-    box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
+    box.className='animation-card';
+    box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
     $('#gallery').append(box);
     const canvas=box.querySelector('canvas');
     canvas.width=c.cells[0][2];canvas.height=c.cells[0][3];
+    crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     if(!images.has(c.file)){
       const im=new Image();
       im.src='../'+c.file+'.png';
@@ -60,6 +77,8 @@ function tick(t){
     ctx.setTransform(mirror?-1:1,0,0,1,mirror?w:0,0);
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(im,x,y,w,h,0,0,w,h);
+    ctx.resetTransform();
+    if(crtEnabled)crt.render(ctx.canvas,elapsed);
   }
   requestAnimationFrame(tick);
 }
