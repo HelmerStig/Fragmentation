@@ -59,7 +59,7 @@ foreach($name in $settings.PSObject.Properties.Name){
  }
  $cols=[int][Math]::Ceiling([Math]::Sqrt($count))
  $size=768
- $whip=$Character -eq 'Slave' -and $name -eq 'StandingHeavyPunch'
+ $whip=$Character -eq 'Slave' -and $name -in 'StandingHeavyPunch','CrouchingHeavyPunch'
  $cellWidth=if($whip){1152}else{$size}
  $img=[Drawing.Bitmap]::new(($cols*$cellWidth),([int][Math]::Ceiling($count/$cols)*$size))
  $g=[Drawing.Graphics]::FromImage($img)
@@ -101,6 +101,8 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
   if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
   if($Character -eq 'Slave' -and $name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dx=-20}
+  # Loose links can dip below the boot baseline during the wind-up.
+  if($Character -eq 'Slave' -and $name -like 'Crouching*Punch'){$dy=0}
   if($Character -eq 'Slave' -and $name -in 'Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
    # Slave performs his intro in place, unlike KKK's walking entrance.
    $dx=-20
@@ -191,8 +193,17 @@ foreach($name in $settings.PSObject.Properties.Name){
    [ChainAlpha]::WhipTip($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
   }
  }
+ if($whip -and $name -eq 'CrouchingHeavyPunch' -and (Get-FileHash "$root/AutoSprite/$base.png").Hash -eq '14E38D0F0F8A99AD38C5E0C7A237D62C9C70237333E25B1A624D9654FDAB8EC2'){
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  foreach($cell in $frames.Values){
+   [ChainAlpha]::LowWhipTip($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
+  }
+ }
  $g.Dispose();$src.Dispose()
  $chainSources=@{
+  CrouchingLightPunch='7B2CB7019ACC6E95D17F5CB6BB7846F845C88B772480209E71C1636723BBBD88'
+  CrouchingMediumPunch='09E9E83C1918C04CFBD10AD30384E3BE015B76ED75AF6AD93962D838B95D441C'
+  CrouchingHeavyPunch='14E38D0F0F8A99AD38C5E0C7A237D62C9C70237333E25B1A624D9654FDAB8EC2'
   StandingLightKick='CA894B3153D3F59F23ABAA9A2385A43FFEDD2F87E9B199D49520017D3F65B956'
   StandingMediumKick='80CDF2E25BC330F6E4C7B75E1B4166C76E22A1EA52569B9EF4B2599BE7FF549D'
   StandingHeavyKick='6B464C2F4FBD57597DA85EB7B4FF229A9807037C167AEE298974B978D2A56FD4'

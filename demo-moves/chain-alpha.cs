@@ -4,6 +4,17 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public static class ChainAlpha {
+    static readonly int[,] lowWhip = {
+        {549,45,35,0},{491,86,44,4},{470,112,36,5},{451,131,22,4},
+        {443,144,14,3},{440,151,10,2},{441,156,6,2},{442,156,5,1},
+        {442,153,4,0},{448,151,5,0},{449,149,7,0},{452,140,11,0},
+        {455,126,14,0},{471,103,16,0},{478,72,8,-2},{493,36,-4,-1}
+    };
+    public static void LowWhipTip(Graphics g, int x, int y, int frame) {
+        int k = frame - 19;
+        if (k < 0 || k >= lowWhip.GetLength(0)) return;
+        DrawLinks(g,x+764,y+lowWhip[k,0],lowWhip[k,1],lowWhip[k,3],lowWhip[k,2],1.28f);
+    }
     // The aligned kick cells have 20 px of spare space after the source edge.
     public static void FinishKick(Bitmap sheet,int x,int y,string move,int frame) {
         if (frame < 14 || frame > 35) return;
@@ -89,10 +100,13 @@ public static class ChainAlpha {
             || move == "DashForward" || move == "DashBackward"
             || move.StartsWith("Standing")
             || move == "Dizzy" || move == "Intro" || move == "TimeOver" || move.StartsWith("Victory");
-        bool dynamicPose = fullWidth || guard || hurt || move == "Crouch" || move == "Jump";
+        bool dynamicPose = fullWidth || guard || hurt || move.StartsWith("Crouching") || move == "Crouch" || move == "Jump";
         int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
         if (move == "StandingLightPunch") core = 0xf3eae9;
+        if (move == "CrouchingLightPunch") core = 0xecdcd9;
+        if (move == "CrouchingMediumPunch") core = 0xe9d7d7;
+        if (move == "CrouchingHeavyPunch") core = 0xecdfdf;
         if (move == "StandingLightKick") core = 0xfcfaf2;
         if (move == "StandingMediumKick") core = 0xf3eae8;
         if (move == "StandingHeavyKick") core = 0xf3e9e7;
