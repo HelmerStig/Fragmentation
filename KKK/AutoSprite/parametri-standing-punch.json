@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Standing Light Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE standing punch during the entire two-second clip. A short, sly lead jab. Stay hunched with chin tucked inside the hood. From the low guard close the forward hand on screen RIGHT into a fist and flick that fist straight to the right at chest height. Keep the elbow slightly bent at maximum reach. Rear hand stays tucked by the ribs. Tiny shoulder movement, hips stay still. Snap the hand straight back under the loose sleeve. Show one clear extended silhouette around the middle, then return to the exact opening stance. Both boots stay planted at their original marks. Only this one fighter on a completely plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale and original padding. Entire body and fist inside the picture."
+    },
+    {
+      "name": "Standing Medium Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE standing punch during the entire two-second clip. A long rear straight to screen RIGHT at shoulder height. Coil the rear shoulder slightly back, twist the hips and drive that shoulder forward under the hood. Extend the rear arm fully horizontal with a clenched fist, knuckles leading. The other hand folds close against the chest. Weight shifts over the bent front knee. The broad sleeve trails the wrist. Unwind back into the low guard. Show one clear extended silhouette around the middle, then return to the exact opening stance. Both boots stay planted at their original marks. Only this one fighter on a completely plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale and original padding. Entire body and fist inside the picture."
+    },
+    {
+      "name": "Standing Heavy Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE standing punch during the entire two-second clip. One heavy descending overhand. Sink deeply onto the rear leg, draw the rear clenched fist high above the hood, elbow lifted. Swing that fist in ONE big downward arc toward screen RIGHT. Fold the torso over the front knee as the fist finishes far to the right at stomach height. The wide sleeve follows the arc with a delayed swing. Recover slowly, pulling the elbow back and straightening the torso. Show one clear extended silhouette around the middle, then return to the exact opening stance. Both boots stay planted at their original marks. Only this one fighter on a completely plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale and original padding. Entire body and fist inside the picture."
+    }
+  ]
+}

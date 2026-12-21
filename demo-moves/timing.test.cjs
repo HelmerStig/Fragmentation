@@ -33,4 +33,40 @@ for(const name of ['Victory01','Victory02','Victory03']){
   assert.equal(moves[name].frames.length,56);
   assert.equal(moves[name].duration_ticks,112);
 }
+for(const name of ['JumpForward','JumpBackward']){
+  assert.equal(moves[name].duration_ticks,45);
+  assert.equal(moves[name].loop,false);
+}
+assert.equal(moves.AirHurt.impact_tick,0);
+assert(fx.supports('AirHurt'));
+assert.equal(moves.AirHurt.loop,false);
+assert.equal(moves.DashForward.loop,false);
+assert.equal(moves.DashBackward.loop,false);
+assert.equal(moves.Dizzy.loop,true);
+assert.equal(moves.HeavyKnockback.loop,false);
+assert.equal(moves.KO.loop,false);
+assert.equal(moves.KO.landing_tick,moves.KO.frames[40].at_tick);
+assert(moves.KO.impact_tick<moves.KO.landing_tick);
+assert(moves.KO.frames[10].duration_ticks>moves.KO.frames[38].duration_ticks);
+assert(fx.supports('KO')&&fx.supports('HeavyKnockback'));
+for(const name of ['Intro','TimeOver']){
+  assert.equal(moves[name].loop,false);
+  assert.equal(moves[name].frames.length,56);
+  assert.equal(moves[name].fps,30);
+}
+for(const [move,prep,active,recovery] of [
+  ['StandingLightPunch',4,2,8],['StandingMediumPunch',6,3,13],['StandingHeavyPunch',10,4,20],
+  ['StandingLightKick',5,2,9],['StandingMediumKick',8,3,15],['StandingHeavyKick',12,4,23],
+  ['CrouchingLightPunch',4,2,8],['CrouchingMediumPunch',6,3,14],['CrouchingHeavyPunch',9,5,22]
+]){
+  const m=moves[move];
+  assert.equal(m.loop,false);
+  assert.equal(m.impact_tick,prep);
+  assert.equal(m.duration_ticks,prep+active+recovery);
+  assert.equal(t.attackFor({name:'Other',move}),undefined);
+  for(const [phase,n] of Object.entries({startup:prep,active,recovery})){
+    const ticks=m.frames.filter(f=>f.phase===phase).reduce((a,f)=>a+f.duration_ticks,0);
+    assert(Math.abs(ticks-n)<1e-8);
+  }
+}
 console.log('OK',clips.length);

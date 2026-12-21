@@ -44,6 +44,16 @@
 <small>Editor · 60 Hz</small>
 <h2 id="editing"></h2>
 <div id="summary"></div>
+<div id="attack" hidden>
+  <div class="hint" id="technique"></div>
+  <div class="fields">
+    <label>Startup (tick)<input id="startup" type="number" min="1" max="120"></label>
+    <label>Active (tick)<input id="active" type="number" min="1" max="120"></label>
+    <label>Recovery (tick)<input id="recovery" type="number" min="1" max="120"></label>
+    <label>Fine Active<input id="activeEnd" type="number" min="1"></label>
+  </div>
+  <div class="hint">Impatto indica il primo frame attivo. Durate a 60 FPS base, fermo escluso.</div>
+</div>
 <div class="fields">
 <label>FPS base<input id="fps" type="number" min="1" max="120"></label>
 <label class="check"><input id="loop" type="checkbox"> Loop</label>

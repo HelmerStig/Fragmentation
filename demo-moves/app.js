@@ -1,5 +1,14 @@
 ﻿const $ = selector => document.querySelector(selector);
 const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
+  HeavyKnockback:'Heavy Knockback',Dizzy:'Dizzy',KO:'KO',
+  Intro:'Intro',TimeOver:'Time Over',
+  StandingLightPunch:'Standing Light Punch',StandingMediumPunch:'Standing Medium Punch',
+  StandingLightKick:'Standing Light Kick',StandingMediumKick:'Standing Medium Kick',
+  StandingHeavyKick:'Standing Heavy Kick',
+  CrouchingLightPunch:'Crouching Light Punch',CrouchingMediumPunch:'Crouching Medium Punch',
+  CrouchingHeavyPunch:'Crouching Heavy Punch',
+  StandingHeavyPunch:'Standing Heavy Punch',
+  DashForward:'Dash Forward',DashBackward:'Dash Backward',JumpForward:'Jump Forward',JumpBackward:'Jump Backward',AirHurt:'Air Hurt',
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
@@ -49,7 +58,8 @@ try{
   settings=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};
 }catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
 function config(c){
-  return settings[timing.key(c)]||timing.preset(c);
+  const saved=settings[timing.key(c)];
+  return saved && saved.end<=c.cells.length?saved:timing.preset(c);
 }
 function describe(card){
   const {track,c,box}=card;
@@ -57,13 +67,20 @@ function describe(card){
   box.querySelector('small').textContent=track.frames.length+' frame · '+c.cells[0][2]+' px · '+track.cfg.fps+' fps base';
   $('#summary').textContent=Number(ticks.toFixed(2))+' tick · '+Math.round(track.ms)+' ms';
 }
-const fields=['fps','start','end','loop','hold','extra','impact','phases'];
+const attackFields=['startup','active','recovery','activeEnd'];
+const fields=['fps','start','end','loop','hold','extra','impact','phases',...attackFields];
 function populate(card){
   const {c,track}=card;
   $('#editing').textContent=c.name+' / '+names[c.move];
-  $('#phaseRow').hidden=c.move!=='Jump'||c.cells.length!==51;
+  $('#phaseRow').hidden=!timing.hasPhases(c);
+  const attack=timing.attackFor(c);
+  $('#attack').hidden=!attack;
+  $('#technique').textContent=attack?.description||'';
+  $('#activeEnd').max=track.cfg.end;
   for(const id of fields){
     const el=$('#'+id);
+    if(attackFields.includes(id)&&!attack)continue;
+    if(attackFields.includes(id))el.disabled=!track.cfg.impact;
     if(el.type==='checkbox')el.checked=track.cfg[id];
     else el.value=track.cfg[id];
     if(['start','end','impact','hold'].includes(id))el.max=c.cells.length;
@@ -183,7 +200,10 @@ function tick(t){
     const hurt=hurtFx.supports(c.move);
     const fx=hurt?hurtFx:guardFx;
     const phase=(hurt?hitMode:guardEnabled)&&!sample.ended?fx.phase(c,sample.time,track.impactMs):-1;
-    if(!im.complete || (card.shown===i && card.phase===phase))continue;
+    const age=sample.time-track.landingMs;
+    const landing=hitMode&&track.landingMs!=null&&!sample.ended&&age>=0&&age<260?age/260:-1;
+    if(!im.complete || (card.shown===i && card.phase===phase && card.landing===landing))continue;
+    card.landing=landing;
     card.phase=phase;
     card.shown=i;
     if(!im.naturalWidth){box.querySelector('small').textContent='File mancante · '+c.file+'.png';continue}
@@ -192,6 +212,7 @@ function tick(t){
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(im,x,y,w,h,0,0,w,h);
     if(phase>=0)fx.draw(ctx,c.move,phase,hitMode);
+    if(landing>=0)hurtFx.landing(ctx,landing,hitMode);
     ctx.resetTransform();
     if(crtEnabled)crt.render(ctx.canvas,elapsed);
   }

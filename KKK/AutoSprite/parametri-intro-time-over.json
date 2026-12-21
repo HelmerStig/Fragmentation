@@ -1,0 +1,29 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Intro SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT throughout. One deliberate ring entrance. Ease upright with hands low and hood bowed, take two measured marching steps in place toward screen RIGHT. Let the robe swing with each boot. Plant both boots apart, lift the hooded head, lean forward and raise both hands into the exact supplied final fighting stance. Hold steady for the last beat. Smooth deliberate movement across two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Soft cloth follow-through. Locked camera, floor at the original boot baseline, constant scale, full body and original padding."
+    },
+    {
+      "name": "Time Over SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT throughout. One tired kneeling descent. Shoulders sag, both hands lower slowly. Bend both legs, lower the rear knee on screen LEFT all the way to the floor while the front boot stays planted on screen RIGHT. Rest a forearm on the raised front thigh, let the other arm hang loosely. Bow the hood low in exhaustion. Remain still on one knee throughout the final quarter. Smooth deliberate movement across two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Soft cloth follow-through. Locked camera, floor at the original boot baseline, constant scale, full body and original padding."
+    }
+  ]
+}

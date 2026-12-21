@@ -42,11 +42,21 @@ $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json
 foreach($name in $settings.PSObject.Properties.Name){
  if($Moves -and $name -notin $Moves){continue}
  $sel=$settings.$name
- $a=Get-Content "$root/AutoSprite/$name.json" -Raw | ConvertFrom-Json
- $src=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$name.png").Path)
+ $base=if($sel.source){$sel.source}else{$name}
+ $a=Get-Content "$root/AutoSprite/$base.json" -Raw | ConvertFrom-Json
+ $src=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$base.png").Path)
  $start=[int]$sel.loopStart
  $last=if($null -eq $sel.loopEnd){$sel.frameCount-1}else{$sel.loopEnd}
  $count=$last-$start+1
+ if($sel.sequence){$count=$sel.sequence.Count}
+ $prefix=0
+ if($sel.windup){
+  $prefix=$sel.windup.count
+  $count+=$prefix
+  $windupPath=Join-Path "$root/AutoSprite" $sel.windup.source
+  $windupAtlas=Get-Content "$windupPath.json" -Raw | ConvertFrom-Json
+  $windupSheet=[Drawing.Bitmap]::new((Resolve-Path "$windupPath.png").Path)
+ }
  $cols=[int][Math]::Ceiling([Math]::Sqrt($count))
  $size=768
  $img=[Drawing.Bitmap]::new(($cols*$size),([int][Math]::Ceiling($count/$cols)*$size))
@@ -56,16 +66,51 @@ foreach($name in $settings.PSObject.Properties.Name){
  $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::Half
  $frames=[ordered]@{}
  foreach($i in 0..($count-1)){
-  $key=[string]($i+$start)
-  $r=$a.frames.$key
+  $sheet=$src
+  if($i -lt $prefix){
+   $sheet=$windupSheet
+   $sourceIndex=$sel.windup.start+$i
+   $key=[string]$sourceIndex
+   $r=$windupAtlas.frames.$key
+  }else{
+   $sourceIndex=if($sel.sequence){$sel.sequence[$i-$prefix]}else{$i-$prefix+$start}
+   $key=[string]$sourceIndex
+   $r=$a.frames.$key
+  }
   if($r.frame){$r=$r.frame}
   if($r.w -ne $size -or $r.h -ne $size){throw "Unexpected cell $name $key"}
   $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
-  if($name -in 'SweepKnockdown','Grounded','WakeUp'){
+  $dx=0
+  if($name -like 'Standing*Punch' -or $name -like 'Standing*Kick' -or $name -like 'Crouching*Punch'){$dy=617-$r.trim.y-$r.trim.h}
+  if($name -in 'Intro','TimeOver'){
+   $dy=617-$r.trim.y-$r.trim.h
+   if($name -eq 'Intro'){
+    # Translate the two marching steps, stopping in the Idle cell position.
+    $t=[Math]::Min(1.0,$sourceIndex/34.0)
+    $dx=[int](-224*(1-$t*$t*(3-2*$t)))
+   }
+  }
+  if($name -in 'DashForward','DashBackward','JumpForward','JumpBackward'){
+   $dx=382-[int]($r.trim.x+$r.trim.w/2)
+   $dy=if($name.StartsWith('Jump')){151-$r.trim.y}else{617-$r.trim.y-$r.trim.h}
+  }
+  if($name -eq 'AirHurt'){
+   # Match Jump's hood anchor, then ease onto the Grounded baseline.
+   $t=[Math]::Min(1.0,$sourceIndex/26.0)
+   $dy=[int](140+16*$t-54*[Math]::Sin([Math]::PI*$t))
+   if($sourceIndex -ge 26){$dy=617-$r.trim.y-$r.trim.h}
+  }
+  if($name -in 'SweepKnockdown','Grounded','WakeUp','HeavyKnockback','KO'){
    # Keep native proportions. Align the floor independently of the pose.
    $bottom=$r.trim.y+$r.trim.h
    $lift=0
+   if($name -eq 'HeavyKnockback' -and $i -gt 17 -and $i -lt 35){
+    $lift=[int](78*[Math]::Sin([Math]::PI*($i-17)/18))
+   }
+   if($name -eq 'KO' -and $i -gt 39 -and $i -lt 45){
+    $lift=[int](12*[Math]::Sin([Math]::PI*($i-40)/5))
+   }
    if($name -eq 'SweepKnockdown' -and $i -gt 10 -and $i -lt 31){
     $lift=[int](46*[Math]::Sin([Math]::PI*($i-10)/21))
    }
@@ -81,10 +126,14 @@ foreach($name in $settings.PSObject.Properties.Name){
    } finally {$src.UnlockBits($d)}
   }
   $top=[Math]::Max(0,-$dy);$h=$size-[Math]::Abs($dy)
-  $g.DrawImage($src,[Drawing.Rectangle]::new($x,($y+$top+$dy),$size,$h),[Drawing.Rectangle]::new($r.x,($r.y+$top),$size,$h),[Drawing.GraphicsUnit]::Pixel)
-  $frames["$i"]=@{x=$x;y=$y;w=$size;h=$size;sourceFrame=$i+$start;offsetY=$dy}
+  $left=[Math]::Max(0,-$dx);$w=$size-[Math]::Abs($dx)
+  $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$top+$dy),$w,$h),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$top),$w,$h),[Drawing.GraphicsUnit]::Pixel)
+  $frames["$i"]=@{x=$x;y=$y;w=$size;h=$size;sourceFrame=$sourceIndex;offsetY=$dy}
+  if($prefix){$frames["$i"].source=if($i -lt $prefix){$sel.windup.source}else{$base}}
+  if($dx){$frames["$i"].offsetX=$dx}
  }
  $g.Dispose();$src.Dispose()
+ if($prefix){$windupSheet.Dispose()}
  if($name -eq 'Jump' -and (Get-FileHash "$root/AutoSprite/Jump.png").Hash -eq '593E8BB75F12B522BB907384172D23D7050D3CBDB67D25A2122BCA9CE5447930'){
   Clear-JumpBackground $img $frames
  }

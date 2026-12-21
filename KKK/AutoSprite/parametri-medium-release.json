@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Standing Medium Hook Release SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx6x2am01ar13q3lq1f6z7g",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. ONE powerful rightward body punch, side-view fighting game. Already fully wound up. Immediately swing the clenched fist at the LEFT edge of the silhouette across the front of the robe to the far RIGHT of the picture. Drive the fist well beyond the front knee to the RIGHT at BELT height. Arm sweeps in a rising hook from the hip, elbow bent, wide sleeve swinging across the belly. Shoulders and hips rotate strongly, upper body leaning forward, hood low, other hand at cheek. Show the extended punching silhouette clearly for a beat, then retract smoothly into the supplied standing guard. Feet firmly planted. Face RIGHT throughout. Only the original fighter on plain empty background for the entire clip. Original concealed face, ivory robe, brown boots, hand-painted shading, full body, fixed camera and scale."
+    }
+  ]
+}

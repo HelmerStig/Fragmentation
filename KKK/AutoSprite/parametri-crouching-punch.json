@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Crouching Light Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE punch in the entire two-second clip. A short compact lead jab from a deep squat. The forward hand on screen RIGHT closes into a fist and flicks straight right at the crouching fighter's own shoulder height. Elbow slightly bent at maximum reach. Rear hand tucked by the hood. Keep the hood, shoulders and hips almost still. Pull the fist back under the loose sleeve. One clear extended silhouette then return smoothly to the exact opening crouched guard. Both boots stay planted on their original marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, full body and fist inside the picture, original padding."
+    },
+    {
+      "name": "Crouching Medium Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE punch in the entire two-second clip. A very low lunging rear straight. In a deep squat coil the rear shoulder back, lower the hood, fold the torso forward over the front thigh, and drive the rear fist far to screen RIGHT on a downward diagonal, finishing just above the ground at shin height. Fully straighten the arm, broad sleeve stretched out past the front knee, opposite hand beside the hood. Rear leg lengthens, hips remain low. Shift weight back into the low guard. One clear extended silhouette then return smoothly to the exact opening crouched guard. Both boots stay planted on their original marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, full body and fist inside the picture, original padding."
+    },
+    {
+      "name": "Crouching Heavy Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT throughout. Exactly ONE punch in the entire two-second clip. One powerful rising uppercut. From the low squat dip the near fist to the hip. Drive upward through both legs, twisting the torso toward screen RIGHT. Sweep that fist almost VERTICALLY up just in front of the hood. Finish with clenched fist high above the head, elbow under the fist, sleeve sliding toward shoulder. Knees remain slightly bent, both boots firmly on floor. Lower the arm and sink all the way back into the deep squat. One clear extended silhouette then return smoothly to the exact opening crouched guard. Both boots stay planted on their original marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, full body and fist inside the picture, original padding."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Dash Forward SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. One explosive forward dash in place. Dip low, drive the chest toward screen RIGHT. Rear leg extends powerfully toward screen LEFT, front knee drives right, elbows sweep back and robe streams left. Catch the weight on the front boot then bring the rear foot under the hips. Anchor hips at the same horizontal screen position throughout. Finish in the exact opening guard. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "Dash Backward SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. One quick evasive backdash in place. Push off the front boot, recoil hips and shoulders toward screen LEFT in a short low skimming hop. Front boot stretches forward toward screen RIGHT, hands remain up, robe trails right. Catch the weight on the rear boot and draw front foot back. Anchor hips at the same horizontal screen position throughout. Finish in the exact opening guard. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "Jump Forward SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. One forward jump pose cycle in place. Compress briefly, then pull both boots up under the body. Project the chest and leading knee to screen RIGHT, trailing leg folded behind to the LEFT, arms bent in guard. Hold the diagonal airborne silhouette, extend boots down and bend knees briefly to land. Keep hood top at its original height during flight. Anchor hips at the same horizontal screen position throughout. Finish in the exact opening guard. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "Jump Backward SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. One backward jump pose cycle in place. Briefly bend knees. Lean shoulders back toward screen LEFT, tuck both knees up toward screen RIGHT, lead boot reaching farther right, forearms raised in a defensive guard. Hold the swept-back airborne silhouette, lower boots and cushion the landing with bent knees. Keep hood top at its original height during flight. Anchor hips at the same horizontal screen position throughout. Finish in the exact opening guard. Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "Air Hurt SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "last_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. Exactly ONE midair flinch flowing into a fall onto the back. Begin already airborne with knees tucked. Immediately snap head and shoulders back to screen LEFT, chest opens, arms fall apart. Hips drop as boots swing to screen RIGHT. Rotate backward only a quarter turn. Settle onto the back, shoulders and heels following the hips. End supine with hood LEFT and boots RIGHT, completely still in the supplied resting pose.  Smooth deliberate motion over two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked camera, constant scale, full body and original padding."
+    }
+  ]
+}

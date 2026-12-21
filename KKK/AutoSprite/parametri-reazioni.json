@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Heavy Knockback SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing right. Exactly one powerful backward recoil. Chest snaps back first, shoulders whip toward screen LEFT, hands fling apart, both boots lift clear of the floor. The whole body floats briefly in a shallow backward arc, boots trailing to screen RIGHT. Hips then shoulders land, heels follow. Settle flat on the back, hood LEFT and boots RIGHT, in the supplied resting pose. Smooth deliberate movement across two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Soft cloth follow-through. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "Dizzy SlowMo Turbo",
+      "kind": "custom",
+      "loop": true,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing right. One seamless cycle of unsteady swaying in place. Both boots stay planted on their initial marks. Knees go soft, wrists droop, elbows hang loosely. Hooded head hangs heavily and traces a lazy oval as shoulders sway forward, back and around to the starting silhouette. Keep the movement continuous across the loop seam. Smooth deliberate movement across two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Soft cloth follow-through. Locked camera, constant scale, full body and original padding."
+    },
+    {
+      "name": "KO SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxx3ztlw003uxx2vrhsovlmd",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing right. One dramatic final collapse. Chin jerks up, chest arches and both arms drop limp. Stay suspended upright for a beat, knees buckle deeply, hips sink straight down, torso topples backward toward screen LEFT. Back and shoulders land heavily, forearms settle loosely beside the body, boots pointing RIGHT. Finish completely motionless on the back in the supplied final pose for the last quarter. Smooth deliberate movement across two seconds. Only the original fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Soft cloth follow-through. Locked camera, constant scale, full body and original padding."
+    }
+  ]
+}

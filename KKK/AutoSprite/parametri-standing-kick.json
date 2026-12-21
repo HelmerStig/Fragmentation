@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Standing Light Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. Exactly ONE standing kick in the entire two-second clip. A quick low shin kick. Stay hunched under the hood with hands in the low guard. Shift weight to the planted rear boot. Flick the FRONT boot sharply forward to screen RIGHT just above the floor, toes leading, below knee height throughout. A short economical motion with a small ripple at the robe hem. Draw the boot straight back. Show one clear extended silhouette then return smoothly to the exact opening guard. Both boots finish on their starting marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked side camera, constant scale, original padding and full body including the extended boot inside frame."
+    },
+    {
+      "name": "Standing Medium Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. Exactly ONE standing kick in the entire two-second clip. A forceful front push kick. Raise the forward knee tightly toward the chest. Lean the hooded torso back a little and thrust the sole of the boot horizontally to screen RIGHT at belly height, heel leading, toes up. Rear boot firmly planted. The ivory cloth stretches over the lifted thigh. Fold the knee back in and lower the boot. Show one clear extended silhouette then return smoothly to the exact opening guard. Both boots finish on their starting marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked side camera, constant scale, original padding and full body including the extended boot inside frame."
+    },
+    {
+      "name": "Standing Heavy Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game sprite facing RIGHT. Exactly ONE standing kick in the entire two-second clip. One high roundhouse kick. Wind up the shoulders, pivot on the planted front boot and rotate the hips hard. Swing the rear knee around and whip the boot in a broad arc up toward screen RIGHT at HEAD height. Lean the hooded torso far to screen LEFT for balance. The robe flares around the raised thigh, sleeves trailing the rotation. Recoil the knee and unwind. Show one clear extended silhouette then return smoothly to the exact opening guard. Both boots finish on their starting marks. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands, brown boots and hand-painted shading. Locked side camera, constant scale, original padding and full body including the extended boot inside frame."
+    }
+  ]
+}

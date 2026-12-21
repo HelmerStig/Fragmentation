@@ -1,4 +1,226 @@
 {
+  "CrouchingMediumPunch": {
+    "id": "cmxx7oq5y00jryrvi44gzqigm",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingHeavyPunch": {
+    "id": "cmxx7opx100jnyrvii22isaoi",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingLightPunch": {
+    "id": "cmxx7opll003c43xta82ypms3",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1,
+    "sequence": [
+      3,
+      4,
+      5,
+      6,
+      32,
+      31,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ]
+  },
+  "StandingLightKick": {
+    "id": "cmxx7idr600j0yrvil3l13un9",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingMediumKick": {
+    "id": "cmxx7ibq300iwyrvitw07esqe",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingHeavyKick": {
+    "id": "cmxx7i27x000sy1frxvr8j6xu",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingLightPunch": {
+    "id": "cmxx6px5u00oe14535iy54rhn",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingMediumPunch": {
+    "id": "cmxx6yk8j00axccetrswwnani",
+    "source": "StandingMediumPunchRelease",
+    "windup": {
+      "id": "cmxx6v0c400yidf950perch7e",
+      "source": "StandingMediumPunchHook",
+      "start": 3,
+      "count": 7
+    },
+    "sequence": [0,2,4,5,6,23,29,37,38,39,40,41,42,43,44,45,46,47,48,49,50],
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingHeavyPunch": {
+    "id": "cmxx6r26w00qa1453zbmiymyh",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "TimeOver": {
+    "id": "cmxx6hsa10007mib32901fncl",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Intro": {
+    "id": "cmxx6hhwh003dgnv1pvif5kvx",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Dizzy": {
+    "id": "cmxx60xl100fv14530buje3rw",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HeavyKnockback": {
+    "id": "cmxx60kid00fr145378pe8sgg",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "KO": {
+    "id": "cmxx6051a00ez1453r8iq5gcu",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "DashForward": {
+    "id": "cmxx5ckbi00h113q3w8u09dvv",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 25,
+    "speedMultiplier": 1,
+    "sequence": [
+      25,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25
+    ]
+  },
+  "DashBackward": {
+    "id": "cmxx5chbg00gu13q3fj1zefuz",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 42,
+    "speedMultiplier": 1
+  },
+  "AirHurt": {
+    "id": "cmxx5cfzz00ezdf95cy5xn83m",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 44,
+    "speedMultiplier": 1,
+    "sequence": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ]
+  },
+  "JumpForward": {
+    "id": "cmxx5ce4f00gq13q3995zmawi",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 40,
+    "speedMultiplier": 1
+  },
+  "JumpBackward": {
+    "id": "cmxx5c47900e8df951l1wxljy",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 39,
+    "speedMultiplier": 1
+  },
   "Victory01": {
     "id": "cmxx4kqkz004313q38pu19evj",
     "frameCount": 56,
