@@ -7,6 +7,12 @@ const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backwar
   StandingHeavyKick:'Standing Heavy Kick',
   CrouchingLightPunch:'Crouching Light Punch',CrouchingMediumPunch:'Crouching Medium Punch',
   CrouchingHeavyPunch:'Crouching Heavy Punch',
+  JumpingLightPunch:'Jumping Light Punch',JumpingMediumPunch:'Jumping Medium Punch',
+  JumpingHeavyPunch:'Jumping Heavy Punch',
+  JumpingLightKick:'Jumping Light Kick',JumpingMediumKick:'Jumping Medium Kick',
+  JumpingHeavyKick:'Jumping Heavy Kick',
+  CrouchingLightKick:'Crouching Light Kick',CrouchingMediumKick:'Crouching Medium Kick',
+  CrouchingHeavyKick:'Crouching Heavy Kick · Sweep 360°',
   StandingHeavyPunch:'Standing Heavy Punch',
   DashForward:'Dash Forward',DashBackward:'Dash Backward',JumpForward:'Jump Forward',JumpBackward:'Jump Backward',AirHurt:'Air Hurt',
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
@@ -14,7 +20,23 @@ const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backwar
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
   Victory01:'Victory 01 · Arrogante',Victory02:'Victory 02 · Risata',Victory03:'Victory 03 · Scherno'};
 const unique = key => [...new Set(clips.map(c=>c[key]))];
-const images = new Map();
+let observer=null, galleryMode=false;
+function visibility(card,visible){
+  if(visible===!!card.im)return;
+  card.shown=-1;
+  if(!visible){
+    card.im=null;
+    return;
+  }
+  const im=card.im=new Image();
+  im.decoding='async';
+  const full='../'+card.c.file+'.png';
+  if(galleryMode){
+    card.ratio=1/3;
+    im.onerror=()=>{im.onerror=null;if(card.im===im){card.ratio=1;card.shown=-1;im.src=full}};
+    im.src='previews/'+card.c.file.replace('/Trimmed/','/')+'.png';
+  }else im.src=full;
+}
 const bar = $('#time');
 const guardButton=$('#guard');
 let guardEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +61,7 @@ guardButton.onclick=()=>{
 let crtEnabled=true, crtFallback=false;
 const crtToggle=$('#crt');
 function updateCrtLabel(){
-  crtToggle.textContent=crtEnabled?(crtFallback?'CRT stage: base':'CRT stage: attivo'):'CRT stage: disattivato';
+  crtToggle.textContent=crtEnabled?(galleryMode?'CRT stage: leggero':crtFallback?'CRT stage: base':'CRT stage: attivo'):'CRT stage: disattivato';
   crtToggle.setAttribute('aria-pressed',String(crtEnabled));
 }
 const crt=MovesSpriteCrt.create(document,()=>{crtFallback=true;updateCrtLabel()});
@@ -57,8 +79,12 @@ let settings={}, editing=false;
 try{
   settings=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};
 }catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
+function settingsKey(c){
+  const revision=timing.attackFor(c)?.revision;
+  return timing.key(c)+(revision?'@'+revision:'');
+}
 function config(c){
-  const saved=settings[timing.key(c)];
+  const saved=settings[settingsKey(c)];
   return saved && saved.end<=c.cells.length?saved:timing.preset(c);
 }
 function describe(card){
@@ -68,14 +94,27 @@ function describe(card){
   $('#summary').textContent=Number(ticks.toFixed(2))+' tick · '+Math.round(track.ms)+' ms';
 }
 const attackFields=['startup','active','recovery','activeEnd'];
+const arc=$('#arc');
+arc.onchange=()=>{
+  cards[0].shown=-1;
+  if(elapsed>=cards[0].track.ms)$('#restart').onclick();
+};
 const fields=['fps','start','end','loop','hold','extra','impact','phases',...attackFields];
 function populate(card){
   const {c,track}=card;
   $('#editing').textContent=c.name+' / '+names[c.move];
   $('#phaseRow').hidden=!timing.hasPhases(c);
+  $('#arcRow').hidden=!c.move.startsWith('Jumping');
   const attack=timing.attackFor(c);
   $('#attack').hidden=!attack;
   $('#technique').textContent=attack?.description||'';
+  if(attack?.onHit){
+    const reaction=document.createElement('a');
+    reaction.href='#'+attack.onHit;
+    reaction.textContent='Su colpo → '+names[attack.onHit];
+    reaction.style.color='var(--hot)';
+    $('#technique').append(document.createElement('br'),reaction);
+  }
   $('#activeEnd').max=track.cfg.end;
   for(const id of fields){
     const el=$('#'+id);
@@ -93,7 +132,7 @@ function applyConfig(next,focusFrame){
   const card=cards[0],{c}=card;
   const frame=focusFrame??timing.sample(card.track,elapsed).frame;
   card.track=timing.make(c,next);
-  settings[timing.key(c)]=card.track.cfg;
+  settings[settingsKey(c)]=card.track.cfg;
   populate(card);
   goToFrame(frame);
   card.shown=-1;
@@ -139,9 +178,10 @@ function play(value){
 function render(){
   const requested=location.hash.slice(1);
   const roster=unique('name'), moves=unique('move');
-  const route=[...roster,...moves].includes(requested)?requested:'roster';
+  const single=clips.find(c=>timing.key(c)===requested);
+  const route=single||[...roster,...moves].includes(requested)?requested:'roster';
   const home=route==='roster', profile=roster.includes(route);
-  const title=home?'Il roster':names[route]||route;
+  const title=single?names[single.move]:home?'Il roster':names[route]||route;
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
   $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':'Per mossa';
@@ -150,30 +190,40 @@ function render(){
   }
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
     '<strong>Per mossa</strong>'+moves.map(n=>link(n,names[n])).join('');
-  const list=clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
+  const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
   editing=!home&&!profile&&list.length===1;
+  observer?.disconnect();
+  galleryMode=list.length>1;
+  updateCrtLabel();
+  const targets=new Map();
+  observer=galleryMode&&window.IntersectionObserver?new IntersectionObserver(entries=>{
+    for(const entry of entries)visibility(targets.get(entry.target),entry.isIntersecting);
+  }):null;
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move));
   $('#gallery').replaceChildren();
   cards=list.map(c=>{
-    const target=profile?c.move:c.name, text=profile?names[c.move]:c.name;
+    const shared=clips.some(x=>x.move===c.move&&x.name!==c.name);
+    const target=home||editing?c.name:shared?timing.key(c):c.move;
+    const text=profile?names[c.move]:c.name;
     const track=timing.make(c,config(c));
-    const desc=home?clips.filter(x=>x.name===c.name).length+' mosse':track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
+    const count=clips.filter(x=>x.name===c.name).length;
+    const desc=home?count+(count===1?' mossa':' mosse'):track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
     const box=document.createElement('article');
     box.className='animation-card';
     box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
     $('#gallery').append(box);
     const canvas=box.querySelector('canvas');
-    canvas.width=c.cells[0][2];canvas.height=c.cells[0][3];
+    canvas.width=galleryMode?256:c.cells[0][2];canvas.height=galleryMode?256:c.cells[0][3];
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
-    if(!images.has(c.file)){
-      const im=new Image();
-      im.src='../'+c.file+'.png';
-      images.set(c.file,im);
-    }
-    return {c,track,im:images.get(c.file),ctx:canvas.getContext('2d'),shown:-1,box};
+    const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
+    if(observer){
+      targets.set(canvas,card);
+      observer.observe(canvas);
+    }else visibility(card,true);
+    return card;
   });
   elapsed=0;last=0;
   bar.min=cards[0].track.cfg.start;bar.max=cards[0].track.cfg.end;
@@ -183,38 +233,49 @@ function render(){
   window.scrollTo(0,0);
 }
 function tick(t){
-  const ready=cards.every(card=>card.im.complete);
+  const ready=galleryMode||cards[0].im.complete;
   if(ready && playing && last)elapsed+=(t-last)*Number($('#speed').value);
   last=ready?t:0;
   for(const [index,card] of cards.entries()){
     const {c,im,ctx,box}=card;
+    if(index&&!im)continue;
     const {track}=card;
     const preview=!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
     const sample=timing.sample(track,preview);
     const i=sample.frame-1;
     if(!index){
-      bar.value=sample.frame;
-      $('output').textContent=sample.frame+' / '+track.cfg.end;
+      if(card.displayFrame!==sample.frame){
+        card.displayFrame=sample.frame;
+        bar.value=sample.frame;
+        $('output').textContent=sample.frame+' / '+track.cfg.end;
+      }
       if(editing&&sample.ended&&playing)play(false);
     }
+    if(!im?.complete)continue;
     const hurt=hurtFx.supports(c.move);
     const fx=hurt?hurtFx:guardFx;
     const phase=(hurt?hitMode:guardEnabled)&&!sample.ended?fx.phase(c,sample.time,track.impactMs):-1;
     const age=sample.time-track.landingMs;
     const landing=hitMode&&track.landingMs!=null&&!sample.ended&&age>=0&&age<260?age/260:-1;
-    if(!im.complete || (card.shown===i && card.phase===phase && card.landing===landing))continue;
+    const progress=sample.time/track.ms;
+    const offset=editing && arc.checked && c.move.startsWith('Jumping')
+      ?Math.round(40-130*4*progress*(1-progress)):0;
+    if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset)continue;
+    card.offset=offset;
     card.landing=landing;
     card.phase=phase;
     card.shown=i;
     if(!im.naturalWidth){box.querySelector('small').textContent='File mancante · '+c.file+'.png';continue}
     const [x,y,w,h]=c.cells[i];
-    ctx.setTransform(mirror?-1:1,0,0,1,mirror?w:0,0);
+    const scale=ctx.canvas.width/w;
+    const ratio=card.ratio||1;
+    ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,w,h);
-    ctx.drawImage(im,x,y,w,h,0,0,w,h);
+    ctx.drawImage(im,x*ratio,y*ratio,w*ratio,h*ratio,0,offset,w,h);
     if(phase>=0)fx.draw(ctx,c.move,phase,hitMode);
     if(landing>=0)hurtFx.landing(ctx,landing,hitMode);
     ctx.resetTransform();
-    if(crtEnabled)crt.render(ctx.canvas,elapsed);
+    if(crtEnabled&&!galleryMode)crt.render(ctx.canvas,elapsed);
   }
   requestAnimationFrame(tick);
 }

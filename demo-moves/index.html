@@ -44,6 +44,10 @@
 <small>Editor · 60 Hz</small>
 <h2 id="editing"></h2>
 <div id="summary"></div>
+<div id="arcRow" hidden>
+  <label class="check"><input id="arc" type="checkbox">Simula parabola del salto</label>
+  <div class="hint">Solo anteprima. La parabola segue la durata della mossa.</div>
+</div>
 <div id="attack" hidden>
   <div class="hint" id="technique"></div>
   <div class="fields">
@@ -66,7 +70,7 @@
 </div>
 <label>Durata extra del fermo (tick)<input id="extra" type="number" min="0" max="600"></label>
 <label class="check" id="phaseRow"><input id="phases" type="checkbox">Salto SF6 · 4 + 38 + 3 a 60 FPS</label>
-<div class="hint">Preset KKK ispirato a SF6. Un tick dura 1/60 s. Usa 0 per togliere impatto o fermo.</div>
+<div class="hint">Preset ispirato a SF6. Un tick dura 1/60 s. Usa 0 per togliere impatto o fermo.</div>
 <div class="actions"><button id="reset" type="button">Reset · SF6</button><button id="source" type="button">Tempi AutoSprite</button></div>
 <button id="download" type="button">Esporta tutte le mosse · JSON</button>
 <div id="saved" role="status"></div>

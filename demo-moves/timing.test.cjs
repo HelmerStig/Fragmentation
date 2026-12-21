@@ -1,6 +1,11 @@
 const fs=require('fs'),assert=require('node:assert/strict'),vm=require('vm'),t=require('./timing.js');
 const clips=vm.runInNewContext(fs.readFileSync(__dirname+'/catalog.js','utf8')+';clips');
-const moves=Object.fromEntries(t.exportData(clips,c=>t.preset(c)).moves.map(m=>[m.move,m]));
+const data=t.exportData(clips,c=>t.preset(c)).moves;
+const moves=Object.fromEntries(data.filter(m=>m.character==='KKK').map(m=>[m.move,m]));
+const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
+assert.equal(slave.loop,true);
+assert.equal(slave.duration_ticks,105);
+assert.notEqual(slave.texture,moves.Idle.texture);
 for(const c of clips){
   const track=t.make(c,t.preset(c));
   for(const f of track.frames)assert.equal(t.sample(track,f.at_tick*1000/60).frame,f.frame);
@@ -57,7 +62,10 @@ for(const name of ['Intro','TimeOver']){
 for(const [move,prep,active,recovery] of [
   ['StandingLightPunch',4,2,8],['StandingMediumPunch',6,3,13],['StandingHeavyPunch',10,4,20],
   ['StandingLightKick',5,2,9],['StandingMediumKick',8,3,15],['StandingHeavyKick',12,4,23],
-  ['CrouchingLightPunch',4,2,8],['CrouchingMediumPunch',6,3,14],['CrouchingHeavyPunch',9,5,22]
+  ['CrouchingLightPunch',4,2,8],['CrouchingMediumPunch',6,3,14],['CrouchingHeavyPunch',9,5,22],
+  ['CrouchingLightKick',5,2,10],['CrouchingMediumKick',7,3,16],['CrouchingHeavyKick',10,4,26],
+  ['JumpingLightPunch',4,5,10],['JumpingMediumPunch',6,6,14],['JumpingHeavyPunch',10,5,19],
+  ['JumpingLightKick',5,5,10],['JumpingMediumKick',7,6,14],['JumpingHeavyKick',11,5,20]
 ]){
   const m=moves[move];
   assert.equal(m.loop,false);
@@ -69,4 +77,7 @@ for(const [move,prep,active,recovery] of [
     assert(Math.abs(ticks-n)<1e-8);
   }
 }
+assert.equal(moves.CrouchingHeavyKick.on_hit,moves.SweepKnockdown.move);
+assert.deepEqual(moves.CrouchingHeavyKick.frames.filter(f=>f.phase==='active').map(f=>f.frame),[17,18,19,20,21,22,23]);
+assert.equal(moves.CrouchingHeavyKick.end,56);
 console.log('OK',clips.length);

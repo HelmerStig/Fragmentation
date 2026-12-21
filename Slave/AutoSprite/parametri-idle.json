@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Idle SlowMo Turbo",
+      "kind": "custom",
+      "loop": true,
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Seamless two-second side-view fighting idle loop facing RIGHT. One controlled breath and small weight shift on softly bent knees. Both boots firmly planted at the original pixels. Chest rises then settles; the raised fist drifts slightly up and forward then back, the low fist rocks subtly at the hip. The TWO SEPARATE heavy iron chains are the main secondary motion. Each fist keeps its firm grip on the same link throughout. The long S-shaped chain on screen RIGHT swings visibly like a heavy pendulum, starting at the raised fist. Each successive rigid link pivots slightly later; the open broken end trails the hand and gently overshoots as the hand reverses. The shorter chain on screen LEFT responds to the low fist with a smaller, quicker sway beside the pouch. Conserve both chain lengths, link size, dark metallic outlines and both broken ends. The scarf tips flutter gently. Return smoothly to the exact opening silhouette. Preserve face, proportions, clothing and original hand-painted sprite. Only this fighter on plain empty background, locked camera, constant scale, full chains and body within original padding."
+    }
+  ]
+}

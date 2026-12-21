@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Jumping Light Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "last_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller sprite suspended at the top of a jump, facing RIGHT. Exactly ONE aerial punch. A quick compact lead jab. Snap the forward fist horizontally toward screen RIGHT at shoulder height, other hand tucked beside the hood. Keep the torso almost still and both knees tightly tucked. Retract the fist immediately into the sleeve. Hips remain fixed at the original height and horizontal position throughout. Boots stay tucked in midair. Show one clear extended silhouette then return smoothly to the supplied Jump Apex pose. Only this one fighter on plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Subtle cloth follow-through. Locked side camera, constant scale, full body and hands inside the frame."
+    },
+    {
+      "name": "Jumping Medium Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "last_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller sprite suspended at the top of a jump, facing RIGHT. Exactly ONE aerial punch. A long diving straight. Turn the rear shoulder forward, fold the torso over the front knee and drive the rear fist far to the lower RIGHT corner at a 45 degree downward angle. Fully extend the arm, fist below the knees. Other hand guards the cheek. Unwind back into the airborne guard. Hips remain fixed at the original height and horizontal position throughout. Boots stay tucked in midair. Show one clear extended silhouette then return smoothly to the supplied Jump Apex pose. Only this one fighter on plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Subtle cloth follow-through. Locked side camera, constant scale, full body and hands inside the frame."
+    },
+    {
+      "name": "Jumping Heavy Punch SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "last_frame_pose_id": "cmxx59i0600ikq5b1g3mk08h6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller sprite suspended at the top of a jump, facing RIGHT. Exactly ONE aerial punch. One two-handed overhead hammer blow. Bow the hood and round the upper back to make room. Clasp both hands together above the lowered forehead, elbows wide, hands fully visible inside the image. Swing BOTH hands together in a powerful descending arc forward toward screen RIGHT, finishing below the knees. The sleeves flare and the torso curls over the thighs. Recover to the tucked airborne pose. Hips remain fixed at the original height and horizontal position throughout. Boots stay tucked in midair. Show one clear extended silhouette then return smoothly to the supplied Jump Apex pose. Only this one fighter on plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Subtle cloth follow-through. Locked side camera, constant scale, full body and hands inside the frame."
+    }
+  ]
+}

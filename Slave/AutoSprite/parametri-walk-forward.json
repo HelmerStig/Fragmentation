@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Walk Forward SlowMo Turbo",
+      "kind": "custom",
+      "loop": true,
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Seamless two-second side-scrolling fighting game walk cycle in place, facing screen RIGHT. One complete heavy forward stride cycle: front boot lifts, reaches right and plants, rear boot advances and plants, alternating with a steady backward glide of each supporting boot. Finish in exactly the opening stance at the same pace. Keep hips centered over the original mark, full weight shifting between bent knees, grounded shoulders rolling slightly. Maintain the raised fist forward and low fist beside the pouch. TWO SEPARATE heavy iron chains each held firmly by the same fist throughout. Long chain on screen RIGHT hangs in an S curve and swings with delayed momentum after each step; the short chain on LEFT sways more tightly beside the hip. Each rigid link pivots relative to its neighbors, the two open broken ends trailing the wrists and settling under gravity. Preserve link size, both lengths and dark metal outlines. Subtle red scarf and pouch follow-through. Preserve original face, muscular build, clothing and hand-painted shading. Only the single fighter on plain empty background, locked camera, constant scale, full body and chain tips within original padding."
+    }
+  ]
+}

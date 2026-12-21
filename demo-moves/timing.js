@@ -6,6 +6,15 @@ const timing = (() => {
   const hasPhases=c=>jumps[c.move]?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'KKK/JumpingLightKick':{description:'Calcio corto a ginocchio raccolto',start:1,impact:7,activeEnd:10,end:20,startup:5,active:5,recovery:10},
+    'KKK/JumpingMediumKick':{description:'Calcio laterale in estensione',start:1,impact:20,activeEnd:36,end:56,startup:7,active:6,recovery:14},
+    'KKK/JumpingHeavyKick':{description:'Colpo di tallone in diagonale discendente',start:1,impact:27,activeEnd:41,end:56,startup:11,active:5,recovery:20},
+    'KKK/JumpingLightPunch':{description:'Jab orizzontale in aria',start:1,impact:9,activeEnd:13,end:25,startup:4,active:5,recovery:10},
+    'KKK/JumpingMediumPunch':{description:'Diretto diagonale verso il basso',start:1,impact:9,activeEnd:14,end:25,startup:6,active:6,recovery:14},
+    'KKK/JumpingHeavyPunch':{description:'Colpo discendente a due mani',start:1,impact:7,activeEnd:13,end:24,startup:10,active:5,recovery:19},
+    'KKK/CrouchingLightKick':{description:'Calcetto corto alla caviglia',start:12,impact:23,activeEnd:26,end:41,startup:5,active:2,recovery:10},
+    'KKK/CrouchingMediumKick':{description:'Calcio basso in appoggio sulla mano',start:5,impact:15,activeEnd:35,end:44,startup:7,active:3,recovery:16},
+    'KKK/CrouchingHeavyKick':{description:'Spazzata a 360° con appoggio sulla mano',revision:'360',start:1,impact:17,activeEnd:23,end:56,startup:10,active:4,recovery:26,onHit:'SweepKnockdown'},
     'KKK/CrouchingLightPunch':{description:'Jab corto dalla guardia bassa',start:1,impact:6,activeEnd:7,end:14,startup:4,active:2,recovery:8},
     'KKK/CrouchingMediumPunch':{description:'Affondo diagonale alla tibia',start:5,impact:13,activeEnd:36,end:47,startup:6,active:3,recovery:14},
     'KKK/CrouchingHeavyPunch':{description:'Montante verticale anti-air',start:2,impact:15,activeEnd:32,end:42,startup:9,active:5,recovery:22},
@@ -33,7 +42,7 @@ const timing = (() => {
     }
     // Fragmentation playback choices. Only the jump uses Ryu's 4+38+3 reference.
     const options={
-      Idle:{fps:30},WalkForward:{fps:60},WalkBackward:{fps:48},
+      Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:60},WalkBackward:{fps:48},
       Crouch:{fps:120,start:8,loop:false},
       Jump:{fps:60,loop:false,phases:true},
       JumpForward:{fps:60,loop:false,phases:true},
@@ -109,6 +118,7 @@ const timing = (() => {
     return {schema:'fragmentation.moves.v1',ticks_per_second:hz,frame_base:1,moves:clips.map(c=>{
       const t=make(c,get(c));
       return {character:c.name,move:c.move,texture:c.file+'.png',...t.cfg,duration_ticks:t.ticks,
+        on_hit:attackFor(c)?.onHit,
         impact_tick:t.impactTick,landing_tick:t.landingTick,frames:t.frames};
     })};
   }

@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Crouching Light Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT. Exactly ONE low kick in the entire two-second clip. A short ankle tap from a tight deep squat. Keep both hands up beside the hood, head low and torso nearly still. Balance on the folded rear leg. Flick the FRONT boot only a short distance to screen RIGHT at ankle height, toe leading just above the floor, knee still bent. Quickly tuck the boot back under the robe. Stay low throughout. One readable extension, then return smoothly to the exact opening crouched guard. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, original padding, full body and extended boot inside the picture."
+    },
+    {
+      "name": "Crouching Medium Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT. Exactly ONE low kick in the entire two-second clip. One long straight low kick from a squat. Tip the torso backward toward screen LEFT and plant the near palm flat on the floor behind the hips for support. Draw in the front knee then thrust the heel far to screen RIGHT at shin height, toes upward, leg fully straight just above the ground. Rear leg remains folded. The robe stretches along the extended leg. Retract the knee and push back up into the squat. Stay low throughout. One readable extension, then return smoothly to the exact opening crouched guard. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, original padding, full body and extended boot inside the picture."
+    },
+    {
+      "name": "Crouching Heavy Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighting game sprite facing RIGHT. Exactly ONE low kick in the entire two-second clip. One broad circular leg sweep close to the floor. From a deep squat coil the shoulders, drop the chest low over the supporting knee and pivot on the planted front boot. Swing the rear leg in a wide horizontal arc around the body until it reaches far to screen RIGHT, heel skimming the floor at ankle height. The torso rotates strongly and the robe hem fans out with the hips. Draw the sweeping boot back under the body and unwind into the squat. Stay low throughout. One readable extension, then return smoothly to the exact opening crouched guard. Only this one fighter on a plain empty background throughout. Preserve the ivory robe, concealed face, hands and brown boots. Locked side camera, constant scale, original padding, full body and extended boot inside the picture."
+    }
+  ]
+}

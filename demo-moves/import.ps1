@@ -1,4 +1,4 @@
-﻿param([string[]]$Moves)
+﻿param([string[]]$Moves,[ValidateSet('KKK','Slave')][string]$Character='KKK')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 function Clear-JumpBackground([Drawing.Bitmap]$sheet,$frames) {
@@ -35,7 +35,7 @@ function Clear-JumpBackground([Drawing.Bitmap]$sheet,$frames) {
   $poly.Dispose()
  }
 }
-$root=Join-Path $PSScriptRoot '../KKK'
+$root=Join-Path $PSScriptRoot "../$Character"
 $dest=Join-Path $root 'Trimmed'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json
@@ -82,7 +82,13 @@ foreach($name in $settings.PSObject.Properties.Name){
   $x=($i%$cols)*$size;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
-  if($name -like 'Standing*Punch' -or $name -like 'Standing*Kick' -or $name -like 'Crouching*Punch'){$dy=617-$r.trim.y-$r.trim.h}
+  if($Character -eq 'Slave' -and $name -eq 'Idle'){
+   $dx=382-[int]($a.meta.pivot.x*$size)
+   $dy=617-[int]($a.meta.pivot.y*$size)
+  }
+  # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
+  if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
+  if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
   if($name -in 'Intro','TimeOver'){
    $dy=617-$r.trim.y-$r.trim.h
    if($name -eq 'Intro'){
@@ -133,6 +139,38 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($dx){$frames["$i"].offsetX=$dx}
  }
  $g.Dispose();$src.Dispose()
+ if($Character -eq 'Slave' -and $name -eq 'Idle' -and (Get-FileHash "$root/AutoSprite/Idle.png").Hash -eq '54A7D0B75D4A850CF8D589A86E72D3B5BE1F1B6EEE0C830DDC29D12B25EB8B5D'){
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  $cleared=0
+  foreach($cell in $frames.Values){$cleared+=[ChainAlpha]::Clean($img,$cell.x,$cell.y)}
+  Write-Output "Chain background pixels cleared: $cleared"
+ }
+ # Remove the neutral grey trail from the four swing frames. The robe is warm ivory.
+ if($name -eq 'JumpingHeavyPunch' -and $sel.id -eq 'cmxxlnqmt006kg5b5l5dbxdqh'){
+  foreach($cell in $frames.Values){
+   if($cell.sourceFrame -notin 14,15,16,17){continue}
+   for($yy=0;$yy -lt 460;$yy++){
+    # Keep the lower folds of the robe to the left of the fist.
+    $edge=if($yy -gt 285){455}else{370}
+    for($xx=620;$xx -ge $edge;$xx--){
+     $px=$cell.x+$xx; $py=$cell.y+$cell.offsetY+$yy
+     $color=$img.GetPixel($px,$py)
+     if(!$color.A){continue}
+     if($yy -gt 25 -and $color.A -gt 35 -and ($color.G -lt 70 -or $color.R-$color.B -ge 19)){continue}
+     $img.SetPixel($px,$py,[Drawing.Color]::Transparent)
+    }
+   }
+   # Discard thin detached remnants outside the silhouette.
+   for($yy=25;$yy -lt 460;$yy++){
+    for($xx=620;$xx -ge 370;$xx--){
+     $px=$cell.x+$xx; $py=$cell.y+$cell.offsetY+$yy
+     if(!$img.GetPixel($px,$py).A){continue}
+     if($img.GetPixel(($px-3),$py).A -or $img.GetPixel(($px-1),($py-3)).A -or $img.GetPixel(($px-1),($py+3)).A){continue}
+     $img.SetPixel($px,$py,[Drawing.Color]::Transparent)
+    }
+   }
+  }
+ }
  if($prefix){$windupSheet.Dispose()}
  if($name -eq 'Jump' -and (Get-FileHash "$root/AutoSprite/Jump.png").Hash -eq '593E8BB75F12B522BB907384172D23D7050D3CBDB67D25A2122BCA9CE5447930'){
   Clear-JumpBackground $img $frames
@@ -144,4 +182,5 @@ foreach($name in $settings.PSObject.Properties.Name){
  $img.Dispose()
  [IO.File]::WriteAllText("$dest/$name.json",(@{frames=$frames;meta=$meta}|ConvertTo-Json -Depth 8))
 }
+& "$PSScriptRoot/previews.ps1" -Moves $Moves -Character $Character
 node "$PSScriptRoot/build.cjs"

@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Crouching Heavy Kick 360 SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "last_frame_pose_id": "cmxx2lmy200qcb3cdzg642xmt",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One complete 360 degree spinning low leg sweep, breakdance style, in two seconds. Fixed side camera. From the opening right-facing crouch plant one palm low, pivot on one bent leg and rotate the entire body around its vertical axis in ONE continuous direction. First quarter: back of hood and broad back fully face the viewer. Halfway: clear LEFT-facing profile. Three quarters: chest faces viewer as the straight sweeping leg whips out far to screen RIGHT at ankle height. Continue the same rotation to complete exactly one full revolution and tuck the leg into the original RIGHT-facing squat. Keep hips low, heel skimming the floor in one wide circle. Ivory robe flares with the spin, sleeves trailing. Only the single original fighter on plain empty background throughout. Hand-painted sprite, concealed face, brown boots, constant scale, full body and boots inside the frame."
+    }
+  ]
+}
