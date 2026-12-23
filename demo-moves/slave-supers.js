@@ -108,7 +108,7 @@
         else field(g,extra.im,t);
       }
     }
-    const charge=lv===3?inferno.chargeLevel(t,16):1-ease((t-6)/8);
+    const charge=lv===3?inferno.chargeLevel(sample.charge||0,16):1-ease((t-6)/8);
     if(charge&&!stage){
       g.fillStyle='rgba(5,9,24,'+.65*charge+')';g.fillRect(-500,-600,2600,1700);
       if(lv!==3){
@@ -217,8 +217,8 @@
       }
     }
     if(lv===3&&charge){
-      inferno.chargeLight(g,ax+42,344,t,16);
-      burst(g,ax+42,344,(t-11)/7,420);
+      inferno.chargeLight(g,ax+42,344,sample.charge,16);
+      burst(g,ax+42,344,(sample.charge-11)/7,420);
     }
     const duration=lv===3&&hit<last&&hit>19?5:11;
     if(target&&hit&&age<duration){

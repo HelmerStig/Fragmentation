@@ -101,7 +101,7 @@
   const state = {
     neutral: false,
     foreground: true,
-    autoSweep: true,
+    autoSweep: false,
     aspect1610: false,
     pixelScale: 0.75,
     pan: 0,
@@ -218,7 +218,7 @@
   document.addEventListener('fullscreenchange', syncFullscreenBtn);
 
   $('#resetCam').onclick = () => {
-    setAutoSweep(true);
+    setAutoSweep(false);
     state.pan = 0;
     state.zoom = 8.6;
     state.fov = 30;
@@ -252,20 +252,24 @@
 
   // --- Loop principale ---
   let lastTime = performance.now();
+  let stageTime=lastTime/1000;
   let sweepTime = 0;
   let accMs = 0, frames = 0, avgFrameMs = 16.6;
 
   function tick(now) {
-    const dtMs = Math.min(50, now - lastTime);
-    const dt = dtMs / 1000;
+    // The first RAF timestamp can precede initialization after a long stage load.
+    const dtMs = Math.max(0, Math.min(50, now - lastTime));
+    const dt = superDemo.charging ? 0 : dtMs / 1000;
     lastTime = now;
-    const time = now / 1000;
-
-    scene.update(dt, time);
+    if(!superDemo.charging){
+      stageTime+=dt;
+      scene.update(dt,stageTime);
+    }
+    const time=stageTime;
 
     const fighters = [];
     for (const f of idleFighters) {
-      f.elapsed += dtMs;
+      f.elapsed += dt*1000;
       if (!f.track || !f.texState.tex) continue;
       const s = timing.sample(f.track, f.elapsed);
       const [cx, cy, cw, ch] = f.track.frames[s.index].region;

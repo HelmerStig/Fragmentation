@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "status": "completed",
+  "createdAt": "2026-12-23T18:52:04.393Z",
+  "plan": {
+    "characterId": "cmy0hnn78000yxyngu55i48ga",
+    "request": {
+      "videoTier": "pro",
+      "durationSec": 4,
+      "frameCount": 16,
+      "frameSize": 256,
+      "withSound": false,
+      "removeBg": "ultra",
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "Hound Trot Loop",
+          "rawPrompt": true,
+          "loop": true,
+          "prompt": "Fixed strict side view, facing right. Keep the exact same reddish-brown farm hound dog with floppy dark ears, red cloth collar, four legs, and raised tail in crisp Neo-Geo / Capcom CPS3 arcade pixel art style. Continuous smooth trotting cycle in place to the right: all four legs cycling naturally in a steady dog trot, ears bouncing gently, tail wagging slightly. Pure quadruped dog only, no human, no leash, no ground, no grass, no dust, no shadow. Static camera, full dog centered inside frame, no zoom or translation, seamless loop."
+        }
+      ]
+    },
+    "estimatedCredits": {
+      "min": 10,
+      "max": 10
+    },
+    "warnings": [],
+    "pricingSource": "https://www.autosprite.io/docs/api-spritesheets",
+    "pricingChecked": "2026-10-15"
+  },
+  "workflows": [
+    {
+      "jobId": "wf_e9cc41c9-1643-4300-a667-30825089695e",
+      "kind": "custom",
+      "videoId": "cmy0howwn004gxyng7c3v0j7h",
+      "status": "succeeded",
+      "sheets": [
+        {
+          "sheetId": "cmy0hqfsw0001iyb32cy1vjdd",
+          "width": 1024,
+          "height": 1024,
+          "frames": 16,
+          "audio": true
+        }
+      ],
+      "downloaded": true
+    }
+  ],
+  "failed": [],
+  "accepted": {
+    "characterId": "cmy0hnn78000yxyngu55i48ga",
+    "workflows": [
+      {
+        "jobId": "wf_e9cc41c9-1643-4300-a667-30825089695e",
+        "kind": "custom",
+        "videoId": "cmy0howwn004gxyng7c3v0j7h"
+      }
+    ],
+    "creditsUsed": 15
+  },
+  "creditsUsed": 15
+}

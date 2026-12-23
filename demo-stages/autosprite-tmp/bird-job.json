@@ -1,0 +1,20 @@
+{
+  "characterId": "cmy0hnoxm0012xyng6qfmxlv5",
+  "request": {
+    "videoTier": "pro",
+    "durationSec": 4,
+    "frameCount": 16,
+    "frameSize": 256,
+    "withSound": false,
+    "removeBg": "ultra",
+    "animations": [
+      {
+        "kind": "custom",
+        "name": "Vulture Flight Loop",
+        "rawPrompt": true,
+        "loop": true,
+        "prompt": "Fixed side-three-quarter view, facing right. Keep the exact same dark brown southern turkey vulture bird with wide feathered wings, golden rim light, curved beak, and fanned tail in crisp Neo-Geo / Capcom CPS3 arcade pixel art style. Continuous smooth soaring and flapping flight cycle in place: powerful wings flapping down and back up smoothly with natural feather flex, body rising and dipping slightly. Pure flying bird only, no human, no sky, no clouds, no branch, no ground. Static camera, entire bird and wingtips comfortably inside frame, seamless loop."
+      }
+    ]
+  }
+}

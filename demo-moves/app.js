@@ -282,7 +282,7 @@ function moveStage(id){
     if(!loaded)return false;
     const shot=cinema.frameAt(sample,targetEnabled,hitMode);
     const time=sample.time/1000;
-    scene.update(1/30,time);
+    if(!sample.charge)scene.update(1/30,time);
     engine.renderFrame(scene,shot.camera,shot.fighters,{time,neutral:false,
       fireIntensity:1+shot.shake*.016,fogScale:.65});
     // The move editor has Slave on the left. Mirror the whole 3D shot.
@@ -294,7 +294,7 @@ function moveStage(id){
     return true;
   }
   function renderShot(camera,time,intensity){
-    scene.update(1/30,time);
+    if(time>0)scene.update(1/30,time);
     engine.renderFrame(scene,camera,[],{time,neutral:false,fireIntensity:intensity,fogScale:.8});
     return view;
   }
@@ -316,6 +316,7 @@ function addSuperButton(card){
     if(card.running){stopSuper(card);return}
     for(const other of cards)if(other.running)stopSuper(other);
     if(card.position>=card.track.ms)card.position=0;
+    if(card.position===0&&card.c.level===3)card.position=inferno.chargeStart;
     card.running=true;
     button.textContent='Pausa';
     button.setAttribute('aria-label','Pausa '+clipLabel(card.c));
@@ -471,7 +472,7 @@ function tick(t){
       if(card.position>=track.ms)stopSuper(card);
     }
     const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
-    const sample=timing.sample(track,preview);
+    const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
     const i=sample.frame-1;
     if(!index){
       if(card.displayFrame!==sample.frame){
@@ -493,7 +494,7 @@ function tick(t){
     const special=specialWidths[c.move];
     const march=usesSmoke(c);
     const hook=usesHook(c);
-    const effectTime=usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
+    const effectTime=sample.charge?-sample.charge:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
     if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset && card.effectTime===effectTime)continue;
     card.effectTime=effectTime;
     card.offset=offset;
@@ -568,6 +569,7 @@ function seek(delta){
 }
 function togglePlay(){
   if(!playing&&editing&&elapsed>=cards[0].track.ms)elapsed=0;
+  if(!playing&&editing&&elapsed===0&&cards[0].c.level===3)elapsed=inferno.chargeStart;
   play(!playing);
   last=0;
 }
@@ -575,7 +577,7 @@ bar.oninput=()=>seek(0);
 $('#prev').onclick=()=>seek(-1);
 $('#next').onclick=()=>seek(1);
 $('#play').onclick=togglePlay;
-$('#restart').onclick=()=>{elapsed=0;last=0;play(true)};
+$('#restart').onclick=()=>{elapsed=editing&&cards[0].c.level===3?inferno.chargeStart:0;last=0;play(true)};
 $('#flip').onclick=()=>{
   mirror=!mirror;
   $('#flip').setAttribute('aria-pressed',String(mirror));

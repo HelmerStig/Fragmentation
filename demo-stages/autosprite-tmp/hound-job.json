@@ -1,0 +1,20 @@
+{
+  "characterId": "cmy0hnn78000yxyngu55i48ga",
+  "request": {
+    "videoTier": "pro",
+    "durationSec": 4,
+    "frameCount": 16,
+    "frameSize": 256,
+    "withSound": false,
+    "removeBg": "ultra",
+    "animations": [
+      {
+        "kind": "custom",
+        "name": "Hound Trot Loop",
+        "rawPrompt": true,
+        "loop": true,
+        "prompt": "Fixed strict side view, facing right. Keep the exact same reddish-brown farm hound dog with floppy dark ears, red cloth collar, four legs, and raised tail in crisp Neo-Geo / Capcom CPS3 arcade pixel art style. Continuous smooth trotting cycle in place to the right: all four legs cycling naturally in a steady dog trot, ears bouncing gently, tail wagging slightly. Pure quadruped dog only, no human, no leash, no ground, no grass, no dust, no shadow. Static camera, full dog centered inside frame, no zoom or translation, seamless loop."
+      }
+    ]
+  }
+}

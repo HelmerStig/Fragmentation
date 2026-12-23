@@ -1,0 +1,20 @@
+{
+  "id": "cmy0hqfsw0001iyb32cy1vjdd",
+  "kind": "custom",
+  "name": "Hound Trot Loop",
+  "characterId": "cmy0hnn78000yxyngu55i48ga",
+  "sourceVideoId": "cmy0howwn004gxyng7c3v0j7h",
+  "status": "succeeded",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 16,
+  "columns": 4,
+  "loopStart": null,
+  "loopEnd": null,
+  "speedMultiplier": 1,
+  "createdAt": "2026-12-23T18:53:16.545Z",
+  "audioDownloaded": true,
+  "pngWidth": 1024,
+  "pngHeight": 1024,
+  "atlasFramesChecked": 16
+}

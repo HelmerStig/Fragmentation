@@ -48,6 +48,17 @@
     const mansionTex = loadTexture(base + 'plantation_mansion.png', { repeat: false, nearest: false, fallback: [232, 222, 200, 0] });
     const oaksTex = loadTexture(base + 'day_oaks.png', { repeat: true, nearest: true, fallback: [64, 82, 40, 0] });
     const toolsTex = loadTexture(base + 'farm_tools.png', { repeat: false, nearest: false, fallback: [128, 92, 58, 0] });
+    const birdTex = [
+      loadTexture(base + 'bird_flap_0.png', { repeat: false, nearest: true, fallback: [46, 32, 24, 0] }),
+      loadTexture(base + 'bird_flap_1.png', { repeat: false, nearest: true, fallback: [46, 32, 24, 0] })
+    ];
+    const houndTex = [
+      loadTexture(base + 'hound_run_0.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] }),
+      loadTexture(base + 'hound_run_1.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] }),
+      loadTexture(base + 'hound_run_2.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] })
+    ];
+    const bellTex = loadTexture(base + 'field_bell.png', { repeat: false, nearest: true, fallback: [76, 72, 70, 0] });
+    const leafTex = loadTexture(base + 'dry_leaf.png', { repeat: false, nearest: true, fallback: [168, 108, 48, 0] });
 
     const neutralFloorTex = makeNeutralFloorTexture(engine);
     const wireTex = engine.createSolidTexture(56, 44, 34, 255);
@@ -115,9 +126,10 @@
       geo: terrainGeo,
       tex: groundTex,
       normalTex: groundNrm,
-      normalStrength: 1.25,
+      normalStrength: 1.05,
       model: mat4TRS(0, 0, -18, 0, 0, 0, 1, 1, 1),
-      color: [1.0, 0.94, 0.84, 1],
+      color: [0.87, 0.9, 0.88, 1],
+      desaturate: 0.32,
       puddles: false
     });
 
@@ -136,6 +148,7 @@
     meshes.push({
       geo: mansionQuad,
       tex: mansionTex,
+      desaturate: 0.31, shimmer: 0.0025,
       model: mat4TRS(mX, mBaseY - 1.15, mZ, 0, -0.06, 0, 1, 1, 1),
       color: [1.0, 0.93, 0.82, 1],
       alphaCutoff: 0.35
@@ -254,13 +267,123 @@
     meshes.push({ geo: toolsQuad, tex: toolsTex, model: mat4TRS(2.65, -0.14, -3.58, 0, -0.18, 0, 1, 1, 1), color: [1.0, 0.94, 0.86, 1], alphaCutoff: 0.35 });
     addSpriteShadow(toolsTex, 2.65, -3.58, 1.35, 1.35, { castLen: 0.95, alpha: 0.56 });
 
+    // --- 6b. Campana da campo su palo di legno (oscilla leggermente al vento caldo) ---
+    const bellX = -8.8, bellZ = -6.1;
+    const bellBaseY = groundHeight(bellX, bellZ) - 0.08;
+    const bellPostGeo = uploadGeometry(buildBox(0.18, 3.1, 0.18, [0.45, 1.4]));
+    const bellCrossGeo = uploadGeometry(buildBox(1.05, 0.14, 0.14, [0.5, 0.5]));
+    meshes.push({ geo: bellPostGeo, tex: woodTex, normalTex: woodNrm, normalStrength: 1.3, model: mat4TRS(bellX, bellBaseY + 1.5, bellZ, 0, 0.08, 0.02, 1, 1, 1), color: [0.92, 0.82, 0.70, 1] });
+    meshes.push({ geo: bellCrossGeo, tex: woodTex, normalTex: woodNrm, normalStrength: 1.2, model: mat4TRS(bellX + 0.32, bellBaseY + 2.95, bellZ, 0, 0.08, 0.02, 1, 1, 1), color: [0.90, 0.80, 0.68, 1] });
+    addSunCastShadow(bellX, bellZ, 0.6, 0.6, 2.2, 0.50);
+    const bellQuad = uploadGeometry(buildQuad(0.76, 0.76, false));
+    const bellPivot = { x: bellX + 0.64, y: bellBaseY + 2.88, z: bellZ + 0.04 };
+    const bellMesh = {
+      geo: bellQuad,
+      tex: bellTex,
+      model: mat4TRS(bellPivot.x, bellPivot.y - 0.35, bellPivot.z, 0, 0, 0, 1, 1, 1),
+      color: [1.0, 0.92, 0.80, 1],
+      alphaCutoff: 0.35
+    };
+    meshes.push(bellMesh);
+
+    // --- 6c. Stormo di 6 uccelli / avvoltoi 3D in volo con battito d'ali e ombre sul campo ---
+    const birdQuad = uploadGeometry(buildQuad(1.35, 1.0, false));
+    const birdFlock = [];
+    for (let i = 0; i < 6; i++) {
+      const dir = i % 3 === 0 ? -1 : 1;
+      const sc = 0.72 + (i % 3) * 0.24;
+      const bMesh = {
+        geo: birdQuad,
+        tex: birdTex[0],
+        model: mat4TRS(0, 8, -16, 0, 0, 0, sc, sc, 1),
+        color: [1.0, 0.90, 0.78, 1],
+        alphaCutoff: 0.35
+      };
+      meshes.push(bMesh);
+      const bSh = { model: mat4TRS(0, 0, -16, 0, 0, 0, 1.8 * sc, 1, 1.1 * sc), alpha: 0.28 };
+      shadows.push(bSh);
+      birdFlock.push({
+        mesh: bMesh,
+        shadow: bSh,
+        x: (rand() - 0.5) * 34,
+        baseY: 5.6 + rand() * 4.4,
+        z: -11.5 - rand() * 11.5,
+        speed: (1.9 + rand() * 1.6) * dir,
+        dir,
+        sc,
+        phase: rand() * 6.28,
+        flapSpeed: 3.4 + rand() * 2.2
+      });
+    }
+
+    // --- 6d. Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione alzando polvere ---
+    const houndQuad = uploadGeometry(buildQuad(1.55, 1.04, true));
+    const houndMesh = {
+      geo: houndQuad,
+      tex: houndTex[0],
+      model: mat4TRS(-25, 0, -4.55, 0, 0, 0, 1, 1, 1),
+      color: [1.0, 0.92, 0.80, 1],
+      alphaCutoff: 0.35
+    };
+    meshes.push(houndMesh);
+    const houndShadow = {
+      tex: houndTex[0],
+      basePos: [-25, 0, -4.55],
+      size: [1.55, 1.04],
+      castDir: sunShadowDir,
+      castLen: 0.95,
+      slope: [0, 0],
+      footRatio: 0,
+      wind: 0,
+      uvRect: [0, 0, 1, 1],
+      flipX: false,
+      alpha: 0.56
+    };
+    spriteShadows.push(houndShadow);
+    const houndState = {
+      x: -16.5,
+      z: -4.58,
+      dir: 1,
+      speed: 3.85,
+      cooldown: 1.5, // entra quasi subito alla prima visione
+      active: false,
+      stepTimer: 0
+    };
+
+    // --- 6e. Foglie secche portate via dalle raffiche di vento ---
+    const leafQuad = uploadGeometry(buildQuad(0.24, 0.24, false));
+    const dryLeaves = [];
+    for (let i = 0; i < 16; i++) {
+      const lMesh = {
+        geo: leafQuad,
+        tex: leafTex,
+        model: mat4TRS(0, 1, 0, 0, 0, 0, 1, 1, 1),
+        color: [1.0, 0.90, 0.72, 1],
+        alphaCutoff: 0.35
+      };
+      meshes.push(lMesh);
+      dryLeaves.push({
+        mesh: lMesh,
+        x: (rand() - 0.5) * 18,
+        y: 0.25 + rand() * 3.0,
+        z: -5.5 + rand() * 7.8,
+        vx: 2.2 + rand() * 2.4,
+        vy: -0.35 + rand() * 0.5,
+        spin: (rand() - 0.5) * 9.0,
+        rot: rand() * 6.28,
+        sc: 0.7 + rand() * 0.65,
+        phase: rand() * 6.28
+      });
+    }
+
     // --- 7. Querce del sud diurne con muschio spagnolo all'orizzonte (ripetute 3x, leggero ondeggiamento al vento) ---
     const treeWallGeo = uploadGeometry(buildQuad(72, 13.5, true, 3));
     meshes.push({
       geo: treeWallGeo,
       tex: oaksTex,
       model: mat4TRS(-2.0, -1.55, -26.2, 0, 0, 0, 1, 1, 1),
-      color: [0.98, 0.94, 0.84, 1],
+      color: [0.68, 1.07, 0.87, 1],
+      desaturate: 0.34, shimmer: 0.0012,
       alphaCutoff: 0.28,
       wind: 0.015
     });
@@ -268,7 +391,8 @@
       geo: treeWallGeo,
       tex: oaksTex,
       model: mat4TRS(11.0, -1.20, -33.0, 0, 0, 0, 1.12, 1.12, 1),
-      color: [0.85, 0.78, 0.68, 1],
+      color: [0.62, 0.96, 0.83, 1],
+      desaturate: 0.43, shimmer: 0.0012,
       alphaCutoff: 0.28,
       wind: 0.011
     });
@@ -284,12 +408,13 @@
         const gz = rz + (rand() - 0.5) * 0.35;
         const sc = 0.78 + rand() * 0.42;
         const gy = groundHeight(gx, gz) - 0.17 * sc;
-        const windAmt = 0.08 + rand() * 0.06;
+        const windAmt = 0.13 + rand() * 0.075;
         meshes.push({
           geo: cottonQuad,
           tex: cottonTex,
           model: mat4TRS(gx, gy, gz, 0, (rand() - 0.5) * 0.4, 0, sc, sc, 1),
-          color: [1.0, 0.95, 0.86, 1],
+          color: [0.79, 1.08, 1.0, 1],
+          desaturate: 0.29, shimmer: 0.005,
           alphaCutoff: 0.35,
           wind: windAmt
         });
@@ -402,10 +527,49 @@
       });
     }
 
-    // Luce calda diffusa del sole pomeridiano (simulata tramite 2 luci puntiformi alte/lontane a sinistra)
+    // Insetti/mosche dorate controluce che ronzano attorno al secchio d'acqua e ai sacchi
+    for (let i = 0; i < 18; i++) {
+      const aroundBucket = i < 12;
+      particles.push({
+        type: 'insect',
+        kind: 0,
+        cx: aroundBucket ? 2.65 : -3.7,
+        cy: aroundBucket ? 0.62 : 0.92,
+        cz: aroundBucket ? -3.45 : -3.50,
+        x: 2.65, y: 0.6, z: -3.45,
+        vx: 0, vy: 0, vz: 0,
+        age: 0, life: 99,
+        size: 0.014 + rand() * 0.010,
+        r: 1.0, g: 0.88, b: 0.48, a: 0.85,
+        rad: 0.22 + rand() * 0.38,
+        spd: 3.5 + rand() * 4.5,
+        phase: rand() * 6.28
+      });
+    }
+
+    // Sbuffi di polvere alzati dalle zampe del cane in corsa
+    const houndDust = [];
+    for (let i = 0; i < 10; i++) {
+      const p = {
+        type: 'houndDust',
+        kind: 2,
+        x: -30, y: -5, z: -4.5,
+        vx: 0, vy: 0.3, vz: 0,
+        age: 99, life: 0.85,
+        baseSize: 0.24 + rand() * 0.22,
+        size: 0.25,
+        r: 0.86, g: 0.64, b: 0.38, a: 0,
+        phase: rand() * 6.28
+      };
+      particles.push(p);
+      houndDust.push(p);
+    }
+    let houndDustCursor = 0;
+
+    // Luce calda diffusa del sole pomeridiano torrido
     const lights = [
-      { pos: [-14.0, 9.5, -10.0], col: [1.35, 0.96, 0.52], radius: 34.0 },
-      { pos: [6.0, 6.0, -8.0],    col: [0.55, 0.42, 0.28], radius: 26.0 }
+      { pos: [-14.0, 9.5, -10.0], col: [1.55, 0.92, 0.36], radius: 36.0 },
+      { pos: [6.0, 6.0, -8.0],    col: [0.68, 0.44, 0.22], radius: 28.0 }
     ];
 
     return {
@@ -413,28 +577,28 @@
       name: 'Campo di Cotone · Estate Torrida',
       character: 'Slave',
       skyMode: 'day',
-      skyTop: [0.22, 0.40, 0.62],
-      skyMid: [0.68, 0.64, 0.54],
-      skyHorizon: [0.96, 0.74, 0.42],
-      fireGlow: [1.0, 0.76, 0.34],
+      skyTop: [0.36, 0.34, 0.42],
+      skyMid: [0.86, 0.58, 0.34],
+      skyHorizon: [1.0, 0.68, 0.30],
+      fireGlow: [1.0, 0.68, 0.24],
       moonDir: [-0.72, 0.52, -0.45],
-      moonColor: [1.15, 0.86, 0.48],
-      ambientSky: [0.58, 0.50, 0.42],
-      ambientGround: [0.38, 0.26, 0.18],
-      fogColor: [0.88, 0.68, 0.44],
-      fogDensity: 0.018,
-      mistHeight: 1.6,
-      mistDensity: 0.24,
+      moonColor: [1.32, 0.84, 0.36],
+      ambientSky: [0.68, 0.50, 0.34],
+      ambientGround: [0.48, 0.28, 0.16],
+      fogColor: [0.94, 0.64, 0.34],
+      fogDensity: 0.020,
+      mistHeight: 1.8,
+      mistDensity: 0.28,
       sunShadowDir,
       sunShadowLen: 1.05,
-      // Illuminazione pomeridiana torrida e contrastata sui combattenti
+      // Illuminazione pomeridiana torrida ambrata e contrastata sui combattenti
       fighterLight: {
-        ambient: [0.56, 0.46, 0.38],
-        contrast: 1.24,
-        fireScale: 0.62,
+        ambient: [0.60, 0.44, 0.30],
+        contrast: 1.26,
+        fireScale: 0.72,
         sunSide: -0.95,
-        sunColor: [1.0, 0.78, 0.38],
-        moonColor: [0.46, 0.58, 0.78]
+        sunColor: [1.0, 0.70, 0.26],
+        moonColor: [0.64, 0.50, 0.38]
       },
       meshes,
       neutralMeshes,
@@ -452,10 +616,98 @@
         const gustWave = 0.5 + 0.5 * Math.sin(time * 0.85) * Math.cos(time * 0.37 + 0.9);
         const gustMult = 0.72 + gustWave * 1.15;
 
-        // Aggiornamento batuffoli di cotone, pulviscolo dorato, polvere rasoterra e sabbia al vento
+        // Oscillazione leggera della campana da campo nel vento caldo
+        const bSwing = Math.sin(time * 1.65) * 0.075 * gustMult;
+        bellMesh.model = mat4TRS(bellPivot.x + Math.sin(bSwing) * 0.32, bellPivot.y - Math.cos(bSwing) * 0.32, bellPivot.z, 0, 0, bSwing, 1, 1, 1);
+
+        // Stormo di uccelli / avvoltoi 3D in volo + ombre scorrevoli sul campo
+        for (const b of birdFlock) {
+          b.x += b.speed * dt;
+          if (b.dir > 0 && b.x > 21) b.x = -21;
+          if (b.dir < 0 && b.x < -21) b.x = 21;
+          const by = b.baseY + Math.sin(time * 1.1 + b.phase) * 0.55;
+          const flap = Math.sin(time * b.flapSpeed + b.phase) > 0.15 ? 0 : 1;
+          b.mesh.tex = birdTex[flap];
+          b.mesh.model = mat4TRS(b.x, by, b.z, 0, 0, Math.sin(time * 1.4 + b.phase) * 0.08, b.dir * b.sc, b.sc, 1);
+          const shX = b.x + sunShadowDir[0] * by * 0.55;
+          const shZ = b.z + sunShadowDir[1] * by * 0.55;
+          const shY = groundHeight(shX, shZ) + 0.026;
+          b.shadow.model = mat4TRS(shX, shY, shZ, 0, 0, 0, 2.0 * b.sc, 1, 1.1 * b.sc);
+        }
+
+        // Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione alzando polvere
+        if (!houndState.active) {
+          houndState.cooldown -= dt;
+          if (houndState.cooldown <= 0) {
+            houndState.active = true;
+            houndState.dir = rand() > 0.5 ? 1 : -1;
+            houndState.x = houndState.dir > 0 ? -16.5 : 16.5;
+          }
+        } else {
+          houndState.x += houndState.dir * houndState.speed * dt;
+          const hY = groundHeight(houndState.x, houndState.z) - 0.04;
+          const frame = Math.floor(time * 9.5) % 3;
+          houndMesh.tex = houndTex[frame];
+          houndMesh.model = mat4TRS(houndState.x, hY, houndState.z, 0, 0, 0, houndState.dir, 1, 1);
+          houndShadow.tex = houndTex[frame];
+          houndShadow.basePos = [houndState.x, groundHeight(houndState.x, houndState.z), houndState.z];
+          houndShadow.flipX = houndState.dir < 0;
+          houndShadow.alpha = 0.56;
+
+          houndState.stepTimer += dt;
+          if (houndState.stepTimer > 0.14) {
+            houndState.stepTimer = 0;
+            const d = houndDust[houndDustCursor++ % houndDust.length];
+            d.age = 0;
+            d.x = houndState.x - houndState.dir * 0.45;
+            d.y = groundHeight(d.x, houndState.z) + 0.14;
+            d.z = houndState.z + 0.08;
+            d.vx = -houndState.dir * 0.45 + 0.8 * gustMult;
+            d.vy = 0.35 + rand() * 0.25;
+          }
+          if (Math.abs(houndState.x) > 17.5) {
+            houndState.active = false;
+            houndState.cooldown = 7.5 + rand() * 6.5;
+            houndMesh.model = mat4TRS(-40, -10, houndState.z, 0, 0, 0, 1, 1, 1);
+            houndShadow.alpha = 0;
+          }
+        }
+
+        // Foglie secche portate via durante le raffiche di vento
+        for (const lf of dryLeaves) {
+          lf.x += lf.vx * gustMult * dt;
+          lf.y += (lf.vy + Math.sin(time * 3.8 + lf.phase) * 0.65 * gustWave) * dt;
+          lf.rot += lf.spin * gustMult * dt;
+          const gy = groundHeight(lf.x, lf.z);
+          if (lf.y < gy + 0.08) lf.y = gy + 0.12 + gustWave * 0.4;
+          if (lf.x > 11.5) {
+            lf.x = -11.5 - rand() * 4;
+            lf.y = gy + 0.25 + rand() * 2.4;
+          }
+          lf.mesh.model = mat4TRS(lf.x, lf.y, lf.z, Math.sin(lf.rot) * 0.4, Math.cos(lf.rot) * 0.5, lf.rot, lf.sc, lf.sc, 1);
+        }
+
+        // Aggiornamento batuffoli di cotone, pulviscolo dorato, polvere rasoterra, sabbia, insetti e polvere del cane
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
+          if (p.type === 'insect') {
+            const a = time * p.spd + p.phase;
+            p.x = p.cx + Math.cos(a) * p.rad + Math.sin(a * 1.7) * 0.08;
+            p.y = p.cy + Math.sin(a * 1.3 + p.phase) * p.rad * 0.65;
+            p.z = p.cz + Math.sin(a * 0.9) * p.rad * 0.5;
+            p.a = 0.55 + 0.40 * Math.sin(time * 16.0 + p.phase);
+            continue;
+          }
           p.age += dt;
+          if (p.type === 'houndDust') {
+            if (p.age >= p.life) { p.a = 0; continue; }
+            const t = p.age / p.life;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.size = p.baseSize * (0.6 + t * 1.6);
+            p.a = Math.sin(t * Math.PI) * 0.34;
+            continue;
+          }
           if (p.type === 'groundDust') {
             if (p.age >= p.life || p.x > 11.5) {
               p.age = 0;

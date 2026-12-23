@@ -45,7 +45,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     textures.set(file,{tex:engine.uploadImageTexture(im),w:im.width*3,h:im.height*3});
   }
   function toggle(on){
-    playing=on; previous=performance.now();
+    playing=on; previous=null;
     pause.textContent=on?'Pausa':'Riprendi';
   }
   const duration=()=>night?crossTrack.ms:track.ms;
@@ -66,7 +66,7 @@ function createUnchained(engine,embedded=false,renderStage) {
       await (night?prepareCross():prepare());
       if(request!==generation)return;
       active=true;
-      elapsed=(frame-1)*1000/30;
+      elapsed=frame===1?inferno.chargeStart:(frame-1)*1000/30;
       toggle(frame===1);
       pause.disabled=bar.disabled=exit.disabled=false;
       play.textContent='↻ '+title;
@@ -80,7 +80,7 @@ function createUnchained(engine,embedded=false,renderStage) {
   if(!embedded){
   play.onclick=()=>start();
   pause.onclick=()=>{
-    if(elapsed>=duration())elapsed=0;
+    if(elapsed>=duration())elapsed=inferno.chargeStart;
     toggle(!playing);
   };
   bar.oninput=()=>{toggle(false);elapsed=(Number(bar.value)-1)*1000/30};
@@ -89,7 +89,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     pause.textContent='Pausa';
     pause.disabled=bar.disabled=exit.disabled=true;
     play.disabled=false;
-    play.textContent='▶ '+title+' · LV3';status.textContent=(night?'KKK':'Slave')+' · 5 s';bar.value=1;
+    play.textContent='▶ '+title+' · LV3';status.textContent=(night?'KKK':'Slave')+' · 5,5 s';bar.value=1;
   };
   }
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -103,13 +103,13 @@ function createUnchained(engine,embedded=false,renderStage) {
     [119,-1.42,1.55,0,6.65,2.4],[131,-1.3,1.32,-14,7.1,3.8],
     [139,-.62,1.05,-6,7.1,2.1],[150,0,1.15,0,7.3,1.5]
   ];
-  function shot(t,shake){
+  function shot(t,shake,charge){
     const i=keys.findIndex(k=>k[0]>=t);
     const b=keys[i],a=keys[Math.max(0,i-1)];
     const p=ease((t-a[0])/(b[0]-a[0]||1));
     const [,cx,cy,yaw,r,y]=a.map((v,j)=>v+(b[j]-v)*p);
     const angle=yaw*Math.PI/180;
-    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),dim:.65*inferno.chargeLevel(t,16),
+    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),dim:.65*inferno.chargeLevel(charge||0,16),
       lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30};
   }
   function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0){
@@ -126,11 +126,15 @@ function createUnchained(engine,embedded=false,renderStage) {
   function render(now){
     if(!active)return null;
     if(playing){
-      elapsed=Math.min(duration(),elapsed+Math.max(0,now-previous)); previous=now;
+      // Start on the first visible frame. Loading and shader warmup must not skip the charge.
+      const waiting=engine.pendingTextures>0||play.disabled||document.hidden;
+      const delta=waiting||previous===null?0:Math.max(0,now-previous);
+      previous=waiting?null:now;
+      elapsed=elapsed<0?Math.min(0,elapsed+Math.min(delta,100)):Math.min(duration(),elapsed+delta);
       if(elapsed===duration()){toggle(false);pause.textContent='Rivedi'}
     }
     if(night){
-      const sample=timing.sample(crossTrack,elapsed);
+      const sample=inferno.superSample(crossTrack,elapsed);
       const ctx=crossLayer.getContext('2d');
       ctx.fillStyle='#060308';ctx.fillRect(0,0,1536,768);
       burningCross.draw(ctx,crossCard,sample,true,2,true,renderStage);
@@ -140,14 +144,14 @@ function createUnchained(engine,embedded=false,renderStage) {
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,crossLayer);
       bar.value=sample.frame;
       const hits=cross.contacts.filter(f=>f<=sample.frame).length;
-      status.textContent=sample.frame+' / 150 · '+hits+(hits===1?' colpo':' colpi');
+      status.textContent=sample.charge?'Carica · LV3':sample.frame+' / 150 · '+hits+(hits===1?' colpo':' colpi');
       return {camera:{insert:crossTexture},fighters:[]};
     }
-    return frameAt(timing.sample(track,elapsed),true,2,Math.min(150,1+elapsed*.03));
+    return frameAt(inferno.superSample(track,elapsed),true,2,Math.min(150,1+Math.max(0,elapsed)*.03));
   }
   function frameAt(sample,target,mode,time=sample.frame){
     const t=sample.frame;
-    if(cached?.frame!==t||cached.target!==target||cached.mode!==mode){
+    if(cached?.frame!==t||cached.target!==target||cached.mode!==mode||cached.charge!==sample.charge){
       g.setTransform(.5,0,0,.5,192,128);
       g.clearRect(-384,-256,2304,1024);
       if(t>=21&&t<38){
@@ -166,6 +170,7 @@ function createUnchained(engine,embedded=false,renderStage) {
         cached={frame:t,fighters,shake};
       });
       cached.target=target;
+      cached.charge=sample.charge;
       cached.mode=mode;
       const gl=engine.gl;
       gl.bindTexture(gl.TEXTURE_2D,fx);
@@ -174,10 +179,11 @@ function createUnchained(engine,embedded=false,renderStage) {
       if(!embedded){
         bar.value=t;
         const hits=c.contacts.filter(f=>f<=t).length;
-        status.textContent=t+' / 150 · '+hits+(hits===1?' colpo':' colpi');
+        status.textContent=sample.charge?'Carica · LV3':t+' / 150 · '+hits+(hits===1?' colpo':' colpi');
       }
     }
-    return {camera:cached.insert?{insert:fx}:shot(time,cached.shake),fighters:cached.fighters,shake:cached.shake};
+    return {camera:cached.insert?{insert:fx}:shot(time,cached.shake,sample.charge),fighters:cached.fighters,shake:cached.shake};
   }
-  return {render,prepare,frameAt,select,get title(){return title},get loading(){return play?.disabled}};
+  return {render,prepare,frameAt,select,get title(){return title},get loading(){return play?.disabled},
+    get charging(){return active&&elapsed<0}};
 }

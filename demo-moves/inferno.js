@@ -156,5 +156,12 @@ const inferno=(()=>{
     glow(g,0,0,64+96*p,power);
     g.restore();
   }
-  return {draw,load,sprite,glow,embers,chargeLevel,chargeLight};
+  // Negative playback time belongs to the charge, outside the editable move.
+  const chargeStart=-500;
+  function superSample(track,ms){
+    const sample=timing.sample(track,Math.max(0,ms));
+    sample.charge=ms<0?1+15*(1-ms/chargeStart):0;
+    return sample;
+  }
+  return {draw,load,sprite,glow,embers,chargeLevel,chargeLight,chargeStart,superSample};
 })();

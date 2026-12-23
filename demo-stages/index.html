@@ -56,7 +56,7 @@
     <h1 id="stage-title">Campo del Mississippi</h1>
 
     <section class="toolbar" aria-label="Controlli principali">
-      <button id="autoSweep" class="primary" aria-pressed="true">Panoramica auto: attiva</button>
+      <button id="autoSweep" class="primary" aria-pressed="false">Panoramica auto: ferma</button>
       <button id="neutral" aria-pressed="false">Fondale neutro</button>
       <button id="foreground" aria-pressed="true">Primo piano: attivo</button>
       <button id="crt" aria-pressed="true">CRT stage: attivo</button>
@@ -75,14 +75,14 @@
       <button id="superPlay" class="primary">▶ Unchained · LV3</button>
       <button id="superPause" disabled>Pausa</button>
       <input id="superFrame" aria-label="Fotogramma di Unchained" type="range" min="1" max="150" value="1" disabled>
-      <output id="superStatus">Slave · 5 s</output>
+      <output id="superStatus">Slave · 5,5 s</output>
       <button id="superExit" disabled>Esci</button>
     </section>
     <div id="viewport-wrap" class="viewport-wrap ratio-16-9 sprite-crt-enabled">
       <canvas id="gl" width="1280" height="720"></canvas>
       <canvas id="crtOut" width="1280" height="720"></canvas>
       <div class="stage-crt"></div>
-      <div class="hud-badge" id="hudStatus">Camera: Panoramica auto · FOV 30°</div>
+      <div class="hud-badge" id="hudStatus">Camera: Manuale · FOV 30°</div>
     </div>
 
     <div class="panels">

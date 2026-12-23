@@ -401,6 +401,7 @@
     uniform float uMistHeight;
     uniform float uMistDensity;
     uniform float uGroundPuddles;
+    uniform vec2 uAtmosphere; // distant desaturation, heat shimmer in UV units
     uniform vec3 uSkyTop;
     uniform vec3 uSkyHorizon;
     uniform float uTime;
@@ -429,7 +430,14 @@
     }
 
     void main() {
-      vec4 tex = texture2D(uTex, vUv);
+      vec2 uv = vUv;
+      if (uAtmosphere.y > 0.0) {
+        float low = 1.0 - smoothstep(0.35, 2.6, vWorldPos.y);
+        float wave = sin(vWorldPos.y*17.0 - uTime*3.1 + vWorldPos.x*1.7)
+                   + 0.45*sin(vWorldPos.y*29.0 - uTime*4.3 - vWorldPos.x*2.6);
+        uv.x += wave * low * uAtmosphere.y;
+      }
+      vec4 tex = texture2D(uTex, uv);
       if (tex.a < uAlphaCutoff) discard;
       vec3 albedo = tex.rgb * uColor.rgb;
       vec3 N = normalize(vNormal);
@@ -548,6 +556,11 @@
         fogTint += uLightCol[0] * 0.055 * smoothstep(2.6, 0.0, vWorldPos.y);
       }
       vec3 finalCol = mix(lit, fogTint, totalFog);
+      if (uAtmosphere.x > 0.0) {
+        float farMix = smoothstep(10.0, 34.0, distCam);
+        float luma = dot(finalCol, vec3(0.2126,0.7152,0.0722));
+        finalCol = mix(finalCol, vec3(luma), uAtmosphere.x * farMix);
+      }
 
       gl_FragColor = vec4(finalCol, tex.a * uColor.a);
     }
@@ -1223,6 +1236,7 @@
         gl.uniform1f(loc(meshProg, 'uSpecPower'), m.specPower ?? 0.0);
         gl.uniform1f(loc(meshProg, 'uWind'), m.wind ?? 0);
         gl.uniform1f(loc(meshProg, 'uGroundPuddles'), m.puddles ? 1.0 : 0.0);
+        gl.uniform2f(loc(meshProg,'uAtmosphere'),m.desaturate ?? 0,m.shimmer ?? 0);
         gl.drawElements(gl.TRIANGLES, m.geo.count, gl.UNSIGNED_SHORT, 0);
       }
 
