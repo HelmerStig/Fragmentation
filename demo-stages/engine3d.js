@@ -295,7 +295,16 @@
     }
   `;
 
+  // Same gust phase for the foliage and its projected silhouette.
+  const WIND = `
+    float gust(vec2 p, float time) {
+      float phase = dot(p, vec2(0.9, 0.6));
+      return 0.66*sin(time*1.65 + phase) + 0.25*sin(time*0.83 + phase*0.42)
+           + 0.13*sin(time*3.25 + phase*2.15);
+    }
+  `;
   const MESH_VS = `
+    ${WIND}
     attribute vec3 aPos;
     attribute vec3 aNor;
     attribute vec2 aUv;
@@ -309,8 +318,7 @@
     void main() {
       vec3 localPos = aPos;
       if (uWind > 0.0 && localPos.y > 0.02) {
-        float sway = sin(uTime * 2.1 + uModel[3][0] * 0.9 + uModel[3][2] * 0.6) * uWind * localPos.y;
-        localPos.x += sway;
+        localPos.x += gust(uModel[3].xz, uTime) * uWind * localPos.y;
       }
       vec4 wp = uModel * vec4(localPos, 1.0);
       vWorldPos = wp.xyz;
@@ -492,6 +500,8 @@
       float totalFog = clamp(fogFactor + mist * 0.65, 0.0, 0.92);
 
       vec3 fogTint = uFogColor;
+      fogTint += uMoonColor * 0.19 * smoothstep(10.0, 29.0, distCam)
+               * smoothstep(0.0, 3.8, vWorldPos.y);
       if (uLightCount > 0) {
         fogTint += uLightCol[0] * 0.055 * smoothstep(2.6, 0.0, vWorldPos.y);
       }
@@ -554,7 +564,7 @@
       float baseAnchor = smoothstep(0.20, 0.0, vUv.y) * (0.68 + 0.32 * s2);
 
       float density = max(heightFade * wispMask, baseAnchor) * clamp(uFogScale, 0.0, 1.6);
-      float alpha = clamp(density * 0.78, 0.0, 0.80);
+      float alpha = 0.75 * clamp(density * 0.78, 0.0, 0.80);
       if (alpha < 0.005) discard;
 
       // Alternanza organica tra banchi di fumo scuro fuligginoso e volute chiare lunari/calde
@@ -599,6 +609,7 @@
     varying vec3 vWorldPos;
     uniform sampler2D uTex;
     uniform float uUseStageLight;
+    uniform vec2 uEdgeStep;
     uniform vec3 uAmbient;
     uniform float uContrast;
     uniform vec3 uFireCol;
@@ -613,7 +624,8 @@
       if (uUseStageLight > 0.5) {
         // 1. Aumenta il contrasto locale per far staccare pieghe e ombre scure nella notte
         float luma = dot(col, vec3(0.299, 0.587, 0.114));
-        col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);
+        float contrast = mix(1.0, uContrast, smoothstep(0.23, 0.43, vLocal.y));
+        col = clamp((col - 0.5) * contrast + 0.5, 0.0, 1.0);
         // Scurisce le ombre profonde verso il blu-notte dello stage
         vec3 base = col * uAmbient;
 
@@ -630,8 +642,15 @@
         vec3 moonRim = uMoonCol * highlightMask * smoothstep(0.45, 0.95, vLocal.y) * (0.35 + 0.65 * oppSide) * 0.48;
 
         // 4. Leggero scurimento ai piedi per integrarsi nel fango in ombra
-        float footAO = mix(0.68, 1.0, smoothstep(0.18, 0.42, vLocal.y));
-        col = (base + fireKey + fireRim + moonRim) * footAO;
+        float footAO = mix(0.82, 1.0, smoothstep(0.18, 0.42, vLocal.y));
+        float left = 1.0-texture2D(uTex, vUv-vec2(uEdgeStep.x,0.0)).a;
+        float right = 1.0-texture2D(uTex, vUv+vec2(uEdgeStep.x,0.0)).a;
+        float top = 1.0-texture2D(uTex, vUv-vec2(0.0,uEdgeStep.y)).a;
+        float facing = 0.5+0.5*uFireSide;
+        float warm = mix(left,right,facing);
+        float cool = max(top,mix(right,left,facing));
+        vec3 edge = warm*uFireCol*uFirePower*0.38 + cool*uMoonCol*0.26;
+        col = (base + fireKey + fireRim + moonRim + edge) * footAO;
       }
       gl_FragColor = vec4(col, tex.a * uOpacity);
     }
@@ -639,6 +658,7 @@
 
   // Shader per OMBRE DERIVATE DALLO SPRITE proiettate sul terreno (segue animazione, silhouette e vento)
   const SPRITE_SHADOW_VS = `
+    ${WIND}
     attribute vec3 aPos;
     attribute vec2 aUv;
     uniform mat4 uProjView;
@@ -658,7 +678,7 @@
     void main() {
       // Senza max(0.0): così l'interpolazione lineare porta h esattamente a 0.0 sui piedi (aPos.y == uFootRatio)
       float h = aPos.y - uFootRatio;
-      float sway = uWind > 0.0 ? sin(uTime * 2.1 + uBasePos.x * 0.9 + uBasePos.z * 0.6) * uWind * (max(0.0, h) * uSize.y) : 0.0;
+      float sway = uWind > 0.0 ? gust(uBasePos.xz, uTime)*uWind*max(0.0,h)*uSize.x : 0.0;
       float dx = aPos.x * uSize.x + sway + uCastDir.x * h * uSize.y * uCastLen;
       float dz = uCastDir.y * h * uSize.y * uCastLen;
       float wx = uBasePos.x + dx;
@@ -679,6 +699,7 @@
     varying vec3 vWorldPos;
     uniform sampler2D uTex;
     uniform float uAlpha;
+    uniform float uContact;
     uniform vec3 uCamPos;
     uniform vec3 uFogColor;
     uniform float uFogDensity;
@@ -688,12 +709,14 @@
       float distCam = length(uCamPos - vWorldPos);
       float fogFactor = 1.0 - exp(-pow(distCam * uFogDensity, 1.65));
       float fade = mix(1.0, 0.32, vHeightNorm) * (1.0 - clamp(fogFactor * 0.85, 0.0, 0.85));
+      if (uContact > 0.5) fade *= 1.0 - smoothstep(0.04, 0.23, vHeightNorm);
       gl_FragColor = vec4(0.03, 0.02, 0.02, tex.a * uAlpha * fade);
     }
   `;
 
   // Shader dedicato agli SPRITE FIAMMA PIXELATI 3D (campiona fire_spritesheet.png con NEAREST)
   const FIRE_VS = `
+    uniform float uTime;
     attribute vec3 aCenter;
     attribute vec2 aCorner;
     attribute vec2 aSize;
@@ -707,6 +730,8 @@
     void main() {
       // Billboard ancorato alla base (aCorner.y in [0..1]) così le fiamme salgono dal legno
       vec3 wp = aCenter + uCamRight * (aCorner.x * aSize.x) + uCamUp * (aCorner.y * aSize.y);
+      float draft = sin(uTime*3.1 + aCenter.x*1.7) + 0.42*sin(uTime*7.7 + aCenter.y*4.8);
+      wp += uCamRight * (draft * aCorner.y * aSize.y * 0.115);
       vUv = vec2(mix(aUvRect.x, aUvRect.z, aCorner.x + 0.5), mix(aUvRect.w, aUvRect.y, aCorner.y));
       vAlpha = aAlpha;
       gl_Position = uProjView * vec4(wp, 1.0);
@@ -723,7 +748,7 @@
       vec4 tex = texture2D(uFireTex, vUv);
       if (tex.a < 0.08) discard;
       // Spinge leggermente il nucleo bianco-oro mantenendo i pixel netti
-      vec3 col = tex.rgb * (0.95 + 0.35 * uIntensity);
+      vec3 col = tex.rgb * vec3(1.05, 0.85, 0.64) * (0.95 + 0.22 * uIntensity);
       gl_FragColor = vec4(col, tex.a * vAlpha * clamp(uIntensity, 0.0, 1.35));
     }
   `;
@@ -1175,6 +1200,7 @@
           gl.uniform4fv(loc(spriteShadowProg, 'uUvRect'), s.uvRect || [0, 0, 1, 1]);
           gl.uniform1f(loc(spriteShadowProg, 'uFlipX'), s.flipX ? 1 : 0);
           gl.uniform1f(loc(spriteShadowProg, 'uAlpha'), s.alpha ?? 0.68);
+          gl.uniform1f(loc(spriteShadowProg, 'uContact'), s.contact ? 1 : 0);
           gl.drawElements(gl.TRIANGLES, spriteGeo.count, gl.UNSIGNED_SHORT, 0);
         };
 
@@ -1196,7 +1222,7 @@
               const len = Math.hypot(dx, dz) || 1;
               cx = dx / len; cz = dz / len;
             }
-            drawDerivedShadow({
+            const cast = {
               tex: f.tex,
               basePos: [f.x, 0, f.z],
               size: [width, height],
@@ -1208,7 +1234,11 @@
               uvRect: f.uvRect,
               flipX: f.flipX,
               alpha: neutral ? 0.36 : 0.68
-            });
+            };
+            drawDerivedShadow(cast);
+            if (!neutral && !f.y) {
+              drawDerivedShadow({...cast, contact: true, castLen: 0.48, castDir: [0,1], alpha: 0.78});
+            }
           }
         }
         gl.disableVertexAttribArray(aSSPos);
@@ -1287,6 +1317,9 @@
           gl.uniformMatrix4fv(loc(spriteProg, 'uModel'), false, model);
           gl.uniform4fv(loc(spriteProg, 'uUvRect'), f.uvRect);
           gl.uniform1f(loc(spriteProg, 'uFlipX'), f.flipX ? 1 : 0);
+          gl.uniform2f(loc(spriteProg, 'uEdgeStep'),
+            (f.flipX ? -1 : 1)*(f.uvRect[2]-f.uvRect[0])*0.0045,
+            (f.uvRect[3]-f.uvRect[1])*0.0045);
           gl.uniform1f(loc(spriteProg, 'uUseStageLight'), fighterLighting ? 1 : 0);
           gl.uniform3fv(loc(spriteProg, 'uAmbient'), fl.ambient);
           gl.uniform1f(loc(spriteProg, 'uContrast'), fl.contrast);
@@ -1367,7 +1400,7 @@
           fCenterArr[c3 + k * 3 + 1] = f.y;
           fCenterArr[c3 + k * 3 + 2] = f.z;
           fSizeArr[c2 + k * 2 + 0] = f.w * pulse;
-          fSizeArr[c2 + k * 2 + 1] = f.h * (0.9 + 0.18 * pulse);
+          fSizeArr[c2 + k * 2 + 1] = f.h * (0.40 + 0.66 * pulse);
           fUvArr[c4 + k * 4 + 0] = u0;
           fUvArr[c4 + k * 4 + 1] = v0;
           fUvArr[c4 + k * 4 + 2] = u1;
@@ -1377,6 +1410,7 @@
       }
 
       gl.useProgram(fireProg);
+      gl.uniform1f(loc(fireProg, 'uTime'), time);
       gl.enable(gl.BLEND);
       gl.depthMask(false);
 
@@ -1426,7 +1460,7 @@
 
       // Passata 2: leggera passata additiva per incandescenza del nucleo
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-      gl.uniform1f(loc(fireProg, 'uIntensity'), fireIntensity * 0.42);
+      gl.uniform1f(loc(fireProg, 'uIntensity'), fireIntensity * 0.24);
       gl.drawElements(gl.TRIANGLES, count * 6, gl.UNSIGNED_SHORT, 0);
 
       gl.disableVertexAttribArray(aC);

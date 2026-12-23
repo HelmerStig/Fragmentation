@@ -177,7 +177,7 @@
           fps: 11 + rand() * 5,
           phase: rand() * 12,
           flip: rand() > 0.5,
-          alpha
+          alpha: alpha * 0.87
         });
       };
 
@@ -193,6 +193,10 @@
         const sizeW = (0.48 + rand() * 0.62) * tier;
         const sizeH = (0.65 + rand() * 1.15) * tier;
         addFlame(x + jitterX, fy, z + 0.18 * scale, sizeW, sizeH, 0.92);
+        // A lower, slower flame bed spans the gaps without changing the stage RNG.
+        const flame = fireSprites[fireSprites.length-1];
+        fireSprites.push({...flame, x:x-jitterX*0.35, y:fy-h*0.052,
+          w:scale*0.54, h:h*1.95/vSteps, alpha:0.60, fps:10.7, phase:flame.phase+5});
         if (isHero && i % 2 === 0) {
           addFlame(x - jitterX * 0.9, fy + (rand() - 0.3) * 0.25 * scale, z - 0.16 * scale, sizeW * (0.6 + rand() * 0.55), sizeH * (0.65 + rand() * 0.6), 0.80);
         }
@@ -207,6 +211,11 @@
         const sizeW = (0.42 + rand() * 0.45) * centerBoost * randScale;
         const sizeH = (0.55 + rand() * 0.95) * centerBoost * randScale;
         addFlame(fx, armY - (0.04 + rand() * 0.12) * scale, z + 0.20 * scale, sizeW, sizeH, 0.94);
+        if (i) {
+          const flame = fireSprites[fireSprites.length-1];
+          fireSprites.push({...flame, x:fx-armW*0.49/(aSteps-1), y:armY-scale*0.12,
+            w:armW*2.7/aSteps, h:scale*(0.39+0.18*centerBoost), phase:flame.phase+3, alpha:0.69});
+        }
       }
       // Fiammata larga alla base + 2 fiammelle laterali sulla legna
       addFlame(x, y + 0.08 * scale, z + 0.24 * scale, 1.35, 1.45, 0.90);
@@ -486,6 +495,7 @@
       geo: treeWallGeo,
       tex: treelineTex,
       model: mat4TRS(0, -1.75, -24.8, 0, 0, 0, 1, 1, 1),
+      wind: 0.006,
       color: [0.95, 0.98, 1.0, 1],
       alphaCutoff: 0.25
     });
@@ -493,6 +503,7 @@
       geo: treeWallGeo,
       tex: treelineTex,
       model: mat4TRS(8.0, -1.45, -32.2, 0, 0, 0, 1.18, 1.18, 1),
+      wind: 0.003,
       color: [0.58, 0.64, 0.78, 1],
       alphaCutoff: 0.25
     });
@@ -672,7 +683,7 @@
       skyHorizon: [0.135, 0.095, 0.082],
       fireGlow: [1.0, 0.42, 0.10],
       moonDir: [-0.45, 0.72, -0.52],
-      moonColor: [0.25, 0.33, 0.48],
+      moonColor: [0.29, 0.39, 0.57],
       ambientSky: [0.11, 0.15, 0.24],
       ambientGround: [0.08, 0.06, 0.05],
       fogColor: [0.072, 0.066, 0.080],
