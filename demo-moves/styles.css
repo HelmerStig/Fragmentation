@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{color-scheme:dark;--hot:#ff7851;--line:#30353d;--stage:radial-gradient(ellipse at 50% 62%,#414854,#20252f)}
 body{margin:0;background:#101217;color:#f5f4ed;font:16px system-ui;display:grid;grid-template-columns:244px 1fr}
 aside{background:#16191f;border-right:1px solid var(--line);min-height:100vh;padding:32px 20px}

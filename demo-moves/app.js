@@ -1,4 +1,4 @@
-﻿const $ = selector => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 const specialWidths={BurningCross:2,JudgmentDay:2,Inferno:2,GroundBreaker:2,IronCyclone:2,ChainUppercut:2,ChainHook:2,Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
 const usesSmoke=c=>c.move==='SpectralMarch'||c.move==='PhantomKick';
 Object.assign(specialWidths,{IronBarrage:2,Tempest:2,Unchained:2});
