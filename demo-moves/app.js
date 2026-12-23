@@ -1,5 +1,7 @@
 ﻿const $ = selector => document.querySelector(selector);
-const names = {Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
+const specialWidths={Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
+const usesSmoke=c=>c.move==='SpectralMarch'||c.move==='PhantomKick';
+const names = {PhantomKick:'Phantom Kick',SpectralMarch:'Spectral March',Hellfire:'Hellfire',Purification:'Purification',Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
   HeavyKnockback:'Heavy Knockback',Dizzy:'Dizzy',KO:'KO',
   Intro:'Intro',TimeOver:'Time Over',
   StandingLightPunch:'Standing Light Punch',StandingMediumPunch:'Standing Medium Punch',
@@ -46,6 +48,20 @@ function visibility(card,visible){
   }else im.src=full;
 }
 const bar = $('#time');
+let smokeEnabled=true;
+$('#smoke').onclick=()=>{
+  smokeEnabled=!smokeEnabled;
+  $('#smoke').setAttribute('aria-pressed',String(smokeEnabled));
+  for(const card of cards)card.shown=-1;
+  if(editing)$('#restart').onclick();
+};
+let fireEnabled=true;
+$('#fire').onclick=()=>{
+  fireEnabled=!fireEnabled;
+  $('#fire').setAttribute('aria-pressed',String(fireEnabled));
+  for(const card of cards)card.shown=-1;
+  if(editing)$('#restart').onclick();
+};
 const guardButton=$('#guard');
 let guardEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hurtButton=$('#hurt');
@@ -118,7 +134,7 @@ function populate(card){
   $('#technique').textContent=attack?.description||'';
   if(attack?.onHit){
     const reaction=document.createElement('a');
-    reaction.href='#'+attack.onHit;
+    reaction.href='#'+c.name+'/'+attack.onHit;
     reaction.textContent='Su colpo → '+names[attack.onHit];
     reaction.style.color='var(--hot)';
     $('#technique').append(document.createElement('br'),reaction);
@@ -192,12 +208,13 @@ function render(){
   const title=single?clipLabel(single):home?'Il roster':names[route]||route;
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
-  $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':'Per mossa';
+  $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
   function link(id,text){
     return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
-    '<strong>Per mossa</strong>'+moves.map(n=>link(n,names[n])).join('');
+    '<strong>Special</strong>'+moves.filter(n=>specialWidths[n]).map(n=>link('KKK/'+n,names[n]+' · KKK')).join('')+
+    '<strong>Per mossa</strong>'+moves.filter(n=>!specialWidths[n]).map(n=>link(n,names[n])).join('');
   const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
   editing=!home&&!profile&&list.length===1;
   observer?.disconnect();
@@ -209,6 +226,9 @@ function render(){
   }):null;
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
+  $('#workbench').classList.toggle('panorama',editing&&!!specialWidths[list[0].move]);
+  $('#fire').hidden=!list.some(c=>c.move==='Purification'||c.move==='Hellfire');
+  $('#smoke').hidden=!list.some(usesSmoke);
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move));
   $('#gallery').replaceChildren();
@@ -226,6 +246,11 @@ function render(){
     const canvas=box.querySelector('canvas');
     const height=c.cells[0][3];
     canvas.width=canvas.height=galleryMode?height/3:height;
+    if(specialWidths[c.move]){
+      canvas.width=canvas.height*specialWidths[c.move];
+      canvas.style.aspectRatio=String(specialWidths[c.move]);
+      box.classList.add('special');
+    }
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
     if(observer){
@@ -269,18 +294,24 @@ function tick(t){
     const progress=sample.time/track.ms;
     const offset=editing && arc.checked && c.move.startsWith('Jumping')
       ?Math.round(40-130*4*progress*(1-progress)):0;
-    if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset)continue;
+    const special=specialWidths[c.move];
+    const march=usesSmoke(c);
+    const effectTime=march||special&&fireEnabled?sample.time:null;
+    if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset && card.effectTime===effectTime)continue;
+    card.effectTime=effectTime;
     card.offset=offset;
     card.landing=landing;
     card.phase=phase;
     card.shown=i;
     if(!im.naturalWidth){box.querySelector('small').textContent='File mancante · '+c.file+'.png';continue}
     const [x,y,w,h]=c.cells[i];
-    const scale=ctx.canvas.width/h;
+    const scale=ctx.canvas.height/h;
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
-    ctx.clearRect(0,0,h,h);
-    if(w>h){
+    ctx.clearRect(0,0,(special||1)*h,h);
+    if(march){
+      spectralMarch.draw(ctx,im,[x*ratio,y*ratio,w*ratio,h*ratio],sample,track,smokeEnabled,c.move==='PhantomKick');
+    }else if(w>h){
       // The whip atlas has 192 extra pixels on each side. Keep the fighter
       // at 1:1 and fit just the outer links into the square preview.
       const pad=(w-h)/2;
@@ -291,6 +322,7 @@ function tick(t){
     }else{
       ctx.drawImage(im,x*ratio,y*ratio,w*ratio,h*ratio,0,offset,w,h);
     }
+    if(!march && effectTime!=null && !sample.ended)purification.draw(ctx,sample,track,c.move);
     if(phase>=0){
       if(hurt)hurtFx.draw(ctx,c.move,phase,hitMode,c.name);
       else guardFx.draw(ctx,c.move,phase,c.name);

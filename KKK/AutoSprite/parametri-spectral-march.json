@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Spectral March SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. Exactly ONE low supernatural forward dash, animated in place for a side-scrolling game. First cross both forearms tightly over the chest and bow the hood, compressing knees. Suddenly pitch the whole body low toward screen RIGHT into a long streamlined gliding lunge with both arms swept backward behind the hips, front knee bent, back leg stretched toward screen LEFT. The hood tip and long robe stream backwards. Hold this gliding silhouette for a beat. Then brake by planting the forward boot, rise and return smoothly to the exact opening guard. No repeated steps. Keep hips near frame center. Only the original fighter on plain empty background throughout. Only body and cloth move. Preserve ivory robe, concealed face, hands and brown boots. Fixed side camera, constant scale, full body and boots inside frame."
+    }
+  ]
+}

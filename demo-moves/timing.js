@@ -8,6 +8,16 @@ const timing = (() => {
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'KKK/PhantomKick':{description:'Calcio laterale in uscita da Spectral March',start:1,impact:39,activeEnd:44,end:67,startup:38,active:6,recovery:23,onHit:'HeavyKnockback'},
+    'Slave/JumpingLightKick':{description:'Calcio rapido in aria con la gamba anteriore',start:1,impact:7,activeEnd:8,end:11,startup:5,active:5,recovery:10},
+    'Slave/JumpingMediumKick':{description:'Calcio laterale con la gamba posteriore',start:1,impact:11,activeEnd:15,end:27,startup:7,active:6,recovery:14},
+    'Slave/JumpingHeavyKick':{description:'Colpo di tallone in diagonale verso il basso',start:1,impact:16,activeEnd:20,end:30,startup:11,active:5,recovery:20},
+    'Slave/JumpingLightPunch':{description:'Jab in aria con il braccio anteriore',start:1,impact:8,activeEnd:12,end:25,startup:4,active:5,recovery:10},
+    'Slave/JumpingMediumPunch':{description:'Diretto discendente con il braccio posteriore',start:1,impact:8,activeEnd:16,end:27,startup:6,active:6,recovery:14},
+    'Slave/JumpingHeavyPunch':{description:'Frustata in diagonale verso il basso',start:1,impact:11,activeEnd:13,end:26,startup:10,active:5,recovery:19},
+    'Slave/CrouchingLightKick':{description:'Calcio corto alla caviglia con la gamba anteriore',start:1,impact:7,activeEnd:9,end:19,startup:5,active:2,recovery:10},
+    'Slave/CrouchingMediumKick':{description:'Calcio alla tibia con la gamba posteriore',start:1,impact:10,activeEnd:16,end:31,startup:7,active:3,recovery:16},
+    'Slave/CrouchingHeavyKick':{description:'Spazzata a 360° con appoggio sulla mano',start:1,impact:9,activeEnd:12,end:30,startup:10,active:4,recovery:26,onHit:'SweepKnockdown'},
     'Slave/CrouchingLightPunch':{description:'Jab dalla guardia bassa con il braccio anteriore',start:1,impact:6,activeEnd:9,end:20,startup:4,active:2,recovery:8},
     'Slave/CrouchingMediumPunch':{description:'Diretto discendente con il braccio posteriore',start:1,impact:9,activeEnd:14,end:26,startup:6,active:3,recovery:14},
     'Slave/CrouchingHeavyPunch':{description:'Frustata bassa con la catena dal fianco',start:1,impact:16,activeEnd:20,end:37,startup:9,active:5,recovery:22},
@@ -42,7 +52,7 @@ const timing = (() => {
     const n=c.cells.length;
     const cfg={fps:Math.round(n*1000/c.ms),start:1,end:n,loop:true,impact:0,hold:0,extra:0};
     const slaveImpact=c.name==='Slave' && {HurtHigh:8,HurtMedium:4,HurtLow:3,HurtCrouched:5}[c.move];
-    const impact=slaveImpact||{Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2,AirHurt:1}[c.move]||0;
+    const impact=slaveImpact||{Hellfire:22,Purification:29,Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2,AirHurt:1}[c.move]||0;
     cfg.impact=impact<=n?impact:0;
     if(source)return cfg;
     if(attackFor(c))return normalize(c,{...cfg,...attackFor(c),fps:60,loop:false});
@@ -55,6 +65,9 @@ const timing = (() => {
     }
     // Fragmentation playback choices. Only the jump uses Ryu's 4+38+3 reference.
     const options={
+      Purification:{fps:30,loop:false},
+      Hellfire:{fps:30,loop:false},
+      SpectralMarch:{fps:60,loop:false},
       Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:c.name==='Slave'?40:60},WalkBackward:{fps:c.name==='Slave'?32:48},
       Crouch:{fps:120,start:c.name==='Slave'?1:8,loop:false},
       Jump:{fps:60,loop:false,phases:true},

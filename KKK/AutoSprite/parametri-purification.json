@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Purification SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. Exactly ONE two-handed palm thrust. Pull BOTH hands together near the rear hip on screen LEFT, twisting shoulders back. Hold the cupped hands close together for a beat, then drive BOTH arms forward together toward screen RIGHT at chest height, palms open facing right, fingers visible. Lean into this single push, hold full extension briefly then smoothly retract to exact opening stance. Both boots stay planted. Empty hands throughout. Only the original fighter on plain empty background throughout. Only body and cloth move. Preserve ivory robe, concealed face, hands and brown boots. Fixed side camera, constant scale, full body and hands inside original padding."
+    }
+  ]
+}

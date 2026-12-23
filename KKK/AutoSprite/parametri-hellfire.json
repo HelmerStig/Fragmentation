@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Hellfire SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. Exactly ONE dramatic summoning gesture. Bend both knees deeply, lean forward and reach BOTH open hands down toward the ground in front of the boots on screen RIGHT. Pause low, palms turned skyward. Then straighten the legs and sweep BOTH open hands UP together in front of the body, lifting from knee level to above the head with spread fingers as if raising a great invisible weight from the ground. Hold arms raised diagonally up-right for a beat, looking upward. Lower hands smoothly to exact opening stance. Both boots stay planted. Only the original fighter on plain empty background throughout. Empty hands. Only body and cloth move. Preserve ivory robe, concealed face, hands and brown boots. Fixed side camera, constant scale, full body and raised hands inside frame."
+    }
+  ]
+}

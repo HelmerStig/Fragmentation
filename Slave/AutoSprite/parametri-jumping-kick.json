@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "JumpingLightKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE quick compact lead kick. Extend ONLY the boot on screen RIGHT a short distance diagonally forward to the RIGHT at knee height. The other boot on screen LEFT below the pouch stays tucked under the hips throughout. Keep torso upright, hands in guard. Immediately fold kicking knee back. Hips and head stay at original height, airborne throughout. Return to exact opening jump apex pose. Both fists retain separate iron chains. Heavy links lag behind wrists, swinging as counterweights. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    },
+    {
+      "name": "JumpingMediumKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE powerful rear side kick. Keep original RIGHTMOST boot tucked under hips. Twist hips and thrust ONLY the rear boot from screen LEFT below the pouch across the front of the bent leg toward screen RIGHT. Extend this leg fully horizontal at hip height, sole leading, shoulders lean LEFT. Hold briefly then fold rear knee back. Hips and head stay at original height, airborne throughout. Return to exact opening jump apex pose. Both fists retain separate iron chains. Heavy links lag behind wrists, swinging as counterweights. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    },
+    {
+      "name": "JumpingHeavyKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE descending heel kick. Lean shoulders LEFT, lift the leading knee high, then drive the heel powerfully diagonally down toward LOWER RIGHT corner well below the other boot. Keep opposite leg folded tightly. Arms spread to balance. Pause at maximum downward extension then retract. Hips and head stay at original height, airborne throughout. Return to exact opening jump apex pose. Both fists retain separate iron chains. Heavy links lag behind wrists, swinging as counterweights. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    }
+  ]
+}

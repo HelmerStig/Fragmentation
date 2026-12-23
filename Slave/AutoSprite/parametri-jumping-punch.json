@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "JumpingLightPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE quick lead jab. Snap ONLY the raised fist on screen RIGHT straight forward horizontally at shoulder height. Keep the fist on screen LEFT motionless beside the pouch. Long chain hangs down below striking wrist, swinging slightly. Brief extension then retract. Both knees tightly tucked and boots suspended throughout. Fix hips and head at opening height. Return smoothly to supplied jump apex pose. Both fists retain separate iron chains with delayed link momentum. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    },
+    {
+      "name": "JumpingMediumPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE rear cross. Keep raised fist on screen RIGHT guarding cheek. Twist torso and drive ONLY the fist beside pouch on screen LEFT across chest diagonally down toward screen RIGHT at knee height. The short chain trails this moving fist. Hold extension briefly then unwind. Both knees tightly tucked and boots suspended throughout. Fix hips and head at opening height. Return smoothly to supplied jump apex pose. Both fists retain separate iron chains with delayed link momentum. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    },
+    {
+      "name": "JumpingHeavyPunch SlowMo Turbo",
+      "first_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT suspended at jump apex. Exactly ONE heavy chain lash diagonally downward. Pull the raised wrist inward, then flick it down and forward. The long iron chain unfurls taut in a steep diagonal from fist toward LOWER RIGHT corner far below the boots. Free chain tip leads the strike, elbow bent. Hold extension then draw back the chain in a pendulum arc. Opposite fist stays near hip. Both knees tightly tucked and boots suspended throughout. Fix hips and head at opening height. Return smoothly to supplied jump apex pose. Both fists retain separate iron chains with delayed link momentum. Preserve muscular build, scarf, pouch and clothing. Only original fighter on plain empty background throughout. Locked camera, constant scale, full body and chain tips inside frame.",
+      "last_frame_pose_id": "cmxxq6bkk005kpz3xs4jrfrwv"
+    }
+  ]
+}

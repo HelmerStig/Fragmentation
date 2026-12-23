@@ -25,6 +25,10 @@ output{font:13px monospace}
 #gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
 article{border:1px solid var(--line);border-radius:13px;background:#191c23;overflow:hidden}
 article:only-child{width:min(100%,540px)}
+article.special:only-child{width:100%}
+#workbench.editing.panorama{grid-template-columns:minmax(0,1080px) 310px}
+@media(max-width:1150px){#workbench.editing.panorama{grid-template-columns:minmax(0,1080px)}}
+@media(min-width:950px){.animation-card.special:not(:only-child){grid-column:span 2}}
 .stage{display:block;position:relative;background:var(--stage);overflow:hidden}
 .stage:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 80.25%,#a7afbd55 80.34%,transparent 80.6%);pointer-events:none}
 canvas{display:block;width:100%;aspect-ratio:1}

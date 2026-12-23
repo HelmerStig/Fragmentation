@@ -1,0 +1,12 @@
+<body style="margin:0;background:#242833">
+<script src="catalog.js"></script><script src="timing.js"></script><script src="purification.js"></script>
+<script>
+for(const [move,ms] of [['Purification',1110],['Purification',1400],['Hellfire',990]]){
+const c=clips.find(c=>c.move===move),tr=timing.make(c,timing.preset(c));
+const canvas=document.body.appendChild(document.createElement('canvas'));
+canvas.width=700;canvas.height=310;canvas.style='display:block';
+const ctx=canvas.getContext('2d'),s=timing.sample(tr,ms);
+ctx.translate(move==='Hellfire'?-390: -420-(ms-933)*1.03,-100);
+purification.draw(ctx,s,tr,c.move);
+}
+</script>

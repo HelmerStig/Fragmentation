@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Phantom Kick SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. Exactly ONE powerful rear-leg side kick to screen RIGHT at chest height. Lean forward briefly with knees bent, arms swept back. Plant the front boot firmly, pivot hips sideways, chamber the REAR knee high across the waist. Lean the torso back to screen LEFT and drive that heel straight horizontally toward screen RIGHT. Show the entire kicking leg fully straight, boot heel leading, toes slightly down, a long horizontal silhouette at chest height. Hold full extension for a beat, bend the knee back in, lower boot and recover smoothly to exact opening stance. Supporting foot stays grounded, no jump or full spin. Only the original fighter on plain empty background throughout. Only body and cloth move. Preserve ivory robe, concealed face, hands and brown boots. Fixed side camera, constant scale, full body and extended boot inside frame."
+    }
+  ]
+}

@@ -3,6 +3,10 @@ const path = require('node:path');
 const root = path.dirname(__dirname);
 const sources = {
   KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump',
+    Purification:'Trimmed/Purification',
+    Hellfire:'Trimmed/Hellfire',
+    SpectralMarch:'Trimmed/SpectralMarch',
+    PhantomKick:'Trimmed/PhantomKick',
     Block: 'Trimmed/Block', CrouchBlock: 'Trimmed/CrouchBlock',
     HeavyKnockback:'Trimmed/HeavyKnockback', Dizzy:'Trimmed/Dizzy', KO:'Trimmed/KO',
     Intro:'Trimmed/Intro', TimeOver:'Trimmed/TimeOver',
@@ -39,6 +43,12 @@ const sources = {
     StandingHeavyKick:'Trimmed/StandingHeavyKick',
     CrouchingLightPunch:'Trimmed/CrouchingLightPunch', CrouchingMediumPunch:'Trimmed/CrouchingMediumPunch',
     CrouchingHeavyPunch:'Trimmed/CrouchingHeavyPunch',
+    CrouchingLightKick:'Trimmed/CrouchingLightKick', CrouchingMediumKick:'Trimmed/CrouchingMediumKick',
+    CrouchingHeavyKick:'Trimmed/CrouchingHeavyKick',
+    JumpingLightPunch:'Trimmed/JumpingLightPunch', JumpingMediumPunch:'Trimmed/JumpingMediumPunch',
+    JumpingHeavyPunch:'Trimmed/JumpingHeavyPunch',
+    JumpingLightKick:'Trimmed/JumpingLightKick', JumpingMediumKick:'Trimmed/JumpingMediumKick',
+    JumpingHeavyKick:'Trimmed/JumpingHeavyKick',
     Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'}
 };
 const catalog = [];

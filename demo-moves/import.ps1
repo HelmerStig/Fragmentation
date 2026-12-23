@@ -97,8 +97,13 @@ foreach($name in $settings.PSObject.Properties.Name){
     $dy=134-$head[$sourceIndex-10]
    }
   }
-  # Use the same vertical offset as the source Jump Apex pose (Jump frame 21).
-  if($name -match '^Jumping.*(Punch|Kick)$'){$dy=140}
+  # Match the character's original Jump Apex pose.
+  if($name -match '^Jumping.*(Punch|Kick)$'){
+   if($Character -eq 'Slave'){
+    $dx=[Math]::Max(-20,1-[int]$r.trim.x)
+    $dy=134-$sel.headY[$i]
+   }else{$dy=140}
+  }
   if($name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dy=617-$r.trim.y-$r.trim.h}
   if($Character -eq 'Slave' -and $name -match '^(Standing|Crouching).*(Punch|Kick)$'){$dx=-20}
   # Loose links can dip below the boot baseline during the wind-up.
@@ -176,6 +181,12 @@ foreach($name in $settings.PSObject.Properties.Name){
   $top=[Math]::Max(0,-$dy);$h=$size-[Math]::Abs($dy)
   $left=[Math]::Max(0,-$dx);$w=$size-[Math]::Abs($dx)
   if($whip){$dx=172;$left=0;$w=$size}
+  if($sel.id -eq 'cmxzxpj3b004u7uzxnivkny14' -and $sourceIndex -in 17,18,19,31){
+   # Fit the trailing links below the boots, leaving room for the editor jump arc.
+   $h=428
+   $tail=($r.trim.y+$r.trim.h)-$h
+   $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$dy+$h),$w,180),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$h),$w,$tail),[Drawing.GraphicsUnit]::Pixel)
+  }
   $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$top+$dy),$w,$h),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$top),$w,$h),[Drawing.GraphicsUnit]::Pixel)
   $frames["$i"]=@{x=$x;y=$y;w=$cellWidth;h=$size;sourceFrame=$sourceIndex;offsetY=$dy}
   if($prefix){$frames["$i"].source=if($i -lt $prefix){$sel.windup.source}else{$base}}
@@ -199,8 +210,26 @@ foreach($name in $settings.PSObject.Properties.Name){
    [ChainAlpha]::LowWhipTip($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
   }
  }
+ if($sel.id -eq 'cmxzxpj3b004u7uzxnivkny14'){
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  foreach($cell in $frames.Values){
+   [ChainAlpha]::AirChain($g,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$cell.sourceFrame)
+  }
+ }
  $g.Dispose();$src.Dispose()
+ if($sel.id -eq 'cmxzy2k0f005a7uzxrqzs14bq'){
+  # Round the chain links that meet the right edge at full extension.
+  if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
+  foreach($cell in $frames.Values){
+   if($cell.sourceFrame -ge 21 -and $cell.sourceFrame -le 32){
+    [ChainAlpha]::FinishKick($img,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$name,$cell.sourceFrame)
+   }
+  }
+ }
  $chainSources=@{
+  CrouchingLightKick='510ECCFEBC2ADC4303DE860E998A909DCF5E49FA30516F5C2FDAE2CF5F6DCFDD'
+  CrouchingMediumKick='14563D245BE79509033AF58B3F1986A0E0EF33166A150821824E0A2979F0D066'
+  CrouchingHeavyKick='3592075DB7CA84B338E120D1B570EC2DBEDA80EC446E4BFCAA8665AF067FFF5F'
   CrouchingLightPunch='7B2CB7019ACC6E95D17F5CB6BB7846F845C88B772480209E71C1636723BBBD88'
   CrouchingMediumPunch='09E9E83C1918C04CFBD10AD30384E3BE015B76ED75AF6AD93962D838B95D441C'
   CrouchingHeavyPunch='14E38D0F0F8A99AD38C5E0C7A237D62C9C70237333E25B1A624D9654FDAB8EC2'
@@ -239,7 +268,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   foreach($cell in $frames.Values){
    $origin=if($whip){$cell.x+$cell.offsetX}else{$cell.x}
    $cleared+=[ChainAlpha]::Clean($img,$origin,$cell.y,$name)
-   if($name -like 'Standing*Kick'){
+   if($name -like 'Standing*Kick' -or $name -like 'Crouching*Kick'){
     [ChainAlpha]::FinishKick($img,($cell.x+$cell.offsetX),($cell.y+$cell.offsetY),$name,$cell.sourceFrame)
    }
   }
@@ -267,6 +296,64 @@ foreach($name in $settings.PSObject.Properties.Name){
      if(!$img.GetPixel($px,$py).A){continue}
      if($img.GetPixel(($px-3),$py).A -or $img.GetPixel(($px-1),($py-3)).A -or $img.GetPixel(($px-1),($py+3)).A){continue}
      $img.SetPixel($px,$py,[Drawing.Color]::Transparent)
+    }
+   }
+  }
+ }
+ if($name -eq 'Purification' -and $sel.id -eq 'cmxzyvpk500auiyso7c0q4dxo'){
+  # Matching poses have a clean alpha channel in the hood opening.
+  foreach($i in 7,12,13,18){
+   $dst=$frames["$i"]
+   $src=if($i -eq 7){$frames['6']}else{$frames['19']}
+   for($y=208;$y -le 234;$y++){
+    for($x=340;$x -le 393;$x++){
+     $p=$img.GetPixel(($dst.x+$x),($dst.y+$y))
+     $aRef=$img.GetPixel(($src.x+$x),($src.y+$y)).A
+     if($aRef -lt $p.A){
+      $img.SetPixel(($dst.x+$x),($dst.y+$y),$img.GetPixel(($src.x+$x),($src.y+$y)))
+     }
+    }
+   }
+  }
+  # Last two wind-up cells have a wider opening with a dark outline.
+  $opening=[Drawing.Drawing2D.GraphicsPath]::new()
+  $opening.AddPolygon([Drawing.PointF[]]@('110,131 125,115 144,105 182,107 211,106 245,100 270,87 285,78 298,81 326,104 347,131 337,165 317,174 300,159 284,156 251,164 228,149 184,145 159,134 131,130'.Split(' ') | ForEach-Object {
+   $u,$v=$_.Split(',')
+   [Drawing.PointF]::new(320+$u/4,200+$v/4)
+  }))
+  $region=[Drawing.Region]::new($opening)
+  foreach($i in 22,23){
+   $dst=$frames["$i"]
+   foreach($x in 347..407){
+    foreach($y in 219..244){
+     $p=$img.GetPixel(($dst.x+$x),($dst.y+$y))
+     $edge=$p.B -gt 165 -and $p.R-$p.B -lt 30 -and $region.IsVisible([float]($x-1),[float]($y-1),[float]3,[float]3)
+     if($edge -or ($opening.IsVisible([float]($x+.5),[float]($y+.5)) -and $p.G -gt 85)){
+      $img.SetPixel(($dst.x+$x),($dst.y+$y),[Drawing.Color]::Transparent)
+     }
+    }
+   }
+  }
+  $region.Dispose()
+  $opening.Dispose()
+ }
+ if($name -eq 'PhantomKick' -and $sel.id -eq 'cmy00e9su000w9sgquxessnjf'){
+  # AutoSprite baked white into the lace loops and the gap under the sleeve.
+  foreach($cell in $frames.Values){
+   if($cell.source -ne 'PhantomKick'){continue}
+   $box=switch($cell.sourceFrame){
+    16 {655,266,677,294}
+    18 {669,263,685,294}
+    {$_ -in 24,28,31} {666,281,684,295}
+    38 {477,300,495,311}
+   }
+   if(!$box){continue}
+   for($xx=$box[0];$xx -le $box[2];$xx++){
+    for($yy=$box[1];$yy -le $box[3];$yy++){
+     $p=$img.GetPixel(($cell.x+$xx),($cell.y+$yy))
+     if($p.B -gt 136 -and $p.R-$p.B -lt 38){
+      $img.SetPixel(($cell.x+$xx),($cell.y+$yy),[Drawing.Color]::Transparent)
+     }
     }
    }
   }

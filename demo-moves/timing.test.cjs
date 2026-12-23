@@ -3,6 +3,18 @@ const clips=vm.runInNewContext(fs.readFileSync(__dirname+'/catalog.js','utf8')+'
 const data=t.exportData(clips,c=>t.preset(c)).moves;
 const moves=Object.fromEntries(data.filter(m=>m.character==='KKK').map(m=>[m.move,m]));
 const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
+assert.equal(moves.Purification.loop,false);
+assert.equal(moves.Purification.impact_tick,56);
+assert.equal(moves.Purification.duration_ticks,112);
+assert.equal(moves.Hellfire.loop,false);
+assert.equal(moves.Hellfire.impact_tick,42);
+assert.equal(moves.Hellfire.duration_ticks,112);
+assert.equal(moves.SpectralMarch.loop,false);
+assert.equal(moves.SpectralMarch.duration_ticks,56);
+assert.equal(moves.PhantomKick.on_hit,'HeavyKnockback');
+assert.equal(moves.PhantomKick.impact_tick,38);
+assert.equal(moves.PhantomKick.duration_ticks,67);
+assert.equal(moves.PhantomKick.frames.filter(f=>f.phase==='active').length,6);
 assert.equal(slave.loop,true);
 assert.equal(slave.duration_ticks,105);
 assert.notEqual(slave.texture,moves.Idle.texture);
@@ -135,8 +147,7 @@ for(const [move,prep,active,recovery] of [
   ['JumpingLightPunch',4,5,10],['JumpingMediumPunch',6,6,14],['JumpingHeavyPunch',10,5,19],
   ['JumpingLightKick',5,5,10],['JumpingMediumKick',7,6,14],['JumpingHeavyKick',11,5,20]
 ]){
-  const attacks=[moves[move]];
-  if(/^Standing.*(Punch|Kick)$|^Crouching.*Punch$/.test(move))attacks.push(data.find(m=>m.character==='Slave'&&m.move===move));
+  const attacks=[moves[move],data.find(m=>m.character==='Slave'&&m.move===move)];
   assert.equal(t.attackFor({name:'Other',move}),undefined);
   for(const m of attacks){
     assert.equal(m.loop,false);
@@ -149,6 +160,7 @@ for(const [move,prep,active,recovery] of [
   }
 }
 assert.equal(moves.CrouchingHeavyKick.on_hit,moves.SweepKnockdown.move);
+assert.equal(data.find(m=>m.character==='Slave'&&m.move==='CrouchingHeavyKick').on_hit,'SweepKnockdown');
 assert.deepEqual(moves.CrouchingHeavyKick.frames.filter(f=>f.phase==='active').map(f=>f.frame),[17,18,19,20,21,22,23]);
 assert.equal(moves.CrouchingHeavyKick.end,56);
 console.log('OK',clips.length);

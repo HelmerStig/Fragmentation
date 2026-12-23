@@ -1,0 +1,624 @@
+{
+    "frames":  {
+                   "0":  {
+                             "h":  768,
+                             "sourceFrame":  0,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  0,
+                             "w":  768
+                         },
+                   "1":  {
+                             "h":  768,
+                             "sourceFrame":  1,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  768,
+                             "w":  768
+                         },
+                   "2":  {
+                             "h":  768,
+                             "sourceFrame":  2,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  1536,
+                             "w":  768
+                         },
+                   "3":  {
+                             "h":  768,
+                             "sourceFrame":  3,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  2304,
+                             "w":  768
+                         },
+                   "4":  {
+                             "h":  768,
+                             "sourceFrame":  4,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  3072,
+                             "w":  768
+                         },
+                   "5":  {
+                             "h":  768,
+                             "sourceFrame":  5,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  3840,
+                             "w":  768
+                         },
+                   "6":  {
+                             "h":  768,
+                             "sourceFrame":  6,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  4608,
+                             "w":  768
+                         },
+                   "7":  {
+                             "h":  768,
+                             "sourceFrame":  7,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  5376,
+                             "w":  768
+                         },
+                   "8":  {
+                             "h":  768,
+                             "sourceFrame":  8,
+                             "source":  "SpectralMarch",
+                             "y":  0,
+                             "offsetY":  0,
+                             "x":  6144,
+                             "w":  768
+                         },
+                   "9":  {
+                             "h":  768,
+                             "sourceFrame":  9,
+                             "source":  "SpectralMarch",
+                             "y":  768,
+                             "offsetY":  0,
+                             "x":  0,
+                             "w":  768
+                         },
+                   "10":  {
+                              "h":  768,
+                              "sourceFrame":  10,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "11":  {
+                              "h":  768,
+                              "sourceFrame":  11,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "12":  {
+                              "h":  768,
+                              "sourceFrame":  12,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "13":  {
+                              "h":  768,
+                              "sourceFrame":  13,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "14":  {
+                              "h":  768,
+                              "sourceFrame":  14,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "15":  {
+                              "h":  768,
+                              "sourceFrame":  15,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "16":  {
+                              "h":  768,
+                              "sourceFrame":  16,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "17":  {
+                              "h":  768,
+                              "sourceFrame":  17,
+                              "source":  "SpectralMarch",
+                              "y":  768,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "18":  {
+                              "h":  768,
+                              "sourceFrame":  18,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "19":  {
+                              "h":  768,
+                              "sourceFrame":  19,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "20":  {
+                              "h":  768,
+                              "sourceFrame":  20,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "21":  {
+                              "h":  768,
+                              "sourceFrame":  21,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "22":  {
+                              "h":  768,
+                              "sourceFrame":  22,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "23":  {
+                              "h":  768,
+                              "sourceFrame":  23,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "24":  {
+                              "h":  768,
+                              "sourceFrame":  24,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "25":  {
+                              "h":  768,
+                              "sourceFrame":  25,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "26":  {
+                              "h":  768,
+                              "sourceFrame":  26,
+                              "source":  "SpectralMarch",
+                              "y":  1536,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "27":  {
+                              "h":  768,
+                              "sourceFrame":  27,
+                              "source":  "SpectralMarch",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "28":  {
+                              "h":  768,
+                              "sourceFrame":  6,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "29":  {
+                              "h":  768,
+                              "sourceFrame":  7,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "30":  {
+                              "h":  768,
+                              "sourceFrame":  8,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "31":  {
+                              "h":  768,
+                              "sourceFrame":  9,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "32":  {
+                              "h":  768,
+                              "sourceFrame":  10,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "33":  {
+                              "h":  768,
+                              "sourceFrame":  11,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "34":  {
+                              "h":  768,
+                              "sourceFrame":  12,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "35":  {
+                              "h":  768,
+                              "sourceFrame":  13,
+                              "source":  "PhantomKick",
+                              "y":  2304,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "36":  {
+                              "h":  768,
+                              "sourceFrame":  14,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "37":  {
+                              "h":  768,
+                              "sourceFrame":  15,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "38":  {
+                              "h":  768,
+                              "sourceFrame":  16,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "39":  {
+                              "h":  768,
+                              "sourceFrame":  18,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "40":  {
+                              "h":  768,
+                              "sourceFrame":  20,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "41":  {
+                              "h":  768,
+                              "sourceFrame":  24,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "42":  {
+                              "h":  768,
+                              "sourceFrame":  28,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "43":  {
+                              "h":  768,
+                              "sourceFrame":  31,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "44":  {
+                              "h":  768,
+                              "sourceFrame":  33,
+                              "source":  "PhantomKick",
+                              "y":  3072,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "45":  {
+                              "h":  768,
+                              "sourceFrame":  34,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "46":  {
+                              "h":  768,
+                              "sourceFrame":  35,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "47":  {
+                              "h":  768,
+                              "sourceFrame":  36,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "48":  {
+                              "h":  768,
+                              "sourceFrame":  37,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "49":  {
+                              "h":  768,
+                              "sourceFrame":  38,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "50":  {
+                              "h":  768,
+                              "sourceFrame":  39,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "51":  {
+                              "h":  768,
+                              "sourceFrame":  40,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "52":  {
+                              "h":  768,
+                              "sourceFrame":  41,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "53":  {
+                              "h":  768,
+                              "sourceFrame":  42,
+                              "source":  "PhantomKick",
+                              "y":  3840,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "54":  {
+                              "h":  768,
+                              "sourceFrame":  43,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "55":  {
+                              "h":  768,
+                              "sourceFrame":  44,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "56":  {
+                              "h":  768,
+                              "sourceFrame":  45,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "57":  {
+                              "h":  768,
+                              "sourceFrame":  46,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "58":  {
+                              "h":  768,
+                              "sourceFrame":  47,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "59":  {
+                              "h":  768,
+                              "sourceFrame":  48,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "60":  {
+                              "h":  768,
+                              "sourceFrame":  49,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "61":  {
+                              "h":  768,
+                              "sourceFrame":  50,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "62":  {
+                              "h":  768,
+                              "sourceFrame":  51,
+                              "source":  "PhantomKick",
+                              "y":  4608,
+                              "offsetY":  0,
+                              "x":  6144,
+                              "w":  768
+                          },
+                   "63":  {
+                              "h":  768,
+                              "sourceFrame":  52,
+                              "source":  "PhantomKick",
+                              "y":  5376,
+                              "offsetY":  0,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "64":  {
+                              "h":  768,
+                              "sourceFrame":  53,
+                              "source":  "PhantomKick",
+                              "y":  5376,
+                              "offsetY":  0,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "65":  {
+                              "h":  768,
+                              "sourceFrame":  54,
+                              "source":  "PhantomKick",
+                              "y":  5376,
+                              "offsetY":  0,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "66":  {
+                              "h":  768,
+                              "sourceFrame":  55,
+                              "source":  "PhantomKick",
+                              "y":  5376,
+                              "offsetY":  0,
+                              "x":  2304,
+                              "w":  768
+                          }
+               },
+    "meta":  {
+                 "fps":  24.003,
+                 "frame_size":  {
+                                    "h":  768,
+                                    "w":  768
+                                },
+                 "duration_s":  2.7913177519476732075157272008,
+                 "image":  "PhantomKick.png",
+                 "pivot":  {
+                               "y":  0.8034,
+                               "x":  0.4974
+                           },
+                 "size":  {
+                              "h":  6144,
+                              "w":  6912
+                          }
+             }
+}

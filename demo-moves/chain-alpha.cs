@@ -4,6 +4,21 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public static class ChainAlpha {
+    // Complete the short chain above the guarding hand in the airborne lash.
+    // Source frame, tip x, tip y, width, arc height, vertical drift.
+    static readonly int[,] airChain = {
+        {14,319,-27,202,32,28},{15,302,-30,196,31,31},
+        {16,284,-35,178,28,36},{17,275,-38,169,26,39},
+        {18,267,-39,159,24,40},{19,263,-38,155,24,39},
+        {31,404,-38,178,34,40},{32,479,-25,155,32,27},
+        {33,537,-8,84,12,10}
+    };
+    public static void AirChain(Graphics g,int x,int y,int frame) {
+        for(int i=0;i<airChain.GetLength(0);i++){
+            if(airChain[i,0]!=frame)continue;
+            DrawLinks(g,x+airChain[i,1],y+airChain[i,2],airChain[i,3],airChain[i,4],airChain[i,5],1.2f);
+        }
+    }
     static readonly int[,] lowWhip = {
         {549,45,35,0},{491,86,44,4},{470,112,36,5},{451,131,22,4},
         {443,144,14,3},{440,151,10,2},{441,156,6,2},{442,156,5,1},
@@ -17,7 +32,23 @@ public static class ChainAlpha {
     }
     // The aligned kick cells have 20 px of spare space after the source edge.
     public static void FinishKick(Bitmap sheet,int x,int y,string move,int frame) {
-        if (frame < 14 || frame > 35) return;
+        bool low = move.StartsWith("Crouching");
+        if (!low && (frame < 14 || frame > 35)) return;
+        if (move == "CrouchingHeavyKick" && (frame == 30 || frame == 31 || (frame >= 41 && frame <= 47))) {
+            // The trailing chain exits the left boundary during the spin.
+            int edge = x + 20;
+            for (int j=380; j<595; j++) {
+                if (sheet.GetPixel(edge,y+j).A<100) continue;
+                int start=j;
+                while (j<595 && sheet.GetPixel(edge,y+j).A>=100) j++;
+                double r=(j-start)*.5;
+                for(int row=start;row<j;row++) {
+                    double t=(row+.5-start)/r-1;
+                    int cut=15-(int)(Math.Min(12,r)*Math.Sqrt(1-t*t));
+                    for(int u=0;u<cut;u++)sheet.SetPixel(edge+u,y+row,Color.Transparent);
+                }
+            }
+        }
         if (move == "StandingLightKick" && frame == 16) {
             using (var g = Graphics.FromImage(sheet)) {
                 g.TranslateTransform(x+762,y+235);
@@ -27,10 +58,11 @@ public static class ChainAlpha {
             return;
         }
         // Round the exposed ends without moving the boot or scaling the fighter.
-        for (int j=0; j<415; j++) {
+        int bottom=low?615:415;
+        for (int j=low?180:0; j<bottom; j++) {
             if (sheet.GetPixel(x+767,y+j).A<100) continue;
             int start=j;
-            while (j<415 && sheet.GetPixel(x+767,y+j).A>=100) j++;
+            while (j<bottom && sheet.GetPixel(x+767,y+j).A>=100) j++;
             double radius=(j-start)*.5;
             for(int row=start;row<j;row++) {
                 double t=(row+.5-start)/radius-1;
@@ -105,6 +137,9 @@ public static class ChainAlpha {
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
         if (move == "StandingLightPunch") core = 0xf3eae9;
         if (move == "CrouchingLightPunch") core = 0xecdcd9;
+        if (move == "CrouchingLightKick") core = 0xefe0e0;
+        if (move == "CrouchingMediumKick") core = 0xe9d7d5;
+        if (move == "CrouchingHeavyKick") core = 0xe6d4d2;
         if (move == "CrouchingMediumPunch") core = 0xe9d7d7;
         if (move == "CrouchingHeavyPunch") core = 0xecdfdf;
         if (move == "StandingLightKick") core = 0xfcfaf2;

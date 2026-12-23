@@ -1,0 +1,39 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "CrouchingLightKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Fixed side-scroller view. Exactly ONE short low front leg kick facing RIGHT. Stay deeply crouched. Keep the rear boot on screen LEFT under the belt pouch firmly planted on its original mark throughout. Only the leading boot on screen RIGHT snaps a short distance forward to screen RIGHT at ankle height. Keep fists guarding chest. Quickly fold the same knee back. Return to exact original RIGHT-facing squat. Both separate heavy chains stay in fists, dragging behind wrists and settling on floor. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter on plain empty background, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    },
+    {
+      "name": "CrouchingMediumKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Fixed side-scroller view. Exactly ONE low rear-leg thrust facing RIGHT. Keep the front boot on screen RIGHT rooted on its mark beneath the bent front knee. Drop hips, lean back LEFT, brace the rear hand on the ground. Swing ONLY the rear boot from screen LEFT under the pouch across the front of the planted leg and fully extend toward screen RIGHT at shin height, sole leading. Pause then draw it back. Return to exact original RIGHT-facing squat. Both separate heavy chains stay in fists, dragging behind wrists and settling on floor. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter on plain empty background, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    },
+    {
+      "name": "CrouchingHeavyKick SlowMo Turbo",
+      "first_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Fixed side-scroller view. Exactly ONE complete 360 degree spinning low sweep. From right-facing squat brace one hand on floor, pivot on one bent leg, hips low. Rotate continuously in one direction. Show full back to viewer, then LEFT profile, then chest toward viewer as extended boot whips out far to screen RIGHT at ankle height. Complete the same rotation, heel tracing one wide circle. Return to exact original RIGHT-facing squat. Both separate heavy chains stay in fists, dragging behind wrists and settling on floor. Preserve muscular proportions, scarf, pouch and hand-painted shading. Only original fighter on plain empty background, constant scale, full body and chains within frame.",
+      "last_frame_pose_id": "cmxxnwfvn00ulg5b5prs4saia"
+    }
+  ]
+}
