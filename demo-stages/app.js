@@ -51,12 +51,24 @@
     neutral: false,
     autoSweep: true,
     aspect1610: false,
+    pixelScale: 0.5,
     pan: 0,
     zoom: 8.6,
     fov: 30,
     fireIntensity: 1.0,
     fogScale: 1.0
   };
+
+  function applyResolution() {
+    const baseW = 1280;
+    const baseH = state.aspect1610 ? 800 : 720;
+    const w = Math.round(baseW * state.pixelScale);
+    const h = Math.round(baseH * state.pixelScale);
+    glCanvas.width = crtCanvas.width = w;
+    glCanvas.height = crtCanvas.height = h;
+    wrap.classList.toggle('pixelated', state.pixelScale < 1);
+  }
+  applyResolution();
 
   const camera = { x: 0, y: 1.72, z: 8.6, lookX: 0, lookY: 1.48, lookZ: 0, fov: 30 };
 
@@ -111,15 +123,18 @@
     applyCrtStyles();
   };
 
+  $('#pixelScale').onchange = e => {
+    state.pixelScale = Number(e.target.value);
+    applyResolution();
+  };
+
   $('#aspect').onclick = () => {
     state.aspect1610 = !state.aspect1610;
     $('#aspect').setAttribute('aria-pressed', String(state.aspect1610));
     $('#aspect').textContent = state.aspect1610 ? 'Formato: 16:10' : 'Formato: 16:9';
     wrap.classList.toggle('ratio-16-10', state.aspect1610);
     wrap.classList.toggle('ratio-16-9', !state.aspect1610);
-    const w = 1280, h = state.aspect1610 ? 800 : 720;
-    glCanvas.width = crtCanvas.width = w;
-    glCanvas.height = crtCanvas.height = h;
+    applyResolution();
   };
 
   $('#resetCam').onclick = () => {

@@ -113,6 +113,10 @@ button.primary[aria-pressed=true]{background:var(--hot);color:#16191f;border-col
   height:100%;
   display:block;
 }
+.viewport-wrap.pixelated canvas{
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
 #crtOut{pointer-events:none;opacity:0}
 .viewport-wrap.crt-webgl-active #crtOut{opacity:1}
 .viewport-wrap.sprite-crt-enabled > .stage-crt{opacity:1;z-index:3}
