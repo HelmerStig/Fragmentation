@@ -246,24 +246,44 @@
         col += vec3(0.75, 0.84, 0.96) * twinkle * smoothstep(0.36, 0.85, y) * 0.65;
       }
 
-      // Luna piena velata con crateri e alone freddo
-      vec2 moonPos = vec2(0.22 - pan * 0.8, 0.79);
+      // Luna piena grande e dettagliata con mari lunari, alone atmosferico e parallasse
+      vec2 moonPos = vec2(0.27 - pan * 0.65, 0.77);
       vec2 aspectUv = vec2((vUv.x - moonPos.x) * 1.77, vUv.y - moonPos.y);
       float md = length(aspectUv);
-      float moonDisc = smoothstep(0.048, 0.043, md);
-      float moonHalo = exp(-md * 9.5) * 0.34 + exp(-md * 2.7) * 0.12;
-      float crater = fbm(aspectUv * 44.0) * 0.22;
-      col += vec3(0.55, 0.70, 0.90) * moonHalo;
-      col = mix(col, vec3(0.88, 0.91, 0.97) - crater, moonDisc);
+      float moonDisc = smoothstep(0.070, 0.064, md);
+      float moonHalo = exp(-md * 7.5) * 0.48 + exp(-md * 2.4) * 0.20 + exp(-md * 1.1) * 0.08;
+      float maria = fbm(aspectUv * 26.0 + vec2(2.3, 1.1));
+      float craters = fbm(aspectUv * 62.0);
+      vec3 moonSurface = vec3(0.95, 0.96, 0.99) * (0.76 + 0.24 * smoothstep(0.32, 0.68, maria)) - craters * 0.12;
+      // Leggero scurimento ai bordi del disco lunare
+      moonSurface *= 1.0 - smoothstep(0.035, 0.068, md) * 0.16;
+      col += vec3(0.42, 0.58, 0.84) * moonHalo;
+      col = mix(col, moonSurface, moonDisc);
 
-      // Nuvole basse illuminate dal basso dai fuochi
-      vec2 cloudUv = vec2((vUv.x + pan * 1.6) * 3.8 + uTime * 0.011, vUv.y * 4.5);
-      float clouds = fbm(cloudUv);
-      float cloudMask = smoothstep(0.35, 0.77, clouds) * smoothstep(0.18, 0.48, vUv.y) * smoothstep(0.98, 0.56, vUv.y);
-      float underLit = smoothstep(0.72, 0.26, vUv.y);
+      // Strato 1: velature alte che scorrono davanti e attorno alla luna (silver lining)
+      vec2 highUv = vec2((vUv.x + pan * 1.15) * 2.8 + uTime * 0.008, vUv.y * 4.2 + 1.3);
+      float highN = fbm(highUv + vec2(fbm(highUv * 1.6) * 0.45, 0.0));
+      float highMask = smoothstep(0.42, 0.78, highN) * smoothstep(0.34, 0.58, vUv.y);
+      float nearMoon = exp(-md * 4.2);
+      vec3 highCol = mix(vec3(0.11, 0.16, 0.26), vec3(0.72, 0.82, 0.96), nearMoon * 0.85);
+      col = mix(col, highCol, highMask * (0.48 + 0.22 * nearMoon));
+
+      // Strato 2: banchi di nubi basse drammatiche con bordi argentati dalla luna e base accesa dai fuochi
+      vec2 cloudUv = vec2((vUv.x + pan * 1.85) * 3.6 + uTime * 0.015, vUv.y * 5.2);
+      float warpC = fbm(cloudUv * 1.5 + vec2(3.2, 1.7));
+      float clouds = fbm(cloudUv + vec2(warpC * 0.55, -warpC * 0.25));
+      float cloudsTop = fbm(cloudUv + vec2(warpC * 0.55, -warpC * 0.25) + vec2(0.0, 0.07));
+      float cloudBand = smoothstep(0.26, 0.46, vUv.y) * smoothstep(0.96, 0.54, vUv.y);
+      float cloudMask = smoothstep(0.38, 0.72, clouds) * cloudBand;
+
+      // Bordo superiore illuminato dalla luna + pancia inferiore arrossata dai fuochi
+      float silverRim = clamp((clouds - cloudsTop) * 3.8, 0.0, 1.0) * (0.45 + 0.75 * exp(-md * 2.5));
+      float underLit = smoothstep(0.70, 0.30, vUv.y);
       float flicker = 0.88 + 0.12 * sin(uTime * 6.7) * sin(uTime * 3.1 + 1.2);
-      vec3 cloudColor = mix(vec3(0.04, 0.06, 0.11), uFireGlow * 0.54 * uFireIntensity * flicker, underLit * 0.78);
-      col = mix(col, cloudColor, cloudMask * 0.74);
+      vec3 cloudBase = mix(vec3(0.07, 0.10, 0.17), vec3(0.24, 0.32, 0.46), silverRim);
+      vec3 fireUnder = uFireGlow * (0.62 * uFireIntensity * flicker) * underLit;
+      vec3 cloudColor = cloudBase + fireUnder * (0.45 + 0.55 * (1.0 - silverRim));
+      col = mix(col, cloudColor, cloudMask * 0.84);
 
       // Bagliore caldo diffuso all'orizzonte dai roghi nel campo
       float glowL = exp(-pow((vUv.x + pan * 2.0 - 0.32) * 3.3, 2.0));
