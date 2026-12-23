@@ -8,6 +8,8 @@ const timing = (() => {
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'Slave/ChainUppercut':{description:'↓↘→ + P → P · Presa con la catena e montante',start:1,impact:16,activeEnd:18,end:69,startup:21,active:5,recovery:72,hold:45,extra:3,onHit:'HurtMedium',followUp:{frame:45,onHit:'HeavyKnockback'}},
+    'Slave/ChainHook':{description:'↓↘→ + P · Aggancia il busto e trascina a distanza ravvicinata',start:1,impact:16,activeEnd:18,end:42,startup:21,active:5,recovery:34,onHit:'HurtMedium'},
     'KKK/PhantomKick':{description:'Calcio laterale in uscita da Spectral March',start:1,impact:39,activeEnd:44,end:67,startup:38,active:6,recovery:23,onHit:'HeavyKnockback'},
     'Slave/JumpingLightKick':{description:'Calcio rapido in aria con la gamba anteriore',start:1,impact:7,activeEnd:8,end:11,startup:5,active:5,recovery:10},
     'Slave/JumpingMediumKick':{description:'Calcio laterale con la gamba posteriore',start:1,impact:11,activeEnd:15,end:27,startup:7,active:6,recovery:14},
@@ -134,9 +136,12 @@ const timing = (() => {
     }
     const ms=Math.round(ticks*1000/hz*1e6)/1e6;
     const impact=frames.find(f=>f.frame===cfg.impact);
+    const second=attackFor(c)?.followUp;
+    const contact=second && frames.find(f=>f.frame===second.frame);
+    const followUp=contact && {frame:contact.frame,at_tick:contact.at_tick,on_hit:second.onHit};
     const landing=landingFrame?frames.find(f=>f.frame===landingFrame):null;
     return {cfg,frames,ms,ticks:Number(ticks.toFixed(9)),impactTick:impact?.at_tick??null,impactMs:impact?impact.at_tick*1000/hz:null,
-      landingTick:landing?.at_tick??null,landingMs:landing?landing.at_tick*1000/hz:null};
+      followUp,landingTick:landing?.at_tick??null,landingMs:landing?landing.at_tick*1000/hz:null};
   }
   function sample(track,elapsed){
     const time=track.cfg.loop?elapsed%track.ms:Math.min(track.ms,elapsed);
@@ -149,7 +154,7 @@ const timing = (() => {
     return {schema:'fragmentation.moves.v1',ticks_per_second:hz,frame_base:1,moves:clips.map(c=>{
       const t=make(c,get(c));
       return {character:c.name,move:c.move,texture:c.file+'.png',...t.cfg,duration_ticks:t.ticks,
-        on_hit:attackFor(c)?.onHit,
+        on_hit:attackFor(c)?.onHit,follow_up:t.followUp,
         impact_tick:t.impactTick,landing_tick:t.landingTick,frames:t.frames};
     })};
   }

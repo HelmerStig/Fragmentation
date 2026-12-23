@@ -53,7 +53,7 @@ foreach($name in $settings.PSObject.Properties.Name){
  if($sel.windup){
   $prefix=$sel.windup.count
   $count+=$prefix
-  $windupPath=Join-Path "$root/AutoSprite" $sel.windup.source
+  $windupPath=if($sel.windup.trimmed){Join-Path $dest $sel.windup.source}else{Join-Path "$root/AutoSprite" $sel.windup.source}
   $windupAtlas=Get-Content "$windupPath.json" -Raw | ConvertFrom-Json
   $windupSheet=[Drawing.Bitmap]::new((Resolve-Path "$windupPath.png").Path)
  }
@@ -227,6 +227,8 @@ foreach($name in $settings.PSObject.Properties.Name){
   }
  }
  $chainSources=@{
+  ChainUppercut='B71354D4CCF275BA643388DC44DB4920C1941B98954E8ABA440E2E87838DF3F8'
+  ChainHook='23C70C54ECD5992EB0D06754EA5ED115A646915CBC2AA30946A4445F3D5D6789'
   CrouchingLightKick='510ECCFEBC2ADC4303DE860E998A909DCF5E49FA30516F5C2FDAE2CF5F6DCFDD'
   CrouchingMediumKick='14563D245BE79509033AF58B3F1986A0E0EF33166A150821824E0A2979F0D066'
   CrouchingHeavyKick='3592075DB7CA84B338E120D1B570EC2DBEDA80EC446E4BFCAA8665AF067FFF5F'
@@ -266,6 +268,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   if(-not ('ChainAlpha' -as [type])){Add-Type -Path "$PSScriptRoot/chain-alpha.cs" -ReferencedAssemblies System.Drawing}
   $cleared=0
   foreach($cell in $frames.Values){
+   if($sel.windup.trimmed -and $cell.source -ne $base){continue}
    $origin=if($whip){$cell.x+$cell.offsetX}else{$cell.x}
    $cleared+=[ChainAlpha]::Clean($img,$origin,$cell.y,$name)
    if($name -like 'Standing*Kick' -or $name -like 'Crouching*Kick'){

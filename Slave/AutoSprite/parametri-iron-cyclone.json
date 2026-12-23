@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Iron Cyclone SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT. A double overhead chain spin. Plant both boots wide and bend knees. Raise BOTH clenched fists high above the head, holding one separate dark metal chain in EACH hand. With wrists circling, whirl both chains rapidly overhead like helicopter blades! The two chains stretch outward in opposite directions and sweep repeatedly in a wide flat horizontal circle ABOVE the head. Sustain this overhead spin for most of the animation, elbows high and knees flexed. Torso remains facing right. Let both chains slow and drop naturally as the hands return to exact opening guard. Preserve muscular build, scarf, pouch and boots. Only original fighter with two linked chains on plain empty background throughout. Fixed side camera, constant scale, full body and raised hands visible.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

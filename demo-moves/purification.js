@@ -307,6 +307,7 @@ const purification=(()=>{
       const a=i*2.4,f=(i*.618+t*1.8)%1;
       const r=(34+f*97+burst*(85+i%7*10))*s;
       const dx=Math.cos(a)*r-u*(1-burst)*f*220,dy=Math.sin(a)*r-f*f*53;
+      if(u>0 && !burst && dx*dx+dy*dy<(76*s)**2)continue;
       ctx.strokeStyle=i%2?'#ff6015':'#ffd05a';
       ctx.lineWidth=3*(1-f);
       ctx.beginPath();

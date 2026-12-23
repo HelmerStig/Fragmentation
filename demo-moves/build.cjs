@@ -29,6 +29,8 @@ const sources = {
     SweepKnockdown:'Trimmed/SweepKnockdown', Grounded:'Trimmed/Grounded', WakeUp:'Trimmed/WakeUp',
     Victory01:'Trimmed/Victory01',Victory02:'Trimmed/Victory02',Victory03:'Trimmed/Victory03' },
   Slave: {Idle:'Trimmed/Idle', WalkForward:'Trimmed/WalkForward', Crouch:'Trimmed/Crouch', Jump:'Trimmed/Jump',
+    ChainHook:'Trimmed/ChainHook',
+    ChainUppercut:'Trimmed/ChainUppercut',
     Block:'Trimmed/Block', CrouchBlock:'Trimmed/CrouchBlock',
     HurtHigh:'Trimmed/HurtHigh', HurtMedium:'Trimmed/HurtMedium',
     HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',

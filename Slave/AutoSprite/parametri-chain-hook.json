@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Chain Hook SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT. One chain cast and powerful pulling motion. Draw the raised hand on screen RIGHT back to the shoulder. Lunge and thrust that fist straight to screen RIGHT at chest height, casting its dark chain horizontally off the RIGHT edge. Arm and chain form one long straight line. Keep that chain taut and horizontal extending off the right edge while he plants his boots firmly, bends both knees, leans far BACK toward screen LEFT and yanks his elbow hard back against his ribs in one forceful pull. Let the chain fall slack and settle into the exact opening stance. The other hand stays low at his belt holding its own short dangling chain throughout. Preserve muscular build, scarf, pouch and brown boots. Only original fighter and his two chains on plain empty background throughout. Fixed camera, constant scale, full body visible.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

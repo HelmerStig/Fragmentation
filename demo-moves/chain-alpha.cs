@@ -130,12 +130,14 @@ public static class ChainAlpha {
         bool hurt = move.StartsWith("Hurt");
         bool fullWidth = move == "SweepKnockdown" || move == "WakeUp" || move == "JumpForward" || move == "JumpBackward"
             || move == "DashForward" || move == "DashBackward"
-            || move.StartsWith("Standing")
+            || move.StartsWith("Standing") || move == "ChainHook" || move == "ChainUppercut"
             || move == "Dizzy" || move == "Intro" || move == "TimeOver" || move.StartsWith("Victory");
         bool dynamicPose = fullWidth || guard || hurt || move.StartsWith("Crouching") || move == "Crouch" || move == "Jump";
         int core = move == "Crouch" ? 0xf5ecec : move == "Jump" ? 0xf4ebe9 : walking ? 0xf3e8e5 : 0xf6ecea;
         if (guard) core = move == "Block" ? 0xf1eaea : 0xf3e1e0;
         if (move == "StandingLightPunch") core = 0xf3eae9;
+        if (move == "ChainHook") core = 0xf2e9e7;
+        if (move == "ChainUppercut") core = 0xf4eaea;
         if (move == "CrouchingLightPunch") core = 0xecdcd9;
         if (move == "CrouchingLightKick") core = 0xefe0e0;
         if (move == "CrouchingMediumKick") core = 0xe9d7d5;

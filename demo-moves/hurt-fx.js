@@ -40,12 +40,17 @@ const hurtFx=(()=>{
   }
   function draw(ctx,move,t,mode,character){
     const [x,y,scale]=(character==='Slave' && slavePoints[move]) || points[move];
+    impact(ctx,x,y,t,mode,scale);
+  }
+  function impact(ctx,x,y,t,mode,scale=1,direction=1,lift=0){
+    if(!mode||t<0||t>=1)return;
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(scale,scale);
+    ctx.scale(scale*direction,scale);
     if(mode===2){
-      for(const {dx,dy,size,life} of drops){
+      for(const {dx,dy:vertical,size,life} of drops){
         if(t>=life)continue;
+        const dy=vertical-lift*Math.abs(dx);
         const u=t/life;
         const travel=.06+t*(1.55-.66*t);
         const h=dy*travel+242*t*t;
@@ -97,5 +102,5 @@ const hurtFx=(()=>{
     }
     ctx.restore();
   }
-  return {supports,phase,draw,landing};
+  return {supports,phase,draw,impact,landing};
 })();

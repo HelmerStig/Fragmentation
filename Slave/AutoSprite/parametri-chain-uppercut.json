@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Chain Uppercut SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT throughout. Exactly ONE devastating rear fist uppercut. Crouch deeply coiling the torso, rear fist on screen LEFT loaded low beside the pouch, opposite hand guarding chest. Push through bent knees and twist hips powerfully, driving the rear fist from the waist in one explosive rising arc forward and UP on screen RIGHT past chin height, elbow bent, fist clearly in front of and above his face. Hold that powerful tall finishing pose for a beat, then retract to exact opening stance. Front boot stays planted. Short dark chains hang from BOTH clenched hands, trailing below the fists and swinging with delayed momentum. Preserve muscular build, scarf, pouch and brown boots. Only original fighter with chains on plain empty background throughout. Only body, chains and cloth move. Fixed side camera, constant scale, full body and raised fist inside frame.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}
