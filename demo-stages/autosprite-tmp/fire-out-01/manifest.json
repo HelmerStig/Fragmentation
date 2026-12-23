@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "status": "completed",
+  "createdAt": "2026-12-23T14:30:53.164Z",
+  "plan": {
+    "characterId": "cmy08c50e009lbibq9wzqkafq",
+    "request": {
+      "videoTier": "pro",
+      "durationSec": 4,
+      "frameCount": 16,
+      "frameSize": 256,
+      "withSound": false,
+      "removeBg": "ultra",
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "Roaring Bonfire Loop",
+          "rawPrompt": true,
+          "loop": true,
+          "prompt": "Static front camera, centered vertical roaring bonfire flame tongue on clean transparent background. Keep the exact same crisp high-detail arcade pixel art flame style, bright white-yellow hot core, vivid orange licking flames, dark crimson tips, and small rising sparks. Continuous turbulent roaring fire licking upward in a smooth seamless loop. Base of the flame stays anchored at bottom center. No wood, no ground, no smoke clouds, no camera movement or zoom."
+        }
+      ]
+    },
+    "estimatedCredits": {
+      "min": 10,
+      "max": 10
+    },
+    "warnings": [],
+    "pricingSource": "https://www.autosprite.io/docs/api-spritesheets",
+    "pricingChecked": "2026-10-15"
+  },
+  "workflows": [
+    {
+      "jobId": "wf_b1d8239a-b99a-4967-beb8-f03174cf64ad",
+      "kind": "custom",
+      "videoId": "cmy08d0li00t010e8zunw2g69",
+      "status": "succeeded",
+      "sheets": [
+        {
+          "sheetId": "cmy08ej5800agbibqq8wuz4jx",
+          "width": 1024,
+          "height": 1024,
+          "frames": 16,
+          "audio": true
+        }
+      ],
+      "downloaded": true
+    }
+  ],
+  "failed": [],
+  "accepted": {
+    "characterId": "cmy08c50e009lbibq9wzqkafq",
+    "workflows": [
+      {
+        "jobId": "wf_b1d8239a-b99a-4967-beb8-f03174cf64ad",
+        "kind": "custom",
+        "videoId": "cmy08d0li00t010e8zunw2g69"
+      }
+    ],
+    "creditsUsed": 15
+  },
+  "creditsUsed": 15
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fragmentation · Demo Stage 3D</title>
+  <link rel="stylesheet" href="../demo-moves/crt.css">
+  <script defer src="../demo-moves/loader.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../demo-moves/catalog.js"></script>
+  <script defer src="../demo-moves/timing.js"></script>
+  <script defer src="../demo-moves/crt-presets.js"></script>
+  <script defer src="../demo-moves/crt-webgl.js"></script>
+  <script defer src="../demo-moves/stage-effects.js"></script>
+  <script defer src="engine3d.js"></script>
+  <script defer src="stages/mississippi-night.js"></script>
+  <script defer src="stages/cotton-field-summer.js"></script>
+  <script defer src="../demo-moves/hurt-fx.js"></script>
+  <script defer src="../demo-moves/chain-hook.js"></script>
+  <script defer src="../demo-moves/ground-breaker.js"></script>
+  <script defer src="../demo-moves/inferno.js"></script>
+  <script defer src="../demo-moves/purification.js"></script>
+  <script defer src="../demo-moves/burning-cross.js"></script>
+  <script defer src="../demo-moves/slave-supers.js"></script>
+  <script defer src="unchained.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="../demo-moves/index.html"><i></i> FRAGMENTATION</a>
+    <small>Demo Stage 3D · Parallasse</small>
+    <nav aria-label="Stage">
+      <strong>Stage</strong>
+      <a href="#mississippi-night" data-stage="mississippi-night" aria-current="page">KKK · Campo del Mississippi</a>
+      <a href="#cotton-field-summer" data-stage="cotton-field-summer">Slave · Campo di Cotone</a>
+      <strong>Strumenti</strong>
+      <a href="../demo-moves/index.html#stages">Tutti gli stage ↗</a>
+      <a href="../demo-moves/index.html#roster">Archivio mosse ↗</a>
+    </nav>
+    <div class="kbd-help">
+      <strong>Comandi rapidi</strong>
+      <div><kbd>Drag</kbd> Pan manuale camera</div>
+      <div><kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd> Muovi camera</div>
+      <div><kbd>W</kbd> <kbd>S</kbd> Zoom avanti / indietro</div>
+      <div><kbd>F</kbd> Schermo intero</div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <a href="../demo-moves/index.html#roster">Fragmentation</a>　/　<a href="../demo-moves/index.html#stages">Stage 3D</a>　/　<strong id="crumb">Campo del Mississippi · Notte</strong>
+      <span id="perf" class="perf">-- FPS · -- ms</span>
+    </header>
+
+    <p class="eyebrow">Stage 3D · WebGL con Parallasse</p>
+    <h1 id="stage-title">Campo del Mississippi</h1>
+
+    <section class="toolbar" aria-label="Controlli principali">
+      <button id="autoSweep" class="primary" aria-pressed="false">Panoramica auto: ferma</button>
+      <button id="neutral" aria-pressed="false">Fondale neutro</button>
+      <button id="foreground" aria-pressed="true">Primo piano: attivo</button>
+      <button id="crt" aria-pressed="true">CRT stage: attivo</button>
+      <select id="pixelScale" aria-label="Resa pixel">
+        <option value="1">Nativa · 1280×720</option>
+        <option value="0.75" selected>Intermedia · 960×540</option>
+        <option value="0.5">HD-2D · 640×360</option>
+        <option value="0.375">Arcade · 480×270</option>
+      </select>
+      <button id="aspect" aria-pressed="false">Formato: 16:9</button>
+      <button id="fullscreen" aria-pressed="false">Schermo intero</button>
+      <button id="resetCam">Centra camera</button>
+    </section>
+
+    <section class="toolbar" aria-label="Regia cinematografica">
+      <button id="superPlay" class="primary">▶ Unchained · LV3</button>
+      <button id="superPause" disabled>Pausa</button>
+      <input id="superFrame" aria-label="Fotogramma di Unchained" type="range" min="1" max="150" value="1" disabled>
+      <output id="superStatus">Slave · 5,5 s</output>
+      <button id="superExit" disabled>Esci</button>
+    </section>
+    <div id="viewport-wrap" class="viewport-wrap ratio-16-9 sprite-crt-enabled">
+      <canvas id="gl" width="1280" height="720"></canvas>
+      <canvas id="crtOut" width="1280" height="720"></canvas>
+      <div class="stage-crt"></div>
+      <div class="hud-badge" id="hudStatus">Camera: Manuale · FOV 30°</div>
+    </div>
+
+    <div class="panels">
+      <section class="panel" aria-label="Camera e Parallasse">
+        <h2>Camera &amp; Parallasse 3D</h2>
+        <div class="control-grid">
+          <label>
+            <span>Pan orizzontale <output id="panOut">0.0 m</output></span>
+            <input id="pan" type="range" min="-6.2" max="6.2" step="0.05" value="0">
+          </label>
+          <label>
+            <span>Distanza (Zoom) <output id="zoomOut">8.6 m</output></span>
+            <input id="zoom" type="range" min="6.2" max="12.5" step="0.05" value="8.6">
+          </label>
+          <label>
+            <span>Campo visivo (FOV) <output id="fovOut">30°</output></span>
+            <input id="fov" type="range" min="22" max="46" step="1" value="30">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Atmosfera">
+        <h2>Atmosfera &amp; Leggibilità</h2>
+        <div class="control-grid">
+          <label>
+            <span id="fireLabel">Intensità fuochi <output id="fireOut">100%</output></span>
+            <input id="fire" type="range" min="0" max="150" step="5" value="100">
+          </label>
+          <label>
+            <span id="fogLabel">Foschia e nebbia <output id="fogOut">100%</output></span>
+            <input id="fog" type="range" min="0" max="160" step="5" value="100">
+          </label>
+        </div>
+        <p class="note">
+          Usa <strong>Fondale neutro</strong> per confrontare prospettiva e orizzonte, e trascina sullo stage per testare la parallasse tra primo piano, piano di lotta, croci e orizzonte.
+        </p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

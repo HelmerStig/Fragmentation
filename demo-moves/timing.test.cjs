@@ -13,7 +13,15 @@ for(const [move,level,duration,hits] of [
   assert.equal(superMove.duration_ticks,duration);
   assert.deepEqual(superMove.hits.map(h=>h.at_tick),hits.map(n=>2*(n-1)));
   assert.equal(superMove.hits.at(-1).on_hit,'HeavyKnockback');
-  assert.ok(superMove.frames.every(f=>f.region.length===4&&f.texture.startsWith('Slave/Trimmed/')));
+  for(const f of superMove.frames){
+    const alt=level===3&&((f.frame>=38&&f.frame<=49)||(f.frame>=98&&f.frame<=113));
+    assert.equal(f.region.length,4);
+    if(alt){
+      assert.equal(f.texture,t.angleTexture);
+      assert.equal(f.region[2],512);
+      assert.ok(f.scale>0&&Number.isFinite(f.offset_y));
+    }else assert.ok(f.texture.startsWith('Slave/Trimmed/'));
+  }
 }
 const inferno=moves.Inferno;
 {

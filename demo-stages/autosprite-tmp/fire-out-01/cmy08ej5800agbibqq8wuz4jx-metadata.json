@@ -1,0 +1,20 @@
+{
+  "id": "cmy08ej5800agbibqq8wuz4jx",
+  "kind": "custom",
+  "name": "Roaring Bonfire Loop",
+  "characterId": "cmy08c50e009lbibq9wzqkafq",
+  "sourceVideoId": "cmy08d0li00t010e8zunw2g69",
+  "status": "succeeded",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 16,
+  "columns": 4,
+  "loopStart": null,
+  "loopEnd": null,
+  "speedMultiplier": 1,
+  "createdAt": "2026-12-23T14:32:04.461Z",
+  "audioDownloaded": true,
+  "pngWidth": 1024,
+  "pngHeight": 1024,
+  "atlasFramesChecked": 16
+}

@@ -105,13 +105,24 @@ const timing = (() => {
     const read=(k,a,b)=>clamp(Math.round(Number(v[k])||0),a,b);
     const start=read('start',1,c.cells.length),end=read('end',start,c.cells.length);
     const marker=k=>v[k]>=start&&v[k]<=end?read(k,start,end):0;
-    const cfg={start,end,fps:read('fps',1,120),loop:!!v.loop,impact:marker('impact'),hold:marker('hold'),extra:read('extra',0,600),phases:hasPhases(c)&&!!v.phases};
+    const cfg={start,end,fps:read('fps',1,120),loop:!c.level&&!!v.loop,impact:marker('impact'),hold:marker('hold'),extra:read('extra',0,600),phases:hasPhases(c)&&!!v.phases};
     const attack=attackFor(c);
     if(attack){
       for(const field of ['startup','active','recovery'])cfg[field]=v[field]==null?attack[field]:read(field,1,120);
       cfg.activeEnd=v.activeEnd==null?clamp(attack.activeEnd,cfg.impact||start,end):read('activeEnd',cfg.impact||start,end);
     }
     return cfg;
+  }
+  const angleTexture='demo-stages/assets/unchained-angles.png';
+  function unchainedPose(t){
+    const ease=v=>{const x=clamp(v,0,1);return x*x*(3-2*x)};
+    const pull=t>=38&&t<=49;
+    if(!pull&&(t<98||t>113))return null;
+    const i=pull?Math.round(9*ease((t-38)/5))+Math.max(0,t-43):t-98+16;
+    const size=768*(pull?1.06:.84);
+    return {pull,size,foot:(pull?621:740)/768,
+      offset:pull?80+48*ease((t-44)/5):44-38*ease((t-108)/5),
+      region:[i%8*512,Math.floor(i/8)*512,512,512]};
   }
   function make(c,config){
     const cfg=normalize(c,config), frames=[];
@@ -155,6 +166,16 @@ const timing = (() => {
     if(c.level)for(const f of frames){
       f.texture=(c.textures?.[f.frame-1]??(f.frame>c.split?c.second:c.file))+'.png';
       f.flip_x=c.turn!=null&&f.frame>c.turn;
+      if(c.move==='Unchained'){
+        const pose=unchainedPose(f.frame);
+        if(pose){
+          f.texture=angleTexture;
+          f.region=pose.region;
+          f.scale=pose.size/512;
+          f.offset_x=pose.offset;
+          f.offset_y=617-pose.foot*pose.size;
+        }
+      }
       if(c.offsetY)f.offset_y=c.offsetY;
       if(cinematic&&f.frame>c.split){
         if(f.frame<=c.uppercutEnd)f.texture=c.uppercut+'.png';
@@ -183,6 +204,6 @@ const timing = (() => {
         impact_tick:t.impactTick,landing_tick:t.landingTick,frames:t.frames};
     })};
   }
-  return {key,preset,normalize,make,sample,exportData,hasPhases,attackFor};
+  return {key,preset,normalize,make,sample,exportData,hasPhases,attackFor,unchainedPose,angleTexture};
 })();
 if(typeof module!=='undefined')module.exports=timing;

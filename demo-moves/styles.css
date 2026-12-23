@@ -26,10 +26,16 @@ output{font:13px monospace}
 article{border:1px solid var(--line);border-radius:13px;background:#191c23;overflow:hidden}
 article:only-child{width:min(100%,540px)}
 article.special:only-child{width:100%}
+article.stage-preview-card:only-child{width:min(100%,760px)}
+article.stage-preview-card .stage:after{display:none}
+article.stage-preview-card canvas{aspect-ratio:16 / 9;image-rendering:pixelated;image-rendering:crisp-edges}
 #workbench.editing.panorama{grid-template-columns:minmax(0,1080px) 310px}
 @media(max-width:1150px){#workbench.editing.panorama{grid-template-columns:minmax(0,1080px)}}
 @media(min-width:950px){.animation-card.special:not(:only-child){grid-column:span 2}}
 .stage{display:block;position:relative;background:var(--stage);overflow:hidden}
+.super-preview{position:relative}
+.super-play{position:absolute;bottom:10px;right:10px;background:#101217ee;color:var(--hot);z-index:3}
+body.cotton .animation-card.super-card .stage:after{display:none}
 .stage:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 80.25%,#a7afbd55 80.34%,transparent 80.6%);pointer-events:none}
 canvas{display:block;width:100%;aspect-ratio:1}
 h2{font-size:21px;margin:16px 18px 4px}

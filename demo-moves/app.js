@@ -40,6 +40,7 @@ function visibility(card,visible){
   if(visible===!!card.im)return;
   card.shown=-1;
   if(!visible){
+    if(card.superButton)stopSuper(card);
     card.assets=null;
     card.im=null;
     return;
@@ -66,21 +67,21 @@ $('#target').onclick=()=>{
   targetEnabled=!targetEnabled;
   $('#target').setAttribute('aria-pressed',String(targetEnabled));
   for(const card of cards)card.shown=-1;
-  if(editing)$('#restart').onclick();
+  if(editing&&!cards[0].c.level)$('#restart').onclick();
 };
 let smokeEnabled=true;
 $('#smoke').onclick=()=>{
   smokeEnabled=!smokeEnabled;
   $('#smoke').setAttribute('aria-pressed',String(smokeEnabled));
   for(const card of cards)card.shown=-1;
-  if(editing)$('#restart').onclick();
+  if(editing&&!cards[0].c.level)$('#restart').onclick();
 };
 let fireEnabled=true;
 $('#fire').onclick=()=>{
   fireEnabled=!fireEnabled;
   $('#fire').setAttribute('aria-pressed',String(fireEnabled));
   for(const card of cards)card.shown=-1;
-  if(editing)$('#restart').onclick();
+  if(editing&&!cards[0].c.level)$('#restart').onclick();
 };
 const guardButton=$('#guard');
 let guardEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,7 +96,7 @@ hurtButton.onclick=()=>{
   hitMode=(hitMode+2)%3;
   updateHit();
   for(const card of cards)card.shown=-1;
-  if(editing)$('#restart').onclick();
+  if(editing&&!cards[0].c.level)$('#restart').onclick();
 };
 guardButton.setAttribute('aria-pressed',String(guardEnabled));
 guardButton.onclick=()=>{
@@ -117,7 +118,25 @@ crtToggle.onclick=()=>{
     card.shown=-1;
   }
 };
-let cards=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+const stageCatalog=[
+  {
+    id:'mississippi-night',
+    name:'Campo del Mississippi · Notte',
+    character:'KKK',
+    desc:'Stage 3D HD-2D · Parallasse, croci in fiamme, fienile, pozze e lanterna · Apri dettaglio',
+    href:'../demo-stages/index.html#mississippi-night',
+    create:eng=>window.Stages?.mississippiNight(eng,'../demo-stages/assets/')
+  },
+  {
+    id:'cotton-field-summer',
+    name:'Campo di Cotone · Estate Torrida',
+    character:'Slave',
+    desc:'Stage 3D HD-2D · Pomeriggio rovente, filari di cotone, villa coloniale, carro e mulino · Apri dettaglio',
+    href:'../demo-stages/index.html#cotton-field-summer',
+    create:eng=>window.Stages?.cottonFieldSummer(eng,'../demo-stages/assets/')
+  }
+];
 const storageKey='fragmentation.timings.v1';
 let settings={}, editing=false;
 try{
@@ -146,6 +165,7 @@ arc.onchange=()=>{
 const fields=['fps','start','end','loop','hold','extra','impact','phases',...attackFields];
 function populate(card){
   const {c,track}=card;
+  $('#loop').disabled=!!c.level;
   $('#editing').textContent=c.name+' / '+clipLabel(c);
   $('#phaseRow').hidden=!timing.hasPhases(c);
   $('#arcRow').hidden=!c.move.startsWith('Jumping');
@@ -220,27 +240,142 @@ $('#download').onclick=()=>{
 };
 function play(value){
   playing=value;
-  $('#play').textContent=value?'Pausa':'Riproduci';
+  $('#play').textContent=value?'Pausa':editing&&cards[0]?.c.level?'▶ Play':'Riproduci';
+}
+// One WebGL scene for the entire archive. Cache a 2D copy between draws.
+function moveStage(id){
+  const view=document.createElement('canvas'),image=document.createElement('canvas');
+  view.width=image.width=1280;view.height=image.height=640;
+  const copy=image.getContext('2d');
+  let engine,scene,dirty=true,failed=false,stamp=-1,cinema,loaded=false;
+  function update(){
+    if(failed||background!==0)return null;
+    try{
+      if(!engine){
+        engine=StageEngine3D.create(view,()=>{dirty=true});
+        scene=stageCatalog.find(s=>s.id===id).create(engine);
+      }
+      if(id==='cotton-field-summer'&&!cinema&&cards.some(card=>card.im&&card.c.move==='Unchained')){
+        cinema=createUnchained(engine,true);
+        loaded=null;
+        cinema.prepare().then(()=>{loaded=true;dirty=true}).catch(error=>{loaded=false;console.error(error)});
+      }
+      const ms=galleryMode||cards[0].c.level===3?0:Math.floor(elapsed/50)*50;
+      if(dirty||stamp!==ms){
+        dirty=false;
+        const dt=Math.max(0,Math.min(.05,(ms-stamp)/1000));
+        stamp=ms;
+        scene.update(dt,ms/1000);
+        engine.renderFrame(scene,{x:0,y:1.55,z:9.6,lookX:0,lookY:1.35,lookZ:0,fov:30},[],
+          {time:ms/1000,neutral:false,fireIntensity:1,fogScale:.65});
+        copy.drawImage(view,0,0);
+        for(const card of cards)card.shown=-1;
+      }
+      return image;
+    }catch(error){
+      failed=true;
+      console.warn(id,error);
+      return null;
+    }
+  }
+  function drawSuper(ctx,sample){
+    if(!loaded)return false;
+    const shot=cinema.frameAt(sample,targetEnabled,hitMode);
+    const time=sample.time/1000;
+    if(!sample.charge)scene.update(1/30,time);
+    engine.renderFrame(scene,shot.camera,shot.fighters,{time,neutral:false,
+      fireIntensity:1+shot.shake*.016,fogScale:.65});
+    // The move editor has Slave on the left. Mirror the whole 3D shot.
+    ctx.save();
+    ctx.translate(1536,0);
+    ctx.scale(-1,1);
+    ctx.drawImage(view,0,0,1536,768);
+    ctx.restore();
+    return true;
+  }
+  function renderShot(camera,time,intensity){
+    if(time>0)scene.update(1/30,time);
+    engine.renderFrame(scene,camera,[],{time,neutral:false,fireIntensity:intensity,fogScale:.8});
+    return view;
+  }
+  return {update,drawSuper,renderShot,get pending(){return cinema&&loaded===null},
+    get loading(){return !failed&&background===0&&engine?.pendingTextures}};
+}
+const cotton=moveStage('cotton-field-summer'),night=moveStage('mississippi-night');
+function stopSuper(card){
+  card.running=false;
+  card.superButton.textContent='▶ Play';
+  card.superButton.setAttribute('aria-label','Riproduci '+clipLabel(card.c));
+}
+function addSuperButton(card){
+  const button=card.superButton=document.createElement('button');
+  button.className='super-play';
+  card.position=0;
+  stopSuper(card);
+  button.onclick=()=>{
+    if(card.running){stopSuper(card);return}
+    for(const other of cards)if(other.running)stopSuper(other);
+    if(card.position>=card.track.ms)card.position=0;
+    if(card.position===0&&card.c.level===3)card.position=inferno.chargeStart;
+    card.running=true;
+    button.textContent='Pausa';
+    button.setAttribute('aria-label','Pausa '+clipLabel(card.c));
+    if(!playing)play(true);
+  };
+  const stage=card.box.querySelector('.stage');
+  const wrap=document.createElement('div');
+  wrap.className='super-preview';
+  stage.replaceWith(wrap);
+  wrap.append(stage,button);
 }
 function render(){
   const requested=location.hash.slice(1);
   const roster=unique('name'), moves=unique('move');
   const single=clips.find(c=>timing.key(c)===requested);
-  const route=single||[...roster,...moves].includes(requested)?requested:'roster';
-  const home=route==='roster', profile=roster.includes(route);
-  const title=single?clipLabel(single):home?'Il roster':names[route]||route;
+  const route=requested==='stages'?'stages':single||[...roster,...moves].includes(requested)?requested:'roster';
+  const home=route==='roster', profile=roster.includes(route), isStages=route==='stages';
+  const title=isStages?'Stage 3D':single?clipLabel(single):home?'Il roster':names[route]||route;
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
-  $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
+  $('#label').textContent=isStages?'Ambientazioni 3D · Anteprima live':home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
   const level=single?.level||clips.find(c=>c.move===route)?.level;
   if(level)$('#label').textContent='Super · LV'+level;
   function link(id,text){
     return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
+    '<strong>Stage</strong>'+link('stages','Stage 3D')+
     '<strong>Super</strong>'+clips.filter(c=>c.level).map(c=>link(timing.key(c),names[c.move]+' · LV'+c.level+' · '+c.name)).join('')+
     '<strong>Special</strong>'+clips.filter(c=>specialWidths[c.move]&&!c.level).map(c=>link(timing.key(c),names[c.move]+' · '+c.name)).join('')+
     '<strong>Per mossa</strong>'+moves.filter(n=>!specialWidths[n]).map(n=>link(n,names[n])).join('');
+  stagePreviews=[];
+  $('#controls').hidden=isStages;
+  if(isStages){
+    observer?.disconnect();
+    cards=[];
+    editing=false;
+    galleryMode=true;
+    $('#editor').hidden=true;
+    $('#workbench').classList.remove('editing','panorama');
+    $('#gallery').replaceChildren();
+    for(const st of stageCatalog){
+      const box=document.createElement('article');
+      box.className='animation-card stage-preview-card';
+      box.innerHTML='<a class="stage" href="'+st.href+'" aria-label="Apri dettaglio '+st.name+'"><canvas width="480" height="270"></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2><a href="'+st.href+'">'+st.name+'</a></h2><small>'+st.character+' · '+st.desc+'</small>';
+      $('#gallery').append(box);
+      const canvas=box.querySelector('canvas');
+      crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
+      if(window.StageEngine3D&&st.create){
+        try{
+          const eng=window.StageEngine3D.create(canvas);
+          const sc=st.create(eng);
+          stagePreviews.push({eng,sc,last:0,t:0,loader:createLoader(box.querySelector('.stage'))});
+        }catch{}
+      }
+    }
+    window.scrollTo(0,0);
+    return;
+  }
   const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
   editing=!home&&!profile&&list.length===1;
   observer?.disconnect();
@@ -278,8 +413,11 @@ function render(){
       canvas.style.aspectRatio=String(specialWidths[c.move]);
       box.classList.add('special');
     }
+    if(c.level)box.classList.add('super-card');
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
+    card.loader=createLoader(box.querySelector('.stage'));
+    if(galleryMode&&c.level)addSuperButton(card);
     if(observer){
       targets.set(canvas,card);
       observer.observe(canvas);
@@ -287,22 +425,55 @@ function render(){
     return card;
   });
   elapsed=0;last=0;
+  updateBackground();
   bar.min=cards[0].track.cfg.start;bar.max=cards[0].track.cfg.end;
   bar.value=bar.min;
   if(editing)populate(cards[0]);
-  play(true);
+  play(!editing||!cards[0].c.level);
   window.scrollTo(0,0);
 }
 function tick(t){
-  const ready=galleryMode||(cards[0].im.complete&&(!cards[0].assets||cards[0].assets.every(a=>a.im.complete)));
-  if(ready && playing && last)elapsed+=(t-last)*Number($('#speed').value);
+  if(stagePreviews.length){
+    for(const sp of stagePreviews){
+      sp.loader(sp.eng.pendingTextures?'Caricamento stage…':'');
+      const dt=sp.last?Math.min(0.05,(t-sp.last)/1000):0.016;
+      sp.last=t;
+      sp.t+=dt;
+      sp.sc.update(dt,sp.t);
+      const camX=Math.sin(sp.t*0.32)*3.8;
+      sp.eng.renderFrame(sp.sc,{x:camX,y:1.72,z:8.6,lookX:camX,lookY:1.48,lookZ:0,fov:30},[],{time:sp.t,neutral:false,fireIntensity:1,fogScale:1});
+    }
+    requestAnimationFrame(tick);
+    return;
+  }
+  if(!cards.length){requestAnimationFrame(tick);return;}
+  const field=cards.some(card=>card.c.level&&card.c.name==='Slave')&&cotton.update();
+  const mississippi=cards.some(card=>card.c.level&&card.c.name==='KKK')&&night.update();
+  const waiting=field&&cotton.pending;
+  for(const card of cards){
+    if(!card.im)continue;
+    const {c,im,assets}=card;
+    const stage=c.level?(c.name==='KKK'?night:cotton):null;
+    const loading=!im.complete||assets?.some(a=>!a.im.complete)||(waiting&&c.move==='Unchained');
+    const failed=!loading&&(!im.naturalWidth||assets?.some(a=>!a.im.naturalWidth));
+    card.busy=loading||!!stage?.loading||failed;
+    card.loader(failed?'Sprite non disponibile':stage?.loading?'Caricamento stage…':
+      loading?(c.level?'Caricamento Super…':'Caricamento sprite…'):'',failed);
+  }
+  const ready=galleryMode||!cards[0].busy;
+  const delta=ready&&playing&&last?(t-last)*Number($('#speed').value):0;
+  elapsed+=delta;
   last=ready?t:0;
   for(const [index,card] of cards.entries()){
     const {c,im,ctx,box}=card;
-    if(index&&!im)continue;
+    if(!im||card.busy)continue;
     const {track}=card;
-    const preview=!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
-    const sample=timing.sample(track,preview);
+    if(card.running){
+      card.position=Math.min(track.ms,card.position+delta);
+      if(card.position>=track.ms)stopSuper(card);
+    }
+    const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
+    const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
     const i=sample.frame-1;
     if(!index){
       if(card.displayFrame!==sample.frame){
@@ -324,7 +495,7 @@ function tick(t){
     const special=specialWidths[c.move];
     const march=usesSmoke(c);
     const hook=usesHook(c);
-    const effectTime=usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
+    const effectTime=sample.charge?-sample.charge:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
     if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset && card.effectTime===effectTime)continue;
     card.effectTime=effectTime;
     card.offset=offset;
@@ -337,10 +508,19 @@ function tick(t){
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,(special||1)*h,h);
-    if(c.name==='Slave'&&c.level){
+    const backdrop=c.level?(c.name==='KKK'?mississippi:field):null;
+    card.backdrop=backdrop;
+    if(backdrop&&c.move!=='Unchained'){
+      const width=(special||1)*h;
+      const size=Math.max(h,width/2);
+      ctx.drawImage(backdrop,width/2-size,(h-size)*.8,size*2,size);
+    }
+    if(backdrop&&c.move==='Unchained'&&cotton.drawSuper(ctx,sample)){
+      // The stage renderer already includes the fighters and impact effects.
+    }else if(c.name==='Slave'&&c.level){
       slaveSupers.draw(ctx,card,sample,targetEnabled,hitMode);
     }else if(c.move==='BurningCross'){
-      burningCross.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
+      burningCross.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled,backdrop&&night.renderShot);
     }else if(c.move==='JudgmentDay'){
       judgmentDay.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
     }else if(c.move==='Inferno'){
@@ -371,7 +551,7 @@ function tick(t){
     }
     if(landing>=0)hurtFx.landing(ctx,landing,hitMode);
     ctx.resetTransform();
-    if(crtEnabled&&!galleryMode)crt.render(ctx.canvas,elapsed);
+    if(crtEnabled&&!galleryMode)crt.render(ctx.canvas,preview);
   }
   requestAnimationFrame(tick);
 }
@@ -390,6 +570,7 @@ function seek(delta){
 }
 function togglePlay(){
   if(!playing&&editing&&elapsed>=cards[0].track.ms)elapsed=0;
+  if(!playing&&editing&&elapsed===0&&cards[0].c.level===3)elapsed=inferno.chargeStart;
   play(!playing);
   last=0;
 }
@@ -397,15 +578,22 @@ bar.oninput=()=>seek(0);
 $('#prev').onclick=()=>seek(-1);
 $('#next').onclick=()=>seek(1);
 $('#play').onclick=togglePlay;
-$('#restart').onclick=()=>{elapsed=0;last=0;play(true)};
+$('#restart').onclick=()=>{elapsed=editing&&cards[0].c.level===3?inferno.chargeStart:0;last=0;play(true)};
 $('#flip').onclick=()=>{
   mirror=!mirror;
   $('#flip').setAttribute('aria-pressed',String(mirror));
   cards.forEach(card=>card.shown=-1);
 };
-$('#bg').onclick=()=>{
-  document.body.style.setProperty('--stage',['radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#ddd','#101010','#587366'][++background%4]);
-};
+function updateBackground(){
+  const hasSuper=cards.some(card=>card.c.level);
+  const colors=['radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#20252f','#ddd','#101010','#587366'];
+  document.body.classList.toggle('cotton',background===0&&hasSuper);
+  document.body.style.setProperty('--stage',colors[background]);
+  $('#bg').textContent=background===0&&hasSuper?(cards[0]?.c.name==='KKK'?'Mississippi · Notte':'Campo di Cotone'):'Sfondo';
+  for(const card of cards)card.shown=-1;
+}
+$('#bg').onclick=()=>{background=(background+1)%5;updateBackground()};
+updateBackground();
 window.addEventListener('keydown',e=>{
   if(e.target.closest('button,input,select,a'))return;
   if(e.code==='Space'){e.preventDefault();togglePlay()}

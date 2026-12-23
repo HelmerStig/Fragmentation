@@ -1,0 +1,20 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "turboMode": "reference",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Unchained Uppercut SlowMo",
+      "kind": "custom",
+      "raw_prompt": true,
+      "loop": false,
+      "prompt": "SlowMo. Hand painted fighting game animation. Low angle shot from knee height looking up, slightly behind the fighter in three quarter profile facing screen RIGHT. ONE explosive rising uppercut. Start crouched with rear fist low near knee, push hard upward through legs rotating hips and shoulder, punch diagonally UP and to the RIGHT, fist completely extended above his head, then recover to guard. Hold the high fist for a beat, chain trailing, still gripping it. Whole fist remains in frame. Stationary camera. No jump. Preserve original muscular build, short hair, beard, red scarf, off-white torn shirt, suspenders, navy trousers, pouch and boots. Both fists keep their dark steel chains, links follow the wrists with delayed momentum. Full body and both boots always visible with ample padding. One fighter only, plain empty background throughout, no scenery or effects."
+    }
+  ]
+}
