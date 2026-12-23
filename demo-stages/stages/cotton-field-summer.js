@@ -129,13 +129,14 @@
       color: [0.85, 0.88, 0.94, 1]
     });
 
-    // --- 2. Villa coloniale / casa padronale sulla collina (affondata per compensare il 9.8% di padding inferiore) ---
+    // --- 2. Villa coloniale / casa padronale sulla collina (ancorata al punto più basso del pendio su tutta la larghezza) ---
     const mansionQuad = uploadGeometry(buildQuad(11.5, 8.6, true));
     const mX = 9.2, mZ = -23.0;
+    const mBaseY = Math.min(groundHeight(mX - 5.4, mZ), groundHeight(mX, mZ), groundHeight(mX + 5.4, mZ));
     meshes.push({
       geo: mansionQuad,
       tex: mansionTex,
-      model: mat4TRS(mX, groundHeight(mX, mZ) - 1.15, mZ, 0, -0.06, 0, 1, 1, 1),
+      model: mat4TRS(mX, mBaseY - 1.15, mZ, 0, -0.06, 0, 1, 1, 1),
       color: [1.0, 0.93, 0.82, 1],
       alphaCutoff: 0.35
     });
@@ -253,21 +254,23 @@
     meshes.push({ geo: toolsQuad, tex: toolsTex, model: mat4TRS(2.65, -0.14, -3.58, 0, -0.18, 0, 1, 1, 1), color: [1.0, 0.94, 0.86, 1], alphaCutoff: 0.35 });
     addSpriteShadow(toolsTex, 2.65, -3.58, 1.35, 1.35, { castLen: 0.95, alpha: 0.56 });
 
-    // --- 7. Querce del sud diurne con muschio spagnolo all'orizzonte (ripetute 3x per mantenere il rapporto 16:9 senza stirarle) ---
+    // --- 7. Querce del sud diurne con muschio spagnolo all'orizzonte (ripetute 3x, leggero ondeggiamento al vento) ---
     const treeWallGeo = uploadGeometry(buildQuad(72, 13.5, true, 3));
     meshes.push({
       geo: treeWallGeo,
       tex: oaksTex,
       model: mat4TRS(-2.0, -1.55, -26.2, 0, 0, 0, 1, 1, 1),
       color: [0.98, 0.94, 0.84, 1],
-      alphaCutoff: 0.28
+      alphaCutoff: 0.28,
+      wind: 0.015
     });
     meshes.push({
       geo: treeWallGeo,
       tex: oaksTex,
       model: mat4TRS(11.0, -1.20, -33.0, 0, 0, 0, 1.12, 1.12, 1),
       color: [0.85, 0.78, 0.68, 1],
-      alphaCutoff: 0.28
+      alphaCutoff: 0.28,
+      wind: 0.011
     });
 
     // --- 8. Filari fitti di piante di cotone in prospettiva (compensato 11.4% di padding inferiore) ---
@@ -354,6 +357,51 @@
       });
     }
 
+    // Nuvole di polvere rasoterra mosse a raffiche dal vento caldo sul sentiero (dietro e davanti ai piedi)
+    for (let i = 0; i < 56; i++) {
+      const z = -9.5 + rand() * 11.8;
+      const gy = groundHeight(0, z);
+      const life = 2.4 + rand() * 2.6;
+      particles.push({
+        type: 'groundDust',
+        kind: 2,
+        x: (rand() - 0.5) * 20,
+        y: gy + 0.18 + rand() * 0.52,
+        z,
+        vx: 1.65 + rand() * 2.15,
+        vy: 0.06 + rand() * 0.18,
+        vz: (rand() - 0.5) * 0.25,
+        age: rand() * life,
+        life,
+        baseSize: 0.55 + rand() * 0.95,
+        size: 0.8,
+        r: 0.82, g: 0.60, b: 0.36, a: 0.26,
+        phase: rand() * 6.28
+      });
+    }
+
+    // Granelli di sabbia e terra secca spazzati velocemente dal vento rasoterra (particles fini)
+    for (let i = 0; i < 110; i++) {
+      const z = -6.0 + rand() * 8.6;
+      const gy = groundHeight(0, z);
+      const life = 1.1 + rand() * 1.6;
+      particles.push({
+        type: 'windGrit',
+        kind: 0,
+        x: (rand() - 0.5) * 18,
+        y: gy + 0.06 + rand() * 0.95,
+        z,
+        vx: 2.8 + rand() * 3.2,
+        vy: -0.05 + rand() * 0.32,
+        vz: (rand() - 0.5) * 0.35,
+        age: rand() * life,
+        life,
+        size: 0.011 + rand() * 0.018,
+        r: 0.96, g: 0.76, b: 0.44, a: 0.72,
+        phase: rand() * 6.28
+      });
+    }
+
     // Luce calda diffusa del sole pomeridiano (simulata tramite 2 luci puntiformi alte/lontane a sinistra)
     const lights = [
       { pos: [-14.0, 9.5, -10.0], col: [1.35, 0.96, 0.52], radius: 34.0 },
@@ -400,10 +448,43 @@
         windmillHub.meshes[0].model = mat4TRS(windmillHub.x, windmillHub.y, windmillHub.z, 0, 0, angle, 1, 1, 1);
         windmillHub.meshes[1].model = mat4TRS(windmillHub.x, windmillHub.y, windmillHub.z, 0, 0, angle + Math.PI / 2, 1, 1, 1);
 
-        // Aggiornamento batuffoli di cotone e pulviscolo dorato
+        // Raffiche di vento periodiche sul campo torrido
+        const gustWave = 0.5 + 0.5 * Math.sin(time * 0.85) * Math.cos(time * 0.37 + 0.9);
+        const gustMult = 0.72 + gustWave * 1.15;
+
+        // Aggiornamento batuffoli di cotone, pulviscolo dorato, polvere rasoterra e sabbia al vento
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.age += dt;
+          if (p.type === 'groundDust') {
+            if (p.age >= p.life || p.x > 11.5) {
+              p.age = 0;
+              p.x = -11.5 + rand() * 5.0;
+              p.z = -9.5 + rand() * 11.8;
+              p.y = groundHeight(p.x, p.z) + 0.12 + rand() * 0.35;
+            }
+            const t = p.age / p.life;
+            p.x += p.vx * gustMult * dt;
+            p.y += (p.vy + Math.sin(time * 2.4 + p.phase) * 0.08) * dt;
+            p.z += p.vz * dt;
+            p.size = p.baseSize * (0.65 + t * 1.35);
+            p.a = Math.sin(t * Math.PI) * (0.18 + 0.18 * gustWave);
+            continue;
+          }
+          if (p.type === 'windGrit') {
+            if (p.age >= p.life || p.x > 10.5) {
+              p.age = 0;
+              p.x = -10.5 + rand() * 5.0;
+              p.z = -6.0 + rand() * 8.6;
+              p.y = groundHeight(p.x, p.z) + 0.05 + rand() * 0.55;
+            }
+            const t = p.age / p.life;
+            p.x += p.vx * gustMult * dt;
+            p.y += (p.vy + Math.sin(time * 5.5 + p.phase) * 0.16) * dt;
+            p.z += p.vz * dt;
+            p.a = Math.sin(t * Math.PI) * (0.45 + 0.40 * gustWave);
+            continue;
+          }
           if (p.age >= p.life || p.x > 10.5) {
             p.age = 0;
             p.x = -10.5 + rand() * 6;

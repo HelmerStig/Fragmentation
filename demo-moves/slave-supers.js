@@ -108,11 +108,13 @@
         else field(g,extra.im,t);
       }
     }
-    const charge=1-ease((t-6)/8);
+    const charge=lv===3?inferno.chargeLevel(t,16):1-ease((t-6)/8);
     if(charge&&!stage){
       g.fillStyle='rgba(5,9,24,'+.65*charge+')';g.fillRect(-500,-600,2600,1700);
-      inferno.glow(g,426,345,390,.58*charge);
-      burst(g,426,344,1-charge,420);
+      if(lv!==3){
+        inferno.glow(g,426,345,390,.58*charge);
+        burst(g,426,344,1-charge,420);
+      }
     }
     let ax=420,x=805,lift=0,index=0,flying=false,tilt=0;
     const bounceEnd=21;
@@ -213,6 +215,10 @@
         groundBreaker.dust(g,after/13);groundBreaker.wave(g,after/11);
         groundBreaker.debris(g,850,after/20,138);g.restore();
       }
+    }
+    if(lv===3&&charge){
+      inferno.chargeLight(g,ax+42,344,t,16);
+      burst(g,ax+42,344,(t-11)/7,420);
     }
     const duration=lv===3&&hit<last&&hit>19?5:11;
     if(target&&hit&&age<duration){

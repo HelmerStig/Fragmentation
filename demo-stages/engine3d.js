@@ -1084,18 +1084,11 @@
       return gl.getUniformLocation(prog, name);
     }
 
-    function renderFrame(scene, camera, fighters, options) {
-      const w = canvas.width, h = canvas.height;
-      gl.viewport(0, 0, w, h);
-      gl.clearColor(0.03, 0.04, 0.07, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      // Full-screen illustrated cuts still pass through the stage CRT processor.
-      if(camera.insert){
-        gl.disable(gl.DEPTH_TEST);
-        gl.disable(gl.BLEND);
+    const dimTex=createSolidTexture(gl,5,9,24);
+    function fullscreenTexture(texture){
         gl.useProgram(insertProg);
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D,camera.insert);
+        gl.bindTexture(gl.TEXTURE_2D,texture);
         gl.uniform1i(loc(insertProg,'uInsert'),0);
         const pos=gl.getAttribLocation(insertProg,'aPos');
         gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
@@ -1103,6 +1096,16 @@
         gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
         gl.disableVertexAttribArray(pos);
+    }
+    function renderFrame(scene, camera, fighters, options) {
+      const w = canvas.width, h = canvas.height;
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0.03, 0.04, 0.07, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if(camera.insert){
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        fullscreenTexture(camera.insert);
         return;
       }
 
@@ -1348,6 +1351,15 @@
       }
 
       // 5b. Combattenti 2D ancorati sul piano 3D (es. KKK in Idle)
+      if(camera.dim>0){
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendColor(0,0,0,camera.dim);
+        gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);
+        fullscreenTexture(dimTex);
+        gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+        gl.enable(gl.DEPTH_TEST);
+      }
       if (fighters && fighters.length) {
         gl.useProgram(spriteProg);
         gl.enable(gl.BLEND);
@@ -1458,8 +1470,9 @@
         gl.enable(gl.DEPTH_TEST);
       }
 
-      // 8. Braci tonde / batuffoli di cotone in primo piano (davanti ai combattenti, z >= -0.2)
+      // 8. Polvere rasoterra / braci tonde / batuffoli di cotone in primo piano (davanti ai combattenti, z >= -0.2)
       if (!neutral && showForeground && scene.particles && scene.particles.length) {
+        renderParticles(scene.particles, projView, camRight, camUp, -0.2, 999, false, fireIntensity, fogScale);
         renderParticles(scene.particles, projView, camRight, camUp, -0.2, 999, true, fireIntensity, fogScale);
       }
 

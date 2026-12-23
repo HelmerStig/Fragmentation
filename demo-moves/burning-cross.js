@@ -202,6 +202,10 @@
         g.drawImage(view,768-w/2,384-w/4-lift,w,w/2);
       }
       const cx=1120,cy=650+580*(1-enter);
+      if(t<11){
+        g.fillStyle='rgba(6,3,14,'+.68*inferno.chargeLevel(t+1,10)+')';
+        g.fillRect(-500,-600,2600,1700);
+      }
       g.save();
       if(renderShot)anchor(g,camera,scale,lift,cx);
       if(scene&&t<134){
@@ -248,6 +252,7 @@
       if(victim)at(victim[2],()=>inferno.sprite(g,...victim));
       else if(target&&t>=114)at(cx-252*clamp((t-114)/25),()=>launch(g,opponent,t,cx,mode));
       if(striking)at(ax,drawAttacker);
+      if(t<11)at(ax,()=>inferno.chargeLight(g,ax+70,330,t+1,10));
       if(fire&&t>=114&&t<129){
         const age=t-114,rise=ease((age+1)/5),fade=ease((age-5)/10);
         const x=cx-252*age/25;

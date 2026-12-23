@@ -131,5 +131,30 @@ const inferno=(()=>{
     }
     ctx.restore();
   }
-  return {draw,load,sprite,glow,embers};
+  function chargeLevel(frame,release){
+    return ease((frame-1)/3)*(1-ease((frame-release+4)/6));
+  }
+  function chargeLight(g,x,y,frame,release){
+    const power=chargeLevel(frame,release);
+    if(!power)return;
+    const p=ease((frame-1)/(release-2));
+    glow(g,x,y,350,.76*power);
+    embers(g,x,y,320,frame,power);
+    g.save();
+    g.translate(x,y);
+    g.globalCompositeOperation='lighter';
+    g.globalAlpha=power;
+    for(let i=0;i<24;i++){
+      const a=i*2.4+frame*.025,r=(1-p)*(160+90*Math.sin(i*17))+24;
+      g.strokeStyle=i%3?'#ff9b43':'#fff4c9';
+      g.lineWidth=2+i%3;
+      g.beginPath();
+      g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+      g.lineTo(Math.cos(a)*(r+58),Math.sin(a)*(r+58));
+      g.stroke();
+    }
+    glow(g,0,0,64+96*p,power);
+    g.restore();
+  }
+  return {draw,load,sprite,glow,embers,chargeLevel,chargeLight};
 })();

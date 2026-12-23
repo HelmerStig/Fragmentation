@@ -109,7 +109,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     const p=ease((t-a[0])/(b[0]-a[0]||1));
     const [,cx,cy,yaw,r,y]=a.map((v,j)=>v+(b[j]-v)*p);
     const angle=yaw*Math.PI/180;
-    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),
+    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),dim:.65*inferno.chargeLevel(t,16),
       lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30};
   }
   function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0){
