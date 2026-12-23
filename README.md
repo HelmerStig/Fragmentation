@@ -17,6 +17,7 @@ Picchiaduro 2D con combattenti disegnati a mano e fondali con profondità 3D, de
 | `KKK/` | Sorgenti `AutoSprite/` (con `selection.json`) e atlanti ritagliati `Trimmed/` (`.png` + `.json`). Contiene ancora vecchie cartelle di prova (`Idle/`, `Crouch/`, `Jump/`, `WalkForward/`, `WalkBackward/`) non usate dalla build attuale. |
 | `Slave/` | Sorgenti `AutoSprite/` e atlanti ritagliati `Trimmed/` (`.png` + `.json`). |
 | `demo-moves/` | Web app vanilla HTML/CSS/JS per anteprima mosse, shader CRT WebGL, VFX procedurali, editor frame data a 60 Hz e script di importazione/build. Include `previews/` (atlanti ridotti a 1/3 per la modalità galleria). |
+| `demo-stages/` | Demo 3D WebGL con parallasse reale (`engine3d.js`, stage `mississippi-night.js`) che integra gli sprite reali di `KKK` e `Slave`, camera dinamica, confronto con fondale neutro e filtro CRT condiviso da `demo-moves/`. |
 | `REFERENCE PERSONAGGI/` | Reference grafiche del roster (`personaggi.psd`, `PNG/`, `FRONTALI/`, `PNG_FRONT/`). |
 | `PNG-RESIZED/` | Sprite statici ridimensionati di riferimento (`KKK.png`, `Negro.png`). |
 | `archivio-locale/` | Backup locale del vecchio prototipo (`prototipo-2026-12-19.zip`), escluso da Git tramite `.gitignore`. |
