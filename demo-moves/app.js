@@ -1,4 +1,4 @@
-﻿const $ = selector => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 const specialWidths={BurningCross:2,JudgmentDay:2,Inferno:2,GroundBreaker:2,IronCyclone:2,ChainUppercut:2,ChainHook:2,Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
 const usesSmoke=c=>c.move==='SpectralMarch'||c.move==='PhantomKick';
 Object.assign(specialWidths,{IronBarrage:2,Tempest:2,Unchained:2});
@@ -117,7 +117,17 @@ crtToggle.onclick=()=>{
     card.shown=-1;
   }
 };
-let cards=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+const stageCatalog=[
+  {
+    id:'mississippi-night',
+    name:'Campo del Mississippi · Notte',
+    character:'KKK',
+    desc:'Stage 3D HD-2D · Parallasse, croci in fiamme, fienile, pozze e lanterna · Apri dettaglio',
+    href:'../demo-stages/index.html#mississippi-night',
+    create:eng=>window.Stages?.mississippiNight(eng,'../demo-stages/assets/')
+  }
+];
 const storageKey='fragmentation.timings.v1';
 let settings={}, editing=false;
 try{
@@ -226,21 +236,50 @@ function render(){
   const requested=location.hash.slice(1);
   const roster=unique('name'), moves=unique('move');
   const single=clips.find(c=>timing.key(c)===requested);
-  const route=single||[...roster,...moves].includes(requested)?requested:'roster';
-  const home=route==='roster', profile=roster.includes(route);
-  const title=single?clipLabel(single):home?'Il roster':names[route]||route;
+  const route=requested==='stages'?'stages':single||[...roster,...moves].includes(requested)?requested:'roster';
+  const home=route==='roster', profile=roster.includes(route), isStages=route==='stages';
+  const title=isStages?'Stage 3D':single?clipLabel(single):home?'Il roster':names[route]||route;
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
-  $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
+  $('#label').textContent=isStages?'Ambientazioni 3D · Anteprima live':home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
   const level=single?.level||clips.find(c=>c.move===route)?.level;
   if(level)$('#label').textContent='Super · LV'+level;
   function link(id,text){
     return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
+    '<strong>Stage</strong>'+link('stages','Stage 3D')+
     '<strong>Super</strong>'+clips.filter(c=>c.level).map(c=>link(timing.key(c),names[c.move]+' · LV'+c.level+' · '+c.name)).join('')+
     '<strong>Special</strong>'+clips.filter(c=>specialWidths[c.move]&&!c.level).map(c=>link(timing.key(c),names[c.move]+' · '+c.name)).join('')+
     '<strong>Per mossa</strong>'+moves.filter(n=>!specialWidths[n]).map(n=>link(n,names[n])).join('');
+  stagePreviews=[];
+  $('#controls').hidden=isStages;
+  if(isStages){
+    observer?.disconnect();
+    cards=[];
+    editing=false;
+    galleryMode=true;
+    $('#editor').hidden=true;
+    $('#workbench').classList.remove('editing','panorama');
+    $('#gallery').replaceChildren();
+    for(const st of stageCatalog){
+      const box=document.createElement('article');
+      box.className='animation-card stage-preview-card';
+      box.innerHTML='<a class="stage" href="'+st.href+'" aria-label="Apri dettaglio '+st.name+'"><canvas width="480" height="270"></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2><a href="'+st.href+'">'+st.name+'</a></h2><small>'+st.character+' · '+st.desc+'</small>';
+      $('#gallery').append(box);
+      const canvas=box.querySelector('canvas');
+      crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
+      if(window.StageEngine3D&&st.create){
+        try{
+          const eng=window.StageEngine3D.create(canvas);
+          const sc=st.create(eng);
+          stagePreviews.push({eng,sc,last:0,t:0});
+        }catch{}
+      }
+    }
+    window.scrollTo(0,0);
+    return;
+  }
   const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
   editing=!home&&!profile&&list.length===1;
   observer?.disconnect();
@@ -294,6 +333,19 @@ function render(){
   window.scrollTo(0,0);
 }
 function tick(t){
+  if(stagePreviews.length){
+    for(const sp of stagePreviews){
+      const dt=sp.last?Math.min(0.05,(t-sp.last)/1000):0.016;
+      sp.last=t;
+      sp.t+=dt;
+      sp.sc.update(dt,sp.t);
+      const camX=Math.sin(sp.t*0.32)*3.8;
+      sp.eng.renderFrame(sp.sc,{x:camX,y:1.72,z:8.6,lookX:camX,lookY:1.48,lookZ:0,fov:30},[],{time:sp.t,neutral:false,fireIntensity:1,fogScale:1});
+    }
+    requestAnimationFrame(tick);
+    return;
+  }
+  if(!cards.length){requestAnimationFrame(tick);return;}
   const ready=galleryMode||(cards[0].im.complete&&(!cards[0].assets||cards[0].assets.every(a=>a.im.complete)));
   if(ready && playing && last)elapsed+=(t-last)*Number($('#speed').value);
   last=ready?t:0;

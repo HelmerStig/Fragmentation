@@ -619,6 +619,332 @@ function bakeFieldGrass() {
   writePNG(path.join(OUT_DIR, 'field_grass.png'), S, S, rgba);
 }
 
+// Helper disegno pixel/forme per prop RGBA
+function makeCanvasBuf(W, H) {
+  const rgba = Buffer.alloc(W * H * 4);
+  function setPx(x, y, r, g, b, a = 255) {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 0 || ix >= W || iy < 0 || iy >= H || a <= 0) return;
+    const i = (iy * W + ix) * 4;
+    const sa = a / 255, da = rgba[i + 3] / 255;
+    const oa = sa + da * (1 - sa);
+    if (oa <= 0) return;
+    rgba[i] = Math.round((r * sa + rgba[i] * da * (1 - sa)) / oa);
+    rgba[i + 1] = Math.round((g * sa + rgba[i + 1] * da * (1 - sa)) / oa);
+    rgba[i + 2] = Math.round((b * sa + rgba[i + 2] * da * (1 - sa)) / oa);
+    rgba[i + 3] = Math.round(oa * 255);
+  }
+  function ellipse(cx, cy, rx, ry, col, a = 255, noiseSeed = 0) {
+    for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) {
+      for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+        const dx = (x - cx) / rx, dy = (y - cy) / ry;
+        if (dx * dx + dy * dy <= 1.0) {
+          const n = noiseSeed ? (tileFbm((x / 64) % 1, (y / 64) % 1, 8, 8, 3, noiseSeed) - 0.5) * 32 : 0;
+          setPx(x, y, clamp01((col[0] + n) / 255) * 255, clamp01((col[1] + n) / 255) * 255, clamp01((col[2] + n) / 255) * 255, a);
+        }
+      }
+    }
+  }
+  function line(x0, y0, x1, y1, t0, t1, col, a = 255) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = lerp(x0, x1, t), y = lerp(y0, y1, t);
+      const r = lerp(t0, t1, t) * 0.5;
+      const ri = Math.ceil(r);
+      for (let dy = -ri; dy <= ri; dy++) {
+        for (let dx = -ri; dx <= ri; dx++) {
+          if (dx * dx + dy * dy <= r * r + 0.4) setPx(x + dx, y + dy, col[0], col[1], col[2], a);
+        }
+      }
+    }
+  }
+  function rect(x0, y0, w, h, col, a = 255, noiseSeed = 0) {
+    for (let y = Math.floor(y0); y < Math.floor(y0 + h); y++) {
+      for (let x = Math.floor(x0); x < Math.floor(x0 + w); x++) {
+        const n = noiseSeed ? (tileFbm((x / 64) % 1, (y / 64) % 1, 8, 8, 3, noiseSeed) - 0.5) * 28 : 0;
+        setPx(x, y, clamp01((col[0] + n) / 255) * 255, clamp01((col[1] + n) / 255) * 255, clamp01((col[2] + n) / 255) * 255, a);
+      }
+    }
+  }
+  return { rgba, setPx, ellipse, line, rect };
+}
+
+// 9. TESCHIO DI MUCCA / BUE CON CORNA SCHEGGIATE (256x256 RGBA)
+function bakeCowSkull() {
+  const S = 256;
+  const g = makeCanvasBuf(S, S);
+  const bone = [214, 202, 182];
+  const boneDark = [152, 138, 118];
+  const hornBase = [126, 108, 86];
+  const hornTip = [56, 46, 38];
+
+  // Corna ricurve (sinistra intera, destra leggermente scheggiata in punta)
+  for (const side of [-1, 1]) {
+    let px = 128 + side * 34, py = 104;
+    const segs = side === -1 ? 26 : 21;
+    for (let s = 1; s <= segs; s++) {
+      const t = s / 26;
+      const nx = 128 + side * (34 + t * 84);
+      const ny = 104 - Math.sin(t * Math.PI * 0.85) * 58 - t * 18;
+      const c = mix3(hornBase, hornTip, t);
+      g.line(px, py, nx, ny, lerp(20, 4, t), lerp(19, 3.5, t), c.map(Math.round));
+      px = nx; py = ny;
+    }
+  }
+
+  // Cranio superiore + zigomi + muso allungato
+  g.ellipse(128, 116, 44, 34, bone, 255, 111);
+  g.ellipse(128, 152, 30, 44, bone, 255, 112);
+  g.ellipse(128, 194, 20, 28, boneDark, 255, 113);
+  g.ellipse(128, 188, 16, 24, bone, 255, 114);
+  // Arcate sopracciliari sporgenti
+  g.ellipse(90, 132, 16, 12, bone, 255, 115);
+  g.ellipse(166, 132, 16, 12, bone, 255, 116);
+
+  // Orbite oculari vuote scure
+  g.ellipse(96, 138, 13, 15, [22, 16, 14], 255);
+  g.ellipse(160, 138, 13, 15, [22, 16, 14], 255);
+  // Cavità nasale centrale
+  g.ellipse(128, 178, 8, 19, [26, 18, 15], 255);
+  // Sutura e crepe sul cranio
+  g.line(128, 92, 126, 154, 2, 1.5, [92, 78, 64]);
+  g.line(110, 108, 122, 124, 1.5, 1, [92, 78, 64]);
+  // Macchie di fango alla base del muso
+  g.ellipse(128, 214, 22, 12, [68, 46, 32], 190, 119);
+
+  writePNG(path.join(OUT_DIR, 'cow_skull.png'), S, S, g.rgba);
+}
+
+// Helper pixel art puro con contorno scuro automatico (stile CPS3 / Neo-Geo coerente con i personaggi)
+function makePixelCanvas(pw, ph) {
+  const buf = Buffer.alloc(pw * ph * 4);
+  function px(x, y, col) {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 0 || ix >= pw || iy < 0 || iy >= ph) return;
+    const i = (iy * pw + ix) * 4;
+    buf[i] = col[0]; buf[i + 1] = col[1]; buf[i + 2] = col[2]; buf[i + 3] = 255;
+  }
+  function line(x0, y0, x1, y1, r, col) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const cx = lerp(x0, x1, t), cy = lerp(y0, y1, t);
+      const ri = Math.ceil(r);
+      for (let dy = -ri; dy <= ri; dy++) {
+        for (let dx = -ri; dx <= ri; dx++) {
+          if (dx * dx + dy * dy <= r * r + 0.15) px(cx + dx, cy + dy, col);
+        }
+      }
+    }
+  }
+  function ell(cx, cy, rx, ry, col) {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const dx = (x - cx) / rx, dy = (y - cy) / ry;
+        if (dx * dx + dy * dy <= 1.0) px(x, y, col);
+      }
+    }
+  }
+  function addOutline(outlineCol = [28, 19, 16]) {
+    const copy = Buffer.from(buf);
+    for (let y = 0; y < ph; y++) {
+      for (let x = 0; x < pw; x++) {
+        const i = (y * pw + x) * 4;
+        if (copy[i + 3] > 0) continue;
+        let touch = false;
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < pw && ny >= 0 && ny < ph && copy[(ny * pw + nx) * 4 + 3] > 0) {
+            touch = true; break;
+          }
+        }
+        if (touch) px(x, y, outlineCol);
+      }
+    }
+  }
+  return { buf, px, line, ell, addOutline };
+}
+
+// 10. SPAVENTAPASSERI IN PIXEL ART (64x96 nativi con contorno caldo e ombreggiatura a 3 toni)
+function bakeScarecrow() {
+  const W = 64, H = 96;
+  const g = makePixelCanvas(W, H);
+  const woodD = [64, 42, 30], woodM = [98, 68, 48], woodL = [132, 96, 68];
+  const coatD = [42, 42, 54], coatM = [66, 68, 84], coatL = [94, 96, 114];
+  const sackD = [118, 92, 66], sackM = [166, 134, 98], sackL = [204, 174, 134];
+  const strawD = [138, 108, 52], strawL = [206, 172, 94];
+  const hatD = [74, 54, 36], hatM = [116, 86, 56], hatL = [154, 118, 78];
+  const redBand = [138, 44, 34];
+  const ink = [28, 19, 16];
+
+  // Palo di legno verticale e traversa braccia
+  g.line(32, 94, 33, 24, 1.8, woodD);
+  g.line(32, 94, 33, 24, 0.8, woodM);
+  g.line(6, 42, 58, 37, 1.3, woodD);
+  g.line(6, 41, 58, 36, 0.6, woodL);
+
+  // Ciuffi di paglia alle estremità delle maniche
+  for (const [bx, by, dir] of [[8, 42, -1], [56, 37, 1]]) {
+    for (let k = -2; k <= 2; k++) {
+      g.line(bx, by, bx + dir * (4 + Math.abs(k)), by + k * 2.2, 0.5, k % 2 ? strawD : strawL);
+    }
+  }
+
+  // Cappotto blu-ardesia logoro (palette coerente coi pantaloni di Slave)
+  g.line(10, 42, 32, 40, 4.2, coatD);
+  g.line(32, 40, 54, 38, 4.2, coatD);
+  g.line(11, 41, 32, 39, 2.4, coatM);
+  g.line(32, 39, 53, 37, 2.4, coatM);
+  g.line(13, 39, 31, 37, 0.8, coatL);
+
+  // Torso a 3 toni con pieghe e lembi strappati
+  g.ell(33, 53, 10.5, 14.5, coatD);
+  g.ell(32, 51, 8.5, 12.0, coatM);
+  g.ell(30, 48, 4.5, 7.5, coatL);
+  // Toppa di iuta sul petto
+  for (let y = 48; y <= 54; y++) for (let x = 34; x <= 39; x++) g.px(x, y, (x + y) % 3 === 0 ? sackD : sackM);
+  // Lembi strappati in basso
+  for (let i = 0; i < 7; i++) {
+    const lx = 24 + i * 3;
+    const len = 8 + (i % 3) * 4;
+    g.line(lx, 62, lx + (i - 3) * 0.5, 62 + len, 1.2, i % 2 ? coatD : coatM);
+  }
+  // Corda di paglia in vita
+  g.line(23, 55, 43, 54, 1.0, strawD);
+  g.line(24, 54, 42, 53, 0.5, strawL);
+
+  // Testa di sacco di iuta a 3 toni (palette coerente col cappuccio di KKK)
+  g.ell(33, 28, 6.2, 7.2, sackD);
+  g.ell(32, 27, 5.0, 6.0, sackM);
+  g.ell(30, 25, 2.6, 3.5, sackL);
+  // Occhi cuciti e bocca a X
+  g.px(30, 27, ink); g.px(31, 27, ink); g.px(30, 28, ink);
+  g.px(35, 27, ink); g.px(36, 27, ink); g.px(35, 28, ink);
+  g.line(30, 31, 36, 31, 0.4, ink);
+  // Fazzoletto rosso logoro al collo (richiamo cromatico ai personaggi)
+  g.line(28, 35, 38, 34, 1.4, redBand);
+  g.line(36, 35, 40, 40, 1.0, redBand);
+
+  // Cappello di paglia largo e storto
+  g.ell(33, 22, 16.5, 3.2, hatD);
+  g.ell(32, 21, 14.5, 2.1, hatM);
+  g.ell(33, 18, 7.5, 5.2, hatD);
+  g.ell(32, 17, 6.0, 4.2, hatM);
+  g.ell(30, 15, 3.0, 2.2, hatL);
+  g.line(26, 20, 40, 20, 0.8, redBand);
+
+  g.addOutline(ink);
+  writePNG(path.join(OUT_DIR, 'scarecrow.png'), W, H, g.buf);
+}
+
+// 11. CORVO POSATO IN PIXEL ART (32x32 nativi con contorno caldo e piume a 3 toni)
+function bakeCrow() {
+  const S = 32;
+  const g = makePixelCanvas(S, S);
+  const ink = [20, 16, 18];
+  const featherD = [32, 34, 46];
+  const featherM = [52, 58, 78];
+  const featherL = [84, 96, 124];
+  const beak = [126, 118, 106];
+  const claw = [88, 74, 62];
+
+  // Coda verso sinistra-basso
+  g.line(13, 21, 4, 27, 2.2, featherD);
+  g.line(13, 20, 5, 25, 1.0, featherM);
+  // Corpo e ala a 3 toni con luce lunare sul dorso
+  g.ell(16, 18, 6.8, 4.8, featherD);
+  g.ell(15, 17, 5.2, 3.2, featherM);
+  g.ell(14, 15, 3.2, 1.4, featherL);
+  // Testa
+  g.ell(21, 12, 3.6, 3.3, featherD);
+  g.ell(20, 11, 2.4, 2.0, featherM);
+  g.px(19, 10, featherL); g.px(20, 10, featherL);
+  // Becco affilato verso destra
+  g.line(24, 12, 29, 13, 1.1, beak);
+  g.px(26, 11, [168, 160, 146]);
+  // Occhio luminoso
+  g.px(22, 11, [235, 228, 210]);
+  // Zampe
+  g.line(15, 23, 15, 29, 0.5, claw);
+  g.line(18, 23, 19, 29, 0.5, claw);
+  g.line(13, 29, 21, 29, 0.5, claw);
+
+  g.addOutline(ink);
+  writePNG(path.join(OUT_DIR, 'crow.png'), S, S, g.buf);
+}
+
+// 12. TANICA DI CHEROSENE & SECCHIO ARRUGGINITO (128x128 RGBA)
+function bakeKeroseneCan() {
+  const S = 128;
+  const g = makeCanvasBuf(S, S);
+  // Tanica rossa/arrugginita a sinistra
+  g.rect(14, 46, 50, 74, [118, 42, 28], 255, 411);
+  g.rect(18, 52, 42, 62, [138, 52, 32], 180, 412);
+  g.line(24, 46, 24, 34, 6, 6, [72, 68, 66]);
+  g.line(24, 34, 52, 34, 6, 6, [72, 68, 66]);
+  g.line(52, 34, 52, 46, 6, 6, [72, 68, 66]);
+  // Beccuccio
+  g.line(54, 46, 64, 30, 7, 4, [96, 86, 76]);
+  // Secchio di metallo arrugginito a destra
+  g.line(74, 72, 80, 118, 8, 8, [88, 84, 80]);
+  g.line(114, 72, 108, 118, 8, 8, [88, 84, 80]);
+  g.rect(78, 74, 32, 44, [82, 78, 76], 255, 415);
+  g.ellipse(94, 74, 20, 5, [54, 48, 46], 255);
+  g.line(76, 94, 112, 94, 3, 3, [122, 62, 32]);
+
+  writePNG(path.join(OUT_DIR, 'kerosene_can.png'), S, S, g.rgba);
+}
+
+// 13. LANTERNA A OLIO ACCESA (128x128 RGBA)
+function bakeOilLantern() {
+  const S = 128;
+  const g = makeCanvasBuf(S, S);
+  const iron = [54, 48, 46];
+  // Gancio superiore
+  g.line(64, 8, 64, 26, 4, 4, iron);
+  // Cappuccio superiore
+  g.ellipse(64, 34, 22, 8, iron, 255, 511);
+  g.rect(50, 26, 28, 10, iron, 255);
+  // Vetro con luce ambrata calda e fiamma viva al centro
+  g.ellipse(64, 66, 22, 26, [255, 162, 48], 220);
+  g.ellipse(64, 66, 14, 18, [255, 224, 118], 255);
+  g.ellipse(64, 68, 6, 10, [255, 252, 228], 255);
+  // Gabbia protettiva in ferro
+  g.line(42, 40, 42, 92, 4, 4, iron);
+  g.line(86, 40, 86, 92, 4, 4, iron);
+  g.line(64, 40, 64, 92, 2.5, 2.5, iron);
+  // Serbatoio inferiore
+  g.ellipse(64, 98, 28, 12, [68, 52, 42], 255, 512);
+  g.rect(40, 96, 48, 14, [58, 46, 38], 255, 513);
+
+  writePNG(path.join(OUT_DIR, 'oil_lantern.png'), S, S, g.rgba);
+}
+
+// 14. CARTELLO DI LEGNO SBILENCO (256x256 RGBA)
+function bakeWoodSign() {
+  const S = 256;
+  const g = makeCanvasBuf(S, S);
+  const wood = [86, 66, 48];
+  const dark = [52, 38, 28];
+
+  // Palo verticale
+  g.line(128, 252, 134, 44, 18, 16, dark);
+  // Due assi orizzontali storte inchiodate al palo
+  g.line(34, 78, 224, 66, 34, 30, wood);
+  g.line(44, 126, 212, 134, 30, 28, [74, 56, 42]);
+  // Chiodi arrugginiti
+  g.ellipse(128, 72, 4, 4, [42, 24, 18], 255);
+  g.ellipse(130, 130, 4, 4, [42, 24, 18], 255);
+  // Tratti sbiaditi di vernice scura sulle assi (effetto scritta illeggibile consumata)
+  for (let i = 0; i < 6; i++) {
+    g.rect(58 + i * 24, 68 - i * 1.5, 14, 12, [34, 24, 20], 170);
+    g.rect(66 + i * 22, 122 + i * 1.2, 12, 10, [34, 24, 20], 150);
+  }
+
+  writePNG(path.join(OUT_DIR, 'wood_sign.png'), S, S, g.rgba);
+}
+
 console.log('Baking HD-2D stage assets into demo-stages/assets/ ...');
 bakeWeatheredWood();
 bakeCharredWood();
@@ -628,4 +954,10 @@ bakePixelFireSpritesheet();
 bakeCypressTrees();
 bakeWagonWheel();
 bakeFieldGrass();
+bakeCowSkull();
+bakeScarecrow();
+bakeCrow();
+bakeKeroseneCan();
+bakeOilLantern();
+bakeWoodSign();
 console.log('Done.');

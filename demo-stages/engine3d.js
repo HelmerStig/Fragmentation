@@ -657,6 +657,20 @@
 
     const whiteTex = createSolidTexture(gl, 255, 255, 255, 255);
     const flatNormalTex = createSolidTexture(gl, 128, 128, 255, 255);
+    const shadowGeo = uploadGeometry(buildPlane(1, 1, 1, 1, [1, 1]));
+    const shadowTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, 'rgba(6,4,4,0.82)');
+      g.addColorStop(0.45, 'rgba(8,5,5,0.48)');
+      g.addColorStop(0.8, 'rgba(8,5,5,0.16)');
+      g.addColorStop(1, 'rgba(8,5,5,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return createTextureFromSource(gl, c, { repeat: false, nearest: false });
+    })();
 
     // Buffer dinamico sprite fiamme pixelate
     const MAX_FIRES = 260;
@@ -690,8 +704,8 @@
     const fUvArr = new Float32Array(MAX_FIRES * 16);
     const fAlphaArr = new Float32Array(MAX_FIRES * 4);
 
-    // Buffer dinamico particelle (braci pixelate + fumo/foschia)
-    const MAX_PARTICLES = 900;
+    // Buffer dinamico particelle (braci/scintille + fumo/foschia)
+    const MAX_PARTICLES = 1400;
     const pCenterBuf = gl.createBuffer();
     const pCornerBuf = gl.createBuffer();
     const pSizeBuf = gl.createBuffer();
@@ -739,12 +753,26 @@
 
     function loadTexture(url, { repeat = true, nearest = false, fallback = [60, 50, 45, 255] } = {}) {
       const tex = createSolidTexture(gl, fallback[0], fallback[1], fallback[2], fallback[3]);
+      const isPOT = n => n > 0 && (n & (n - 1)) === 0;
+      const toPOT = n => Math.min(2048, Math.max(64, 1 << Math.round(Math.log2(n))));
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
+        let source = img;
+        const w = img.naturalWidth, h = img.naturalHeight;
+        // WebGL 1 richiede dimensioni potenza di 2 per gl.REPEAT: adatta automaticamente le texture NPOT.
+        if (repeat && (!isPOT(w) || !isPOT(h))) {
+          const c = document.createElement('canvas');
+          c.width = toPOT(w);
+          c.height = toPOT(h);
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = !nearest;
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          source = c;
+        }
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
@@ -881,6 +909,24 @@
 
       gl.disable(gl.BLEND);
       for (const m of opaque) drawMeshItem(m);
+
+      // 2b. Ombre a terra (contatto + ombre proiettate di oggetti e piante)
+      if (!neutral && scene.shadows && scene.shadows.length) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        for (const sh of scene.shadows) {
+          drawMeshItem({
+            geo: shadowGeo,
+            tex: shadowTex,
+            model: sh.model,
+            color: [0.04, 0.03, 0.03, sh.alpha ?? 0.72],
+            alphaCutoff: 0.01
+          });
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
 
       // 3. Fumo e foschia dietro le fiamme
       if (!neutral && scene.particles && scene.particles.length) {

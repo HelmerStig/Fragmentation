@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{color-scheme:dark;--hot:#ff7851;--line:#30353d;--stage:radial-gradient(ellipse at 50% 62%,#414854,#20252f)}
 body{margin:0;background:#101217;color:#f5f4ed;font:16px system-ui;display:grid;grid-template-columns:244px 1fr}
 aside{background:#16191f;border-right:1px solid var(--line);min-height:100vh;padding:32px 20px}
@@ -26,6 +26,9 @@ output{font:13px monospace}
 article{border:1px solid var(--line);border-radius:13px;background:#191c23;overflow:hidden}
 article:only-child{width:min(100%,540px)}
 article.special:only-child{width:100%}
+article.stage-preview-card:only-child{width:min(100%,760px)}
+article.stage-preview-card .stage:after{display:none}
+article.stage-preview-card canvas{aspect-ratio:16 / 9;image-rendering:pixelated;image-rendering:crisp-edges}
 #workbench.editing.panorama{grid-template-columns:minmax(0,1080px) 310px}
 @media(max-width:1150px){#workbench.editing.panorama{grid-template-columns:minmax(0,1080px)}}
 @media(min-width:950px){.animation-card.special:not(:only-child){grid-column:span 2}}
