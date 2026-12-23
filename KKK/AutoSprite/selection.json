@@ -1,4 +1,9 @@
 {
+  "JudgmentDay": {
+    "id": "cmy0327oy001n2gdd8kfy0ba9",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
   "PhantomKick": {
     "id": "cmy00e9su000w9sgquxessnjf",
     "frameCount": 56,

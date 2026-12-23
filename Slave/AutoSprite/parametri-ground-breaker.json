@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Ground Breaker SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT. Exactly ONE powerful double chain ground slam. Plant both boots wide, raise BOTH hands high overhead, one separate dark metal chain gripped in EACH fist. Whip BOTH arms forward and DOWN together, bending knees deeply and folding torso forward. Both chains arc over his head then lash the ground together in front of his boots on screen RIGHT. Hold low with knuckles near the ground, both chains stretched flat on the floor for a beat. Pull them back and rise smoothly into the exact opening stance. Preserve muscular build, scarf, pouch and boots. Only original fighter with two linked chains on plain empty background throughout. Only body, chains and cloth move. Fixed side camera, constant scale, full body and raised hands visible.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

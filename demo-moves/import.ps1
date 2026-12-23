@@ -178,6 +178,7 @@ foreach($name in $settings.PSObject.Properties.Name){
     }}
    } finally {$src.UnlockBits($d)}
   }
+  if($name -eq 'JudgmentDay'){$dy=48}
   $top=[Math]::Max(0,-$dy);$h=$size-[Math]::Abs($dy)
   $left=[Math]::Max(0,-$dx);$w=$size-[Math]::Abs($dx)
   if($whip){$dx=172;$left=0;$w=$size}
@@ -227,6 +228,8 @@ foreach($name in $settings.PSObject.Properties.Name){
   }
  }
  $chainSources=@{
+  GroundBreaker='8F67CA042A8FF35587FC882BE7A6AD0FF71E50959F9AA22E691F786DC572E7E9'
+  IronCyclone='655A7CA9CC85FAF6FAED797FCD5CF55E4F14130C6BC652D5E07B9012DE4B0476'
   ChainUppercut='B71354D4CCF275BA643388DC44DB4920C1941B98954E8ABA440E2E87838DF3F8'
   ChainHook='23C70C54ECD5992EB0D06754EA5ED115A646915CBC2AA30946A4445F3D5D6789'
   CrouchingLightKick='510ECCFEBC2ADC4303DE860E998A909DCF5E49FA30516F5C2FDAE2CF5F6DCFDD'
@@ -357,6 +360,42 @@ foreach($name in $settings.PSObject.Properties.Name){
      if($p.B -gt 136 -and $p.R-$p.B -lt 38){
       $img.SetPixel(($cell.x+$xx),($cell.y+$yy),[Drawing.Color]::Transparent)
      }
+    }
+   }
+  }
+ }
+ if($name -eq 'ChainUppercut' -and $sel.id -eq 'cmy00xmgh000lcz7gec151ebd'){
+  if(-not ('UppercutFace' -as [type])){Add-Type -Path "$PSScriptRoot/uppercut-face.cs" -ReferencedAssemblies System.Drawing}
+  $face=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/ChainUppercut-face.png").Path)
+  try{
+   foreach($cell in $frames.Values){
+    if($cell.source -eq $base){[UppercutFace]::Apply($img,$face,$cell.x,$cell.y,$cell.sourceFrame)}
+   }
+  }finally{$face.Dispose()}
+ }
+ if($Character -eq 'Slave' -and $sel.id -in 'cmy00q0ls002r13jz70v3ka27','cmy01jzhx00465s2mjlb91wcs','cmy01s9760013oqxf2nemva94'){
+  if(-not ('SpecialFace' -as [type])){Add-Type -Path "$PSScriptRoot/special-face.cs" -ReferencedAssemblies System.Drawing}
+  $expression=if($name -eq 'GroundBreaker'){'Slam'}else{'Grit'}
+  $face=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$expression-face.png").Path)
+  try{
+   foreach($cell in $frames.Values){
+    [SpecialFace]::Apply($img,$face,$cell.x,$cell.y,$cell.sourceFrame,$name)
+   }
+  }finally{$face.Dispose()}
+ }
+ if($sel.id -eq 'cmy0327oy001n2gdd8kfy0ba9'){
+  # Restore the cropped hand using the other palm from the same raised pose.
+  $hand=$frames['34']
+  $wrists=@(@(389,46),@(357,33),@(350,34),@(347,36),@(346,36),@(350,40),@(358,55))
+  foreach($i in 28..41){
+   $cell=$frames["$i"]
+   $cx,$cy=$wrists[[math]::Floor(($i-28)/2)]
+   for($v=-65;$v -le 0;$v++){
+    for($u=-49;$u -le 53;$u++){
+     $color=if($u -ge -39 -and $u -le 36){
+      $img.GetPixel(($hand.x+478-$u),($hand.y+48+65+$v))
+     }else{[Drawing.Color]::Transparent}
+     $img.SetPixel(($cell.x+$cx+$u),($cell.y+48+$cy+$v),$color)
     }
    }
   }

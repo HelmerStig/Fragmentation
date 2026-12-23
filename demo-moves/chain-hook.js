@@ -132,5 +132,5 @@ const chainHook=(()=>{
       }
     }
   }
-  return {draw,load};
+  return {draw,load,links,exits};
 })();

@@ -3,6 +3,63 @@ const clips=vm.runInNewContext(fs.readFileSync(__dirname+'/catalog.js','utf8')+'
 const data=t.exportData(clips,c=>t.preset(c)).moves;
 const moves=Object.fromEntries(data.filter(m=>m.character==='KKK').map(m=>[m.move,m]));
 const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
+for(const [move,level,duration,hits] of [
+  ['IronBarrage',1,132,[14,18,22,38]],
+  ['Tempest',2,180,[16,26,36,46,57]],
+  ['Unchained',3,300,[19,59,67,75,82,88,91,94,103]]
+]){
+  const superMove=data.find(m=>m.character==='Slave'&&m.move===move);
+  assert.equal(superMove.level,level);
+  assert.equal(superMove.duration_ticks,duration);
+  assert.deepEqual(superMove.hits.map(h=>h.at_tick),hits.map(n=>2*(n-1)));
+  assert.equal(superMove.hits.at(-1).on_hit,'HeavyKnockback');
+  assert.ok(superMove.frames.every(f=>f.region.length===4&&f.texture.startsWith('Slave/Trimmed/')));
+}
+const inferno=moves.Inferno;
+{
+const combo=data.find(m=>m.move==='Unchained');
+const barrage=data.find(m=>m.move==='IronBarrage');
+for(const [i,frame] of [88,91,94].entries()){
+  const source=barrage.frames[barrage.hits[i].frame-1];
+  assert.equal(combo.frames[frame-1].texture,source.texture);
+  assert.deepEqual(combo.frames[frame-1].region,source.region);
+}
+assert.deepEqual(combo.hits.map(h=>h.on_hit),['HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtHigh','HurtHigh','HeavyKnockback']);
+}
+const burning=moves.BurningCross;
+assert.equal(burning.level,3);
+assert.equal(burning.duration_ticks,300);
+assert.deepEqual(burning.hits.map(h=>h.at_tick),[18,140,176,228]);
+assert.equal(burning.frames[47].texture,moves.Purification.texture);
+assert.equal(burning.frames[48].texture,moves.CrouchingHeavyPunch.texture);
+assert.equal(burning.frames[101].texture,moves.JudgmentDay.texture);
+assert.equal(burning.frames[101].offset_y,-48);
+const judgment=moves.JudgmentDay;
+assert.equal(judgment.level,2);
+assert.equal(judgment.duration_ticks,168);
+assert.equal(judgment.impact_tick,52);
+assert.deepEqual(judgment.hits.map(h=>h.frame),[23,29,35,41]);
+assert.ok(judgment.frames.every(f=>f.offset_y===-48&&f.texture===judgment.texture&&!f.flip_x));
+assert.equal(inferno.duration_ticks,132);
+assert.equal(inferno.loop,false);
+assert.deepEqual(inferno.hits.map(h=>h.at_tick),[70,77,84,91,98]);
+assert.equal(inferno.hits[4].on_hit,'HeavyKnockback');
+assert.equal(inferno.frames[39].flip_x,false);
+assert.equal(inferno.frames[40].flip_x,true);
+assert.equal(inferno.frames[47].texture,moves.SpectralMarch.texture);
+assert.equal(inferno.frames[48].texture,moves.Purification.texture);
+assert.ok(inferno.frames.every(f=>f.region.length===4));
+const breaker=data.find(m=>m.character==='Slave'&&m.move==='GroundBreaker');
+assert.equal(breaker.on_hit,'SweepKnockdown');
+assert.equal(breaker.loop,false);
+assert.equal(breaker.impact_tick,25);
+assert.equal(breaker.duration_ticks,78);
+const cyclone=data.find(m=>m.character==='Slave'&&m.move==='IronCyclone');
+assert.equal(cyclone.on_hit,'AirHurt');
+assert.equal(cyclone.loop,false);
+assert.equal(cyclone.impact_tick,20);
+assert.equal(cyclone.duration_ticks,73);
+assert.equal(cyclone.frames.filter(f=>f.phase==='active').length,29);
 const hook=data.find(m=>m.character==='Slave'&&m.move==='ChainHook');
 assert.equal(hook.loop,false);
 assert.equal(hook.impact_tick,21);

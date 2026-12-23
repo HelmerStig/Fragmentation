@@ -11,7 +11,7 @@ const spectralMarch=(()=>{
       +(at(u,v+1)*(1-a)+at(u+1,v+1)*a)*b;
   }
   // Cache the turbulent density and lighting once, even in the roster view.
-  function cloud(seed){
+  function cloud(seed,shade=1){
     const canvas=document.createElement('canvas');
     const n=canvas.width=canvas.height=144;
     const ctx=canvas.getContext('2d'),img=ctx.createImageData(n,n);
@@ -20,15 +20,16 @@ const spectralMarch=(()=>{
       const r=Math.hypot(x,y);
       const u=x*3+seed*8+noise(x*3,y*3),v=y*3+noise(y*4,x*4);
       const f=noise(u,v)*.56+noise(u*2,v*2)*.26+noise(u*5,v*5)*.13+noise(u*12,v*12)*.05;
-      const light=32+165*smooth((f-.28)*1.75)-28*y;
+      const light=(32+165*smooth((f-.28)*1.75)-28*y)*shade;
       img.data.set([light*.91,light*.96,light+14,255*smooth((.52+f*.68-r)*2.1)*smooth((1-r)*6)],i*4);
     }
     ctx.putImageData(img,0,0);
     return canvas;
   }
-  let clouds;
-  function smoke(ctx,p,front){
+  let clouds,ash;
+  function smoke(ctx,p,front,dark=false){
     clouds??=[cloud(1),cloud(2),cloud(3)];
+    if(dark)ash??=[cloud(1,.38),cloud(2,.38),cloud(3,.38)];
     ctx.save();
     for(let i=front?1:0;i<80;i+=2){
       const u=rand(i+48);
@@ -42,7 +43,7 @@ const spectralMarch=(()=>{
       ctx.translate(x,y);
       ctx.rotate((age-.5)*(rand(i+91)-.5)*2);
       ctx.globalAlpha=smooth(age*6)*(1-smooth((age-.24)/.76))*(front ? .65 : .92)*(1-smooth((p-.88)/.12));
-      ctx.drawImage(clouds[i%3],-size*.7,-size*.5,size*1.4,size);
+      ctx.drawImage((dark?ash:clouds)[i%3],-size*.7,-size*.5,size*1.4,size);
       ctx.restore();
     }
     ctx.restore();
@@ -123,5 +124,5 @@ const spectralMarch=(()=>{
     }
     ctx.restore();
   }
-  return {draw};
+  return {draw,smoke};
 })();

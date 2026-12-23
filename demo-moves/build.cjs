@@ -5,6 +5,7 @@ const sources = {
   KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump',
     Purification:'Trimmed/Purification',
     Hellfire:'Trimmed/Hellfire',
+    JudgmentDay:'Trimmed/JudgmentDay',
     SpectralMarch:'Trimmed/SpectralMarch',
     PhantomKick:'Trimmed/PhantomKick',
     Block: 'Trimmed/Block', CrouchBlock: 'Trimmed/CrouchBlock',
@@ -31,6 +32,8 @@ const sources = {
   Slave: {Idle:'Trimmed/Idle', WalkForward:'Trimmed/WalkForward', Crouch:'Trimmed/Crouch', Jump:'Trimmed/Jump',
     ChainHook:'Trimmed/ChainHook',
     ChainUppercut:'Trimmed/ChainUppercut',
+    IronCyclone:'Trimmed/IronCyclone',
+    GroundBreaker:'Trimmed/GroundBreaker',
     Block:'Trimmed/Block', CrouchBlock:'Trimmed/CrouchBlock',
     HurtHigh:'Trimmed/HurtHigh', HurtMedium:'Trimmed/HurtMedium',
     HurtLow:'Trimmed/HurtLow', HurtCrouched:'Trimmed/HurtCrouched',
@@ -69,6 +72,73 @@ for (const [name, moves] of Object.entries(sources)) {
     if(move==='WalkForward' && !moves.WalkBackward) catalog.push({...entry,move:'WalkBackward',cells:[...cells].reverse()});
   }
 }
+// Inferno uses the two existing atlases without duplicating texture memory.
+const dash=catalog.find(c=>c.name==='KKK'&&c.move==='SpectralMarch');
+const fire=catalog.find(c=>c.name==='KKK'&&c.move==='Purification');
+const sequence=Array.from({length:132},(_,i)=>{
+  if(i<18)return 0;
+  if(i<48)return Math.round((i-18)*55/29);
+  if(i<70)return Math.round(6+(i-48)*22/21);
+  if(i<99)return 28+Math.floor((i-70)*15/29);
+  return Math.min(55,43+Math.floor((i-99)*13/24));
+});
+catalog.push({name:'KKK',move:'Inferno',level:1,file:dash.file,second:fire.file,turn:40,split:48,
+  sequence,ms:2200,cells:sequence.map((index,i)=>(i<48?dash:fire).cells[index])});
+const judgment=catalog.find(c=>c.name==='KKK'&&c.move==='JudgmentDay');
+judgment.level=2;
+judgment.offsetY=-48;
+const uppercut=catalog.find(c=>c.name==='KKK'&&c.move==='CrouchingHeavyPunch');
+const ritual=Array.from({length:150},(_,i)=>{
+  if(i<48)return Math.min(33,Math.round(i*3.1));
+  if(i<70)return Math.round(1+11*(i-48)/21);
+  if(i<=72)return 13;
+  if(i<=100)return i-59;
+  return Math.round(10+45*(i-48)/101);
+});
+const recoilFile='Slave/Trimmed/SpreadRecoil';
+const recoilFrames=JSON.parse(fs.readFileSync(path.join(root,recoilFile+'.json'))).frames;
+const recoil={file:recoilFile,name:'Slave',move:'SpreadRecoil',
+  cells:Object.values(recoilFrames).map(r=>[r.x,r.y,r.w,r.h])};
+catalog.push({name:'KKK',move:'BurningCross',level:3,file:fire.file,second:judgment.file,recoil,
+  uppercut:uppercut.file,uppercutEnd:101,contacts:[10,71,89,115],
+  split:48,sequence:ritual,ms:5000,cells:ritual.map((n,i)=>(i<48?fire:i<=100?uppercut:judgment).cells[n])});
+// Slave supers reuse source regions directly, including the final uppercut.
+function slaveSuper(move,level,first,second,sequence,split,contacts){
+  const [a,b]=[first,second].map(key=>catalog.find(c=>c.name==='Slave'&&c.move===key));
+  const file='Slave/Trimmed/'+first;
+  const cells=a?.cells||Object.values(JSON.parse(fs.readFileSync(path.join(root,file+'.json'))).frames).map(r=>[r.x,r.y,r.w,r.h]);
+  catalog.push({name:'Slave',move,level,file,second:b.file,sequence,split,contacts,
+    ms:sequence.length*1000/30,cells:sequence.map((n,i)=>(i<split?cells:b.cells)[n])});
+}
+const span=(a,b,n)=>Array.from({length:n},(_,i)=>Math.round(a+(b-a)*i/(n-1)));
+slaveSuper('IronBarrage',1,'IronBarrage','ChainUppercut',[
+  ...span(0,7,13),8,12,13,14,15,16,19,20,21,22,...span(25,30,9),...span(42,46,6),...span(47,68,28)
+],32,[14,18,22,38]);
+slaveSuper('Tempest',2,'IronCyclone','GroundBreaker',[
+  ...span(0,12,16),...span(13,40,30),...span(10,19,11),...span(20,55,33)
+],46,[16,26,36,46,57]);
+const combo=[
+  ['ChainUppercut',[...span(0,15,19),...Array(21).fill(15),...span(16,35,15)]],
+  ['StandingLightPunch',[2,4,6,8,10,12,15]],
+  ['StandingMediumPunch',[7,12,15,16,18,24,32,35,40]],
+  ['StandingLightPunch',[3,5,6,9,10,12,15]],
+  ['StandingMediumPunch',[12,15,16,19,30,35,41]],
+  // Iron Barrage has its own timeline. Use its mapped regions, not raw atlas indices.
+  ['IronBarrage',[11,12,13,14,16,17,19,20,21,23,26,31]],
+  ['ChainUppercut',[...span(42,46,6),...span(47,68,47)]]
+];
+const unchained={name:'Slave',move:'Unchained',level:3,file:'Slave/Trimmed/ChainUppercut',
+  contacts:[19,59,67,75,82,88,91,94,103],highHits:[59,75,88,91,94],
+  ms:5000,sequence:[],cells:[],textures:[]};
+for(const [move,indices] of combo){
+  const clip=catalog.find(c=>c.name==='Slave'&&c.move===move);
+  for(const n of indices){
+    unchained.sequence.push(n);
+    unchained.cells.push(clip.cells[n]);
+    unchained.textures.push(clip.file);
+  }
+}
+catalog.push(unchained);
 fs.writeFileSync(path.join(__dirname,'catalog.js'),'const clips = '+JSON.stringify(catalog)+';\n');
 console.log(catalog.map(c=>[c.name,c.move,c.cells.length,c.ms]));
 

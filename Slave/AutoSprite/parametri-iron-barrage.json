@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Iron Barrage SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Side-scroller fighting game, facing screen RIGHT. One muscular chain fighter unleashes a tight boxing combination in place. THREE distinct strikes toward screen RIGHT. A sharp lead straight punch to face height, retract, opposite fist hooks low to body height with shoulder rotation, then a huge rising uppercut from bent knees to a fully extended fist above his head, briefly holding that powerful finish. Both fists always grip their original steel chains. Loose links follow each wrist with delayed momentum and whip upward after the uppercut. Feet pivot firmly on floor. Recover to exact opening stance. Preserve scarf, pouch and boots. Only original fighter with two linked chains on plain empty background throughout. Only body, chains and cloth move. Fixed side camera, constant scale, full body and raised hands visible.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}

@@ -1,4 +1,18 @@
 {
+  "IronBarrage": {"id":"cmy03uk8b00ifoikeh41lpydk","frameCount":56,"loopEnd":30,"speedMultiplier":1},
+  "SpreadRecoil": {"id":"cmy04etyu000m12gsy37clw16","frameCount":56,"loopStart":5,"loopEnd":25,"speedMultiplier":1},
+  "GroundBreaker": {
+    "id": "cmy01s9760013oqxf2nemva94",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "IronCyclone": {
+    "id": "cmy01jzhx00465s2mjlb91wcs",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
   "ChainHook": {
     "id": "cmy00q0ls002r13jz70v3ka27",
     "frameCount": 56,

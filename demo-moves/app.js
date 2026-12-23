@@ -1,11 +1,12 @@
 ﻿const $ = selector => document.querySelector(selector);
-const specialWidths={IronCyclone:2,ChainUppercut:2,ChainHook:2,Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
+const specialWidths={BurningCross:2,JudgmentDay:2,Inferno:2,GroundBreaker:2,IronCyclone:2,ChainUppercut:2,ChainHook:2,Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
 const usesSmoke=c=>c.move==='SpectralMarch'||c.move==='PhantomKick';
+Object.assign(specialWidths,{IronBarrage:2,Tempest:2,Unchained:2});
 const usesFire=c=>c.move==='Purification'||c.move==='Hellfire';
 const usesHook=c=>c.move==='ChainHook'||c.move==='ChainUppercut';
-const usesTarget=c=>usesHook(c)||c.move==='IronCyclone';
+const usesTarget=c=>usesHook(c)||c.move==='IronCyclone'||c.move==='GroundBreaker'||!!c.level;
 const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut',ChainHook:'Chain Hook',PhantomKick:'Phantom Kick',SpectralMarch:'Spectral March',Hellfire:'Hellfire',Purification:'Purification',Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
-  HeavyKnockback:'Heavy Knockback',Dizzy:'Dizzy',KO:'KO',
+  BurningCross:'Burning Cross',JudgmentDay:'Judgment Day',Inferno:'Inferno',GroundBreaker:'Ground Breaker',HeavyKnockback:'Heavy Knockback',Dizzy:'Dizzy',KO:'KO',
   Intro:'Intro',TimeOver:'Time Over',
   StandingLightPunch:'Standing Light Punch',StandingMediumPunch:'Standing Medium Punch',
   StandingLightKick:'Standing Light Kick',StandingMediumKick:'Standing Medium Kick',
@@ -24,6 +25,7 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
+Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
 const victoryLabels={
   KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
   Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}
@@ -38,10 +40,16 @@ function visibility(card,visible){
   if(visible===!!card.im)return;
   card.shown=-1;
   if(!visible){
+    card.assets=null;
     card.im=null;
     return;
   }
+  if(card.c.name==='Slave'&&card.c.level)card.assets=slaveSupers.load(card.c,galleryMode,()=>{card.shown=-1});
+  if(card.c.move==='Inferno')card.assets=inferno.load(card.c,galleryMode,()=>{card.shown=-1});
+  if(card.c.move==='JudgmentDay')card.assets=judgmentDay.load(()=>{card.shown=-1});
+  if(card.c.move==='BurningCross')card.assets=burningCross.load(card.c,galleryMode,()=>{card.shown=-1});
   if(card.c.move==='IronCyclone')ironCyclone.load(()=>{card.shown=-1});
+  if(card.c.move==='GroundBreaker')groundBreaker.load(()=>{card.shown=-1});
   if(usesHook(card.c))chainHook.load(()=>{card.shown=-1},card.c.move==='ChainUppercut');
   const im=card.im=new Image();
   im.decoding='async';
@@ -146,7 +154,7 @@ function populate(card){
   $('#technique').textContent=attack?.description||'';
   if(attack?.onHit){
     const reaction=document.createElement('a');
-    reaction.href='#'+c.name+'/'+attack.onHit;
+    reaction.href='#'+(c.level?(c.name==='Slave'?'KKK':'Slave'):c.name)+'/'+attack.onHit;
     reaction.textContent='Su colpo → '+names[attack.onHit];
     reaction.style.color='var(--hot)';
     $('#technique').append(document.createElement('br'),reaction);
@@ -224,11 +232,14 @@ function render(){
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
   $('#label').textContent=home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
+  const level=single?.level||clips.find(c=>c.move===route)?.level;
+  if(level)$('#label').textContent='Super · LV'+level;
   function link(id,text){
     return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
   $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
-    '<strong>Special</strong>'+clips.filter(c=>specialWidths[c.move]).map(c=>link(timing.key(c),names[c.move]+' · '+c.name)).join('')+
+    '<strong>Super</strong>'+clips.filter(c=>c.level).map(c=>link(timing.key(c),names[c.move]+' · LV'+c.level+' · '+c.name)).join('')+
+    '<strong>Special</strong>'+clips.filter(c=>specialWidths[c.move]&&!c.level).map(c=>link(timing.key(c),names[c.move]+' · '+c.name)).join('')+
     '<strong>Per mossa</strong>'+moves.filter(n=>!specialWidths[n]).map(n=>link(n,names[n])).join('');
   const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
   editing=!home&&!profile&&list.length===1;
@@ -242,9 +253,9 @@ function render(){
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
   $('#workbench').classList.toggle('panorama',editing&&!!specialWidths[list[0].move]);
-  $('#fire').hidden=!list.some(usesFire);
+  $('#fire').hidden=!list.some(c=>usesFire(c)||c.level&&c.name==='KKK');
   $('#target').hidden=!list.some(usesTarget);
-  $('#smoke').hidden=!list.some(usesSmoke);
+  $('#smoke').hidden=!list.some(c=>usesSmoke(c)||c.move==='Inferno');
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move)||usesTarget(c));
   $('#gallery').replaceChildren();
@@ -283,7 +294,7 @@ function render(){
   window.scrollTo(0,0);
 }
 function tick(t){
-  const ready=galleryMode||cards[0].im.complete;
+  const ready=galleryMode||(cards[0].im.complete&&(!cards[0].assets||cards[0].assets.every(a=>a.im.complete)));
   if(ready && playing && last)elapsed+=(t-last)*Number($('#speed').value);
   last=ready?t:0;
   for(const [index,card] of cards.entries()){
@@ -326,7 +337,17 @@ function tick(t){
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,(special||1)*h,h);
-    if(c.move==='IronCyclone'){
+    if(c.name==='Slave'&&c.level){
+      slaveSupers.draw(ctx,card,sample,targetEnabled,hitMode);
+    }else if(c.move==='BurningCross'){
+      burningCross.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
+    }else if(c.move==='JudgmentDay'){
+      judgmentDay.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
+    }else if(c.move==='Inferno'){
+      inferno.draw(ctx,card,sample,targetEnabled,hitMode,smokeEnabled,fireEnabled);
+    }else if(c.move==='GroundBreaker'){
+      groundBreaker.draw(ctx,im,[x*ratio,y*ratio,w*ratio,h*ratio],sample,track,targetEnabled,hitMode);
+    }else if(c.move==='IronCyclone'){
       ironCyclone.draw(ctx,im,[x*ratio,y*ratio,w*ratio,h*ratio],sample,track,targetEnabled,hitMode);
     }else if(hook){
       chainHook.draw(ctx,im,[x*ratio,y*ratio,w*ratio,h*ratio],sample,track,targetEnabled,hitMode);

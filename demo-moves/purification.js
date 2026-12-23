@@ -317,5 +317,23 @@ const purification=(()=>{
     }
     ctx.restore();
   }
-  return {draw};
+  function sphere(ctx,x,y,r,t,burst){
+    if(render===undefined)render=renderer();
+    const layer=render?.(t,0,burst,0,0);
+    const s=r/66;
+    if(layer)ctx.drawImage(layer,x-300*s,y-160*s,512*s,320*s);
+  }
+  function plume(ctx,x,y,w,h,t,blast,fracture){
+    if(render===undefined)render=renderer();
+    const layer=render?.(t,0,blast,1,fracture);
+    if(layer)ctx.drawImage(layer,x-w/2,y-h,w,h*1.065);
+    else{
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(w/400,h/160);
+      inferno.glow(ctx,0,-70,105,1-fracture);
+      ctx.restore();
+    }
+  }
+  return {draw,sphere,palms,plume};
 })();

@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxw5p7lw00mgmwwludjladpm",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Judgment Day SlowMo Turbo",
+      "kind": "custom",
+      "loop": false,
+      "first_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "last_frame_pose_id": "cmxw5p7mt00mimwwlc98o9qks",
+      "raw_prompt": true,
+      "prompt": "SlowMo. Hand-painted side-scroller fighter facing RIGHT. One dramatic ground summoning ritual with convincing weight and cloth inertia. First bend deeply at hips and knees, sink onto the rear knee, planting BOTH open palms firmly against the ground in front of the forward boot on screen RIGHT. Bow head and hold that low pose for a beat. Then push hard through the front leg to rise, sweeping both spread hands up in a single powerful continuous arc from the floor to high overhead. Chest opens and hood tilts back. Sustain that commanding tall pose with both arms extended up, then lower arms and return smoothly to the exact opening stance. Robe gathers at the knees then trails behind the rise, hood tip follows through. Feet stay grounded. Only the original fighter, empty hands, plain empty background throughout. Only body and cloth move. Preserve ivory robe, concealed face, hands and brown boots. Fixed side camera, constant scale, full body and raised hands visible."
+    }
+  ]
+}

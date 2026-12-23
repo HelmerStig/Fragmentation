@@ -1,0 +1,21 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Spread recoil SlowMo Turbo",
+      "first_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6",
+      "loop": false,
+      "kind": "custom",
+      "raw_prompt": true,
+      "prompt": "SlowMo. One full-body fighting game recoil animation. The fighter turns to face the camera frontally and his shoulders snap back, chest opens, both arms swing out wide to opposite sides at shoulder height, elbows nearly straight, chin tilts upward. Legs hang close together with knees slightly bent. Hold this wide arms-out pose for a long beat in the middle, heavy steel chains hanging vertically from both fists swaying with inertia. Then fold arms back inward, chin drops and return to opening guard. Fixed camera, centered, full body and both fists always in view. Preserve outfit, scarf, cuffs, pouch and boots. Only original fighter with two chains against plain empty background throughout. No additional objects or effects.",
+      "last_frame_pose_id": "cmxx6hl8o003pgnv1hafb0cv6"
+    }
+  ]
+}
