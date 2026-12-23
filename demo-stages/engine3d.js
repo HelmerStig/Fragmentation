@@ -501,6 +501,197 @@
     }
   `;
 
+  // Shader fumo in primo piano ancorato al bordo inferiore dello schermo (zero linee di taglio sul terreno!)
+  const FG_SMOKE_FS = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform float uCamX;
+    uniform float uFogScale;
+    uniform float uFireIntensity;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+      );
+    }
+    float fbm(vec2 p) {
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = p * 2.04 + vec2(9.2, 5.7);
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    void main() {
+      // Ancorato al bordo inferiore (vUv.y = 0) e sale organicamente in volute ben visibili
+      if (vUv.y > 0.72) discard;
+      float pan = uCamX * 0.14;
+
+      // Strato 1: volute larghe e morbide che salgono dal basso
+      vec2 uv1 = vec2(vUv.x * 3.1 + pan - uTime * 0.05, vUv.y * 2.2 - uTime * 0.18);
+      vec2 warp1 = vec2(fbm(uv1 + vec2(1.3, 2.7)), fbm(uv1 + vec2(4.8, 1.1))) - 0.5;
+      float s1 = fbm(uv1 + warp1 * 1.25);
+
+      // Strato 2: lingue di fumo più veloci e frastagliate in primo piano
+      vec2 uv2 = vec2(vUv.x * 5.2 + pan * 1.45 - uTime * 0.09, vUv.y * 3.3 - uTime * 0.28);
+      vec2 warp2 = vec2(fbm(uv2 + vec2(3.1, 0.9)), fbm(uv2 + vec2(7.2, 4.4))) - 0.5;
+      float s2 = fbm(uv2 + warp2 * 1.05);
+
+      // Profilo verticale: denso al bordo inferiore, si apre in volute alte ben leggibili
+      float heightFade = smoothstep(0.64, 0.0, vUv.y + (s1 - 0.5) * 0.34);
+      float wispMask = smoothstep(0.24, 0.72, s1 * 0.58 + s2 * 0.54);
+      float baseAnchor = smoothstep(0.20, 0.0, vUv.y) * (0.68 + 0.32 * s2);
+
+      float density = max(heightFade * wispMask, baseAnchor) * clamp(uFogScale, 0.0, 1.6);
+      float alpha = clamp(density * 0.78, 0.0, 0.80);
+      if (alpha < 0.005) discard;
+
+      // Alternanza organica tra banchi di fumo scuro fuligginoso e volute chiare lunari/calde
+      float flicker = 0.88 + 0.12 * sin(uTime * 6.4);
+      float warmZone = smoothstep(0.38, 0.0, vUv.y) * uFireIntensity * flicker;
+      float bandWave = sin((vUv.x * 3.2 + pan * 1.2) * 3.14159 - uTime * 0.28 + (s2 - s1) * 3.2) * 0.5 + 0.5;
+      float lightMix = smoothstep(0.32, 0.72, bandWave * 0.65 + s2 * 0.45);
+
+      vec3 darkSmoke = mix(vec3(0.06, 0.07, 0.10), vec3(0.24, 0.11, 0.05), warmZone * 0.35);
+      vec3 lightSmoke = mix(vec3(0.42, 0.46, 0.54), vec3(0.76, 0.42, 0.22), warmZone * 0.52);
+      vec3 col = mix(darkSmoke, lightSmoke, lightMix);
+
+      gl_FragColor = vec4(col, alpha);
+    }
+  `;
+
+  // Shader per SPRITE 2D sul piano 3D (combattenti come KKK) con illuminazione adattiva allo stage
+  const SPRITE_VS = `
+    attribute vec3 aPos;
+    attribute vec2 aUv;
+    uniform mat4 uProjView;
+    uniform mat4 uModel;
+    uniform vec4 uUvRect;
+    uniform float uFlipX;
+    varying vec2 vUv;
+    varying vec2 vLocal;
+    varying vec3 vWorldPos;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vLocal = aPos.xy; // x in [-0.5..0.5], y in [0..1]
+      float u = uFlipX > 0.5 ? (1.0 - aUv.x) : aUv.x;
+      vUv = vec2(mix(uUvRect.x, uUvRect.z, u), mix(uUvRect.y, uUvRect.w, aUv.y));
+      gl_Position = uProjView * wp;
+    }
+  `;
+
+  const SPRITE_FS = `
+    precision highp float;
+    varying vec2 vUv;
+    varying vec2 vLocal;
+    varying vec3 vWorldPos;
+    uniform sampler2D uTex;
+    uniform float uUseStageLight;
+    uniform vec3 uAmbient;
+    uniform float uContrast;
+    uniform vec3 uFireCol;
+    uniform float uFireSide;
+    uniform float uFirePower;
+    uniform vec3 uMoonCol;
+    uniform float uOpacity;
+    void main() {
+      vec4 tex = texture2D(uTex, vUv);
+      if (tex.a < 0.06) discard;
+      vec3 col = tex.rgb;
+      if (uUseStageLight > 0.5) {
+        // 1. Aumenta il contrasto locale per far staccare pieghe e ombre scure nella notte
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);
+        // Scurisce le ombre profonde verso il blu-notte dello stage
+        vec3 base = col * uAmbient;
+
+        // 2. Luce calda direzionale + sfarfallante dai fuochi sul lato esposto alla croce
+        float sideGrad = clamp(0.5 + vLocal.x * uFireSide * 1.9, 0.0, 1.0);
+        float heightGrad = smoothstep(0.05, 0.85, vLocal.y);
+        float highlightMask = smoothstep(0.22, 0.88, luma);
+        vec3 fireKey = col * uFireCol * uFirePower * (0.28 + 0.72 * sideGrad) * (0.55 + 0.45 * heightGrad);
+        // Rim caldo sui bordi/pieghe chiare rivolte verso il fuoco
+        vec3 fireRim = uFireCol * uFirePower * highlightMask * pow(sideGrad, 1.6) * 0.42;
+
+        // 3. Rim freddo lunare leggero sul lato opposto in alto (cappuccio e spalle)
+        float oppSide = 1.0 - sideGrad;
+        vec3 moonRim = uMoonCol * highlightMask * smoothstep(0.45, 0.95, vLocal.y) * (0.35 + 0.65 * oppSide) * 0.48;
+
+        // 4. Leggero scurimento ai piedi per integrarsi nel fango in ombra
+        float footAO = mix(0.68, 1.0, smoothstep(0.18, 0.42, vLocal.y));
+        col = (base + fireKey + fireRim + moonRim) * footAO;
+      }
+      gl_FragColor = vec4(col, tex.a * uOpacity);
+    }
+  `;
+
+  // Shader per OMBRE DERIVATE DALLO SPRITE proiettate sul terreno (segue animazione, silhouette e vento)
+  const SPRITE_SHADOW_VS = `
+    attribute vec3 aPos;
+    attribute vec2 aUv;
+    uniform mat4 uProjView;
+    uniform vec3 uBasePos;
+    uniform vec2 uSize;
+    uniform vec2 uCastDir;
+    uniform float uCastLen;
+    uniform vec2 uSlope;
+    uniform float uFootRatio;
+    uniform float uWind;
+    uniform float uTime;
+    uniform vec4 uUvRect;
+    uniform float uFlipX;
+    varying vec2 vUv;
+    varying float vHeightNorm;
+    varying vec3 vWorldPos;
+    void main() {
+      // Senza max(0.0): così l'interpolazione lineare porta h esattamente a 0.0 sui piedi (aPos.y == uFootRatio)
+      float h = aPos.y - uFootRatio;
+      float sway = uWind > 0.0 ? sin(uTime * 2.1 + uBasePos.x * 0.9 + uBasePos.z * 0.6) * uWind * (max(0.0, h) * uSize.y) : 0.0;
+      float dx = aPos.x * uSize.x + sway + uCastDir.x * h * uSize.y * uCastLen;
+      float dz = uCastDir.y * h * uSize.y * uCastLen;
+      float wx = uBasePos.x + dx;
+      float wz = uBasePos.z + dz;
+      float wy = uBasePos.y + 0.024 + dx * uSlope.x + dz * uSlope.y;
+      vWorldPos = vec3(wx, wy, wz);
+      vHeightNorm = clamp(h / max(1.0 - uFootRatio, 0.1), 0.0, 1.0);
+      float u = uFlipX > 0.5 ? (1.0 - aUv.x) : aUv.x;
+      vUv = vec2(mix(uUvRect.x, uUvRect.z, u), mix(uUvRect.y, uUvRect.w, aUv.y));
+      gl_Position = uProjView * vec4(vWorldPos, 1.0);
+    }
+  `;
+
+  const SPRITE_SHADOW_FS = `
+    precision highp float;
+    varying vec2 vUv;
+    varying float vHeightNorm;
+    varying vec3 vWorldPos;
+    uniform sampler2D uTex;
+    uniform float uAlpha;
+    uniform vec3 uCamPos;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    void main() {
+      vec4 tex = texture2D(uTex, vUv);
+      if (tex.a < 0.25) discard;
+      float distCam = length(uCamPos - vWorldPos);
+      float fogFactor = 1.0 - exp(-pow(distCam * uFogDensity, 1.65));
+      float fade = mix(1.0, 0.32, vHeightNorm) * (1.0 - clamp(fogFactor * 0.85, 0.0, 0.85));
+      gl_FragColor = vec4(0.03, 0.02, 0.02, tex.a * uAlpha * fade);
+    }
+  `;
+
   // Shader dedicato agli SPRITE FIAMMA PIXELATI 3D (campiona fire_spritesheet.png con NEAREST)
   const FIRE_VS = `
     attribute vec3 aCenter;
@@ -577,10 +768,11 @@
         if (box > 0.78) discard;
         alpha = 1.0;
       } else {
-        // Fumo / foschia morbida
+        // Fumo / foschia organica con bordi leggermente frastagliati
         float d = length(vCorner);
-        alpha = smoothstep(1.0, 0.0, d);
-        alpha = alpha * alpha * 0.85;
+        float wisp = 0.85 + 0.15 * sin(vCorner.x * 5.0 + vCorner.y * 4.0) * cos(vCorner.y * 6.0 - vCorner.x * 3.0);
+        alpha = smoothstep(1.0, 0.05, d / wisp);
+        alpha = pow(alpha, 1.5) * 0.92;
       }
       if (alpha < 0.01) discard;
       gl_FragColor = vec4(vColor.rgb, vColor.a * alpha);
@@ -647,9 +839,14 @@
     if (!gl) throw new Error('WebGL non supportato in questo browser.');
 
     const skyProg = createProgram(gl, SKY_VS, SKY_FS);
+    const fgSmokeProg = createProgram(gl, SKY_VS, FG_SMOKE_FS);
     const meshProg = createProgram(gl, MESH_VS, MESH_FS);
+    const spriteProg = createProgram(gl, SPRITE_VS, SPRITE_FS);
+    const spriteShadowProg = createProgram(gl, SPRITE_SHADOW_VS, SPRITE_SHADOW_FS);
     const fireProg = createProgram(gl, FIRE_VS, FIRE_FS);
     const particleProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
+
+    const spriteGeo = uploadGeometry(buildQuad(1, 1, true));
 
     const skyBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
@@ -782,11 +979,23 @@
       return tex;
     }
 
+    function uploadImageTexture(img) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return tex;
+    }
+
     function loc(prog, name) {
       return gl.getUniformLocation(prog, name);
     }
 
-    function renderFrame(scene, camera, _fighters, options) {
+    function renderFrame(scene, camera, fighters, options) {
       const w = canvas.width, h = canvas.height;
       gl.viewport(0, 0, w, h);
       gl.clearColor(0.03, 0.04, 0.07, 1);
@@ -910,7 +1119,7 @@
       gl.disable(gl.BLEND);
       for (const m of opaque) drawMeshItem(m);
 
-      // 2b. Ombre a terra (contatto + ombre proiettate di oggetti e piante)
+      // 2b. Ombre a terra per volumi 3D (fienile, croci, pali)
       if (!neutral && scene.shadows && scene.shadows.length) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -924,6 +1133,86 @@
             alphaCutoff: 0.01
           });
         }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+
+      // 2c. Ombre DERIVATE DAGLI SPRITE (piante, prop e combattenti — seguono silhouette, animazione e vento!)
+      const hasSpriteShadows = (!neutral && scene.spriteShadows && scene.spriteShadows.length) || (fighters && fighters.length);
+      if (hasSpriteShadows) {
+        gl.useProgram(spriteShadowProg);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.uniformMatrix4fv(loc(spriteShadowProg, 'uProjView'), false, projView);
+        gl.uniform1f(loc(spriteShadowProg, 'uTime'), options.time);
+        gl.uniform3fv(loc(spriteShadowProg, 'uCamPos'), eye);
+        gl.uniform3fv(loc(spriteShadowProg, 'uFogColor'), scene.fogColor);
+        gl.uniform1f(loc(spriteShadowProg, 'uFogDensity'), neutral ? 0 : scene.fogDensity * fogScale);
+
+        const aSSPos = gl.getAttribLocation(spriteShadowProg, 'aPos');
+        const aSSUv = gl.getAttribLocation(spriteShadowProg, 'aUv');
+        gl.enableVertexAttribArray(aSSPos);
+        gl.enableVertexAttribArray(aSSUv);
+        gl.bindBuffer(gl.ARRAY_BUFFER, spriteGeo.pos);
+        gl.vertexAttribPointer(aSSPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, spriteGeo.uv);
+        gl.vertexAttribPointer(aSSUv, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, spriteGeo.idx);
+
+        const drawDerivedShadow = (s) => {
+          if (!s.tex) return;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, s.tex);
+          gl.uniform1i(loc(spriteShadowProg, 'uTex'), 0);
+          gl.uniform3fv(loc(spriteShadowProg, 'uBasePos'), s.basePos);
+          gl.uniform2fv(loc(spriteShadowProg, 'uSize'), s.size);
+          gl.uniform2fv(loc(spriteShadowProg, 'uCastDir'), s.castDir);
+          gl.uniform1f(loc(spriteShadowProg, 'uCastLen'), s.castLen);
+          gl.uniform2fv(loc(spriteShadowProg, 'uSlope'), s.slope || [0, 0]);
+          gl.uniform1f(loc(spriteShadowProg, 'uFootRatio'), s.footRatio || 0);
+          gl.uniform1f(loc(spriteShadowProg, 'uWind'), s.wind || 0);
+          gl.uniform4fv(loc(spriteShadowProg, 'uUvRect'), s.uvRect || [0, 0, 1, 1]);
+          gl.uniform1f(loc(spriteShadowProg, 'uFlipX'), s.flipX ? 1 : 0);
+          gl.uniform1f(loc(spriteShadowProg, 'uAlpha'), s.alpha ?? 0.68);
+          gl.drawElements(gl.TRIANGLES, spriteGeo.count, gl.UNSIGNED_SHORT, 0);
+        };
+
+        if (!neutral && scene.spriteShadows) {
+          for (const s of scene.spriteShadows) drawDerivedShadow(s);
+        }
+        if (fighters && fighters.length) {
+          for (const f of fighters) {
+            if (!f.tex) continue;
+            const height = f.height || 3.45;
+            const width = height * (f.cellAspect || 1);
+            // Direzione ombra proiettata dalla croce principale più vicina
+            let cx = 0.28, cz = 0.96;
+            if (!neutral && lights.length) {
+              const d0 = Math.hypot(f.x - lights[0].pos[0], f.z - lights[0].pos[2]);
+              const d1 = lights.length > 1 ? Math.hypot(f.x - lights[1].pos[0], f.z - lights[1].pos[2]) : 999;
+              const L = d0 <= d1 ? lights[0].pos : lights[1].pos;
+              const dx = f.x - L[0], dz = f.z - L[2];
+              const len = Math.hypot(dx, dz) || 1;
+              cx = dx / len; cz = dz / len;
+            }
+            drawDerivedShadow({
+              tex: f.tex,
+              basePos: [f.x, 0, f.z],
+              size: [width, height],
+              castDir: [cx, cz],
+              castLen: neutral ? 0.42 : 0.72,
+              slope: [0, 0],
+              footRatio: f.footRatio || 0,
+              wind: 0,
+              uvRect: f.uvRect,
+              flipX: f.flipX,
+              alpha: neutral ? 0.36 : 0.68
+            });
+          }
+        }
+        gl.disableVertexAttribArray(aSSPos);
+        gl.disableVertexAttribArray(aSSUv);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
@@ -943,6 +1232,75 @@
         renderParticles(scene.particles, projView, camRight, camUp, -999, -0.2, true, fireIntensity, fogScale);
       }
 
+      // 5b. Combattenti 2D ancorati sul piano 3D (es. KKK in Idle)
+      if (fighters && fighters.length) {
+        gl.useProgram(spriteProg);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(true);
+        gl.uniformMatrix4fv(loc(spriteProg, 'uProjView'), false, projView);
+        const aSPos = gl.getAttribLocation(spriteProg, 'aPos');
+        const aSUv = gl.getAttribLocation(spriteProg, 'aUv');
+        gl.enableVertexAttribArray(aSPos);
+        gl.enableVertexAttribArray(aSUv);
+        gl.bindBuffer(gl.ARRAY_BUFFER, spriteGeo.pos);
+        gl.vertexAttribPointer(aSPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, spriteGeo.uv);
+        gl.vertexAttribPointer(aSUv, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, spriteGeo.idx);
+
+        const fighterLighting = !neutral && (options.fighterLighting ?? true);
+        const fl = scene.fighterLight || { ambient: [0.55, 0.58, 0.68], contrast: 1.25, fireScale: 0.55, moonColor: [0.35, 0.48, 0.72] };
+        for (const f of fighters) {
+          if (!f.tex) continue;
+          const height = f.height || 3.45;
+          const width = height * (f.cellAspect || 1);
+          const model = mat4TRS(f.x, (f.y || 0) - height * (f.footRatio || 0), f.z, 0, 0, 0, width, height, 1);
+
+          // Calcola in tempo reale direzione e intensità sfarfallante della luce calda dei fuochi sullo sprite
+          let fireSide = -1.0, firePower = 0.0;
+          let fireCol = [1.0, 0.46, 0.14];
+          if (fighterLighting && lights.length) {
+            let bestW = 0, weightedSide = 0, sumCol = [0, 0, 0];
+            for (let i = 0; i < lightCount; i++) {
+              const L = lights[i];
+              const dx = L.pos[0] - f.x, dz = L.pos[2] - f.z;
+              const dist = Math.hypot(dx, dz);
+              const w = 1 / (1 + (dist * dist) / Math.max(L.radius * L.radius, 1));
+              weightedSide += Math.sign(dx || -1) * w;
+              sumCol[0] += L.col[0] * w;
+              sumCol[1] += L.col[1] * w;
+              sumCol[2] += L.col[2] * w;
+              bestW += w;
+            }
+            if (bestW > 0.001) {
+              fireSide = Math.max(-1, Math.min(1, weightedSide / bestW));
+              const peak = Math.max(sumCol[0], sumCol[1], sumCol[2], 0.001);
+              fireCol = [sumCol[0] / peak, sumCol[1] / peak, sumCol[2] / peak];
+              firePower = Math.min(1.25, peak * fl.fireScale * fireIntensity);
+            }
+          }
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, f.tex);
+          gl.uniform1i(loc(spriteProg, 'uTex'), 0);
+          gl.uniformMatrix4fv(loc(spriteProg, 'uModel'), false, model);
+          gl.uniform4fv(loc(spriteProg, 'uUvRect'), f.uvRect);
+          gl.uniform1f(loc(spriteProg, 'uFlipX'), f.flipX ? 1 : 0);
+          gl.uniform1f(loc(spriteProg, 'uUseStageLight'), fighterLighting ? 1 : 0);
+          gl.uniform3fv(loc(spriteProg, 'uAmbient'), fl.ambient);
+          gl.uniform1f(loc(spriteProg, 'uContrast'), fl.contrast);
+          gl.uniform3fv(loc(spriteProg, 'uFireCol'), fireCol);
+          gl.uniform1f(loc(spriteProg, 'uFireSide'), fireSide);
+          gl.uniform1f(loc(spriteProg, 'uFirePower'), firePower);
+          gl.uniform3fv(loc(spriteProg, 'uMoonCol'), fl.moonColor);
+          gl.uniform1f(loc(spriteProg, 'uOpacity'), 1.0);
+          gl.drawElements(gl.TRIANGLES, spriteGeo.count, gl.UNSIGNED_SHORT, 0);
+        }
+        gl.disableVertexAttribArray(aSPos);
+        gl.disableVertexAttribArray(aSUv);
+      }
+
       // 6. Elementi di primo piano (erba scura / pali)
       if (blended.length) {
         gl.useProgram(meshProg);
@@ -958,7 +1316,26 @@
         gl.disableVertexAttribArray(aMUv);
       }
 
-      // 7. Braci pixelate in primo piano (davanti alla camera)
+      // 7. Fumo organico ancorato al bordo inferiore dello schermo (davanti ai combattenti, zero linee di taglio)
+      if (!neutral && fogScale > 0.01) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(fgSmokeProg);
+        const aFgs = gl.getAttribLocation(fgSmokeProg, 'aPos');
+        gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+        gl.enableVertexAttribArray(aFgs);
+        gl.vertexAttribPointer(aFgs, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(loc(fgSmokeProg, 'uTime'), options.time);
+        gl.uniform1f(loc(fgSmokeProg, 'uCamX'), camera.x);
+        gl.uniform1f(loc(fgSmokeProg, 'uFogScale'), fogScale);
+        gl.uniform1f(loc(fgSmokeProg, 'uFireIntensity'), fireIntensity);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(aFgs);
+        gl.enable(gl.DEPTH_TEST);
+      }
+
+      // 8. Braci tonde in primo piano (davanti ai combattenti, z >= -0.2)
       if (!neutral && scene.particles && scene.particles.length) {
         renderParticles(scene.particles, projView, camRight, camUp, -0.2, 999, true, fireIntensity, fogScale);
       }
@@ -1137,6 +1514,7 @@
     return {
       gl,
       uploadGeometry,
+      uploadImageTexture,
       loadTexture,
       createTextureFromCanvas: (c, opts) => createTextureFromSource(gl, c, opts),
       createSolidTexture: (r, g, b, a) => createSolidTexture(gl, r, g, b, a),

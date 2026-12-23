@@ -106,6 +106,17 @@ button.primary[aria-pressed=true]{background:var(--hot);color:#16191f;border-col
 .viewport-wrap:active{cursor:grabbing}
 .viewport-wrap.ratio-16-9{aspect-ratio:16 / 9}
 .viewport-wrap.ratio-16-10{aspect-ratio:16 / 10}
+.viewport-wrap:fullscreen{
+  width:100vw;
+  height:100vh;
+  max-width:none;
+  border:0;
+  border-radius:0;
+  background:#000;
+}
+.viewport-wrap:fullscreen canvas{
+  object-fit:contain;
+}
 .viewport-wrap canvas{
   position:absolute;
   inset:0;

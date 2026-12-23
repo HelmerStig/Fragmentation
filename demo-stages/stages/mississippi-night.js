@@ -48,12 +48,12 @@
     const treelineTex = loadTexture(assetBase + 'cypress_trees.png', { repeat: true, nearest: true, fallback: [12, 16, 22, 0] });
     const grassTex = loadTexture(assetBase + 'field_grass.png', { repeat: false, nearest: false, fallback: [40, 44, 24, 0] });
     const wheelTex = loadTexture(assetBase + 'wagon_wheel.png', { repeat: false, nearest: false, fallback: [70, 50, 35, 0] });
-    const skullTex = loadTexture(assetBase + 'cow_skull.png', { repeat: false, nearest: false, fallback: [190, 180, 160, 0] });
     const scarecrowTex = loadTexture(assetBase + 'scarecrow.png', { repeat: false, nearest: false, fallback: [60, 52, 44, 0] });
     const crowTex = loadTexture(assetBase + 'crow.png', { repeat: false, nearest: false, fallback: [18, 20, 26, 0] });
     const canTex = loadTexture(assetBase + 'kerosene_can.png', { repeat: false, nearest: false, fallback: [110, 45, 30, 0] });
     const lanternTex = loadTexture(assetBase + 'oil_lantern.png', { repeat: false, nearest: false, fallback: [255, 180, 60, 0] });
     const signTex = loadTexture(assetBase + 'wood_sign.png', { repeat: false, nearest: false, fallback: [80, 62, 45, 0] });
+    const crossTex = loadTexture(assetBase + 'cross_wood.png', { repeat: false, nearest: false, fallback: [48, 32, 22, 0] });
 
     const neutralFloorTex = makeNeutralFloorTexture(engine);
     const darkInteriorTex = engine.createSolidTexture(10, 8, 9, 255);
@@ -62,15 +62,47 @@
     const meshes = [];
     const neutralMeshes = [];
     const shadows = [];
+    const spriteShadows = [];
     const fireSprites = [];
 
-    // Aggiunge ombra di contatto + ombra proiettata orientata sul pendio del terreno
-    function addShadow(x, z, sx, sz, alpha = 0.72, rotY = 0) {
-      const y = groundHeight(x, z) + 0.022;
-      // Calcola inclinazione locale del terreno così l'ombra segue il pendio
+    function lightDirFromNearestCross(x, z) {
+      const d1 = Math.hypot(x + 4.4, z + 8.2);
+      const d2 = Math.hypot(x - 5.5, z + 10.8);
+      const lx = d1 < d2 ? -4.4 : 5.5;
+      const lz = d1 < d2 ? -8.2 : -10.8;
+      const dx = x - lx, dz = z - lz;
+      const len = Math.hypot(dx, dz) || 1;
+      return [dx / len, dz / len];
+    }
+
+    function groundSlope(x, z) {
       const eps = 0.35;
       const hx = (groundHeight(x + eps, z) - groundHeight(x - eps, z)) / (2 * eps);
       const hz = (groundHeight(x, z + eps) - groundHeight(x, z - eps)) / (2 * eps);
+      return [hx, hz];
+    }
+
+    // Aggiunge ombra derivata direttamente dallo sprite (silhouette + vento + pendio terreno)
+    function addSpriteShadow(tex, x, z, w, h, { wind = 0, castLen = 0.72, alpha = 0.64, footRatio = 0 } = {}) {
+      spriteShadows.push({
+        tex,
+        basePos: [x, groundHeight(x, z), z],
+        size: [w, h],
+        castDir: lightDirFromNearestCross(x, z),
+        castLen,
+        slope: groundSlope(x, z),
+        footRatio,
+        wind,
+        uvRect: [0, 0, 1, 1],
+        flipX: false,
+        alpha
+      });
+    }
+
+    // Aggiunge ombra di contatto + ombra proiettata orientata sul pendio per volumi 3D (fienile, pali, croci)
+    function addShadow(x, z, sx, sz, alpha = 0.72, rotY = 0) {
+      const y = groundHeight(x, z) + 0.022;
+      const [hx, hz] = groundSlope(x, z);
       const rx = Math.atan(hz);
       const rz = -Math.atan(hx);
       shadows.push({
@@ -79,18 +111,10 @@
       });
     }
 
-    // Ombra doppia (contatto scuro + scia allungata dalla luce della croce più vicina)
     function addPropShadow(x, z, baseW, baseD, castLen = 0, alpha = 0.78) {
       addShadow(x, z, baseW, baseD, alpha, 0);
       if (castLen > 0.1) {
-        // Direzione dalla croce principale più vicina (-4.4, -8.2) o (5.5, -10.8)
-        const d1 = Math.hypot(x + 4.4, z + 8.2);
-        const d2 = Math.hypot(x - 5.5, z + 10.8);
-        const lx = d1 < d2 ? -4.4 : 5.5;
-        const lz = d1 < d2 ? -8.2 : -10.8;
-        const dx = x - lx, dz = z - lz;
-        const len = Math.hypot(dx, dz) || 1;
-        const ux = dx / len, uz = dz / len;
+        const [ux, uz] = lightDirFromNearestCross(x, z);
         const ang = Math.atan2(ux, uz);
         addShadow(x + ux * castLen * 0.42, z + uz * castLen * 0.42, baseW * 0.85, castLen, alpha * 0.52, ang);
       }
@@ -123,84 +147,27 @@
       color: [0.85, 0.88, 0.94, 1]
     });
 
-    // --- 2. Croci in fiamme dettagliate (travi carbonizzate + staffe + fasciature + sprite fuoco pixelati) ---
+    // --- 2. Croci in fiamme (sprite cross_wood.png con braci pulsanti, ombra derivata e fiamme AutoSprite) ---
     const crossSources = [];
-    const postGeo = uploadGeometry(buildBox(0.34, 1, 0.30, [0.45, 0.35]));
-    const beamGeo = uploadGeometry(buildBox(1, 0.30, 0.26, [0.35, 0.45]));
-    const collarGeo = uploadGeometry(buildBox(0.46, 0.44, 0.36, [0.6, 0.6]));
-    const braceGeo = uploadGeometry(buildBox(0.16, 1.05, 0.14, [0.6, 0.6]));
-    const logGeo = uploadGeometry(buildBox(0.95, 0.18, 0.18, [0.5, 0.5]));
+    const crossQuad = uploadGeometry(buildQuad(1, 1, true));
 
     function addBurningCross(x, z, scale, rotY, tiltZ, isHero) {
-      const y = groundHeight(x, z) - 0.06;
-      const h = 4.75 * scale;
-      const armW = 2.75 * scale;
-      const armY = y + h * 0.72;
-      const emissive = isHero ? [0.22, 0.06, 0.01] : [0.16, 0.04, 0.01];
+      const y = groundHeight(x, z) - 0.12;
+      const quadSize = 5.15 * scale;
+      const h = quadSize;
+      const armW = quadSize * 0.54;
+      const armY = y + h * 0.71;
+      const emissive = isHero ? [0.18, 0.05, 0.01] : [0.14, 0.04, 0.01];
 
-      // Palo verticale carbonizzato
       meshes.push({
-        geo: postGeo,
-        tex: charredTex,
-        normalTex: charredNrm,
-        normalStrength: 1.6,
-        model: mat4TRS(x, y + h / 2, z, 0, rotY, tiltZ, scale, h, scale),
-        color: [0.95, 0.88, 0.82, 1],
+        geo: crossQuad,
+        tex: crossTex,
+        model: mat4TRS(x, y, z, 0, rotY, tiltZ, quadSize, quadSize, 1),
+        color: [0.96, 0.90, 0.84, 1],
         emissive,
-        emberGlow: isHero ? 1.25 : 0.95
+        emberGlow: isHero ? 1.55 : 1.15,
+        alphaCutoff: 0.30
       });
-
-      // Traversa orizzontale
-      meshes.push({
-        geo: beamGeo,
-        tex: charredTex,
-        normalTex: charredNrm,
-        normalStrength: 1.6,
-        model: mat4TRS(x, armY, z + 0.05 * scale, 0, rotY, tiltZ, armW, scale, scale),
-        color: [0.95, 0.88, 0.82, 1],
-        emissive,
-        emberGlow: isHero ? 1.25 : 0.95
-      });
-
-      // Giunto / fasciatura rinforzata all'incrocio
-      meshes.push({
-        geo: collarGeo,
-        tex: charredTex,
-        normalTex: charredNrm,
-        normalStrength: 1.5,
-        model: mat4TRS(x, armY, z + 0.02 * scale, 0, rotY, tiltZ + 0.08, scale, scale, scale),
-        color: [0.85, 0.72, 0.62, 1],
-        emberGlow: 1.4
-      });
-
-      // Puntelli diagonali alla base + fascina di legna bruciata
-      meshes.push({
-        geo: braceGeo,
-        tex: woodTex,
-        normalTex: woodNrm,
-        normalStrength: 1.3,
-        model: mat4TRS(x - 0.42 * scale, y + 0.42 * scale, z, 0, rotY, -0.58, scale, scale, scale),
-        color: [0.74, 0.65, 0.58, 1]
-      });
-      meshes.push({
-        geo: braceGeo,
-        tex: woodTex,
-        normalTex: woodNrm,
-        normalStrength: 1.3,
-        model: mat4TRS(x + 0.42 * scale, y + 0.42 * scale, z, 0, rotY, 0.58, scale, scale, scale),
-        color: [0.74, 0.65, 0.58, 1]
-      });
-      for (let l = 0; l < 3; l++) {
-        meshes.push({
-          geo: logGeo,
-          tex: charredTex,
-          normalTex: charredNrm,
-          normalStrength: 1.4,
-          model: mat4TRS(x + (l - 1) * 0.34 * scale, y + 0.1 * scale, z + (l === 1 ? 0.25 : -0.1) * scale, 0.1, rotY + l * 0.9, 0.08 * (l - 1), scale, scale, scale),
-          color: [0.85, 0.78, 0.72, 1],
-          emberGlow: 0.9
-        });
-      }
 
       // Sprite fiamme PIXELATE realistiche ancorati lungo tutta la struttura della croce
       const addFlame = (fx, fy, fz, fw, fh, alpha = 0.96) => {
@@ -214,32 +181,40 @@
         });
       };
 
-      // Lingue di fuoco lungo il palo verticale
-      const vSteps = isHero ? 8 : 5;
+      // Lingue di fuoco lungo il palo verticale: mix organico di fiamme grandi, medie e piccole
+      const vSteps = isHero ? 10 : 6;
       for (let i = 0; i < vSteps; i++) {
         const t = i / (vSteps - 1);
-        const fy = y + (0.20 + t * 0.78) * h;
-        const jitterX = (rand() - 0.5) * 0.26 * scale;
-        const sizeW = (0.78 + rand() * 0.42) * (t > 0.85 ? 1.15 : 0.95);
-        const sizeH = (1.15 + rand() * 0.65) * (t > 0.85 ? 1.25 : 1.0);
-        addFlame(x + jitterX, fy, z + 0.18 * scale, sizeW, sizeH, 0.94);
+        const fy = y + (0.14 + t * 0.82) * h;
+        const jitterX = (rand() - 0.5) * 0.34 * scale;
+        const tier = (i === vSteps - 1 || Math.abs(t - 0.7) < 0.14) ? 1.45
+          : (i % 3 === 0) ? 0.52
+          : (i % 2 === 0) ? 1.15 : 0.78;
+        const sizeW = (0.48 + rand() * 0.62) * tier;
+        const sizeH = (0.65 + rand() * 1.15) * tier;
+        addFlame(x + jitterX, fy, z + 0.18 * scale, sizeW, sizeH, 0.92);
         if (isHero && i % 2 === 0) {
-          addFlame(x - jitterX * 0.8, fy + 0.1 * scale, z - 0.16 * scale, sizeW * 0.9, sizeH * 0.95, 0.82);
+          addFlame(x - jitterX * 0.9, fy + (rand() - 0.3) * 0.25 * scale, z - 0.16 * scale, sizeW * (0.6 + rand() * 0.55), sizeH * (0.65 + rand() * 0.6), 0.80);
         }
       }
-      // Lingue di fuoco lungo la traversa orizzontale
-      const aSteps = isHero ? 7 : 5;
+      // Lingue di fuoco lungo la traversa orizzontale (più piccole verso le punte, più alte verso l'incrocio)
+      const aSteps = isHero ? 9 : 6;
       for (let i = 0; i < aSteps; i++) {
         const t = (i / (aSteps - 1)) - 0.5;
-        const fx = x + t * armW * 0.96;
-        const sizeW = 0.72 + rand() * 0.38;
-        const sizeH = 1.05 + rand() * 0.65;
-        addFlame(fx, armY - 0.08 * scale, z + 0.20 * scale, sizeW, sizeH, 0.95);
+        const fx = x + t * armW * 0.98;
+        const centerBoost = 1.25 - Math.abs(t) * 1.15;
+        const randScale = (i % 3 === 0) ? 0.50 : (0.85 + rand() * 0.70);
+        const sizeW = (0.42 + rand() * 0.45) * centerBoost * randScale;
+        const sizeH = (0.55 + rand() * 0.95) * centerBoost * randScale;
+        addFlame(fx, armY - (0.04 + rand() * 0.12) * scale, z + 0.20 * scale, sizeW, sizeH, 0.94);
       }
-      // Fiammata alla base sulla legna
-      addFlame(x, y + 0.04 * scale, z + 0.24 * scale, 1.1, 1.05, 0.88);
-      // Ombra di contatto alla base della croce e dei puntelli
-      addShadow(x, z, 2.2 * scale, 1.45 * scale, 0.72, rotY);
+      // Fiammata larga alla base + 2 fiammelle laterali sulla legna
+      addFlame(x, y + 0.08 * scale, z + 0.24 * scale, 1.35, 1.45, 0.90);
+      addFlame(x - 0.48 * scale, y + 0.04 * scale, z + 0.28 * scale, 0.55, 0.62, 0.84);
+      addFlame(x + 0.45 * scale, y + 0.05 * scale, z + 0.22 * scale, 0.48, 0.78, 0.84);
+      // Ombra derivata dallo sprite della croce + contatto scuro sotto la legna
+      addSpriteShadow(crossTex, x, z, quadSize, quadSize, { castLen: 0.62, alpha: 0.52 });
+      addShadow(x, z, 2.5 * scale, 1.4 * scale, 0.65, rotY);
 
       crossSources.push({
         x, y, z, scale, h, armW, armY, rotY, isHero,
@@ -377,7 +352,7 @@
       color: [0.92, 0.84, 0.76, 1],
       alphaCutoff: 0.35
     });
-    addPropShadow(3.25, -3.75, 1.35, 0.75, 1.65, 0.78);
+    addSpriteShadow(wheelTex, 3.25, -3.75, 1.35, 1.35, { castLen: 0.78, alpha: 0.68 });
     const crateGeo = uploadGeometry(buildBox(0.85, 0.62, 0.72, [0.5, 0.5]));
     meshes.push({
       geo: crateGeo,
@@ -388,17 +363,6 @@
       color: [0.78, 0.68, 0.58, 1]
     });
     addPropShadow(-6.8, -3.5, 1.3, 1.1, 1.5, 0.80);
-
-    // 6a. Teschio di mucca semi-affondato nel fango (margine anteriore sinistro del piano di lotta)
-    const skullQuad = uploadGeometry(buildQuad(0.82, 0.82, true));
-    meshes.push({
-      geo: skullQuad,
-      tex: skullTex,
-      model: mat4TRS(-2.55, -0.06, 1.35, -0.72, 0.34, 0.14, 1, 1, 1),
-      color: [0.96, 0.90, 0.82, 1],
-      alphaCutoff: 0.35
-    });
-    addPropShadow(-2.55, 1.28, 0.95, 0.65, 0.85, 0.78);
 
     // 6b. Spaventapasseri sbilenco controluce nel campo dietro la recinzione (1:1)
     const scarecrowQuad = uploadGeometry(buildQuad(2.65, 2.65, true));
@@ -411,7 +375,7 @@
       alphaCutoff: 0.35,
       wind: 0.042
     });
-    addPropShadow(scX, scZ, 1.4, 0.85, 2.8, 0.78);
+    addSpriteShadow(scarecrowTex, scX, scZ, 2.65, 2.65, { wind: 0.042, castLen: 0.85, alpha: 0.66 });
 
     // 6c. Lanterna a olio oscillante appesa a un palo alto della recinzione (con luce dedicata)
     const lanternPostX = -4.70, lanternPostZ = -4.22;
@@ -454,7 +418,7 @@
       color: [0.92, 0.84, 0.78, 1],
       alphaCutoff: 0.35
     });
-    addPropShadow(-5.35, -3.72, 0.95, 0.6, 0.9, 0.76);
+    addSpriteShadow(canTex, -5.35, -3.72, 0.76, 0.76, { castLen: 0.72, alpha: 0.66 });
     const torchStickGeo = uploadGeometry(buildBox(0.06, 1.15, 0.06, [0.4, 1.0]));
     const torchHeadGeo = uploadGeometry(buildBox(0.13, 0.24, 0.13, [0.5, 0.5]));
     const torchTops = [];
@@ -489,7 +453,7 @@
       color: [0.88, 0.80, 0.72, 1],
       alphaCutoff: 0.35
     });
-    addPropShadow(6.35, -3.35, 0.95, 0.65, 1.75, 0.76);
+    addSpriteShadow(signTex, 6.35, -3.35, 1.65, 1.65, { castLen: 0.82, alpha: 0.66 });
     for (const [x0, x1, yWire, sag] of [[-11.6, -4.6, 1.02, 0.16], [-4.6, 1.2, 0.66, 0.22], [4.4, 11.4, 0.98, 0.18], [4.4, 11.4, 0.52, 0.14]]) {
       const barbGeo = uploadGeometry(buildWire([x0, yWire, -4.18], [x1, yWire, -4.18], sag, 12, 0.013));
       meshes.push({ geo: barbGeo, tex: wireTex, model: mat4TRS(0, 0, 0, 0, 0, 0, 1, 1, 1), color: [0.55, 0.52, 0.50, 1] });
@@ -533,22 +497,23 @@
       alphaCutoff: 0.25
     });
 
-    // --- 8. Ciuffi di erba alta e steli di cotone in filari prospettici (con ombra alla base) ---
+    // --- 8. Ciuffi di erba alta e steli di cotone (con ombra derivata dallo sprite oscillante al vento) ---
     const grassQuad = uploadGeometry(buildQuad(1.35, 1.12, true));
     for (let i = 0; i < 74; i++) {
       const gx = (rand() - 0.5) * 29;
       const gz = -2.6 - rand() * 14.5;
       const gy = groundHeight(gx, gz) - 0.06;
       const sc = 0.62 + rand() * 0.95;
+      const windAmt = 0.12 + rand() * 0.08;
       meshes.push({
         geo: grassQuad,
         tex: grassTex,
         model: mat4TRS(gx, gy, gz, 0, (rand() - 0.5) * 0.55, 0, sc, sc, 1),
         color: [0.88, 0.80, 0.70, 1],
         alphaCutoff: 0.35,
-        wind: 0.12 + rand() * 0.08
+        wind: windAmt
       });
-      addShadow(gx, gz, 1.25 * sc, 0.68 * sc, 0.62, (rand() - 0.5) * 0.5);
+      addSpriteShadow(grassTex, gx, gz, 1.35 * sc, 1.12 * sc, { wind: windAmt, castLen: 0.62, alpha: 0.56 });
     }
 
     // --- 9. Primo piano (z > +2.6) per forte parallasse ---
@@ -714,9 +679,17 @@
       fogDensity: 0.032,
       mistHeight: 2.2,
       mistDensity: 0.40,
+      // Profilo luce notturna scura e contrastata per i combattenti su questo stage
+      fighterLight: {
+        ambient: [0.34, 0.38, 0.50],
+        contrast: 1.32,
+        fireScale: 0.52,
+        moonColor: [0.36, 0.50, 0.78]
+      },
       meshes,
       neutralMeshes,
       shadows,
+      spriteShadows,
       lights,
       particles,
       fireSprites,

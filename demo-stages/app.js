@@ -46,12 +46,35 @@
   }
   applyCrtStyles();
 
+  // --- KKK e Slave in animazione Idle con ombra derivata dallo sprite ---
+  function loadIdleFighter(name, { x, z, height, flipX }) {
+    const clip = typeof clips !== 'undefined' ? clips.find(c => c.name === name && c.move === 'Idle') : null;
+    const track = clip && typeof timing !== 'undefined' ? timing.make(clip, timing.preset(clip)) : null;
+    const texState = { tex: null, width: 1, height: 1 };
+    if (clip) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        texState.width = img.naturalWidth;
+        texState.height = img.naturalHeight;
+        texState.tex = engine.uploadImageTexture(img);
+      };
+      img.src = '../' + clip.file + '.png';
+    }
+    return { name, clip, track, texState, x, z, height, flipX, footRatio: 0.197, elapsed: 0 };
+  }
+
+  const idleFighters = [
+    loadIdleFighter('KKK',   { x: -1.35, z: 1.35, height: 3.02, flipX: false }),
+    loadIdleFighter('Slave', { x: 1.35,  z: 1.25, height: 3.11, flipX: true })
+  ];
+
   // --- Stato controlli ---
   const state = {
     neutral: false,
     autoSweep: true,
     aspect1610: false,
-    pixelScale: 0.5,
+    pixelScale: 0.75,
     pan: 0,
     zoom: 8.6,
     fov: 30,
@@ -66,7 +89,7 @@
     const h = Math.round(baseH * state.pixelScale);
     glCanvas.width = crtCanvas.width = w;
     glCanvas.height = crtCanvas.height = h;
-    wrap.classList.toggle('pixelated', state.pixelScale < 1);
+    wrap.classList.toggle('pixelated', state.pixelScale <= 0.5);
   }
   applyResolution();
 
@@ -84,6 +107,7 @@
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
     keys.add(e.code);
+    if (e.code === 'KeyF') toggleFullscreen();
     if (['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight'].includes(e.code) && state.autoSweep) {
       setAutoSweep(false);
     }
@@ -137,6 +161,19 @@
     applyResolution();
   };
 
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else wrap.requestFullscreen?.();
+  }
+  function syncFullscreenBtn() {
+    const fs = document.fullscreenElement === wrap;
+    const btn = $('#fullscreen');
+    btn.setAttribute('aria-pressed', String(fs));
+    btn.textContent = fs ? 'Esci da schermo intero' : 'Schermo intero';
+  }
+  $('#fullscreen').onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', syncFullscreenBtn);
+
   $('#resetCam').onclick = () => {
     setAutoSweep(true);
     state.pan = 0;
@@ -183,6 +220,25 @@
 
     scene.update(dt, time);
 
+    const fighters = [];
+    for (const f of idleFighters) {
+      f.elapsed += dtMs;
+      if (!f.track || !f.texState.tex) continue;
+      const s = timing.sample(f.track, f.elapsed);
+      const [cx, cy, cw, ch] = f.track.frames[s.index].region;
+      fighters.push({
+        x: f.x,
+        y: 0,
+        z: f.z,
+        height: f.height,
+        footRatio: f.footRatio,
+        cellAspect: cw / ch,
+        tex: f.texState.tex,
+        uvRect: [cx / f.texState.width, cy / f.texState.height, (cx + cw) / f.texState.width, (cy + ch) / f.texState.height],
+        flipX: f.flipX
+      });
+    }
+
     if (state.autoSweep) {
       sweepTime += dt;
       state.pan = Math.sin(sweepTime * 0.35) * 4.6;
@@ -208,12 +264,12 @@
     camera.lookX = camera.x;
     camera.fov = state.fov;
 
-    engine.renderFrame(scene, camera, [], {
+    engine.renderFrame(scene, camera, fighters, {
       time,
       neutral: state.neutral,
       fireIntensity: state.fireIntensity,
       fogScale: state.fogScale,
-      fighterLighting: false
+      fighterLighting: true
     });
 
     // Passata CRT WebGL opzionale (stesso preset di demo-moves)

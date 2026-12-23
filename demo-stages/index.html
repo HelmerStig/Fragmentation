@@ -6,6 +6,8 @@
   <title>Fragmentation · Demo Stage 3D</title>
   <link rel="stylesheet" href="../demo-moves/crt.css">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="../demo-moves/catalog.js"></script>
+  <script defer src="../demo-moves/timing.js"></script>
   <script defer src="../demo-moves/crt-presets.js"></script>
   <script defer src="../demo-moves/crt-webgl.js"></script>
   <script defer src="../demo-moves/stage-effects.js"></script>
@@ -29,6 +31,7 @@
       <div><kbd>Drag</kbd> Pan manuale camera</div>
       <div><kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd> Muovi camera</div>
       <div><kbd>W</kbd> <kbd>S</kbd> Zoom avanti / indietro</div>
+      <div><kbd>F</kbd> Schermo intero</div>
     </div>
   </aside>
 
@@ -46,11 +49,13 @@
       <button id="neutral" aria-pressed="false">Fondale neutro</button>
       <button id="crt" aria-pressed="true">CRT stage: attivo</button>
       <select id="pixelScale" aria-label="Resa pixel">
-        <option value="0.5" selected>HD-2D · 640×360</option>
-        <option value="0.375">Arcade · 480×270</option>
         <option value="1">Nativa · 1280×720</option>
+        <option value="0.75" selected>Intermedia · 960×540</option>
+        <option value="0.5">HD-2D · 640×360</option>
+        <option value="0.375">Arcade · 480×270</option>
       </select>
       <button id="aspect" aria-pressed="false">Formato: 16:9</button>
+      <button id="fullscreen" aria-pressed="false">Schermo intero</button>
       <button id="resetCam">Centra camera</button>
     </section>
 
