@@ -1,59 +1,98 @@
-﻿# Fragmentation
+# Fragmentation
 
-Progetto in pausa dopo le prove di stile. La prossima versione partirà da un progetto Godot 4 pulito. La direzione scelta è un picchiaduro su piano 2D con combattenti disegnati e fondali con profondità 3D.
+Picchiaduro 2D con combattenti disegnati a mano e fondali con profondità 3D, destinato a un progetto **Godot 4** pulito.
 
 **Traguardo iniziale** — Due persone scelgono un combattente, giocano un incontro completo sullo stesso dispositivo e possono chiedere la rivincita. Un solo stage, curato fino alla qualità visiva prevista per il gioco. Il resto del roster viene dopo questa verifica.
 
-## Camminata in Godot 4
+## Stato attuale
 
-Per KKK, importare una sola animazione ciclica `walk_forward` da `KKK/WalkForward/`. In avanzamento riprodurla in ordine normale, in arretramento riprodurla al contrario. Se il combattente cambia direzione durante il passo, invertire la velocità mantenendo il fotogramma corrente. Lo sprite resta rivolto verso l’avversario. Escludere la prova separata `KKK/WalkBackward/` dall’importazione.
+- **Asset e moveset dei primi due combattenti pronti** (`KKK` e `Slave`): **104 clip totali** (52 per personaggio), comprendenti movimenti, normali in piedi/accovacciate/in salto, parate, reazioni ai colpi, KO, intro, vittorie, special e 3 Super (LV1, LV2, LV3) per ciascun personaggio.
+- **Archivio mosse, VFX ed editor frame data a 60 Hz** operativo in [`demo-moves/`](demo-moves/) con export JSON (`fragmentation.moves.v1`) e suite di test automatici.
+- **Progetto Godot 4 (`game/`)** ancora da inizializzare a partire dagli atlanti `Trimmed/` e dal JSON esportato da `demo-moves/`.
 
-## Da dove ripartire
+## Struttura del repository
 
-- [Reference dei personaggi](<REFERENCE PERSONAGGI/PNG/>) contiene 29 immagini. Alcune sono varianti. Prima di assegnare gli identificativi, raggruppare le varianti e scegliere i due combattenti del primo incontro.
-- Il riferimento tecnico locale è `F:\Personali\wedoo-fighters-godot`. Leggere prima `README.md`, `GODOT_HANDOFF.md` e i test effettivi. Usare il progetto come riferimento per comportamento e strumenti, mantenendo Fragmentation indipendente dalle sue cartelle e dai suoi roster.
-- L'[archivio locale del prototipo](archivio-locale/prototipo-2026-12-19.zip) conserva le prove Blender, gli sprite, entrambe le demo, gli script, il vecchio README e le modifiche locali. È escluso da Git. Per rivederlo, estrarlo in una cartella separata. Per rigenerare gli sprite, affiancare la cartella delle reference al vecchio `game/`.
-- Per il confronto visivo, aprire nell'archivio `assets_src/characters/droga_2d_godot.png`, `droga_2d_jab.png` e `droga_v4_godot.png`. La demo 2D animava un solo disegno articolato. Richiede pose nuove soprattutto per torsioni, mani e cambi di appoggio.
+| Percorso | Contenuto |
+|---|---|
+| `KKK/` | Sorgenti `AutoSprite/` (con `selection.json`) e atlanti ritagliati `Trimmed/` (`.png` + `.json`). Contiene ancora vecchie cartelle di prova (`Idle/`, `Crouch/`, `Jump/`, `WalkForward/`, `WalkBackward/`) non usate dalla build attuale. |
+| `Slave/` | Sorgenti `AutoSprite/` e atlanti ritagliati `Trimmed/` (`.png` + `.json`). |
+| `demo-moves/` | Web app vanilla HTML/CSS/JS per anteprima mosse, shader CRT WebGL, VFX procedurali, editor frame data a 60 Hz e script di importazione/build. Include `previews/` (atlanti ridotti a 1/3 per la modalità galleria). |
+| `REFERENCE PERSONAGGI/` | Reference grafiche del roster (`personaggi.psd`, `PNG/`, `FRONTALI/`, `PNG_FRONT/`). |
+| `PNG-RESIZED/` | Sprite statici ridimensionati di riferimento (`KKK.png`, `Negro.png`). |
+| `archivio-locale/` | Backup locale del vecchio prototipo (`prototipo-2026-12-19.zip`), escluso da Git tramite `.gitignore`. |
 
-## Cosa riprendere da WEDOO
+> **Git LFS** — Immagini (`.png`, `.webp`, `.tga`, `.exr`, `.hdr`), file `.psd`, sorgenti 3D (`.blend`, `.fbx`, `.glb`) e audio (`.ogg`, `.wav`, `.mp3`) sono tracciati con Git LFS (vedi [`.gitattributes`](.gitattributes)).
 
-Percorsi relativi alla sua cartella `game/`. Le voci indicano cosa studiare quando si riparte. Nessun modulo è già stato importato.
+## Roster iniziale (104 clip)
+
+| Personaggio | Clip | Special | Super |
+|---|---:|---|---|
+| **KKK** | 52 | `Purification`, `Hellfire`, `SpectralMarch`, `PhantomKick` | `Inferno` (LV1), `JudgmentDay` (LV2), `BurningCross` (LV3) |
+| **Slave** | 52 | `ChainHook`, `ChainUppercut`, `IronCyclone`, `GroundBreaker` | `IronBarrage` (LV1), `Tempest` (LV2), `Unchained` (LV3) |
+
+Le Super (e `WalkBackward`) riutilizzano gli atlanti esistenti in `Trimmed/` senza duplicare memoria texture.
+
+## Archivio mosse e pipeline (`demo-moves/`)
+
+`demo-moves/` non usa bundler né dipendenze npm: richiede solo **Node.js** per build e test e **PowerShell su Windows** (`System.Drawing`) per il ritaglio degli spritesheet e le anteprime.
+
+### Visualizzatore ed editor frame data
+Aprire [`demo-moves/index.html`](demo-moves/index.html) tramite un server HTTP locale (es. `npx serve .` o `python -m http.server` dalla root del repository) e navigare a `/demo-moves/`:
+- Riproduzione con play/pausa, avanzamento fotogramma per fotogramma, velocità (`0.25×`–`2×`), specchiatura, cambio sfondo e filtro CRT WebGL.
+- VFX procedurali per parate, impatti/sangue, special e Super.
+- Editor a **60 Hz** (`startup`, `active`, `recovery`, frame di impatto, hitstop/hold, fasi di salto `4 + 38 + 3` in stile SF6) con salvataggio in `localStorage` ed esportazione del catalogo completo in JSON (`fragmentation.moves.v1`).
+
+### Comandi della pipeline
+
+```powershell
+# 1. Estrae, allinea e impacchetta gli atlanti da AutoSprite/ a Trimmed/ (Windows)
+.\demo-moves\import.ps1 -Character KKK
+.\demo-moves\import.ps1 -Character Slave
+
+# 2. Genera le anteprime 1/3 (256 px/cella) in demo-moves/previews/ (Windows)
+.\demo-moves\previews.ps1 -Character KKK
+.\demo-moves\previews.ps1 -Character Slave
+
+# 3. Valida gli atlanti e rigenera demo-moves/catalog.js
+node demo-moves/build.cjs
+
+# 4. Esegue la suite di test su timing, super e frame data (104 clip)
+node demo-moves/timing.test.cjs
+```
+
+## Note per l'importazione in Godot 4
+
+- **Camminata**: importare una sola animazione ciclica `WalkForward` da `KKK/Trimmed/` e `Slave/Trimmed/`. In avanzamento riprodurla in ordine normale, in arretramento (`WalkBackward`) al contrario. Se il combattente cambia direzione durante il passo, invertire la velocità mantenendo il fotogramma corrente; lo sprite resta rivolto verso l'avversario. Escludere le vecchie cartelle di prova in `KKK/` (`WalkBackward/`, `WalkForward/`, `Idle/`, `Crouch/`, `Jump/`).
+- **Dati mosse**: usare lo schema JSON `fragmentation.moves.v1` esportato da `demo-moves/timing.js`, che include già `texture`, `region`, `at_tick`, `duration_ticks`, `phase`, `impact_tick`, `landing_tick`, `hits`, `on_hit`, `follow_up`, `flip_x` e `offset_y`.
+- **Archivio del vecchio prototipo**: `archivio-locale/prototipo-2026-12-19.zip` conserva le vecchie prove Blender, gli sprite precedenti, entrambe le demo e gli script. Per consultarlo, estrarlo in una cartella separata.
+
+## Riferimento tecnico (WEDOO)
+
+Il riferimento tecnico locale è `F:\Personali\wedoo-fighters-godot`. Leggere prima `README.md`, `GODOT_HANDOFF.md` e i test effettivi, mantenendo Fragmentation indipendente dalle sue cartelle e dai suoi roster. Percorsi relativi alla sua cartella `game/`:
 
 | Area | Riferimenti | Scelta per Fragmentation |
 |---|---|---|
 | Input e tempi | `scripts/fighter/input_buffer.gd`, `combat_timing.gd` | Riprodurre comandi relativi al lato, finestre di input e regole di parata con test a 60 tick/s. |
 | Combattimento | `scripts/fighter/fighter.gd`, `scripts/match/match_scene.gd` | Dividere responsabilità tra movimento, esecuzione mosse, risoluzione dei colpi e round. Tenere le eccezioni dei personaggi fuori dal codice comune. |
 | Collisioni | `scripts/fighter/hitbox_capsule.gd`, `hurtbox_rig.gd`, `scripts/ui/hitbox_editor.gd` | Portare la visualizzazione fotogramma per fotogramma e il salvataggio delle correzioni. Usare coordinate locali coerenti con il piede di appoggio e lo specchio. |
-| Dati | `scripts/core/data_loader.gd`, `data_overrides/` | Definire un manifest locale per personaggio. Separare dati generati e correzioni manuali. Evitare dipendenze dal sottomodulo WEDOO. |
+| Dati | `scripts/core/data_loader.gd`, `data_overrides/` | Definire un manifest locale per personaggio a partire da `fragmentation.moves.v1`. Separare dati generati e correzioni manuali. |
 | Atmosfera | `scripts/stage/`, `scripts/vfx/`, `scripts/core/audio_manager.gd` | Studiare i dettagli ambientali di Porta Palazzo e Porta Susa. Creare scenografie, suoni e una regia originali. |
 | Verifica | `tests/combat_timing.tscn`, `combo_pace.tscn`, `gameplay_regressions.tscn`, `super_finish.tscn` | Trasformare i casi rilevanti in prove indipendenti, comprese inversione dei lati e conclusione del round durante una super. |
 
-## Direzione grafica proposta
+## Direzione grafica
 
-**Personaggi.** Preservare silhouette, espressioni, pennellate e pieghe delle reference. Usare un modello 3D quando aiuta a trovare le pose. Disegnare a mano i fotogrammi chiave di anticipo, contatto, estensione e recupero. Riservare il movimento per parti a respiro, capi d'abbigliamento e accessori. Verificare sempre alla scala effettiva di gioco.
-
-**Primo stage candidato.** Un tetto urbano dopo la pioggia, al crepuscolo. Separare cielo e skyline, edifici intermedi, piano del combattimento e dettagli vicini alla camera. Usare insegne, vapore e pozzanghere con riflessi spezzati. Il centro dietro ai combattenti rimane leggibile. Una sola azione ambientale riconoscibile, per esempio un treno in transito tra i palazzi, dà ritmo alla scena.
-
-**Luce e impatti.** Confrontare lo sprite originale con una versione dotata di maschere per pelle, stoffa e metallo, luce laterale e ombra ai piedi. Provare le mappe di normali su pochi fotogrammi prima di estenderle. Differenziare colpo leggero, pesante, parata e contrattacco con forma, durata e suono. Riservare rallentamenti e movimenti di camera più ampi alle super e al KO. Prevedere intensità ridotta per lampi e vibrazioni.
-
-**Regola di confronto.** Riprendere lo stesso scambio a camera fissa, prima con fondale neutro e poi con tutti gli effetti. Se si perde la lettura di un pugno o di una parata, ridurre contrasto o movimento del fondale e rivedere la durata degli effetti.
+- **Personaggi**: preservare silhouette, espressioni, pennellate e pieghe delle reference. Verificare sempre la leggibilità alla scala effettiva di gioco.
+- **Primo stage candidato**: un tetto urbano dopo la pioggia, al crepuscolo. Separare cielo e skyline, edifici intermedi, piano del combattimento e dettagli vicini alla camera. Mantenere leggibile il centro dietro ai combattenti e usare una sola azione ambientale riconoscibile (es. un treno in transito) per dare ritmo alla scena.
+- **Luce e impatti**: differenziare colpo leggero, pesante, parata e contrattacco con forma, durata e suono. Riservare rallentamenti e movimenti di camera più ampi alle Super e al KO. Prevedere intensità ridotta per lampi e vibrazioni.
+- **Regola di confronto**: riprendere lo stesso scambio a camera fissa, prima con fondale neutro e poi con tutti gli effetti. Se si perde la lettura di un pugno o di una parata, ridurre contrasto o movimento del fondale e rivedere la durata degli effetti.
 
 ## Piano di lavoro
 
-| Fase | Lavoro | Quando passare oltre |
-|---|---|---|
-| 0 · Preproduzione | Scegliere due silhouette diverse, per esempio Droga e un avversario più massiccio. Preparare una tavola di scala, palette e tre inquadrature di gioco. Inventariare dipendenze e test WEDOO. | Approvati un fotogramma di guardia, un impatto e un KO alla dimensione di gioco. Definiti dispositivo di prova, comandi e proporzioni dello schermo. |
-| 1 · Base giocabile | Nuovo progetto Godot, simulazione 2D a 60 tick/s, due sagome, input locale, cambio lato, limiti arena, salto, parata, colpo e reset. | Una sequenza di input registrata produce lo stesso esito a 30, 60 e 120 FPS di rendering. Nessuna dipendenza dal repository vicino. |
-| 2 · Produzione di uno sprite | Completare per Droga guardia, passo avanti e indietro, pugno, parata e reazione. Definire atlante, durate in tick, pivot, ancore per mani e testa, zone di attacco e vulnerabilità, eventi audio e VFX. | Importazione ripetibile, piedi stabili, controlli frame per frame e correzioni conservate alla rigenerazione. Misurati tempo per mossa e memoria texture. |
-| 3 · Prova visiva | Costruire il tetto, la camera con parallasse, l'illuminazione, l'HUD essenziale e gli impatti. Applicare la prova di confronto. | Registrazione di 20 secondi leggibile sia a 16:9 sia a 16:10. Verificati 60 FPS sul dispositivo scelto anche durante l'effetto più costoso, con budget di 16,7 ms per frame. |
-| 4 · Primo incontro | Secondo lottatore, attacchi alti e bassi, presa, una speciale e una super a testa, danni, barra, timer, caduta, KO, selezione e rivincita. | Due giocatori completano tre incontri consecutivi con tastiera e pad. Testati angoli, scambio di lato, parate, combo e KO durante una super. |
-| 5 · Espansione | Rivedere costi e qualità, poi aggiungere allenamento, CPU, personaggi e stage in piccoli gruppi. Pianificare build ed eventuali modalità ulteriori. | Ogni aggiunta supera le prove comuni, ha una scheda dei costi e mantiene i tempi di rendering concordati. |
-
-## Prima sessione alla ripresa
-
-1. Aprire le reference e le due catture di Droga. Scegliere il secondo personaggio e annotare perché la sua silhouette funziona contro la prima.
-2. Avviare un incontro WEDOO e documentare il comportamento di un passo, un pugno parato e un contrattacco. Individuare i dati e i test corrispondenti.
-3. Preparare le tre immagini della fase 0. Scegliere la resa che mantiene leggibili volto, mani e linea dei piedi.
-4. Registrare le decisioni in una scheda di produzione. Stimare il roster solo dopo aver misurato la realizzazione di un set di mosse completo.
-
-La scena di confronto, la conversione in massa delle reference e le modalità aggiuntive rimangono fuori dal primo traguardo.
+| Fase | Stato | Lavoro | Criterio di completamento |
+|---|---|---|---|
+| 0 · Preproduzione e spritesheet | **Completata** (per `KKK` e `Slave`) | Scelta dei primi due combattenti, pipeline `AutoSprite -> Trimmed`, viewer/editor `demo-moves/`, frame data 60 Hz e VFX di riferimento per normali, special e Super. | Atlanti validati (`build.cjs`) e test di timing verdi (`timing.test.cjs`, 104 clip). |
+| 1 · Base giocabile (Godot 4) | **Prossimo passo** | Nuovo progetto Godot 4 (`game/`), simulazione 2D a 60 tick/s, input locale, cambio lato, limiti arena, salto, parata, colpo e reset. | Una sequenza di input registrata produce lo stesso esito a 30, 60 e 120 FPS di rendering. Nessuna dipendenza dal repository WEDOO. |
+| 2 · Importazione sprite e collisioni | In attesa | Importer Godot 4 per `fragmentation.moves.v1` e atlanti `Trimmed/`, pivot e piedi stabili, hitbox/hurtbox frame per frame con override persistenti, eventi audio e VFX. | Importazione ripetibile senza perdere le correzioni manuali; misurata memoria texture. |
+| 3 · Prova visiva | In attesa | Costruzione del tetto con parallasse, illuminazione, HUD essenziale, shader CRT opzionale e impatti. Applicazione della regola di confronto. | Registrazione di 20 s leggibile sia a 16:9 sia a 16:10; 60 FPS stabili (budget ≤ 16,7 ms/frame) anche durante le Super. |
+| 4 · Primo incontro completo | In attesa | `KKK` vs `Slave` con attacchi alti/bassi, presa, special, Super LV1–LV3, danni, barra, timer, caduta, KO, selezione e rivincita. | Due giocatori completano tre incontri consecutivi con tastiera e pad; testati angoli, cambio lato, parate, combo e KO durante una Super. |
+| 5 · Espansione | In attesa | Allenamento, CPU, nuovi personaggi dalle `REFERENCE PERSONAGGI/` e nuovi stage in piccoli gruppi. | Ogni aggiunta supera la suite di test comuni e rispetta i budget di rendering. |
