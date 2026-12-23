@@ -5,10 +5,11 @@
   function load(c,small,refresh){
     const files=['KKK/Trimmed/HurtMedium','KKK/Trimmed/HeavyKnockback',c.level===3?null:c.second];
     if(c.textures)files.push('KKK/Trimmed/HurtHigh',...new Set(c.textures.filter(file=>file!==c.file)));
+    if(c.move==='Unchained')files.push(timing.angleTexture);
     return files.map(file=>{
       const im=new Image();
       im.onload=refresh;
-      im.src=!file?'unchained.png':small?'previews/'+file.replace('/Trimmed/','/')+'.png':'../'+file+'.png';
+      im.src=file===timing.angleTexture?'../'+file:!file?'unchained.png':small?'previews/'+file.replace('/Trimmed/','/')+'.png':'../'+file+'.png';
       return {im,c:clips.find(v=>v.file===file),ratio:small?1/3:1};
     });
   }
@@ -27,13 +28,13 @@
     g.restore();
   }
   function letterbox(g,t){
-    const bars=(t>=21&&t<41?132:68)*ease((t-11)/10)*(1-ease((t-120)/18));
+    const bars=(t>=21&&t<38?132:68)*ease((t-11)/10)*(1-ease((t-120)/18));
     g.fillStyle='#080916';g.fillRect(0,0,1536,bars);g.fillRect(0,768-bars,1536,bars);
     g.beginPath();g.rect(0,bars,1536,768-2*bars);g.clip();
   }
   function field(g,art,t){
     if(t<21||t>=139)return;
-    const insert=t<41;
+    const insert=t<38;
     const y=t<31?5:insert?423:842;
     g.save();
     g.globalAlpha=1-ease((t-121)/18);
@@ -82,9 +83,9 @@
       g.restore();
     }
   }
-  function draw(g,card,sample,target,mode){
+  function draw(g,card,sample,target,mode,stage=null){
     const {c,assets:[hurt,fall,extra]}=card;
-    if(card.assets.some(a=>!a.im.naturalWidth))return;
+    if(!stage&&card.assets.some(a=>!a.im.naturalWidth))return;
     const t=sample.frame,n=c.sequence[t-1],lv=c.level;
     const hit=c.contacts.filter(v=>v<=t).at(-1);
     const age=t-hit,last=c.contacts.at(-1),after=t-last;
@@ -93,17 +94,22 @@
     const shake=(hit?jolt(age)*(hit===last?19:8):0)
       +(lv===3&&target?13*jolt(wall)+17*jolt(crash):0);
     g.save();
-    if(lv===3){
+    if(lv===3&&!stage){
       letterbox(g,t);
-      if(t>=21&&t<41){field(g,extra.im,t);g.restore();return}
+      if(t>=21&&t<38){field(g,extra.im,t);g.restore();return}
     }
     const scale=lv===2?.77:lv===3?1+.13*ease((t-44)/14)*(1-ease((t-88)/10))-.32*ease((t-93)/10)*(1-ease((t-125)/14)):.94;
     const shakeX=shake*Math.sin(t*7);
-    g.translate(768+shakeX,620+shake*Math.cos(t*3));
-    g.scale(scale,scale);g.translate(-768,-620);
-    if(lv===3)field(g,extra.im,t);
+    if(!stage){
+      g.translate(768+shakeX,620+shake*Math.cos(t*3));
+      g.scale(scale,scale);g.translate(-768,-620);
+      if(lv===3){
+        if(card.backdrop)g.drawImage(card.backdrop,-400,-305,2336,1168);
+        else field(g,extra.im,t);
+      }
+    }
     const charge=1-ease((t-6)/8);
-    if(charge){
+    if(charge&&!stage){
       g.fillStyle='rgba(5,9,24,'+.65*charge+')';g.fillRect(-500,-600,2600,1700);
       inferno.glow(g,426,345,390,.58*charge);
       burst(g,426,344,1-charge,420);
@@ -154,7 +160,7 @@
       ({x,lift,tilt}=pose);
       // Pose 35 is the first grounded frame of KKK's knockback.
       index=Math.round(7+9*out+19*back+8*clamp(crash/10));
-      if(target)shutter(g,fall,index,after,scale,pose);
+      if(target&&!stage)shutter(g,fall,index,after,scale,pose);
     }else if(lv===1&&after>=0){
       const f=clamp(after/21);
       flying=true;
@@ -162,7 +168,13 @@
       lift=4*f*(1-f)*121;
       index=Math.round(7+23*f+13*clamp((after-21)/10));
     }
-    if(target){
+    const angle=lv===3?timing.unchainedPose(t):null;
+    if(angle)ax+=angle.offset;
+    else if(lv===3&&t>=50&&t<55)ax-=38*(1-ease((t-50)/5));
+    if(stage){
+      const victim=flying?fall:c.highHits.includes(hit)?card.assets[3]:hurt;
+      stage({x,ax,lift,tilt,shake,index,victim,angle,texture:c.textures[t-1],region:c.cells[t-1]});
+    }else if(target){
       const victim=flying?fall:c.highHits?.includes(hit)?card.assets[3]:hurt;
       g.save();
       g.translate(x,520-lift);
@@ -170,11 +182,21 @@
       inferno.sprite(g,victim,Math.min(index,victim.c.cells.length-1),0,-520,true);
       g.restore();
     }
-    const texture=c.textures?.[t-1];
-    const actor=texture&&texture!==c.file?card.assets.find(a=>a.c?.file===texture):t>c.split?extra:card;
-    const ratio=actor.ratio||1;
-    g.drawImage(actor.im,...c.cells[t-1].map(v=>v*ratio),ax-384,0,768,768);
-    if(lv===3&&t<=55){
+    if(!stage&&angle){
+      const {size,foot,region}=angle;
+      g.drawImage(card.assets.at(-1).im,...region,ax-size/2,617-size*foot,size,size);
+    }else if(!stage){
+      const texture=c.textures?.[t-1];
+      const actor=texture&&texture!==c.file?card.assets.find(a=>a.c?.file===texture):t>c.split?extra:card;
+      const ratio=actor.ratio||1;
+      g.drawImage(actor.im,...c.cells[t-1].map(v=>v*ratio),ax-384,0,768,768);
+    }
+    if(angle?.pull){
+      const tip=ax+380*angle.size/768;
+      const y=617-(t<44?315:309)*angle.size/768;
+      chainHook.links(g,tip,y,x,350,7);
+      if(target)chainHook.links(g,x,350,x+68,323,-8);
+    }else if(lv===3&&t<=55){
       const y=chainHook.exits[n-10];
       if(y!=null){
         const reach=ease((t-12)/7)*(1-ease((n-25)/6));
@@ -213,5 +235,11 @@
     }
     g.restore();
   }
-  return {draw,load};
+  function closeup(g,art,t){
+    g.save();
+    letterbox(g,t);
+    field(g,art,t);
+    g.restore();
+  }
+  return {draw,load,closeup};
 })();

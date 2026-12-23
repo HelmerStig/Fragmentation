@@ -128,7 +128,7 @@
       return (t * t) * (1.2 + hill);
     }
 
-    const terrainGeo = uploadGeometry(buildPlane(68, 56, 48, 36, [22, 18], groundHeight));
+    const terrainGeo = uploadGeometry(buildPlane(68, 56, 48, 36, [22, 18], (x, z) => groundHeight(x, z - 18)));
     meshes.push({
       geo: terrainGeo,
       tex: dirtTex,
@@ -488,9 +488,8 @@
       return { ...c, mesh: m };
     });
 
-    // --- 7. Doppia fascia di alberi del Mississippi (cipressi & querce con muschio spagnolo) ---
-    // Compensa il margine trasparente inferiore (~9.6%) di cypress_trees.png affondando le radici nel pendio
-    const treeWallGeo = uploadGeometry(buildQuad(66, 16.5, true));
+    // --- 7. Doppia fascia di alberi del Mississippi (ripetute 2x per mantenere il rapporto 16:9 naturale) ---
+    const treeWallGeo = uploadGeometry(buildQuad(66, 16.5, true, 2));
     meshes.push({
       geo: treeWallGeo,
       tex: treelineTex,

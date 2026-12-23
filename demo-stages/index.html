@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Fragmentation · Demo Stage 3D</title>
   <link rel="stylesheet" href="../demo-moves/crt.css">
+  <script defer src="../demo-moves/loader.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="../demo-moves/catalog.js"></script>
   <script defer src="../demo-moves/timing.js"></script>
@@ -13,6 +14,15 @@
   <script defer src="../demo-moves/stage-effects.js"></script>
   <script defer src="engine3d.js"></script>
   <script defer src="stages/mississippi-night.js"></script>
+  <script defer src="stages/cotton-field-summer.js"></script>
+  <script defer src="../demo-moves/hurt-fx.js"></script>
+  <script defer src="../demo-moves/chain-hook.js"></script>
+  <script defer src="../demo-moves/ground-breaker.js"></script>
+  <script defer src="../demo-moves/inferno.js"></script>
+  <script defer src="../demo-moves/purification.js"></script>
+  <script defer src="../demo-moves/burning-cross.js"></script>
+  <script defer src="../demo-moves/slave-supers.js"></script>
+  <script defer src="unchained.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,7 +31,8 @@
     <small>Demo Stage 3D · Parallasse</small>
     <nav aria-label="Stage">
       <strong>Stage</strong>
-      <a href="#mississippi-night" aria-current="page">KKK · Campo del Mississippi</a>
+      <a href="#mississippi-night" data-stage="mississippi-night" aria-current="page">KKK · Campo del Mississippi</a>
+      <a href="#cotton-field-summer" data-stage="cotton-field-summer">Slave · Campo di Cotone</a>
       <strong>Strumenti</strong>
       <a href="../demo-moves/index.html#stages">Tutti gli stage ↗</a>
       <a href="../demo-moves/index.html#roster">Archivio mosse ↗</a>
@@ -47,6 +58,7 @@
     <section class="toolbar" aria-label="Controlli principali">
       <button id="autoSweep" class="primary" aria-pressed="true">Panoramica auto: attiva</button>
       <button id="neutral" aria-pressed="false">Fondale neutro</button>
+      <button id="foreground" aria-pressed="true">Primo piano: attivo</button>
       <button id="crt" aria-pressed="true">CRT stage: attivo</button>
       <select id="pixelScale" aria-label="Resa pixel">
         <option value="1">Nativa · 1280×720</option>
@@ -59,6 +71,13 @@
       <button id="resetCam">Centra camera</button>
     </section>
 
+    <section class="toolbar" aria-label="Regia cinematografica">
+      <button id="superPlay" class="primary">▶ Unchained · LV3</button>
+      <button id="superPause" disabled>Pausa</button>
+      <input id="superFrame" aria-label="Fotogramma di Unchained" type="range" min="1" max="150" value="1" disabled>
+      <output id="superStatus">Slave · 5 s</output>
+      <button id="superExit" disabled>Esci</button>
+    </section>
     <div id="viewport-wrap" class="viewport-wrap ratio-16-9 sprite-crt-enabled">
       <canvas id="gl" width="1280" height="720"></canvas>
       <canvas id="crtOut" width="1280" height="720"></canvas>
@@ -89,11 +108,11 @@
         <h2>Atmosfera &amp; Leggibilità</h2>
         <div class="control-grid">
           <label>
-            <span>Intensità fuochi <output id="fireOut">100%</output></span>
+            <span id="fireLabel">Intensità fuochi <output id="fireOut">100%</output></span>
             <input id="fire" type="range" min="0" max="150" step="5" value="100">
           </label>
           <label>
-            <span>Foschia e nebbia <output id="fogOut">100%</output></span>
+            <span id="fogLabel">Foschia e nebbia <output id="fogOut">100%</output></span>
             <input id="fog" type="range" min="0" max="160" step="5" value="100">
           </label>
         </div>

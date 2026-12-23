@@ -1,0 +1,20 @@
+{
+  "characterId": "cmxx6hl7s003ngnv1b4ln7g8s",
+  "videoTier": "turbo",
+  "turboMode": "reference",
+  "durationSec": 2,
+  "withSound": false,
+  "spritesheet": {
+    "frameCount": 0,
+    "frameSize": "max"
+  },
+  "animations": [
+    {
+      "name": "Unchained Pull SlowMo",
+      "kind": "custom",
+      "raw_prompt": true,
+      "loop": false,
+      "prompt": "SlowMo. Hand painted fighting game animation. Fixed rear three-quarter view from BEHIND his shoulder, his broad BACK visible as he faces diagonally away to screen RIGHT. Begin already lunging right, one arm fully extended toward screen RIGHT at chest height gripping one taut chain stretching horizontally off the RIGHT edge of frame. Hold tension for a beat, plant both boots, sink weight, lean back toward screen left and haul that chain back hard to the ribs in ONE powerful yank. Finish in low fighting guard. Other chain hangs by hip. Camera fixed, constant scale. Preserve original muscular build, short hair, beard, red scarf, off-white torn shirt, suspenders, navy trousers, pouch and boots. Both fists keep their dark steel chains, links follow the wrists with delayed momentum. Full body and both boots always visible with ample padding. One fighter only, plain empty background throughout, no scenery or effects."
+    }
+  ]
+}

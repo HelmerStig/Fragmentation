@@ -144,14 +144,14 @@
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
   }
 
-  function buildQuad(w, h, anchorBottom = true) {
+  function buildQuad(w, h, anchorBottom = true, uvRepeatX = 1) {
     const hw = w / 2;
     const y0 = anchorBottom ? 0 : -h / 2;
     const y1 = anchorBottom ? h : h / 2;
     return {
       pos: new Float32Array([-hw, y0, 0, hw, y0, 0, hw, y1, 0, -hw, y1, 0]),
       nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
-      uv: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]),
+      uv: new Float32Array([0, 1, uvRepeatX, 1, uvRepeatX, 0, 0, 0]),
       idx: new Uint16Array([0, 1, 2, 0, 2, 3])
     };
   }
@@ -194,6 +194,7 @@
     uniform float uCamX;
     uniform float uFireIntensity;
     uniform float uNeutral;
+    uniform float uDayMode;
     uniform vec3 uSkyTop;
     uniform vec3 uSkyMid;
     uniform vec3 uSkyHorizon;
@@ -237,6 +238,47 @@
       col = mix(col, uSkyTop, smoothstep(0.4, 1.0, y));
 
       float pan = uCamX * 0.012;
+
+      if (uDayMode > 0.5) {
+        // --- POMERIGGIO ROVENTE DORATO (sole basso accecante, nubi estive, riverbero calore, uccelli) ---
+        float heatWarp = sin(vUv.y * 55.0 - uTime * 5.2 + vUv.x * 14.0) * 0.0028 * smoothstep(0.55, 0.25, vUv.y);
+        vec2 sunPos = vec2(0.24 - pan * 0.65, 0.64);
+        vec2 sUv = vec2((vUv.x + heatWarp - sunPos.x) * 1.77, vUv.y - sunPos.y);
+        float sd = length(sUv);
+        float sunDisc = smoothstep(0.068, 0.056, sd);
+        float sunHalo = exp(-sd * 5.2) * 0.65 + exp(-sd * 1.7) * 0.34 + exp(-sd * 0.7) * 0.16;
+        col += vec3(1.0, 0.76, 0.36) * sunHalo * (0.7 + 0.3 * uFireIntensity);
+        col = mix(col, vec3(1.0, 0.98, 0.88), sunDisc);
+
+        // Nubi estive alte e sfilacciate illuminate d'oro dal sole basso
+        vec2 cUv = vec2((vUv.x + pan * 1.35) * 3.1 + uTime * 0.009, vUv.y * 4.6 + 0.6);
+        float cw = fbm(cUv * 1.5 + vec2(2.1, 1.4));
+        float cl = fbm(cUv + vec2(cw * 0.5, -cw * 0.2));
+        float clTop = fbm(cUv + vec2(cw * 0.5, -cw * 0.2) + vec2(0.0, 0.06));
+        float cMask = smoothstep(0.44, 0.78, cl) * smoothstep(0.32, 0.54, vUv.y) * smoothstep(0.98, 0.62, vUv.y);
+        float rim = clamp((cl - clTop) * 3.5, 0.0, 1.0);
+        vec3 cloudBase = mix(vec3(0.84, 0.64, 0.44), vec3(1.0, 0.91, 0.72), rim * 0.7 + exp(-sd * 2.2) * 0.45);
+        col = mix(col, cloudBase, cMask * 0.68);
+
+        // Riverbero caldo bianco-ocra lungo l'orizzonte
+        float hGlow = exp(-pow((vUv.y - 0.31) * 5.8, 2.0));
+        col += vec3(0.42, 0.28, 0.12) * hGlow * (0.65 + 0.35 * uFireIntensity);
+
+        // Uccelli lontani che volteggiano nel cielo (5 silhouette a V con battito d'ali)
+        for (int i = 0; i < 5; i++) {
+          float fi = float(i);
+          float bx = fract(0.18 + fi * 0.17 + uTime * (0.012 + fi * 0.0025) - pan * 1.2);
+          float by = 0.68 + 0.16 * sin(fi * 2.3 + uTime * 0.35) + (fi - 2.0) * 0.025;
+          vec2 bp = vec2((vUv.x - bx) * 1.77, vUv.y - by);
+          float wing = sin(uTime * (5.2 + fi * 0.7) + fi * 1.9) * 0.0045;
+          float bDist = abs(bp.y - abs(bp.x) * (0.45 + wing * 35.0));
+          float bird = smoothstep(0.0024, 0.0008, bDist) * smoothstep(0.014, 0.010, abs(bp.x));
+          col = mix(col, vec3(0.24, 0.16, 0.12), bird * 0.72);
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+        return;
+      }
 
       // Stelle discrete nella parte alta del cielo
       vec2 starCell = floor(vec2((vUv.x + pan) * 190.0, vUv.y * 108.0));
@@ -519,6 +561,7 @@
     uniform float uCamX;
     uniform float uFogScale;
     uniform float uFireIntensity;
+    uniform float uDayMode;
 
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -566,6 +609,16 @@
       float density = max(heightFade * wispMask, baseAnchor) * clamp(uFogScale, 0.0, 1.6);
       float alpha = 0.75 * clamp(density * 0.78, 0.0, 0.80);
       if (alpha < 0.005) discard;
+
+      if (uDayMode > 0.5) {
+        // Polvere dorata e riverbero di calore che salgono dal bordo inferiore nel pomeriggio rovente
+        float dustAlpha = clamp(density * 0.36, 0.0, 0.40);
+        vec3 dustDark = vec3(0.76, 0.54, 0.30);
+        vec3 dustLight = vec3(1.0, 0.86, 0.58);
+        vec3 col = mix(dustDark, dustLight, smoothstep(0.30, 0.75, s2));
+        gl_FragColor = vec4(col, dustAlpha);
+        return;
+      }
 
       // Alternanza organica tra banchi di fumo scuro fuligginoso e volute chiare lunari/calde
       float flicker = 0.88 + 0.12 * sin(uTime * 6.4);
@@ -854,7 +907,7 @@
     return tex;
   }
 
-  function createEngine(canvas) {
+  function createEngine(canvas, onTextureReady) {
     const gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -865,6 +918,12 @@
 
     const skyProg = createProgram(gl, SKY_VS, SKY_FS);
     const fgSmokeProg = createProgram(gl, SKY_VS, FG_SMOKE_FS);
+    const insertProg = createProgram(gl, SKY_VS, `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform sampler2D uInsert;
+      void main(){ gl_FragColor=texture2D(uInsert,vec2(vUv.x,1.0-vUv.y)); }
+    `);
     const meshProg = createProgram(gl, MESH_VS, MESH_FS);
     const spriteProg = createProgram(gl, SPRITE_VS, SPRITE_FS);
     const spriteShadowProg = createProgram(gl, SPRITE_SHADOW_VS, SPRITE_SHADOW_FS);
@@ -973,13 +1032,17 @@
       return { pos, nor, uv, idx, count: geo.idx.length };
     }
 
+    let pendingTextures=0;
     function loadTexture(url, { repeat = true, nearest = false, fallback = [60, 50, 45, 255] } = {}) {
       const tex = createSolidTexture(gl, fallback[0], fallback[1], fallback[2], fallback[3]);
       const isPOT = n => n > 0 && (n & (n - 1)) === 0;
       const toPOT = n => Math.min(2048, Math.max(64, 1 << Math.round(Math.log2(n))));
       const img = new Image();
+      pendingTextures++;
+      img.onerror=()=>{pendingTextures--;onTextureReady?.()};
       img.decoding = 'async';
       img.onload = () => {
+        pendingTextures--;
         let source = img;
         const w = img.naturalWidth, h = img.naturalHeight;
         // WebGL 1 richiede dimensioni potenza di 2 per gl.REPEAT: adatta automaticamente le texture NPOT.
@@ -999,6 +1062,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+        onTextureReady?.();
       };
       img.src = url;
       return tex;
@@ -1025,8 +1089,24 @@
       gl.viewport(0, 0, w, h);
       gl.clearColor(0.03, 0.04, 0.07, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      // Full-screen illustrated cuts still pass through the stage CRT processor.
+      if(camera.insert){
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(insertProg);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,camera.insert);
+        gl.uniform1i(loc(insertProg,'uInsert'),0);
+        const pos=gl.getAttribLocation(insertProg,'aPos');
+        gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
+        gl.enableVertexAttribArray(pos);
+        gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        gl.disableVertexAttribArray(pos);
+        return;
+      }
 
-      const aspect = w / Math.max(h, 1);
+      const aspect = camera.aspect ?? w / Math.max(h, 1);
       const proj = mat4Perspective((camera.fov || 30) * Math.PI / 180, aspect, 0.2, 140);
       const eye = [camera.x, camera.y, camera.z];
       const target = [camera.lookX ?? camera.x, camera.lookY ?? 1.55, camera.lookZ ?? 0];
@@ -1037,6 +1117,7 @@
       const camUp = [view[1], view[5], view[9]];
 
       const neutral = !!options.neutral;
+      const showForeground = options.foreground ?? true;
       const fireIntensity = neutral ? 0 : (options.fireIntensity ?? 1);
       const fogScale = neutral ? 0 : (options.fogScale ?? 1);
 
@@ -1052,6 +1133,7 @@
       gl.uniform1f(loc(skyProg, 'uCamX'), camera.x);
       gl.uniform1f(loc(skyProg, 'uFireIntensity'), fireIntensity);
       gl.uniform1f(loc(skyProg, 'uNeutral'), neutral ? 1 : 0);
+      gl.uniform1f(loc(skyProg, 'uDayMode'), scene.skyMode === 'day' ? 1 : 0);
       gl.uniform3fv(loc(skyProg, 'uSkyTop'), scene.skyTop);
       gl.uniform3fv(loc(skyProg, 'uSkyMid'), scene.skyMid);
       gl.uniform3fv(loc(skyProg, 'uSkyHorizon'), scene.skyHorizon);
@@ -1209,12 +1291,15 @@
         }
         if (fighters && fighters.length) {
           for (const f of fighters) {
-            if (!f.tex) continue;
+            if (!f.tex || f.effect) continue;
             const height = f.height || 3.45;
             const width = height * (f.cellAspect || 1);
-            // Direzione ombra proiettata dalla croce principale più vicina
+            // Direzione ombra proiettata: dal sole (se stage diurno) o dalla croce principale più vicina
             let cx = 0.28, cz = 0.96;
-            if (!neutral && lights.length) {
+            if (!neutral && scene.sunShadowDir) {
+              cx = scene.sunShadowDir[0];
+              cz = scene.sunShadowDir[1];
+            } else if (!neutral && lights.length) {
               const d0 = Math.hypot(f.x - lights[0].pos[0], f.z - lights[0].pos[2]);
               const d1 = lights.length > 1 ? Math.hypot(f.x - lights[1].pos[0], f.z - lights[1].pos[2]) : 999;
               const L = d0 <= d1 ? lights[0].pos : lights[1].pos;
@@ -1227,13 +1312,13 @@
               basePos: [f.x, 0, f.z],
               size: [width, height],
               castDir: [cx, cz],
-              castLen: neutral ? 0.42 : 0.72,
+              castLen: neutral ? 0.42 : (scene.sunShadowLen ?? 0.72),
               slope: [0, 0],
               footRatio: f.footRatio || 0,
               wind: 0,
               uvRect: f.uvRect,
               flipX: f.flipX,
-              alpha: neutral ? 0.36 : 0.68
+              alpha: (neutral ? 0.36 : 0.68) / (1 + (f.y || 0)*2)
             };
             drawDerivedShadow(cast);
             if (!neutral && !f.y) {
@@ -1285,12 +1370,16 @@
           if (!f.tex) continue;
           const height = f.height || 3.45;
           const width = height * (f.cellAspect || 1);
-          const model = mat4TRS(f.x, (f.y || 0) - height * (f.footRatio || 0), f.z, 0, 0, 0, width, height, 1);
+          const model = mat4TRS(f.x, (f.y || 0) - height * (f.footRatio || 0), f.z, 0, 0, f.tilt || 0, width, height, 1);
 
-          // Calcola in tempo reale direzione e intensità sfarfallante della luce calda dei fuochi sullo sprite
+          // Calcola direzione e intensità luce calda (sole basso in stage diurno, oppure fuochi dinamici)
           let fireSide = -1.0, firePower = 0.0;
           let fireCol = [1.0, 0.46, 0.14];
-          if (fighterLighting && lights.length) {
+          if (fighterLighting && fl.sunSide != null) {
+            fireSide = fl.sunSide;
+            fireCol = fl.sunColor || [1.0, 0.76, 0.36];
+            firePower = (fl.fireScale ?? 0.55) * (0.65 + 0.35 * fireIntensity);
+          } else if (fighterLighting && lights.length) {
             let bestW = 0, weightedSide = 0, sumCol = [0, 0, 0];
             for (let i = 0; i < lightCount; i++) {
               const L = lights[i];
@@ -1320,7 +1409,7 @@
           gl.uniform2f(loc(spriteProg, 'uEdgeStep'),
             (f.flipX ? -1 : 1)*(f.uvRect[2]-f.uvRect[0])*0.0045,
             (f.uvRect[3]-f.uvRect[1])*0.0045);
-          gl.uniform1f(loc(spriteProg, 'uUseStageLight'), fighterLighting ? 1 : 0);
+          gl.uniform1f(loc(spriteProg, 'uUseStageLight'), fighterLighting && !f.effect ? 1 : 0);
           gl.uniform3fv(loc(spriteProg, 'uAmbient'), fl.ambient);
           gl.uniform1f(loc(spriteProg, 'uContrast'), fl.contrast);
           gl.uniform3fv(loc(spriteProg, 'uFireCol'), fireCol);
@@ -1334,8 +1423,8 @@
         gl.disableVertexAttribArray(aSUv);
       }
 
-      // 6. Elementi di primo piano (erba scura / pali)
-      if (blended.length) {
+      // 6. Elementi di primo piano (erba scura / pali / cotone ai margini)
+      if (showForeground && blended.length) {
         gl.useProgram(meshProg);
         gl.enableVertexAttribArray(aMPos);
         gl.enableVertexAttribArray(aMNor);
@@ -1349,8 +1438,8 @@
         gl.disableVertexAttribArray(aMUv);
       }
 
-      // 7. Fumo organico ancorato al bordo inferiore dello schermo (davanti ai combattenti, zero linee di taglio)
-      if (!neutral && fogScale > 0.01) {
+      // 7. Fumo/polvere organica ancorata al bordo inferiore dello schermo (davanti ai combattenti)
+      if (!neutral && showForeground && fogScale > 0.01) {
         gl.disable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1363,13 +1452,14 @@
         gl.uniform1f(loc(fgSmokeProg, 'uCamX'), camera.x);
         gl.uniform1f(loc(fgSmokeProg, 'uFogScale'), fogScale);
         gl.uniform1f(loc(fgSmokeProg, 'uFireIntensity'), fireIntensity);
+        gl.uniform1f(loc(fgSmokeProg, 'uDayMode'), scene.skyMode === 'day' ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.disableVertexAttribArray(aFgs);
         gl.enable(gl.DEPTH_TEST);
       }
 
-      // 8. Braci tonde in primo piano (davanti ai combattenti, z >= -0.2)
-      if (!neutral && scene.particles && scene.particles.length) {
+      // 8. Braci tonde / batuffoli di cotone in primo piano (davanti ai combattenti, z >= -0.2)
+      if (!neutral && showForeground && scene.particles && scene.particles.length) {
         renderParticles(scene.particles, projView, camRight, camUp, -0.2, 999, true, fireIntensity, fogScale);
       }
 
@@ -1550,6 +1640,7 @@
       uploadGeometry,
       uploadImageTexture,
       loadTexture,
+      get pendingTextures(){return pendingTextures},
       createTextureFromCanvas: (c, opts) => createTextureFromSource(gl, c, opts),
       createSolidTexture: (r, g, b, a) => createSolidTexture(gl, r, g, b, a),
       buildBox,

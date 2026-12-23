@@ -6,13 +6,38 @@
   const glCanvas = $('#gl');
   const crtCanvas = $('#crtOut');
   const wrap = $('#viewport-wrap');
+  const loader=createLoader(wrap);
   const perfEl = $('#perf');
   const hudEl = $('#hudStatus');
 
   let engine, scene;
+  const stageFactories = {
+    'mississippi-night': () => Stages.mississippiNight(engine),
+    'cotton-field-summer': () => Stages.cottonFieldSummer(engine)
+  };
+  const stageCache = {};
+
+  function selectStage() {
+    const hash = location.hash.slice(1);
+    const id = stageFactories[hash] ? hash : 'cotton-field-summer';
+    if (!stageCache[id]) stageCache[id] = stageFactories[id]();
+    scene = stageCache[id];
+    const isDay = scene.skyMode === 'day';
+    $('#stage-title').textContent = scene.name.split(' · ')[0];
+    $('#crumb').textContent = scene.name;
+    document.title = scene.name + ' · Fragmentation';
+    $('#fireLabel').firstChild.textContent = isDay ? 'Intensità sole ' : 'Intensità fuochi ';
+    $('#fogLabel').firstChild.textContent = isDay ? 'Polvere e calura ' : 'Foschia e nebbia ';
+    for (const a of document.querySelectorAll('nav a[data-stage]')) {
+      if (a.dataset.stage === id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+  }
+
   try {
     engine = StageEngine3D.create(glCanvas);
-    scene = Stages.mississippiNight(engine);
+    selectStage();
+    window.addEventListener('hashchange', selectStage);
   } catch (err) {
     hudEl.textContent = 'Errore WebGL: ' + err.message;
     console.error(err);
@@ -53,8 +78,11 @@
     const texState = { tex: null, width: 1, height: 1 };
     if (clip) {
       const img = new Image();
+      texState.pending=true;
+      img.onerror=()=>{texState.pending=false};
       img.decoding = 'async';
       img.onload = () => {
+        texState.pending=false;
         texState.width = img.naturalWidth;
         texState.height = img.naturalHeight;
         texState.tex = engine.uploadImageTexture(img);
@@ -72,6 +100,7 @@
   // --- Stato controlli ---
   const state = {
     neutral: false,
+    foreground: true,
     autoSweep: true,
     aspect1610: false,
     pixelScale: 0.75,
@@ -94,6 +123,14 @@
   applyResolution();
 
   const camera = { x: 0, y: 1.72, z: 8.6, lookX: 0, lookY: 1.48, lookZ: 0, fov: 30 };
+  const superDemo = createUnchained(engine,false,(camera,time,intensity)=>{
+    engine.renderFrame(scene,camera,[],{time,neutral:state.neutral,foreground:state.foreground,
+      fireIntensity:state.fireIntensity*intensity,fogScale:state.fogScale*.8});
+    return glCanvas;
+  });
+  const syncSuper=()=>superDemo.select(scene.skyMode!=='day');
+  syncSuper();
+  window.addEventListener('hashchange',syncSuper);
 
   function setAutoSweep(on) {
     state.autoSweep = on;
@@ -138,6 +175,12 @@
   $('#neutral').onclick = () => {
     state.neutral = !state.neutral;
     $('#neutral').setAttribute('aria-pressed', String(state.neutral));
+  };
+
+  $('#foreground').onclick = () => {
+    state.foreground = !state.foreground;
+    $('#foreground').setAttribute('aria-pressed', String(state.foreground));
+    $('#foreground').textContent = state.foreground ? 'Primo piano: attivo' : 'Primo piano: nascosto';
   };
 
   $('#crt').onclick = () => {
@@ -264,11 +307,16 @@
     camera.lookX = camera.x;
     camera.fov = state.fov;
 
-    engine.renderFrame(scene, camera, fighters, {
+    const shot = superDemo.render(now);
+    loader(superDemo.loading?'Caricamento '+superDemo.title+'…':
+      engine.pendingTextures?'Caricamento stage…':
+      !shot&&idleFighters.some(f=>f.texState.pending)?'Caricamento personaggi…':'');
+    engine.renderFrame(scene, shot?.camera || camera, shot?.fighters || fighters, {
       time,
       neutral: state.neutral,
-      fireIntensity: state.fireIntensity,
-      fogScale: state.fogScale,
+      foreground: state.foreground,
+      fireIntensity: state.fireIntensity * (1 + (shot?.shake || 0) * 0.016),
+      fogScale: state.fogScale * (shot ? 0.65 : 1),
       fighterLighting: true
     });
 
@@ -303,6 +351,7 @@
 
     hudEl.textContent = `${state.neutral ? 'Fondale neutro' : scene.name} · Camera ${state.autoSweep ? 'Auto' : 'Manuale'} (X ${camera.x.toFixed(1)} m, Z ${camera.z.toFixed(1)} m) · FOV ${state.fov}°`;
 
+    if (shot) hudEl.textContent = scene.name + ' · '+superDemo.title+' LV3';
     requestAnimationFrame(tick);
   }
 
