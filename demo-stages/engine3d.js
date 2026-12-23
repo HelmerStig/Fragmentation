@@ -352,6 +352,7 @@
     attribute vec2 aUv;
     uniform mat4 uProjView;
     uniform mat4 uModel;
+    uniform vec4 uUvRect;
     uniform float uWind;
     uniform float uTime;
     varying vec3 vWorldPos;
@@ -365,7 +366,7 @@
       vec4 wp = uModel * vec4(localPos, 1.0);
       vWorldPos = wp.xyz;
       vNormal = normalize((uModel * vec4(aNor, 0.0)).xyz);
-      vUv = aUv;
+      vUv = vec2(mix(uUvRect.x, uUvRect.z, aUv.x), mix(uUvRect.y, uUvRect.w, aUv.y));
       gl_Position = uProjView * wp;
     }
   `;
@@ -1228,6 +1229,7 @@
         gl.uniform1f(loc(meshProg, 'uNormalStrength'), m.normalTex ? (m.normalStrength ?? 1.0) : 0.0);
 
         gl.uniformMatrix4fv(loc(meshProg, 'uModel'), false, m.model);
+        gl.uniform4fv(loc(meshProg, 'uUvRect'), m.uvRect || [0, 0, 1, 1]);
         gl.uniform4fv(loc(meshProg, 'uColor'), m.color || [1, 1, 1, 1]);
         const em = m.emissive ? [m.emissive[0] * fireIntensity, m.emissive[1] * fireIntensity, m.emissive[2] * fireIntensity] : [0, 0, 0];
         gl.uniform3fv(loc(meshProg, 'uEmissive'), em);
@@ -1324,18 +1326,19 @@
               const len = Math.hypot(dx, dz) || 1;
               cx = dx / len; cz = dz / len;
             }
+            const prone = f.groundSquash || 0;
             const cast = {
               tex: f.tex,
               basePos: [f.x, 0, f.z],
-              size: [width, height],
-              castDir: [cx, cz],
-              castLen: neutral ? 0.42 : (scene.sunShadowLen ?? 0.72),
+              size: [width * (1 + 0.08 * prone), height * (1 - 0.18 * prone)],
+              castDir: prone > 0.2 ? [0, 1] : [cx, cz],
+              castLen: neutral ? 0.42 : prone > 0.2 ? 0.24 : (scene.sunShadowLen ?? 0.72),
               slope: [0, 0],
               footRatio: f.footRatio || 0,
               wind: 0,
               uvRect: f.uvRect,
               flipX: f.flipX,
-              alpha: (neutral ? 0.36 : 0.68) / (1 + (f.y || 0)*2)
+              alpha: (neutral ? 0.36 : (prone > 0.2 ? 0.82 : 0.68)) / (1 + (f.y || 0)*2)
             };
             drawDerivedShadow(cast);
             if (!neutral && !f.y) {
@@ -1394,9 +1397,12 @@
         const fl = scene.fighterLight || { ambient: [0.55, 0.58, 0.68], contrast: 1.25, fireScale: 0.55, moonColor: [0.35, 0.48, 0.72] };
         for (const f of fighters) {
           if (!f.tex) continue;
-          const height = f.height || 3.45;
-          const width = height * (f.cellAspect || 1);
-          const model = mat4TRS(f.x, (f.y || 0) - height * (f.footRatio || 0), f.z, 0, 0, f.tilt || 0, width, height, 1);
+          const prone = f.groundSquash || 0;
+          const height = (f.height || 3.45) * (1 - 0.18 * prone);
+          const width = (f.height || 3.45) * (f.cellAspect || 1) * (1 + 0.08 * prone);
+          const rx = -0.52 * prone;
+          const sinkY = -0.07 * prone;
+          const model = mat4TRS(f.x, (f.y || 0) + sinkY - height * (f.footRatio || 0), f.z, rx, 0, f.tilt || 0, width, height, 1);
 
           // Calcola direzione e intensità luce calda (sole basso in stage diurno, oppure fuochi dinamici)
           let fireSide = -1.0, firePower = 0.0;

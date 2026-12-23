@@ -1,4 +1,4 @@
-﻿const burningCross=(()=>{
+const burningCross=(()=>{
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>clamp(x)**2*(3-2*clamp(x));
   const rand=i=>Math.abs(Math.sin(i*42.91)*41321)%1;
@@ -73,10 +73,10 @@
     g.globalAlpha=.48-.32*air;
     g.drawImage(mask.canvas,-384,y-floor,768,768);
     g.restore();
-    g.translate(26*prone,9*prone);
-    g.scale(198+60*air+150*prone,26+14*air+17*prone);
+    g.translate(18*prone,-12*prone);
+    g.scale(198+60*air+185*prone,24+14*air+12*prone);
     const contact=g.createRadialGradient(0,0,0,0,0,1);
-    contact.addColorStop(0,'rgba(9,3,7,.85)');
+    contact.addColorStop(0,'rgba(9,3,7,.92)');
     contact.addColorStop(1,'rgba(9,3,7,0)');
     g.globalAlpha=1-.77*air;
     g.fillStyle=contact;
@@ -104,13 +104,15 @@
       const depth=1+.24*Math.sin(Math.PI*f);
       const x=cx-252*f;
       // The airborne atlas already lifts the legs. Let depth carry the launch.
-      const y=390+32*Math.sin(Math.PI*f)-36*(1-f)**3+landingOffset(age);
+      const land=ease((age-22)/3);
+      const y=390+32*Math.sin(Math.PI*f)-36*(1-f)**3+landingOffset(age)+4*land;
+      const sx=depth*(1+0.06*land), sy=depth*(1-0.14*land);
       g.save();
       if(i)g.globalAlpha=.105*(1-i/8);
-      g.translate(x,y);
-      g.scale(depth,depth);
+      g.translate(x,y+225*land);
+      g.scale(sx,sy);
       g.rotate(-.16*Math.sin(Math.PI*f));
-      inferno.sprite(g,opponent,index,0,-390,true);
+      inferno.sprite(g,opponent,index,0,-390-225*land,true);
       g.restore();
     }
     if(age>=25&&age<35){

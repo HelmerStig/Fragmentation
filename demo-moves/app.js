@@ -413,6 +413,7 @@ function render(){
       canvas.style.aspectRatio=String(specialWidths[c.move]);
       box.classList.add('special');
     }
+    if(c.level)box.classList.add('super-card');
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
     card.loader=createLoader(box.querySelector('.stage'));
@@ -446,17 +447,17 @@ function tick(t){
     return;
   }
   if(!cards.length){requestAnimationFrame(tick);return;}
-  const field=cards.some(card=>card.c.name==='Slave')&&cotton.update();
-  const mississippi=cards.some(card=>card.c.name==='KKK')&&night.update();
+  const field=cards.some(card=>card.c.level&&card.c.name==='Slave')&&cotton.update();
+  const mississippi=cards.some(card=>card.c.level&&card.c.name==='KKK')&&night.update();
   const waiting=field&&cotton.pending;
   for(const card of cards){
     if(!card.im)continue;
     const {c,im,assets}=card;
-    const stage=c.name==='KKK'?night:cotton;
+    const stage=c.level?(c.name==='KKK'?night:cotton):null;
     const loading=!im.complete||assets?.some(a=>!a.im.complete)||(waiting&&c.move==='Unchained');
     const failed=!loading&&(!im.naturalWidth||assets?.some(a=>!a.im.naturalWidth));
-    card.busy=loading||stage.loading||failed;
-    card.loader(failed?'Sprite non disponibile':stage.loading?'Caricamento stage…':
+    card.busy=loading||!!stage?.loading||failed;
+    card.loader(failed?'Sprite non disponibile':stage?.loading?'Caricamento stage…':
       loading?(c.level?'Caricamento Super…':'Caricamento sprite…'):'',failed);
   }
   const ready=galleryMode||!cards[0].busy;
@@ -507,7 +508,7 @@ function tick(t){
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,(special||1)*h,h);
-    const backdrop=c.name==='KKK'?mississippi:field;
+    const backdrop=c.level?(c.name==='KKK'?mississippi:field):null;
     card.backdrop=backdrop;
     if(backdrop&&c.move!=='Unchained'){
       const width=(special||1)*h;
@@ -584,10 +585,11 @@ $('#flip').onclick=()=>{
   cards.forEach(card=>card.shown=-1);
 };
 function updateBackground(){
-  const colors=['#20252f','radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#ddd','#101010','#587366'];
-  document.body.classList.toggle('cotton',background===0);
+  const hasSuper=cards.some(card=>card.c.level);
+  const colors=['radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#20252f','#ddd','#101010','#587366'];
+  document.body.classList.toggle('cotton',background===0&&hasSuper);
   document.body.style.setProperty('--stage',colors[background]);
-  $('#bg').textContent=background===0?(cards[0]?.c.name==='KKK'?'Mississippi · Notte':'Campo di Cotone'):'Sfondo';
+  $('#bg').textContent=background===0&&hasSuper?(cards[0]?.c.name==='KKK'?'Mississippi · Notte':'Campo di Cotone'):'Sfondo';
   for(const card of cards)card.shown=-1;
 }
 $('#bg').onclick=()=>{background=(background+1)%5;updateBackground()};

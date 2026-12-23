@@ -48,17 +48,16 @@
     const mansionTex = loadTexture(base + 'plantation_mansion.png', { repeat: false, nearest: false, fallback: [232, 222, 200, 0] });
     const oaksTex = loadTexture(base + 'day_oaks.png', { repeat: true, nearest: true, fallback: [64, 82, 40, 0] });
     const toolsTex = loadTexture(base + 'farm_tools.png', { repeat: false, nearest: false, fallback: [128, 92, 58, 0] });
-    const birdTex = [
-      loadTexture(base + 'bird_flap_0.png', { repeat: false, nearest: true, fallback: [46, 32, 24, 0] }),
-      loadTexture(base + 'bird_flap_1.png', { repeat: false, nearest: true, fallback: [46, 32, 24, 0] })
-    ];
-    const houndTex = [
-      loadTexture(base + 'hound_run_0.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] }),
-      loadTexture(base + 'hound_run_1.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] }),
-      loadTexture(base + 'hound_run_2.png', { repeat: false, nearest: true, fallback: [148, 88, 48, 0] })
-    ];
+    const birdSheetTex = loadTexture(base + 'bird_flight_sheet.png', { repeat: false, nearest: false, fallback: [46, 32, 24, 0] });
+    const houndSheetTex = loadTexture(base + 'hound_trot_sheet.png', { repeat: false, nearest: false, fallback: [148, 88, 48, 0] });
     const bellTex = loadTexture(base + 'field_bell.png', { repeat: false, nearest: true, fallback: [76, 72, 70, 0] });
     const leafTex = loadTexture(base + 'dry_leaf.png', { repeat: false, nearest: true, fallback: [168, 108, 48, 0] });
+
+    // Helper UV per spritesheet 4x4 (AutoSprite 16 frame)
+    function sheetUv(frameIdx, cols = 4, rows = 4) {
+      const c = frameIdx % cols, r = Math.floor(frameIdx / cols);
+      return [c / cols, r / rows, (c + 1) / cols, (r + 1) / rows];
+    }
 
     const neutralFloorTex = makeNeutralFloorTexture(engine);
     const wireTex = engine.createSolidTexture(56, 44, 34, 255);
@@ -286,18 +285,19 @@
     };
     meshes.push(bellMesh);
 
-    // --- 6c. Stormo di 6 uccelli / avvoltoi 3D in volo con battito d'ali e ombre sul campo ---
-    const birdQuad = uploadGeometry(buildQuad(1.35, 1.0, false));
+    // --- 6c. Stormo di 6 avvoltoi 3D in volo (spritesheet AutoSprite 4x4) + ombre sul campo ---
+    const birdQuad = uploadGeometry(buildQuad(1.65, 1.65, false));
     const birdFlock = [];
     for (let i = 0; i < 6; i++) {
       const dir = i % 3 === 0 ? -1 : 1;
-      const sc = 0.72 + (i % 3) * 0.24;
+      const sc = 0.72 + (i % 3) * 0.22;
       const bMesh = {
         geo: birdQuad,
-        tex: birdTex[0],
+        tex: birdSheetTex,
+        uvRect: sheetUv(1),
         model: mat4TRS(0, 8, -16, 0, 0, 0, sc, sc, 1),
-        color: [1.0, 0.90, 0.78, 1],
-        alphaCutoff: 0.35
+        color: [1.0, 0.92, 0.80, 1],
+        alphaCutoff: 0.30
       };
       meshes.push(bMesh);
       const bSh = { model: mat4TRS(0, 0, -16, 0, 0, 0, 1.8 * sc, 1, 1.1 * sc), alpha: 0.28 };
@@ -311,31 +311,32 @@
         speed: (1.9 + rand() * 1.6) * dir,
         dir,
         sc,
-        phase: rand() * 6.28,
-        flapSpeed: 3.4 + rand() * 2.2
+        phase: rand() * 13,
+        flapSpeed: 9.0 + rand() * 3.5
       });
     }
 
-    // --- 6d. Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione alzando polvere ---
-    const houndQuad = uploadGeometry(buildQuad(1.55, 1.04, true));
+    // --- 6d. Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione (spritesheet AutoSprite 4x4) ---
+    const houndQuad = uploadGeometry(buildQuad(1.55, 1.55, true));
     const houndMesh = {
       geo: houndQuad,
-      tex: houndTex[0],
+      tex: houndSheetTex,
+      uvRect: sheetUv(2),
       model: mat4TRS(-25, 0, -4.55, 0, 0, 0, 1, 1, 1),
       color: [1.0, 0.92, 0.80, 1],
-      alphaCutoff: 0.35
+      alphaCutoff: 0.30
     };
     meshes.push(houndMesh);
     const houndShadow = {
-      tex: houndTex[0],
+      tex: houndSheetTex,
       basePos: [-25, 0, -4.55],
-      size: [1.55, 1.04],
+      size: [1.55, 1.55],
       castDir: sunShadowDir,
-      castLen: 0.95,
+      castLen: 0.92,
       slope: [0, 0],
-      footRatio: 0,
+      footRatio: 0.06,
       wind: 0,
-      uvRect: [0, 0, 1, 1],
+      uvRect: sheetUv(2),
       flipX: false,
       alpha: 0.56
     };
@@ -620,22 +621,22 @@
         const bSwing = Math.sin(time * 1.65) * 0.075 * gustMult;
         bellMesh.model = mat4TRS(bellPivot.x + Math.sin(bSwing) * 0.32, bellPivot.y - Math.cos(bSwing) * 0.32, bellPivot.z, 0, 0, bSwing, 1, 1, 1);
 
-        // Stormo di uccelli / avvoltoi 3D in volo + ombre scorrevoli sul campo
+        // Stormo di avvoltoi 3D in volo (loop frame 1..13 dallo spritesheet AutoSprite) + ombre sul campo
         for (const b of birdFlock) {
           b.x += b.speed * dt;
           if (b.dir > 0 && b.x > 21) b.x = -21;
           if (b.dir < 0 && b.x < -21) b.x = 21;
           const by = b.baseY + Math.sin(time * 1.1 + b.phase) * 0.55;
-          const flap = Math.sin(time * b.flapSpeed + b.phase) > 0.15 ? 0 : 1;
-          b.mesh.tex = birdTex[flap];
-          b.mesh.model = mat4TRS(b.x, by, b.z, 0, 0, Math.sin(time * 1.4 + b.phase) * 0.08, b.dir * b.sc, b.sc, 1);
+          const frame = 1 + (Math.floor(time * b.flapSpeed + b.phase) % 13);
+          b.mesh.uvRect = sheetUv(frame);
+          b.mesh.model = mat4TRS(b.x, by, b.z, 0, 0, Math.sin(time * 1.4 + b.phase) * 0.06, b.dir * b.sc, b.sc, 1);
           const shX = b.x + sunShadowDir[0] * by * 0.55;
           const shZ = b.z + sunShadowDir[1] * by * 0.55;
           const shY = groundHeight(shX, shZ) + 0.026;
           b.shadow.model = mat4TRS(shX, shY, shZ, 0, 0, 0, 2.0 * b.sc, 1, 1.1 * b.sc);
         }
 
-        // Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione alzando polvere
+        // Cane da fattoria (segugio) che trotta periodicamente dietro la recinzione (loop frame 2..15 AutoSprite)
         if (!houndState.active) {
           houndState.cooldown -= dt;
           if (houndState.cooldown <= 0) {
@@ -645,11 +646,12 @@
           }
         } else {
           houndState.x += houndState.dir * houndState.speed * dt;
-          const hY = groundHeight(houndState.x, houndState.z) - 0.04;
-          const frame = Math.floor(time * 9.5) % 3;
-          houndMesh.tex = houndTex[frame];
+          const hY = groundHeight(houndState.x, houndState.z) - 0.10;
+          const frame = 2 + (Math.floor(time * 12.5) % 14);
+          const uv = sheetUv(frame);
+          houndMesh.uvRect = uv;
           houndMesh.model = mat4TRS(houndState.x, hY, houndState.z, 0, 0, 0, houndState.dir, 1, 1);
-          houndShadow.tex = houndTex[frame];
+          houndShadow.uvRect = uv;
           houndShadow.basePos = [houndState.x, groundHeight(houndState.x, houndState.z), houndState.z];
           houndShadow.flipX = houndState.dir < 0;
           houndShadow.alpha = 0.56;

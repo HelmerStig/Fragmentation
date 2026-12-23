@@ -1,4 +1,4 @@
-﻿/* Camera tracks in metres. The fight stays on the XY plane throughout the shot. */
+/* Camera tracks in metres. The fight stays on the XY plane throughout the shot. */
 function createUnchained(engine,embedded=false,renderStage) {
   const c=clips.find(v=>v.name==='Slave'&&v.move==='Unchained');
   const track=timing.make(c,timing.preset(c));
@@ -112,10 +112,10 @@ function createUnchained(engine,embedded=false,renderStage) {
     return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),dim:.65*inferno.chargeLevel(charge||0,16),
       lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30};
   }
-  function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0){
+  function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0,groundSquash=0){
     const a=textures.get(file);
     return {x:world(center),y:lift*unit,z:flipX?1.31:1.3,height:768*unit,
-      footRatio:151/768,flipX,tilt,tex:a.tex,uvRect:[x/a.w,y/a.h,(x+w)/a.w,(y+h)/a.h]};
+      footRatio:151/768,flipX,tilt,groundSquash,tex:a.tex,uvRect:[x/a.w,y/a.h,(x+w)/a.w,(y+h)/a.h]};
   }
   let cached;
   function angleSprite(ax,{region:[x,y,w,h],size,foot}){
@@ -162,7 +162,8 @@ function createUnchained(engine,embedded=false,renderStage) {
         cached={frame:t,insert:fx,fighters:[],shake:0};
       }else slaveSupers.draw(g,{c,assets},sample,target,mode,pose=>{
         const {x,ax,lift,tilt,index,victim,texture,region,shake}=pose;
-        const fighters=[actor(victim.file,victim.cells[index],x,false,lift,tilt),
+        const grounded=victim.move==='HeavyKnockback'&&index>=34?ease((t-137)/3):0;
+        const fighters=[actor(victim.file,victim.cells[index],x,false,lift,tilt,grounded),
           pose.angle?angleSprite(ax,pose.angle):actor(texture,region,ax,true),
           {effect:true,x:0,z:1.33,height:1024*unit,cellAspect:2.25,footRatio:151/1024,
            tex:fx,flipX:true,uvRect:[0,0,1,1]}];
