@@ -134,13 +134,14 @@ const combatAudio=(()=>{
     {id:'chain',sfx:chainSfx},
     {id:'robe',sfx:robeSfx},
     {id:'voice',sfx:voiceSfx},
-    {id:'fire',sfx:fireSfx}
+    {id:'fire',sfx:fireSfx},
+    {id:'smoke',sfx:smokeSfx}
   ];
   for(const layer of layers){
     const volume=layer.volume=$('#'+layer.id+'Volume');
     volume.oninput=()=>layer.bus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
   }
-  let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0;
+  let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0,hookEvents=[];
   function reset(){
     for(const source of sources)source.stop();
     sources.clear();previous=-1;lastFrame=0;
@@ -148,8 +149,10 @@ const combatAudio=(()=>{
   function select(c){
     reset();
     const move=c?.move||'';
+    hookEvents=hookCues(c,leadMs);
     const m=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(move);
-    current=m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
+    current=move==='PhantomKick'?'whoosh-kick-heavy':
+      m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
     for(const layer of layers){
       layer.events=layer.sfx.cues(c);
       if(layer.events.length)current??=[];
@@ -209,8 +212,16 @@ const combatAudio=(()=>{
     const impact=track.impactMs;
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
+    if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel] of hookEvents){
+      if(!targetEnabled&&channel!=='air')continue;
+      const at=marker==='impact'?impact:marker(track);
+      if(at!=null&&before<at&&sample.time>=at){
+        sound(name,gain,rate,layers.find(layer=>layer.id===channel)?.bus||master);
+      }
+    }
     if(playing&&!document.hidden)for(const layer of layers)for(const [marker,name,gain,rate] of layer.events){
       if(layer.id==='fire'&&!fireEnabled)continue;
+      if(layer.id==='smoke'&&!smokeEnabled)continue;
       const at=typeof marker==='function'?marker(track):
         marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
         marker==='impact'?impact:track.frames[marker-track.cfg.start]?.at_tick*1000/60;

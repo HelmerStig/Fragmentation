@@ -80,11 +80,12 @@ const spectralMarch=(()=>{
     }
     ctx.restore();
   }
+  function duration(track,kick){
+    return kick && track.impactMs>0 ? track.impactMs/.7 : track.ms;
+  }
   function draw(ctx,im,source,sample,track,enabled,kick=false){
     // Both branches share the dash until the fighter emerges from smoke.
-    const p=kick && track.impactMs>0
-      ? .7*sample.time/track.impactMs
-      : sample.time/track.ms;
+    const p=sample.time/duration(track,kick);
     const travel=smooth((p-.34)/.32);
     const x=768*travel;
     ctx.save();
@@ -124,5 +125,5 @@ const spectralMarch=(()=>{
     }
     ctx.restore();
   }
-  return {draw,smoke};
+  return {draw,smoke,duration};
 })();

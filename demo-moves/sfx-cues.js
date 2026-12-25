@@ -1,3 +1,36 @@
+// The hook catches KKK's torso. Only the follow-up launches him.
+function hookCues(c,leadMs){
+  if(!c||!usesHook(c))return [];
+  const events=[
+    ['impact','chain-drop',.61,1.35,'chain'],
+    ['impact','punch-medium',.58,.91],
+    ['impact','voice-kkk-gasp',.48,1.09,'voice']
+  ];
+  if(c.move==='ChainUppercut'){
+    const air='whoosh-punch-heavy';
+    const strike=t=>t.followUp ? t.followUp.at_tick*1000/60 : Infinity;
+    events.push(
+      [t=>Math.max(0,strike(t)-leadMs[air]),air,.71,1,'air'],
+      [strike,'punch-heavy',.92,.91],
+      [strike,'chain-link',.46,.86,'chain'],
+      [t=>strike(t)+42,'voice-kkk-hurt',.73,.95,'voice']
+    );
+  }
+  return events;
+}
+
+const smokeSfx={
+  sounds:['smoke-in','smoke-out','smoke-heel'],
+  cues(c){
+    if(!c||!usesSmoke(c))return [];
+    const kick=c.move==='PhantomKick';
+    const at=p=>track=>spectralMarch.duration(track,kick)*p;
+    const events=[[at(.14),'in',.62],[at(.49),'out',kick?.44:.68]];
+    if(kick)events.push(['impact','heel',.33]);
+    return events;
+  }
+};
+
 const fireSfx=(()=>{
   const events={
     Purification:[['charge','ignite',.39],['charge','charge',.52],['impact','launch',.81],['embers','embers',.32,1.35]],
@@ -94,7 +127,7 @@ const chainSfx=(()=>{
     Victory01:[[13,'swing',.35],[30,'tension',.45]],
     Victory02:[[15,'loose',.31],[36,'link',.2]],
     Victory03:[[7,'swing',.39],[26,'tension',.56],[43,'loose',.28]],
-    ChainHook:[[6,'whip',.72],[16,'tension',.55],[25,'drag',.45,1.24]],
+    ChainHook:[[6,'whip',.72],['impact','tension',.55],[25,'drag',.45,1.24]],
     IronCyclone:[[4,'swing',.45],[11,'whip',.58],[22,'whip',.53,1.14],[33,'whip',.58,.94],[44,'loose',.36]],
     GroundBreaker:[[4,'swing',.47],[12,'whip',.65],[20,'drop',.78]],
     IronBarrage:[[9,'swing',.4],[20,'link',.38],[32,'whip',.65],[48,'loose',.3]],
