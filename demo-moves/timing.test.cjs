@@ -37,11 +37,12 @@ assert.deepEqual(combo.hits.map(h=>h.on_hit),['HurtMedium','HurtHigh','HurtMediu
 const burning=moves.BurningCross;
 assert.equal(burning.level,3);
 assert.equal(burning.duration_ticks,300);
-assert.deepEqual(burning.hits.map(h=>h.at_tick),[18,140,176,228]);
-assert.equal(burning.frames[47].texture,moves.Purification.texture);
-assert.equal(burning.frames[48].texture,moves.CrouchingHeavyPunch.texture);
-assert.equal(burning.frames[101].texture,moves.JudgmentDay.texture);
-assert.equal(burning.frames[101].offset_y,-48);
+assert.deepEqual(burning.hits.map(h=>h.at_tick),[18,174,202,228]);
+assert.equal(burning.frames[9].texture,moves.StandingMediumPunch.texture);
+assert.equal(burning.frames[35].texture,'KKK/Trimmed/Guard360.png');
+assert.ok(burning.frames.slice(56,134).every(f=>f.texture==='KKK/Trimmed/RearRitual.png'));
+assert.equal(burning.frames[134].texture,moves.JudgmentDay.texture);
+assert.equal(burning.frames[134].offset_y,-48);
 const judgment=moves.JudgmentDay;
 assert.equal(judgment.level,2);
 assert.equal(judgment.duration_ticks,168);

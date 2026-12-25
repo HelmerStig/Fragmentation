@@ -87,21 +87,30 @@ catalog.push({name:'KKK',move:'Inferno',level:1,file:dash.file,second:fire.file,
 const judgment=catalog.find(c=>c.name==='KKK'&&c.move==='JudgmentDay');
 judgment.level=2;
 judgment.offsetY=-48;
-const uppercut=catalog.find(c=>c.name==='KKK'&&c.move==='CrouchingHeavyPunch');
+const rear={name:'KKK',move:'RearRitual',file:'KKK/Trimmed/RearRitual',
+  cells:Object.values(JSON.parse(fs.readFileSync(path.join(root,'KKK/Trimmed/RearRitual.json'))).frames).map(r=>[r.x,r.y,r.w,r.h])};
+const entry=catalog.find(c=>c.name==='KKK'&&c.move==='StandingMediumPunch');
+const guard=name=>({name,move:'Guard360',file:name+'/Trimmed/Guard360',
+  cells:JSON.parse(fs.readFileSync(path.join(root,name,'Trimmed/Guard360.json'))).frames.map(r=>[r.x,r.y,r.w,r.h])});
+const angles=[guard('KKK'),guard('Slave')];
+const rearEnd=134; // Cut on the fall, after the last cross fragment.
+const ritualClip=i=>i<28?entry:i<56?angles[0]:i<rearEnd?rear:judgment;
 const ritual=Array.from({length:150},(_,i)=>{
-  if(i<48)return Math.min(33,Math.round(i*3.1));
-  if(i<70)return Math.round(1+11*(i-48)/21);
-  if(i<=72)return 13;
-  if(i<=100)return i-59;
-  return Math.round(10+45*(i-48)/101);
+  if(i<28)return Math.min(16,Math.round(i*12/9));
+  if(i<56)return 15;
+  if(i<76)return i-56;
+  if(i<87)return Math.round(20+(i-76)*1.5);
+  if(i===87)return 36;
+  if(i<rearEnd)return Math.round(37+(i-88)*11/(rearEnd-89));
+  return Math.round(47+8*(i-rearEnd)/(149-rearEnd));
 });
-const recoilFile='Slave/Trimmed/SpreadRecoil';
+const recoilFile='Slave/Trimmed/FrontAirRecoil';
 const recoilFrames=JSON.parse(fs.readFileSync(path.join(root,recoilFile+'.json'))).frames;
-const recoil={file:recoilFile,name:'Slave',move:'SpreadRecoil',
+const recoil={file:recoilFile,name:'Slave',move:'FrontAirRecoil',
   cells:Object.values(recoilFrames).map(r=>[r.x,r.y,r.w,r.h])};
-catalog.push({name:'KKK',move:'BurningCross',level:3,file:fire.file,second:judgment.file,recoil,
-  uppercut:uppercut.file,uppercutEnd:101,contacts:[10,71,89,115],
-  split:48,sequence:ritual,ms:5000,cells:ritual.map((n,i)=>(i<48?fire:i<=100?uppercut:judgment).cells[n])});
+catalog.push({name:'KKK',move:'BurningCross',level:3,file:entry.file,second:judgment.file,recoil,angles,
+  rear,rearEnd,contacts:[10,88,102,115],textures:ritual.map((_,i)=>ritualClip(i).file),
+  sequence:ritual,ms:5000,cells:ritual.map((n,i)=>ritualClip(i).cells[n])});
 // Slave supers reuse source regions directly, including the final uppercut.
 function slaveSuper(move,level,first,second,sequence,split,contacts){
   const [a,b]=[first,second].map(key=>catalog.find(c=>c.name==='Slave'&&c.move===key));

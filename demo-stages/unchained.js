@@ -11,7 +11,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     // The opening punch uses the primary sheet, separate from the cinematic assets.
     const im=new Image();
     im.src='../'+cross.file+'.png';
-    await Promise.all([im.decode(),...images.map(a=>a.im.decode())]);
+    await Promise.all([im.decode(),...images.map(a=>a.im.decode()),load(cross.file),load(images[5].c.file)]);
     crossCard={c:cross,im,assets:images};
     crossLayer=document.createElement('canvas');
     crossLayer.width=1536;crossLayer.height=768;
@@ -123,11 +123,33 @@ function createUnchained(engine,embedded=false,renderStage) {
       footRatio:1-foot,flipX:true,tex:textures.get(angles).tex,
       uvRect:[x/4096,y/2048,(x+w)/4096,(y+h)/2048]};
   }
-  function render(now){
+  // Keep the live stage projection until the illustrated cut to the fist.
+  function opening(ctx,sample,camera,fighters){
+    const t=sample.frame-1;
+    const [attacker,victim]=fighters;
+    const charge=sample.charge;
+    const stun=crossCard.assets[5].c;
+    const recoil=Math.max(0,(t-9)/5);
+    const strike=actor(cross.file,cross.cells[t],768,false);
+    const hurt=actor(stun.file,stun.cells[Math.round(11*recoil)],768,true);
+    const x=attacker.x+1.25*ease(t/9);
+    const hitX=victim.x-.31;
+    const pair=[
+      t===0?attacker:{...attacker,x,tex:strike.tex,uvRect:strike.uvRect},
+      t<=9?victim:{...victim,x:victim.x+.24*recoil,tex:hurt.tex,uvRect:hurt.uvRect}
+    ];
+    ctx.clearRect(0,0,1536,768);
+    if(charge)inferno.chargeLight(ctx,768+x/unit+70,330,charge,16);
+    if(t>=9)hurtFx.impact(ctx,768+hitX/unit,377,(t-9)/10,2,1,-1,.42);
+    if(charge||t>=9)pair.push({effect:true,x:0,z:1.37,height:768*unit,cellAspect:2,
+      footRatio:151/768,tex:crossTexture,uvRect:[0,0,1,1]});
+    return {stageOpening:true,camera:{...camera,dim:.68*inferno.chargeLevel(charge||0,16)},fighters:pair};
+  }
+  function render(now,camera,fighters){
     if(!active)return null;
     if(playing){
       // Start on the first visible frame. Loading and shader warmup must not skip the charge.
-      const waiting=engine.pendingTextures>0||play.disabled||document.hidden;
+      const waiting=engine.pendingTextures>0||play.disabled||document.hidden||(night&&fighters?.length<2);
       const delta=waiting||previous===null?0:Math.max(0,now-previous);
       previous=waiting?null:now;
       elapsed=elapsed<0?Math.min(0,elapsed+Math.min(delta,100)):Math.min(duration(),elapsed+delta);
@@ -136,8 +158,14 @@ function createUnchained(engine,embedded=false,renderStage) {
     if(night){
       const sample=inferno.superSample(crossTrack,elapsed);
       const ctx=crossLayer.getContext('2d');
-      ctx.fillStyle='#060308';ctx.fillRect(0,0,1536,768);
-      burningCross.draw(ctx,crossCard,sample,true,2,true,renderStage);
+      let live;
+      if(sample.frame<=15&&camera){
+        if(fighters.length<2)return null;
+        live=opening(ctx,sample,camera,fighters);
+      }else{
+        ctx.fillStyle='#060308';ctx.fillRect(0,0,1536,768);
+        burningCross.draw(ctx,crossCard,sample,true,2,true,renderStage);
+      }
       const gl=engine.gl;
       gl.bindTexture(gl.TEXTURE_2D,crossTexture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -145,7 +173,7 @@ function createUnchained(engine,embedded=false,renderStage) {
       bar.value=sample.frame;
       const hits=cross.contacts.filter(f=>f<=sample.frame).length;
       status.textContent=sample.charge?'Carica · LV3':sample.frame+' / 150 · '+hits+(hits===1?' colpo':' colpi');
-      return {camera:{insert:crossTexture},fighters:[]};
+      return live||{camera:{insert:crossTexture},fighters:[]};
     }
     return frameAt(inferno.superSample(track,elapsed),true,2,Math.min(150,1+Math.max(0,elapsed)*.03));
   }

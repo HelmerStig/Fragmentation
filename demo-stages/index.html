@@ -78,6 +78,13 @@
       <output id="superStatus">Slave · 5,5 s</output>
       <button id="superExit" disabled>Esci</button>
     </section>
+    <section class="toolbar" id="turnTools" aria-label="Studio rotazione Slave" hidden>
+      <button id="turnToggle" aria-pressed="false">Slave · 360°</button>
+      <input id="turnAngle" type="range" min="0" max="360" step="1" value="0" aria-label="Angolo di rotazione" disabled>
+      <output id="turnValue">0°</output>
+      <button id="turnPlay" disabled>▶ Ruota</button>
+      <button id="turnOrbit" aria-pressed="false" disabled>Orbita camera</button>
+    </section>
     <div id="viewport-wrap" class="viewport-wrap ratio-16-9 sprite-crt-enabled">
       <canvas id="gl" width="1280" height="720"></canvas>
       <canvas id="crtOut" width="1280" height="720"></canvas>

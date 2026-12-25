@@ -2,33 +2,75 @@ const burningCross=(()=>{
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>clamp(x)**2*(3-2*clamp(x));
   const rand=i=>Math.abs(Math.sin(i*42.91)*41321)%1;
+  const suspensionLift=94;
   function load(c,small,refresh){
     const opponent=clips.find(v=>v.name==='Slave'&&v.move==='HeavyKnockback');
     const pose=clips.find(v=>v.file===c.second);
-    const punch=clips.find(v=>v.file===c.uppercut);
-    return [pose,null,opponent,c.recoil,punch].map(clip=>{
+    const stun=clips.find(v=>v.name==='Slave'&&v.move==='HurtMedium');
+    const assets=[pose,null,opponent,c.recoil,c.rear,stun,...c.angles].map(clip=>{
+      const preview=small&&clip?.move!=='Guard360';
       const im=new Image();
       im.onload=refresh;
-      im.src=!clip?'../demo-moves/burning-cross.png':small?'../demo-moves/previews/'+clip.name+'/'+clip.move+'.png':'../'+clip.file+'.png';
-      return {im,c:clip,ratio:small?1/3:1};
+      im.src=!clip?'../demo-moves/burning-cross.png':preview?'../demo-moves/previews/'+clip.name+'/'+clip.move+'.png':'../'+clip.file+'.png';
+      return {im,c:clip,ratio:preview?1/3:1};
     });
+    const wood=new Image();
+    wood.onload=refresh;
+    wood.src='../demo-stages/assets/croce.png';
+    assets.push({im:wood});
+    return assets;
   }
-  function cross(g,x,y,t){
+  function soil(g,x,y,t){
+    const age=t-58;
+    if(age<0||age>36)return;
     g.save();g.translate(x,y);
-    const f=clamp((t-114)/20);
-    for(const [u,v,w,h,side] of [[-30,-565,60,175,0],[-30,-390,60,400,0],[-300,-435,300,54,-1],[0,-435,300,54,1]]){
-      g.save();
-      const top=v===-565;
-      g.translate(side*645*f,-410+800*f*f-(side?375:top?850:0)*f);
-      g.rotate(f*(side*3+(top?1.9:.24)));
-      g.translate(0,410);
-      const grad=g.createLinearGradient(u,v,u+(w<h?w:0),v+(w<h?0:h));
-      ['#ffb13b','#5b1d0c','#210e0b','#120907','#ac3211'].forEach((c,i)=>grad.addColorStop(i/4,c));
-      g.fillStyle=grad;g.fillRect(u,v,w,h);
-      g.fillStyle='#0c03058c';
-      for(let j=0;j<68;j++)g.fillRect(u+rand(j)*(w-4),v+rand(j+6)*(h-4),w<h?2:23,w<h?22:2);
+    for(let i=0;i<88;i++){
+      const p=(age-15*rand(i+8))/(10+11*rand(i+13));
+      if(p<0||p>=1)continue;
+      const side=i%2?1:-1;
+      const dx=side*(rand(i)*96+p*(45+195*rand(i+42)));
+      const dy=rand(i+11)*18-4*p*(1-p)*(25+rand(i+33)*120);
+      g.save();g.translate(dx,dy);
+      if(i%3===0){
+        const r=22+60*p;
+        const cloud=g.createRadialGradient(0,0,0,0,0,r);
+        cloud.addColorStop(0,'#cb8c59');cloud.addColorStop(1,'#86513400');
+        g.globalAlpha=.54*(1-p);g.fillStyle=cloud;g.fillRect(-r,-r,r*2,r*2);
+      }else{
+        g.rotate(side*p*9);
+        g.globalAlpha=1-p*p;
+        g.fillStyle=i%4?'#341f16':'#9b5b32';
+        const size=3+rand(i+3)*11;
+        g.fillRect(-size/2,-size/3,size,size*.7);
+      }
       g.restore();
     }
+    g.restore();
+  }
+  function cross(g,wood,x,y,t,enter){
+    g.save();g.translate(x,y);
+    const f=clamp((t-114)/20);
+    const opening=ease((t-57)/7)*(1-ease((t-121)/13));
+    g.save();g.scale(opening+.001,.13);
+    const shadow=g.createRadialGradient(0,0,0,0,0,200);
+    shadow.addColorStop(0,'#100803');shadow.addColorStop(.5,'#160a04db');shadow.addColorStop(1,'#190a0400');
+    g.fillStyle=shadow;g.fillRect(-200,-200,400,400);g.restore();
+    // Clip in ground space before moving the timber through the surface.
+    g.save();g.beginPath();g.moveTo(-1600,-1800);g.lineTo(1600,-1800);g.lineTo(1600,0);
+    for(let i=28;i>=-28;i--)g.lineTo(i*10,rand(i+30)*10-5);
+    g.lineTo(-1600,0);g.closePath();g.clip();
+    g.translate(0,590*(1-enter)-56*enter);
+    if(!f)g.drawImage(wood,-285,-580,570,660);
+    else for(const [u,v,w,h,side] of [[-85,-580,170,207,0],[-85,-373,170,453,0],[-285,-580,200,660,-1],[85,-580,200,660,1]]){
+      g.save();
+      const top=v===-580;
+      g.translate(side*645*f,-375+800*f*f-(side?375:top?850:0)*f);
+      g.rotate(f*(side*3+(top?1.9:.24)));
+      g.translate(0,375);
+      g.drawImage(wood,(u+285)*wood.width/570,(v+580)*wood.height/660,w*wood.width/570,h*wood.height/660,u,v,w,h);
+      g.restore();
+    }
+    g.restore();
     if(f>0)for(let i=0;i<78;i++){
       const a=i*2.4,r=f*(290+rand(i)*680);
       g.save();
@@ -105,7 +147,7 @@ const burningCross=(()=>{
       const x=cx-252*f;
       // The airborne atlas already lifts the legs. Let depth carry the launch.
       const land=ease((age-22)/3);
-      const y=390+32*Math.sin(Math.PI*f)-36*(1-f)**3+landingOffset(age)+4*land;
+      const y=390+32*Math.sin(Math.PI*f)-(36+suspensionLift)*(1-f)**3+landingOffset(age)+4*land;
       const sx=depth*(1+0.06*land), sy=depth*(1-0.14*land);
       g.save();
       if(i)g.globalAlpha=.105*(1-i/8);
@@ -122,9 +164,9 @@ const burningCross=(()=>{
     }
   }
   // Frame, orbit angle, camera height, horizontal focus.
-  const shots=[[0,0,1.55,0],[15,17,1,.25],[33,-32,3.8,.9],[48,-18,2.1,.4],
-    [70,12,.55,-.25],[88,34,2.5,.9],[101,23,2.2,1.25],
-    [113,4,.8,1],[128,-10,3.6,.6],[139,0,1.55,0]];
+  const shots=[[0,0,1.55,0],[15,12,1,.25],[56,-59,2.5,-.4],[76,-51,1.2,.25],
+    [87,-47,1.05,.42],[101,-53,2.5,2.5],[113,-55,2.7,3.3],
+    [121,-57,2.4,3.3],[133,-48,2.1,3.6],[134,-6,2.2,.6],[139,0,1.55,0]];
   function cameraAt(t,scale){
     const i=shots.findIndex(k=>k[0]>t);
     const a=shots[i<0?shots.length-1:i-1],b=shots[i]||a;
@@ -146,11 +188,42 @@ const burningCross=(()=>{
     const px=768+offset*camera.z/r*focal/(scale*depth);
     const py=384-lift+(camera.y*r-along*dy)/d*focal/(scale*depth);
     g.translate(px,py);
-    g.scale(size*Math.sqrt(camera.z/r),size);
+    // Rear sprites already include the foreshortening of the three-quarter view.
+    g.scale(size*(camera.rear?1:Math.sqrt(camera.z/r)),size);
     g.translate(-x,-617);
   }
+  function shoulder(g,card,t,target,renderShot){
+    const p=ease((t-28)/16),yaw=(60+12*p)*Math.PI/180;
+    if(renderShot){
+      const radius=4.8-.65*p;
+      const view=renderShot({x:radius*Math.sin(yaw),y:1.75,z:radius*Math.cos(yaw),
+        lookX:0,lookY:1.37,lookZ:0,fov:32,aspect:2},t/30,1);
+      g.drawImage(view,0,0,1536,768);
+    }else g.drawImage(card.assets[1].im,0,843,1254,404,0,0,1536,768);
+    g.save();
+    g.translate(486+52*p,800+142*p);
+    g.scale(1.34+.31*p,1.34+.31*p);
+    inferno.sprite(g,card.assets[6],15,0,-617,false);
+    g.restore();
+    if(target){
+      g.save();
+      g.translate(1230+65*p,172+40*Math.sin(p*Math.PI));
+      g.rotate(-.08-.07*p);
+      g.scale(2.42+.3*p,2.42+.3*p);
+      inferno.sprite(g,card.assets[7],9,0,-134,false);
+      g.restore();
+    }
+  }
+  function bind(g,x,y,t){
+    const p=ease((t-104)/4);
+    for(const side of [-1,1]){
+      const start=x+side*285;
+      chainHook.links(g,start,y-410,start-side*117*p,y-410+45*p,48*(1-p));
+      chainHook.links(g,x+side*129,y-402,x+side*(129-244*p),y-402+142*p,24*(1-p));
+    }
+  }
   function draw(g,card,sample,target,mode,fire,renderShot){
-    const [pose,art,opponent,recoilPose,punch]=card.assets;
+    const [pose,art,opponent,recoilPose,ritual,stun]=card.assets;
     if(card.assets.some(a=>!a.im.naturalWidth))return;
     const t=sample.frame-1;
     const panel=(y,h)=>{
@@ -158,27 +231,30 @@ const burningCross=(()=>{
       g.drawImage(art.im,0,y,1254,404,768-w/2,384-h/2,w,h);
     };
     const flash=(f,n)=>t>=f?1-ease((t-f)/n):0;
-    const shock=flash(9,5)+flash(70,5)+flash(88,8)+flash(114,15)+flash(139,6);
+    const shock=flash(9,5)+flash(87,5)+flash(101,6)+flash(114,15)+flash(139,6);
     g.save();
-    const bar=(125-54*ease((t-48)/15))*(t<15?ease(t/22):1)*(1-ease((t-113)/10));
+      const bar=(125-82*ease((t-55)/6))*(t<15?ease(t/22):1)*(1-ease((t-113)/10));
     g.fillStyle='#060308';g.fillRect(0,0,1536,bar);g.fillRect(0,768-bar,1536,bar);
     g.beginPath();g.rect(0,bar,1536,768-2*bar);g.clip();
-    const eyes=t>=51&&t<63;
-    if(t>=15&&t<33||eyes){
+    const eyes=t>=45&&t<56;
+    if(t>=28&&t<45){
+      shoulder(g,card,t,target,renderShot);
+    }else if(t>=15&&t<28||eyes){
       g.fillStyle='#090508';g.fillRect(0,0,1536,768);
-      panel(eyes?6:423,518*(eyes?1+.24*ease((t-51)/11):1));
+      panel(eyes?6:423,518*(eyes?1+.24*ease((t-45)/10):1));
       if(fire){
         if(eyes)for(const x of [430,1210])inferno.glow(g,x,319,165,.23+.19*Math.sin(t*.85));
         else inferno.glow(g,1110,416,390,flash(16,12));
         sparks(g,t,.66);
       }
     }else{
-      const enter=ease((t-48)/15),exit=ease((t-129)/10);
-      const scene=t>=33&&t<139;
-      const zoom=t<15?1+.08*ease(t/14):t<51?1+.24*ease((t-33)/17):1+.1*ease((t-61)/9)*(1-ease((t-72)/17));
+      const enter=ease((t-61)/15),exit=ease((t-129)/10);
+      const rear=t>=56&&t<card.c.rearEnd;
+      const scene=t>=56&&t<139;
+      const zoom=t<15?1+.08*ease(t/14):rear?1+.12*ease((t-78)/9)+.07*ease((t-89)/20)-.15*ease((t-114)/14):1;
       g.translate(768+shock*18*Math.sin(t*7),384+shock*14*Math.cos(t*4));
-      g.scale(zoom,zoom);g.translate(-768+(zoom-1)*(t>=33&&t<51?540:-680),-384);
-      const scale=scene ? .77+.23*exit : 1;
+      g.scale(zoom,zoom);g.translate(-768-(zoom-1)*(rear?160:680),-384);
+      const scale=rear ? .72 : scene ? .77+.23*exit : 1;
       if(scene){
         g.translate(768,403-19*exit);g.scale(scale,scale);g.translate(-768,-384);
         // Fixed world bounds cover the widest shot and the blast shake.
@@ -190,6 +266,7 @@ const burningCross=(()=>{
         }
       }
       const camera=cameraAt(t,scale);
+      camera.rear=rear;
       const lift=scene ? 19*(1-exit)/scale : 0;
       const at=(x,draw)=>{
         g.save();
@@ -203,7 +280,7 @@ const burningCross=(()=>{
         const w=1536*Math.tan(16*Math.PI/180)/Math.tan(15*Math.PI/180)/scale;
         g.drawImage(view,768-w/2,384-w/4-lift,w,w/2);
       }
-      const cx=1120,cy=650+580*(1-enter);
+      const cx=rear?1510:1120,cy=650-suspensionLift;
       if(sample.charge){
         g.fillStyle='rgba(6,3,14,'+.68*inferno.chargeLevel(sample.charge,16)+')';
         g.fillRect(-500,-600,2600,1700);
@@ -211,49 +288,51 @@ const burningCross=(()=>{
       g.save();
       if(renderShot)anchor(g,camera,scale,lift,cx);
       if(scene&&t<134){
-        if(fire)inferno.glow(g,cx,cy-242,590,.94);
-        cross(g,cx,cy,t);
+        if(fire)inferno.glow(g,cx,617-209*enter,590,.94*enter);
+        cross(g,card.assets[8].im,cx,617,t,enter);
       }
       if(fire&&scene){
         const blast=ease((t-110)/6),decay=ease((t-121)/13);
-        if(t<134){
-          purification.plume(g,cx,cy,350+blast*1230,200+enter*116+blast*750,t/30,flash(114,12),decay);
+        if(t<134&&enter>0){
+          purification.plume(g,cx,617,350+blast*1230,enter*316+blast*750,t/30,flash(114,12),decay);
           if(t>=99&&t<128)for(const s of [-1,1])
             purification.plume(g,cx+185*s,cy-377,182,155+blast*250,t/22+s,flash(114,9),decay);
         }
       }
+      if(scene)soil(g,cx,617,t);
       g.restore();
-      const striking=t>=33&&t<card.c.uppercutEnd;
-      const actor=t<15?card:striking?punch:pose;
-      const source=t<15?clips.find(v=>v.file===card.c.file&&v.move==='Purification'):pose.c;
-      const ax=t<15?476+ease(t/9)*110:striking?398+158*ease((t-57)/13):387;
+      const ax=t<15?476+ease(t/9)*110:rear?235+300*ease((t-78)/9):387;
       const angle=Math.atan2(camera.x-camera.lookX,camera.z);
       const cast=(asset,index,x,y,flip,air=0,prone=0)=>at(x,()=>shadow(g,asset,index,x,y,flip,617,air,angle,scene?cx:768,prone));
-      const attacker={...actor,c:source};
-      const frame=card.c.sequence[striking?Math.max(48,t):t];
-      const ay=t<15||striking?0:-48;
+      const attacker=t<15?{...card,c:clips.find(v=>v.file===card.c.file&&v.move==='StandingMediumPunch')}:rear?ritual:pose;
+      const frame=card.c.sequence[t];
+      const ay=attacker===pose?-48:0;
       cast(attacker,frame,ax,ay,false);
       let victim;
       if(target){
         if(t<15){
           const recoil=clamp((t-9)/5);
-          victim=[opponent,Math.round(4*clamp(t/9)+3*recoil),925+75*recoil,0,true];
+          victim=[stun,Math.round(11*recoil),925+58*recoil,0,true];
         }else if(t>=114){
           const age=t-114,f=clamp(age/25);
           cast(opponent,launchIndex(age),cx-252*f,landingOffset(age),true,1-ease((f-.55)/.45),ease((f-.65)/.35));
-        }else if(t>=33){
-          const f=clamp((t-72)/16);
-          const x=710+(cx-710)*f;
-          if(t<85)victim=[opponent,t<70?0:Math.round(4+6*ease((t-70)/9)),x,-370*f*(1-f),true];
-          else victim=[recoilPose,Math.min(t-85,20),x,cy-619+7*flash(88,5),false];
+        }else if(t<=87){
+          victim=[card.assets[7],2,845,0,false];
+        }else{
+          // Back hits first at t=101. Arms and legs follow through after contact.
+          const f=clamp((t-87)/14);
+          const x=845+(cx-845)*f*(1.22-.22*f);
+          const y=-300*f*(1-f)-suspensionLift*ease(f)+31*ease((t-101)/3)+7*flash(101,5);
+          victim=[recoilPose,t-88,x,y,false];
         }
-        if(victim)cast(...victim,ease((t-70)/8));
+        if(victim)cast(...victim,ease((t-87)/8));
       }
       const drawAttacker=()=>inferno.sprite(g,attacker,frame,ax,ay,false);
-      if(!striking)at(ax,drawAttacker);
+      if(!rear)at(ax,drawAttacker);
       if(victim)at(victim[2],()=>inferno.sprite(g,...victim));
       else if(target&&t>=114)at(cx-252*clamp((t-114)/25),()=>launch(g,opponent,t,cx,mode));
-      if(striking)at(ax,drawAttacker);
+      if(rear)at(ax,drawAttacker);
+      if(target&&t>=104&&t<114)at(cx,()=>bind(g,cx,cy,t));
       if(sample.charge)at(ax,()=>inferno.chargeLight(g,ax+70,330,sample.charge,16));
       if(fire&&t>=114&&t<129){
         const age=t-114,rise=ease((age+1)/5),fade=ease((age-5)/10);
@@ -265,13 +344,13 @@ const burningCross=(()=>{
         });
       }
       if(target){
-        for(const [hit,x,y] of [[9,830,287],[70,685,238],[88,cx,275],[114,cx,270]]){
+        for(const [hit,x,y] of [[9,830,335],[87,802,207],[101,cx,cy-375],[114,cx,cy-380]]){
           if(t>=hit&&t<hit+10)at(x,()=>hurtFx.impact(g,x,y,(t-hit)/10,mode,1,-1,.42));
         }
       }
       if(fire)sparks(g,t,1-ease((t-130)/20));
     }
-    const burst=Math.max(flash(15,3),flash(33,3),flash(63,3),shock*.55,flash(114,5));
+    const burst=Math.max(flash(15,3),flash(28,3),flash(56,3),shock*.32,flash(114,5));
     g.fillStyle='rgba(255,235,189,'+burst+')';g.fillRect(-800,-500,3200,1800);
     g.restore();
   }

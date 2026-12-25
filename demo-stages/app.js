@@ -131,6 +131,69 @@
   const syncSuper=()=>superDemo.select(scene.skyMode!=='day');
   syncSuper();
   window.addEventListener('hashchange',syncSuper);
+  const turns={};
+  let turn;
+  const slider=$('#turnAngle'),turnPlay=$('#turnPlay');
+  function rotate(on){
+    turn.playing=on;
+    turnPlay.textContent=on?'Pausa':'▶ Ruota';
+  }
+  function showTurn(on){
+    turn.active=on;
+    rotate(false);
+    $('#turnToggle').setAttribute('aria-pressed',String(on));
+    slider.disabled=turnPlay.disabled=$('#turnOrbit').disabled=!on;
+    if(on)$('#superExit').click();
+  }
+  function syncTurn(){
+    const name=scene.skyMode==='day'?'Slave':'KKK';
+    turn=turns[name]??={name,angle:0,orbit:false};
+    showTurn(false);
+    $('#turnToggle').textContent=name+' · 360°';
+    $('#turnOrbit').setAttribute('aria-pressed',String(turn.orbit));
+    slider.value=Math.round(turn.angle);
+    $('#turnValue').textContent=slider.value+'°';
+    $('#turnTools').hidden=false;
+  }
+  syncTurn();
+  window.addEventListener('hashchange',syncTurn);
+  $('#superPlay').addEventListener('click',()=>showTurn(false));
+  $('#turnToggle').onclick=async()=>{
+    showTurn(!turn.active);
+    if(!turn.active||turn.tex||turn.loading)return;
+    const current=turn;
+    current.loading=true;
+    try{
+      const img=new Image();
+      const base='../'+current.name+'/Trimmed/Guard360';
+      img.src=base+'.png';
+      const [atlas]=await Promise.all([fetch(base+'.json').then(r=>r.json()),img.decode()]);
+      current.frames=atlas.frames;
+      current.tex=engine.uploadImageTexture(img);
+    }catch(error){
+      if(current!==turn)return;
+      showTurn(false);
+      $('#turnValue').textContent='Errore sprite';
+      console.error(error);
+    }finally{current.loading=false}
+  };
+  slider.oninput=()=>{rotate(false);turn.angle=Number(slider.value)};
+  turnPlay.onclick=()=>rotate(!turn.playing);
+  $('#turnOrbit').onclick=()=>{
+    turn.orbit=!turn.orbit;
+    $('#turnOrbit').setAttribute('aria-pressed',String(turn.orbit));
+  };
+  function turnPreview(dt){
+    if(!turn.active||!turn.tex)return null;
+    if(turn.playing)turn.angle=(turn.angle+dt*60)%360;
+    slider.value=Math.round(turn.angle);
+    const index=Math.round(turn.angle*turn.frames.length/360)%turn.frames.length;
+    const frame=turn.frames[index];
+    $('#turnValue').textContent=frame.angle+'°';
+    const yaw=turn.orbit?turn.angle*Math.PI/180:0;
+    return {camera:{x:5.55*Math.sin(yaw),y:1.55,z:1.25+5.55*Math.cos(yaw),lookX:0,lookY:1.04,lookZ:1.25,fov:30},
+      fighters:[{x:0,y:0,z:1.25,yaw,height:frame.height,footRatio:frame.foot,tex:turn.tex,uvRect:frame.uv}]};
+  }
 
   function setAutoSweep(on) {
     state.autoSweep = on;
@@ -259,9 +322,9 @@
   function tick(now) {
     // The first RAF timestamp can precede initialization after a long stage load.
     const dtMs = Math.max(0, Math.min(50, now - lastTime));
-    const dt = superDemo.charging ? 0 : dtMs / 1000;
+    const dt = superDemo.charging || superDemo.loading ? 0 : dtMs / 1000;
     lastTime = now;
-    if(!superDemo.charging){
+    if(dt>0){
       stageTime+=dt;
       scene.update(dt,stageTime);
     }
@@ -311,16 +374,17 @@
     camera.lookX = camera.x;
     camera.fov = state.fov;
 
-    const shot = superDemo.render(now);
-    loader(superDemo.loading?'Caricamento '+superDemo.title+'…':
+    const shot = superDemo.render(now,camera,fighters);
+    const preview=turnPreview(dt);
+    loader(turn.loading&&turn.active?'Caricamento rotazione…':superDemo.loading?'Caricamento '+superDemo.title+'…':
       engine.pendingTextures?'Caricamento stage…':
       !shot&&idleFighters.some(f=>f.texState.pending)?'Caricamento personaggi…':'');
-    engine.renderFrame(scene, shot?.camera || camera, shot?.fighters || fighters, {
+    engine.renderFrame(scene, shot?.camera || preview?.camera || camera, shot?.fighters || preview?.fighters || fighters, {
       time,
       neutral: state.neutral,
       foreground: state.foreground,
       fireIntensity: state.fireIntensity * (1 + (shot?.shake || 0) * 0.016),
-      fogScale: state.fogScale * (shot ? 0.65 : 1),
+      fogScale: state.fogScale * (shot && !shot.stageOpening ? 0.65 : 1),
       fighterLighting: true
     });
 
@@ -356,6 +420,7 @@
     hudEl.textContent = `${state.neutral ? 'Fondale neutro' : scene.name} · Camera ${state.autoSweep ? 'Auto' : 'Manuale'} (X ${camera.x.toFixed(1)} m, Z ${camera.z.toFixed(1)} m) · FOV ${state.fov}°`;
 
     if (shot) hudEl.textContent = scene.name + ' · '+superDemo.title+' LV3';
+    if (preview) hudEl.textContent=turn.name+' · Guardia · '+(turn.orbit?'Orbita camera':'Rotazione sul posto');
     requestAnimationFrame(tick);
   }
 

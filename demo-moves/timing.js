@@ -11,7 +11,7 @@ const timing = (() => {
     'Slave/IronBarrage':{description:'Super LV1 · Tre diretti e montante con catena',start:1,impact:14,activeEnd:38,end:66,startup:13,active:25,recovery:28,fps:30,onHit:'HeavyKnockback'},
     'Slave/Tempest':{description:'Super LV2 · Vortice di catene e schianto al suolo',start:1,impact:16,activeEnd:57,end:90,startup:15,active:42,recovery:33,fps:30,onHit:'HeavyKnockback'},
     'Slave/Unchained':{description:'Super LV3 · Aggancio e otto pugni con montante finale',start:1,impact:19,activeEnd:103,end:150,startup:18,active:85,recovery:47,fps:30,onHit:'HeavyKnockback'},
-    'KKK/BurningCross':{description:'Super LV3 · Spinta, montante, impatto e detonazione',start:1,impact:10,activeEnd:115,end:150,startup:9,active:106,recovery:35,fps:30,onHit:'HeavyKnockback'},
+    'KKK/BurningCross':{description:'Super LV3 · Pugno, evocazione, montante, catene e detonazione',start:1,impact:10,activeEnd:115,end:150,startup:9,active:106,recovery:35,fps:30,onHit:'HeavyKnockback'},
     'KKK/JudgmentDay':{description:'Super LV2 · Quattro colonne di fuoco in successione',start:1,impact:23,activeEnd:41,end:56,startup:44,active:63,recovery:53,hold:2,extra:8,onHit:'HeavyKnockback'},
     'KKK/Inferno':{description:'Super LV1 · Cambio lato e cinque impatti di fuoco',start:1,impact:71,activeEnd:99,end:132,startup:70,active:29,recovery:33,onHit:'HeavyKnockback'},
     'Slave/GroundBreaker':{description:'↓↙← + K · Le catene colpiscono il suolo e lanciano un’onda rasoterra',start:1,impact:20,activeEnd:30,end:56,startup:25,active:16,recovery:34,hold:20,extra:3,onHit:'SweepKnockdown'},
@@ -177,10 +177,7 @@ const timing = (() => {
         }
       }
       if(c.offsetY)f.offset_y=c.offsetY;
-      if(cinematic&&f.frame>c.split){
-        if(f.frame<=c.uppercutEnd)f.texture=c.uppercut+'.png';
-        else f.offset_y=-48;
-      }
+      if(cinematic&&f.texture===c.second+'.png')f.offset_y=-48;
     }
     const second=attackFor(c)?.followUp;
     const contact=second && frames.find(f=>f.frame===second.frame);

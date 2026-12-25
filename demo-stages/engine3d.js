@@ -733,6 +733,7 @@
     uniform vec2 uSize;
     uniform vec2 uCastDir;
     uniform float uCastLen;
+    uniform vec2 uShadowRight;
     uniform vec2 uSlope;
     uniform float uFootRatio;
     uniform float uWind;
@@ -746,8 +747,8 @@
       // Senza max(0.0): così l'interpolazione lineare porta h esattamente a 0.0 sui piedi (aPos.y == uFootRatio)
       float h = aPos.y - uFootRatio;
       float sway = uWind > 0.0 ? gust(uBasePos.xz, uTime)*uWind*max(0.0,h)*uSize.x : 0.0;
-      float dx = aPos.x * uSize.x + sway + uCastDir.x * h * uSize.y * uCastLen;
-      float dz = uCastDir.y * h * uSize.y * uCastLen;
+      float dx = uShadowRight.x * aPos.x * uSize.x + sway + uCastDir.x * h * uSize.y * uCastLen;
+      float dz = uShadowRight.y * aPos.x * uSize.x + uCastDir.y * h * uSize.y * uCastLen;
       float wx = uBasePos.x + dx;
       float wz = uBasePos.z + dz;
       float wy = uBasePos.y + 0.024 + dx * uSlope.x + dz * uSlope.y;
@@ -1295,6 +1296,7 @@
           gl.uniform2fv(loc(spriteShadowProg, 'uSize'), s.size);
           gl.uniform2fv(loc(spriteShadowProg, 'uCastDir'), s.castDir);
           gl.uniform1f(loc(spriteShadowProg, 'uCastLen'), s.castLen);
+          gl.uniform2f(loc(spriteShadowProg,'uShadowRight'),Math.cos(s.yaw||0),-Math.sin(s.yaw||0));
           gl.uniform2fv(loc(spriteShadowProg, 'uSlope'), s.slope || [0, 0]);
           gl.uniform1f(loc(spriteShadowProg, 'uFootRatio'), s.footRatio || 0);
           gl.uniform1f(loc(spriteShadowProg, 'uWind'), s.wind || 0);
@@ -1328,6 +1330,7 @@
             }
             const prone = f.groundSquash || 0;
             const cast = {
+              yaw: f.yaw,
               tex: f.tex,
               basePos: [f.x, 0, f.z],
               size: [width * (1 + 0.08 * prone), height * (1 - 0.18 * prone)],
@@ -1402,7 +1405,7 @@
           const width = (f.height || 3.45) * (f.cellAspect || 1) * (1 + 0.08 * prone);
           const rx = -0.52 * prone;
           const sinkY = -0.07 * prone;
-          const model = mat4TRS(f.x, (f.y || 0) + sinkY - height * (f.footRatio || 0), f.z, rx, 0, f.tilt || 0, width, height, 1);
+          const model = mat4TRS(f.x, (f.y || 0) + sinkY - height * (f.footRatio || 0), f.z, rx, f.yaw || 0, f.tilt || 0, width, height, 1);
 
           // Calcola direzione e intensità luce calda (sole basso in stage diurno, oppure fuochi dinamici)
           let fireSide = -1.0, firePower = 0.0;
