@@ -1,4 +1,12 @@
 const purification=(()=>{
+  const ignition=.24,flightEnd=.63,rumbleMs=380,fractureAt=.58;
+  function cueTime(move,marker,{impactMs,ms}){
+    if(impactMs==null)return null;
+    const column=move==='Hellfire';
+    if(marker==='charge')return column?Math.max(0,impactMs-rumbleMs):impactMs*ignition;
+    if(marker==='embers')return impactMs+(ms-impactMs)*(column?fractureAt:flightEnd);
+    return impactMs;
+  }
   const fragment=`
     precision highp float;
     uniform float t,flight,burst,column,fracture;
@@ -136,9 +144,9 @@ const purification=(()=>{
     const t=time/1000;
     const phase=(time-impactMs)/(ms-impactMs);
     const clamp=v=>Math.min(1,Math.max(0,v));
-    const charge=clamp(1+(time-impactMs)/380);
+    const charge=clamp(1+(time-impactMs)/rumbleMs);
     if(!charge)return;
-    const progress=clamp((phase-.58)/.42);
+    const progress=clamp((phase-fractureAt)/(1-fractureAt));
     const fracture=clamp(progress/.31);
     const rise=1-Math.pow(1-clamp(phase/.115),3);
     const blast=phase<0?0:Math.pow(1-clamp(phase/.24),2);
@@ -278,9 +286,9 @@ const purification=(()=>{
     if(impactMs==null)return;
     if(move==='Hellfire')return hellfire(ctx,time,impactMs,ms);
     const q=(time-impactMs)/(ms-impactMs);
-    const u=Math.min(1,Math.max(0,q/.63));
-    const burst=Math.max(0,(q-.63)/.37);
-    const charge=Math.min(1,Math.max(0,(time-impactMs*.24)/(impactMs*.76||1)));
+    const u=Math.min(1,Math.max(0,q/flightEnd));
+    const burst=Math.max(0,(q-flightEnd)/(1-flightEnd));
+    const charge=Math.min(1,Math.max(0,(time-impactMs*ignition)/(impactMs*(1-ignition)||1)));
     if(!charge)return;
     const [,px,py]=palms.findLast(k=>k[0]<=frame);
     const x=q<0?px:709+606*u,y=q<0?py:256;
@@ -335,5 +343,5 @@ const purification=(()=>{
       ctx.restore();
     }
   }
-  return {draw,sphere,palms,plume};
+  return {draw,sphere,palms,plume,cueTime};
 })();

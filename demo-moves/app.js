@@ -133,7 +133,8 @@ const combatAudio=(()=>{
   const layers=[
     {id:'chain',sfx:chainSfx},
     {id:'robe',sfx:robeSfx},
-    {id:'voice',sfx:voiceSfx}
+    {id:'voice',sfx:voiceSfx},
+    {id:'fire',sfx:fireSfx}
   ];
   for(const layer of layers){
     const volume=layer.volume=$('#'+layer.id+'Volume');
@@ -209,7 +210,9 @@ const combatAudio=(()=>{
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
     if(playing&&!document.hidden)for(const layer of layers)for(const [marker,name,gain,rate] of layer.events){
-      const at=marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
+      if(layer.id==='fire'&&!fireEnabled)continue;
+      const at=typeof marker==='function'?marker(track):
+        marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
         marker==='impact'?impact:track.frames[marker-track.cfg.start]?.at_tick*1000/60;
       if(at!=null&&before<at&&sample.time>=at)sound(layer.id+'-'+name,gain,rate,layer.bus);
     }

@@ -1,3 +1,13 @@
+const fireSfx=(()=>{
+  const events={
+    Purification:[['charge','ignite',.39],['charge','charge',.52],['impact','launch',.81],['embers','embers',.32,1.35]],
+    Hellfire:[['charge','rumble',.48],['impact','eruption',.96],['embers','embers',.58]]
+  };
+  const sounds=[...new Set(Object.values(events).flat().map(row=>'fire-'+row[1]))];
+  return {sounds,cues:c=>(events[c?.move]||[]).map(([marker,...args])=>
+    [track=>purification.cueTime(c.move,marker,track),...args])};
+})();
+
 // Vocal efforts are independent of impact sounds and use the attacker's own timing.
 const voiceSfx=(()=>{
   const takes=['breath','effort','power','gasp','hurt','ko'];
