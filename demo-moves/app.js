@@ -130,12 +130,16 @@ const combatAudio=(()=>{
     'whoosh-kick-light':59,'whoosh-kick-medium':101,'whoosh-kick-heavy':157
   };
   const sources=new Set();
-  const volume=$('#chainVolume');
-  let chains=[],chainBus;
-  volume.oninput=()=>{
-    if(chainBus)chainBus.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
-  };
-  let context,enabled=false,current,previous=-1,lastFrame=0,step=0;
+  const layers=[
+    {id:'chain',sfx:chainSfx},
+    {id:'robe',sfx:robeSfx},
+    {id:'voice',sfx:voiceSfx}
+  ];
+  for(const layer of layers){
+    const volume=layer.volume=$('#'+layer.id+'Volume');
+    volume.oninput=()=>layer.bus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
+  }
+  let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0;
   function reset(){
     for(const source of sources)source.stop();
     sources.clear();previous=-1;lastFrame=0;
@@ -145,9 +149,11 @@ const combatAudio=(()=>{
     const move=c?.move||'';
     const m=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(move);
     current=m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
-    chains=chainSfx.cues(c);
-    if(chains.length)current??=[];
-    $('#chainMix').hidden=!chains.length;
+    for(const layer of layers){
+      layer.events=layer.sfx.cues(c);
+      if(layer.events.length)current??=[];
+      $('#'+layer.id+'Mix').hidden=!layer.events.length;
+    }
     button.hidden=!current;
   }
   button.onclick=async()=>{
@@ -160,12 +166,18 @@ const combatAudio=(()=>{
     try{
       context??=new AudioContext({latencyHint:'interactive'});
       await context.resume();
-      if(!chainBus){
-        chainBus=context.createGain();
-        chainBus.gain.value=volume.value/100;
-        chainBus.connect(context.destination);
+      if(!master){
+        // Leave headroom for simultaneous hit, clothing and voice transients.
+        master=context.createGain();
+        master.gain.value=.78;
+        master.connect(context.destination);
       }
-      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...chainSfx.sounds]);
+      for(const layer of layers)if(!layer.bus){
+        layer.bus=context.createGain();
+        layer.bus.gain.value=layer.volume.value/100;
+        layer.bus.connect(master);
+      }
+      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...layers.flatMap(l=>l.sfx.sounds)]);
       await Promise.all([...names].map(async name=>{
         if(buffers.has(name))return;
         const res=await fetch('audio/'+name+'.wav');
@@ -177,7 +189,7 @@ const combatAudio=(()=>{
     }catch(error){button.textContent='Riprova audio';console.error(error)}
     finally{button.disabled=false}
   };
-  function sound(name,level,rate=1){
+  function sound(name,level,rate=1,bus){
     if(name==='step')name=mobilitySfx.steps[step++%mobilitySfx.steps.length];
     const source=context.createBufferSource();
     source.buffer=buffers.get(name);
@@ -187,8 +199,8 @@ const combatAudio=(()=>{
       const gain=context.createGain();
       gain.gain.value=level;
       source.playbackRate.value=rate;
-      source.connect(gain);gain.connect(chainBus);
-    }else source.connect(context.destination);
+      source.connect(gain);gain.connect(bus);
+    }else source.connect(master);
     source.start();
   }
   function update(sample,track){
@@ -196,10 +208,10 @@ const combatAudio=(()=>{
     const impact=track.impactMs;
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
-    if(playing&&!document.hidden)for(const [marker,name,gain,rate] of chains){
+    if(playing&&!document.hidden)for(const layer of layers)for(const [marker,name,gain,rate] of layer.events){
       const at=marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
         marker==='impact'?impact:track.frames[marker-track.cfg.start]?.at_tick*1000/60;
-      if(at!=null&&before<at&&sample.time>=at)sound('chain-'+name,gain,rate);
+      if(at!=null&&before<at&&sample.time>=at)sound(layer.id+'-'+name,gain,rate,layer.bus);
     }
     if(Array.isArray(current)){
       const old=lastFrame;

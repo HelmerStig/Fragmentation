@@ -1,3 +1,41 @@
+// Vocal efforts are independent of impact sounds and use the attacker's own timing.
+const voiceSfx=(()=>{
+  const takes=['breath','effort','power','gasp','hurt','ko'];
+  const sounds=['kkk','slave'].flatMap(id=>takes.map(t=>'voice-'+id+'-'+t));
+  const events={
+    Block:[['impact','breath',.29]],CrouchBlock:[['impact','breath',.28,.94]],
+    HurtHigh:[['impact','hurt',.77,1.05]],HurtMedium:[['impact','gasp',.68]],
+    HurtLow:[['impact','gasp',.5,1.12]],HurtCrouched:[['impact','hurt',.61,1.1]],
+    HeavyKnockback:[['impact','hurt',.76,.94]],AirHurt:[['impact','hurt',.72,1.09]],
+    KO:[['impact','ko',.84]],WakeUp:[[12,'breath',.35,.9]],
+    DashForward:[[2,'breath',.24,1.16]],
+    ChainHook:[[11,'effort',.61]],ChainUppercut:[[11,'effort',.59],[39,'power',.8]],
+    IronCyclone:[[7,'power',.74]],GroundBreaker:[[14,'power',.8,.93]],
+    Purification:[[23,'effort',.64]],Hellfire:[[15,'power',.74]],
+    SpectralMarch:[[8,'breath',.31]],PhantomKick:[[33,'power',.69,1.08]],
+    IronBarrage:[[10,'breath',.42],[33,'power',.78]],
+    Tempest:[[10,'effort',.58],[49,'power',.82,.95]],
+    Unchained:[[12,'effort',.55],[40,'power',.65,.91],[60,'effort',.64],
+      [86,'breath',.43],[104,'effort',.56,1.1],[127,'power',.87,.94]],
+    Inferno:[[11,'breath',.41],[65,'effort',.61],[93,'power',.8]],
+    JudgmentDay:[[16,'power',.75,.9]],
+    BurningCross:[[5,'effort',.57],[49,'breath',.34,.83],[79,'power',.8,.95]]
+  };
+  function cues(c){
+    if(!['KKK','Slave'].includes(c?.name))return [];
+    let rows=events[c.move];
+    if(c.move==='SweepKnockdown')rows=[[c.name==='Slave'?26:31,'gasp',.57]];
+    if(timing.hasPhases(c))rows=[[timing.jumpPhases(c)[1],'breath',.32,1.08]];
+    const attack=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(c.move);
+    if(attack){
+      const [take,gain]={Light:['breath',.32],Medium:['effort',.52],Heavy:['power',.72]}[attack[2]];
+      rows=[['windup',take,gain,attack[3]==='Kick'?.96:1.04]];
+    }
+    return (rows||[]).map(([frame,take,gain,rate])=>[frame,c.name.toLowerCase()+'-'+take,gain,rate]);
+  }
+  return {sounds,cues};
+})();
+
 // One-based contact frames. Backward walks traverse the same sheets in reverse.
 const mobilitySfx=(()=>{
   const steps=['step-1','step-2','step-3','step-4'];
@@ -65,6 +103,55 @@ const chainSfx=(()=>{
     if(/HeavyPunch$/.test(c.move))return [['windup','whip',.62,1.2],['impact','loose',.27]];
     if(/(Punch|Kick)$/.test(c.move))return [['windup',c.move.includes('Light')?'link':'swing',c.move.endsWith('Kick')?.19:.31]];
     return events[c.move]||[];
+  }
+  return {sounds,cues};
+})();
+
+const robeSfx=(()=>{
+  const sounds=['fold','hem','sleeve','snap','turn','settle'].map(n=>'robe-'+n);
+  const events={
+    Idle:[[12,'fold',.115,.86]],
+    WalkForward:[[3,'hem',.22,1.34],[26,'fold',.19,1.4]],
+    WalkBackward:[[4,'fold',.18,1.19],[23,'hem',.21,1.23]],
+    Crouch:[[9,'sleeve',.22,.92]],
+    DashForward:[[2,'turn',.48,1.35]],
+    DashBackward:[[4,'hem',.41,1.3],[27,'sleeve',.24,.91]],
+    Block:[[11,'sleeve',.27]],CrouchBlock:[[17,'sleeve',.24,1.14]],
+    SweepKnockdown:[[8,'turn',.37,1.32],[34,'settle',.25,1.36]],
+    HeavyKnockback:[[8,'hem',.39],[36,'settle',.27,1.28]],
+    AirHurt:[[2,'turn',.31,1.29],[27,'fold',.26]],
+    KO:[[12,'fold',.24],[30,'hem',.33],[42,'settle',.31]],
+    WakeUp:[[5,'fold',.29,1.4],[25,'hem',.28,1.18]],
+    Dizzy:[[9,'fold',.15,.88],[36,'hem',.11]],
+    Intro:[[6,'hem',.32],[30,'turn',.4]],
+    TimeOver:[[12,'fold',.2],[32,'settle',.22]],
+    Victory01:[[9,'hem',.28],[27,'sleeve',.3]],
+    Victory02:[[13,'fold',.24],[29,'sleeve',.25],[42,'fold',.21]],
+    Victory03:[[7,'sleeve',.25],[23,'snap',.31],[38,'settle',.2]],
+    CrouchingHeavyKick:[[2,'turn',.58,1.22],[35,'hem',.32,1.27]],
+    Purification:[[8,'fold',.26],[26,'snap',.48],[36,'settle',.24]],
+    Hellfire:[[5,'hem',.33],[19,'snap',.49],[32,'turn',.31]],
+    SpectralMarch:[[4,'turn',.55,1.19],[36,'hem',.35]],
+    PhantomKick:[[4,'turn',.49,1.14],[33,'hem',.42,1.25],[46,'settle',.28]],
+    Inferno:[[8,'turn',.41],[47,'hem',.34],[68,'snap',.46],[94,'turn',.42],[116,'fold',.27]],
+    JudgmentDay:[[5,'fold',.29],[19,'snap',.45],[32,'turn',.41],[46,'hem',.3]],
+    BurningCross:[[6,'snap',.48],[32,'fold',.19],[58,'turn',.43,.88],[79,'hem',.39,1.2],
+      [86,'snap',.58],[95,'settle',.31],[115,'turn',.49,.84],[137,'fold',.22]]
+  };
+  function cues(c){
+    if(c?.name!=='KKK')return [];
+    if(events[c.move])return events[c.move];
+    if(timing.hasPhases(c)){
+      const [,takeoff,air]=timing.jumpPhases(c);
+      return [[takeoff,'hem',.38,1.12],[air,'settle',.24,1.3]];
+    }
+    if(c.move.startsWith('Hurt'))return [['impact','sleeve',.24,.9]];
+    if(c.move.endsWith('Punch'))return c.move.includes('Heavy')
+      ?[['windup','sleeve',.38],['impact','settle',.25,1.4]]
+      :[['windup','sleeve',c.move.includes('Light')?.21:.32,1.18]];
+    if(c.move.endsWith('Kick'))return c.move.includes('Heavy')
+      ?[['windup','turn',.48,1.25]]:[['windup','hem',c.move.includes('Light')?.23:.33,1.52]];
+    return [];
   }
   return {sounds,cues};
 })();
