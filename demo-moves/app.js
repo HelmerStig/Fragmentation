@@ -123,7 +123,7 @@ let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, b
 const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
   const reactions={Block:'block-high',CrouchBlock:'block-low',HurtHigh:'punch-heavy',
-    HurtMedium:'punch-medium',HurtLow:'kick-light',HurtCrouched:'kick-medium',AirHurt:'kick-heavy'};
+    HurtMedium:'punch-medium',HurtLow:'kick-light',HurtCrouched:'kick-medium'};
   // Milliseconds from the start of each air pass to its strongest transient.
   const leadMs={
     'whoosh-punch-light':44,'whoosh-punch-medium':74,'whoosh-punch-heavy':117,
@@ -181,7 +181,8 @@ const combatAudio=(()=>{
       const old=lastFrame;
       lastFrame=sample.frame;
       if(!playing||document.hidden)return;
-      for(const [frame,name] of current){
+      for(const [marker,name] of current){
+        const frame=marker==='impact'?track.cfg.impact:marker;
         if(frame<track.cfg.start||frame>track.cfg.end)continue;
         if(before<0&&old?frame>old||frame<=lastFrame:frame>old&&frame<=lastFrame)sound(name);
       }
