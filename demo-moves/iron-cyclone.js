@@ -15,15 +15,18 @@ const ironCyclone=(()=>{
       if(!im.complete)im.addEventListener('load',refresh,{once:true});
     }
   }
+  const landing=.775;
+  const landingTime=t=>t.impactMs==null?Infinity:t.impactMs+(t.ms-t.impactMs)*landing;
   function opponent(ctx,time,hit,ms,mode){
     const before=time<hit;
     const clip=before?jump:fall;
     const img=sheets.get(clip);
     if(!img?.naturalWidth)return;
     const p=before?time/hit:clamp((time-hit)/(ms-hit));
-    const flight=clamp((p-.045)/.73);
+    const flight=clamp((p-.045)/(landing-.045));
     const launch=clamp((p-.23)/.77);
-    const frame=before?Math.round(17*p):Math.round(30*flight+10*clamp((p-.775)/.225));
+    const settle=clamp((p-landing)/(1-landing));
+    const frame=before?Math.round(17*p):Math.round(30*flight+10*settle);
     const center=before?1450-450*launch:1000+430*(1-(1-flight)**2);
     const height=before?322*launch*(2-launch):322*(1-flight*flight)+48*Math.sin(flight*Math.PI);
     ctx.save();
@@ -31,10 +34,10 @@ const ironCyclone=(()=>{
     ctx.scale(-1,1);
     ctx.drawImage(img,...clip.cells[frame].map(n=>n/3),0,0,768,768);
     ctx.restore();
-    if(!before && mode && p>=.775){
+    if(!before && mode && p>=landing){
       ctx.save();
       ctx.translate(1430-360,0);
-      hurtFx.landing(ctx,(p-.775)/.225,mode);
+      hurtFx.landing(ctx,settle,mode);
       ctx.restore();
     }
   }
@@ -148,5 +151,5 @@ const ironCyclone=(()=>{
     }
     ctx.restore();
   }
-  return {draw,load,vortex,trails};
+  return {draw,load,vortex,trails,landingTime};
 })();

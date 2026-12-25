@@ -122,6 +122,9 @@ crtToggle.onclick=()=>{
 let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
 const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
+  const charge=superCharge.player();
+  let chargeClip,chargeBus;
+  $('#chargeVolume').oninput=e=>chargeBus?.gain.setTargetAtTime(e.target.value/100,context.currentTime,.01);
   const reactions={Block:'block-high',CrouchBlock:'block-low',HurtHigh:'punch-heavy',
     HurtMedium:'punch-medium',HurtLow:'kick-light',HurtCrouched:'kick-medium'};
   // Milliseconds from the start of each air pass to its strongest transient.
@@ -135,21 +138,26 @@ const combatAudio=(()=>{
     {id:'robe',sfx:robeSfx},
     {id:'voice',sfx:voiceSfx},
     {id:'fire',sfx:fireSfx},
-    {id:'smoke',sfx:smokeSfx}
+    {id:'smoke',sfx:smokeSfx},
+    {id:'vortex',sfx:vortexSfx},
+    {id:'ground',sfx:groundSfx}
   ];
   for(const layer of layers){
     const volume=layer.volume=$('#'+layer.id+'Volume');
     volume.oninput=()=>layer.bus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
   }
-  let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0,hookEvents=[];
+  let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0,specialEvents=[];
   function reset(){
+    charge.stop();
     for(const source of sources)source.stop();
     sources.clear();previous=-1;lastFrame=0;
   }
   function select(c){
     reset();
     const move=c?.move||'';
-    hookEvents=hookCues(c,leadMs);
+    specialEvents=specialCues(c,leadMs);
+    chargeClip=c?.level?c:null;
+    $('#chargeMix').hidden=!chargeClip;
     const m=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(move);
     current=move==='PhantomKick'?'whoosh-kick-heavy':
       m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
@@ -158,6 +166,7 @@ const combatAudio=(()=>{
       if(layer.events.length)current??=[];
       $('#'+layer.id+'Mix').hidden=!layer.events.length;
     }
+    if(chargeClip)current??=[];
     button.hidden=!current;
   }
   button.onclick=async()=>{
@@ -175,13 +184,16 @@ const combatAudio=(()=>{
         master=context.createGain();
         master.gain.value=.78;
         master.connect(context.destination);
+        chargeBus=context.createGain();
+        chargeBus.gain.value=$('#chargeVolume').value/100;
+        chargeBus.connect(master);
       }
       for(const layer of layers)if(!layer.bus){
         layer.bus=context.createGain();
         layer.bus.gain.value=layer.volume.value/100;
         layer.bus.connect(master);
       }
-      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...layers.flatMap(l=>l.sfx.sounds)]);
+      const names=new Set([...superCharge.sounds,...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...layers.flatMap(l=>l.sfx.sounds)]);
       await Promise.all([...names].map(async name=>{
         if(buffers.has(name))return;
         const res=await fetch('audio/'+name+'.wav');
@@ -207,12 +219,19 @@ const combatAudio=(()=>{
     }else source.connect(master);
     source.start();
   }
-  function update(sample,track){
+  function update(sample,track,preview=sample.time){
     if(!current||!enabled)return;
+    if(chargeClip&&playing){
+      const lv3=chargeClip.level===3;
+      const ms=lv3?preview-inferno.chargeStart:sample.time;
+      if(lv3||track.cfg.start===1)
+        charge.sync(buffers.get(superCharge.key(chargeClip)),chargeBus,ms,Number($('#speed').value));
+      if(sample.charge)return;
+    }
     const impact=track.impactMs;
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
-    if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel] of hookEvents){
+    if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel] of specialEvents){
       if(!targetEnabled&&channel!=='air')continue;
       const at=marker==='impact'?impact:marker(track);
       if(at!=null&&before<at&&sample.time>=at){
@@ -225,7 +244,7 @@ const combatAudio=(()=>{
       const at=typeof marker==='function'?marker(track):
         marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
         marker==='impact'?impact:track.frames[marker-track.cfg.start]?.at_tick*1000/60;
-      if(at!=null&&before<at&&sample.time>=at)sound(layer.id+'-'+name,gain,rate,layer.bus);
+      if(at!=null&&before<at&&sample.time>=at)sound(layer.id+'-'+name,gain,typeof rate==='function'?rate(track):rate,layer.bus);
     }
     if(Array.isArray(current)){
       const old=lastFrame;
@@ -242,7 +261,7 @@ const combatAudio=(()=>{
     if(!playing||document.hidden||cue==null||before>=cue||sample.time<cue)return;
     sound(current);
   }
-  return {select,reset,update};
+  return {select,reset,update,stopCharge:charge.stop};
 })();
 const stageCatalog=[
   {
@@ -364,6 +383,7 @@ $('#download').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 function play(value){
+  if(!value)combatAudio.stopCharge();
   playing=value;
   $('#play').textContent=value?'Pausa':editing&&cards[0]?.c.level?'▶ Play':'Riproduci';
 }
@@ -648,7 +668,7 @@ function tick(t){
     }
     const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
     const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
-    if(editing)combatAudio.update(sample,track);
+    if(editing)combatAudio.update(sample,track,preview);
     if(c.level===3)measureSuper(card,t,sample);
     const i=sample.frame-1;
     if(!index){

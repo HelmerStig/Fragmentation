@@ -1,3 +1,38 @@
+const groundSfx={
+  sounds:['ground-slam','ground-wave'],
+  cues(c){
+    if(c?.move!=='GroundBreaker')return [];
+    // The rolling debris peaks 270 ms into the sample.
+    return [['impact','slam',.82],['impact','wave',.56,t=>270/Math.max(60,groundBreaker.waveMs(t))]];
+  }
+};
+
+const vortexSfx={
+  sounds:['vortex-wind'],
+  cues(c){
+    if(c?.move!=='IronCyclone')return [];
+    // Fit the one-second wind recording to the visible vortex.
+    const start=t=>(t.frames.find(f=>f.frame>=4)?.at_tick??0)*1000/60;
+    const end=t=>t.frames.find(f=>f.frame>=50)?.at_tick*1000/60||t.ms;
+    return [[start,'wind',.68,t=>1000/Math.max(100,end(t)-start(t))]];
+  }
+};
+
+function specialCues(c,leadMs){
+  if(c?.move==='GroundBreaker')return [
+    [groundBreaker.contactTime,'kick-medium',.68,.88],
+    [groundBreaker.contactTime,'voice-kkk-gasp',.58,.94,'voice'],
+    [groundBreaker.landingTime,'fall-sweep',.81,1.04]
+  ];
+  if(c?.move!=='IronCyclone')return hookCues(c,leadMs);
+  return [
+    ['impact','kick-heavy',.76,1.08],
+    ['impact','chain-drop',.54,1.48,'chain'],
+    [t=>t.impactMs==null?Infinity:t.impactMs+36,'voice-kkk-hurt',.62,1.09,'voice'],
+    [ironCyclone.landingTime,'fall-heavy',.67,1.06]
+  ];
+}
+
 // The hook catches KKK's torso. Only the follow-up launches him.
 function hookCues(c,leadMs){
   if(!c||!usesHook(c))return [];
@@ -129,7 +164,7 @@ const chainSfx=(()=>{
     Victory03:[[7,'swing',.39],[26,'tension',.56],[43,'loose',.28]],
     ChainHook:[[6,'whip',.72],['impact','tension',.55],[25,'drag',.45,1.24]],
     IronCyclone:[[4,'swing',.45],[11,'whip',.58],[22,'whip',.53,1.14],[33,'whip',.58,.94],[44,'loose',.36]],
-    GroundBreaker:[[4,'swing',.47],[12,'whip',.65],[20,'drop',.78]],
+    GroundBreaker:[[4,'swing',.47],[12,'whip',.65],['impact','drop',.78]],
     IronBarrage:[[9,'swing',.4],[20,'link',.38],[32,'whip',.65],[48,'loose',.3]],
     Tempest:[[7,'whip',.6],[20,'swing',.47],[30,'whip',.6],[40,'swing',.48],[51,'whip',.72],[57,'drop',.7]],
     Unchained:[[12,'whip',.7],[19,'tension',.57],[26,'swing',.61],[42,'tension',.75],[48,'drag',.46],

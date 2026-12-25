@@ -110,10 +110,14 @@ const groundBreaker=(()=>{
   }
   // Continue the last visible link beyond the right edge of the source cell.
   const tipY=[608,600,583,558,557,574,593,607,602];
+  const travel=.32, landing=.64;
+  const waveMs=t=>(t.ms-t.impactMs)*travel;
+  const contactTime=t=>t.impactMs==null?Infinity:t.impactMs+waveMs(t);
+  const landingTime=t=>t.impactMs==null?Infinity:contactTime(t)+(t.ms-contactTime(t))*landing;
   function draw(ctx,im,source,{time,frame},track,enabled,mode){
     const elapsed=track.impactMs==null?-1:(time-track.impactMs)/(track.ms-track.impactMs);
-    const p=elapsed/.32;
-    const landed=clamp((elapsed-.32)/.68);
+    const p=elapsed/travel;
+    const landed=clamp((elapsed-travel)/(1-travel));
     const visible=enabled&&target?.naturalWidth;
     if(visible){
       const frame=landed>0?Math.round(6+39*landed):0;
@@ -135,13 +139,13 @@ const groundBreaker=(()=>{
     if(visible && p>=1){
       debris(ctx,1061,landed*1.9,48);
       hurtFx.impact(ctx,1061,571,landed*1.7,mode,.9,-1,.45);
-      if(mode && landed>=.64){
+      if(mode && landed>=landing){
         ctx.save();
         ctx.translate(821,0);
-        hurtFx.landing(ctx,(landed-.64)/.36,mode);
+        hurtFx.landing(ctx,(landed-landing)/(1-landing),mode);
         ctx.restore();
       }
     }
   }
-  return {draw,load,dust,wave,debris};
+  return {draw,load,dust,wave,debris,waveMs,contactTime,landingTime};
 })();
