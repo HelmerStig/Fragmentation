@@ -130,6 +130,11 @@ const combatAudio=(()=>{
     'whoosh-kick-light':59,'whoosh-kick-medium':101,'whoosh-kick-heavy':157
   };
   const sources=new Set();
+  const volume=$('#chainVolume');
+  let chains=[],chainBus;
+  volume.oninput=()=>{
+    if(chainBus)chainBus.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
+  };
   let context,enabled=false,current,previous=-1,lastFrame=0,step=0;
   function reset(){
     for(const source of sources)source.stop();
@@ -140,6 +145,9 @@ const combatAudio=(()=>{
     const move=c?.move||'';
     const m=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(move);
     current=m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
+    chains=chainSfx.cues(c);
+    if(chains.length)current??=[];
+    $('#chainMix').hidden=!chains.length;
     button.hidden=!current;
   }
   button.onclick=async()=>{
@@ -152,7 +160,12 @@ const combatAudio=(()=>{
     try{
       context??=new AudioContext({latencyHint:'interactive'});
       await context.resume();
-      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds]);
+      if(!chainBus){
+        chainBus=context.createGain();
+        chainBus.gain.value=volume.value/100;
+        chainBus.connect(context.destination);
+      }
+      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...chainSfx.sounds]);
       await Promise.all([...names].map(async name=>{
         if(buffers.has(name))return;
         const res=await fetch('audio/'+name+'.wav');
@@ -164,19 +177,30 @@ const combatAudio=(()=>{
     }catch(error){button.textContent='Riprova audio';console.error(error)}
     finally{button.disabled=false}
   };
-  function sound(name){
+  function sound(name,level,rate=1){
     if(name==='step')name=mobilitySfx.steps[step++%mobilitySfx.steps.length];
     const source=context.createBufferSource();
     source.buffer=buffers.get(name);
     sources.add(source);
     source.onended=()=>sources.delete(source);
-    source.connect(context.destination);source.start();
+    if(level!=null){
+      const gain=context.createGain();
+      gain.gain.value=level;
+      source.playbackRate.value=rate;
+      source.connect(gain);gain.connect(chainBus);
+    }else source.connect(context.destination);
+    source.start();
   }
   function update(sample,track){
     if(!current||!enabled)return;
     const impact=track.impactMs;
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
+    if(playing&&!document.hidden)for(const [marker,name,gain,rate] of chains){
+      const at=marker==='windup'?Math.max(0,(impact??0)-(leadMs[current]||70)):
+        marker==='impact'?impact:track.frames[marker-track.cfg.start]?.at_tick*1000/60;
+      if(at!=null&&before<at&&sample.time>=at)sound('chain-'+name,gain,rate);
+    }
     if(Array.isArray(current)){
       const old=lastFrame;
       lastFrame=sample.frame;
