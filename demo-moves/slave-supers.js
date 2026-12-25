@@ -10,7 +10,7 @@
     return files.map(file=>{
       const im=new Image();
       im.onload=refresh;
-      im.src=file===timing.angleTexture?'../'+file:!file?'unchained.png':small?'previews/'+file.replace('/Trimmed/','/')+'.png':'../'+file+'.png';
+      im.src=file===timing.angleTexture?'../'+file:!file?'assets/slave-specials/unchained.png':small?'assets/previews/'+file.replace('/Trimmed/','/')+'.png':'../'+file+'.png';
       return {im,c:c.cuts?.find(v=>v.file===file)||clips.find(v=>v.file===file),ratio:small?1/3:1};
     });
   }
@@ -279,16 +279,35 @@
       inferno.sprite(g,items[id],i,0,-617,false);g.restore();
     }
     if(haul){
-      const pull=ease((i-7)/12),hands=ease((i-8)/3);
+      const pull=ease((i-7)/12);
       const x=290+447*pull,y=840-180*pull,s=1.62-.49*pull;
       const a=1100,b=620+26*p,k=1.05+.1*p;
       fighter(0,a,b,k);
       // Both strands turn around the far side of the waist, on opposite layers.
-      const waistX=x+(-110+65*ease((i-6)/4)+32*pull)*s,waistY=y-260*s;
-      const fistY=b-k*(375-99*hands),slack=32*(1-hands);
-      chainHook.links(g,a+k*(-200+96*hands),fistY,waistX,waistY,5+slack);
+      function strand(front){
+        // Sample a short shutter interval analytically so scrubbing is deterministic.
+        const speed=ease((i-7)/2)*(1-ease((i-14)/5));
+        for(let j=speed?2:0;j>=0;j--){
+          const age=i-j*.085,travel=ease((age-7)/12),hands=ease((age-8)/3);
+          const size=1.62-.49*travel,zoom=ease(age/19),scale=1.05+.1*zoom;
+          const waistX=290+447*travel+(-110+65*ease((age-6)/4)+32*travel)*size;
+          const waistY=840-180*travel-260*size;
+          const fistX=a+scale*(front?-119+244*hands:-200+96*hands);
+          const fistY=620+26*zoom-scale*(375-99*hands);
+          const wave=u=>{
+            const delay=age-8-4*u-(front?0:.65);
+            const snap=delay>0?Math.sin(delay*1.16)*Math.exp(-delay*.31):0;
+            return Math.sin(Math.PI*u)*((front?30:-23)*snap+3*Math.sin(age*.65-5*u));
+          };
+          g.save();
+          if(j)g.globalAlpha*=speed*(j===2?.1:.2);
+          chainHook.links(g,fistX,fistY,waistX,waistY,(front?29:5)+32*(1-hands),wave);
+          g.restore();
+        }
+      }
+      strand(false);
       if(target)fighter(1,x,y,s);
-      chainHook.links(g,a+k*(-119+244*hands),fistY,waistX,waistY,29+slack);
+      strand(true);
       if(target&&i>8){
         g.save();g.translate(0,y-617);
         groundBreaker.debris(g,x-90,(i-8)/14,36);g.restore();

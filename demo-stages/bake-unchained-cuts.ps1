@@ -26,5 +26,5 @@ Export-ActionSheet KKK UnchainedDrag @(0,3,7,10,12,14,16,17,18,19,20,21,22,23,24
 Export-ActionSheet Slave UnchainedBody @(0,0,1,1,2,3,4,5,6,7,8,10,13,16,20)
 Export-ActionSheet KKK UnchainedGut @(0,1,2,3,4,5,6,7,8,9,10,11,13,16,20)
 foreach($character in 'Slave','KKK'){
-  & "$PSScriptRoot/../demo-moves/previews.ps1" -Moves @('UnchainedHaul','UnchainedBody','UnchainedDrag','UnchainedGut') -Character $character
+  & "$PSScriptRoot/../demo-moves/scripts/previews.ps1" -Moves @('UnchainedHaul','UnchainedBody','UnchainedDrag','UnchainedGut') -Character $character
 }

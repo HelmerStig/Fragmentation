@@ -4,7 +4,7 @@ const groundBreaker=(()=>{
   function load(refresh){
     if(!target){
       target=new Image();
-      target.src='previews/KKK/SweepKnockdown.png';
+      target.src='assets/previews/KKK/SweepKnockdown.png';
     }
     if(!target.complete)target.addEventListener('load',refresh,{once:true});
   }

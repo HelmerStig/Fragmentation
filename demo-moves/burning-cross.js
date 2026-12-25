@@ -11,7 +11,7 @@ const burningCross=(()=>{
       const preview=small&&clip?.move!=='Guard360';
       const im=new Image();
       im.onload=refresh;
-      im.src=!clip?'../demo-moves/burning-cross.png':preview?'../demo-moves/previews/'+clip.name+'/'+clip.move+'.png':'../'+clip.file+'.png';
+      im.src=!clip?'../demo-moves/assets/kkk-specials/burning-cross.png':preview?'../demo-moves/assets/previews/'+clip.name+'/'+clip.move+'.png':'../'+clip.file+'.png';
       return {im,c:clip,ratio:preview?1/3:1};
     });
     const wood=new Image();
@@ -192,12 +192,38 @@ const burningCross=(()=>{
     g.scale(size*(camera.rear?1:Math.sqrt(camera.z/r)),size);
     g.translate(-x,-617);
   }
+  function soften(g,radius){
+    if(radius>.2)g.filter='blur('+radius.toFixed(1)+'px)';
+  }
+  // Feather the blurred plate away from the fist or the line of sight.
+  const detail=document.createElement('canvas');
+  const plate=detail.getContext('2d');
+  function closeup(g,image,eyes,h){
+    const w=1536*h/518;
+    const paint=ctx=>ctx.drawImage(image,0,eyes?6:423,1254,404,768-w/2,384-h/2,w,h);
+    paint(g);
+    if(!detail.width||detail.width!==1536){detail.width=1536;detail.height=768}
+    plate.clearRect(0,0,1536,768);
+    plate.save();
+    soften(plate,3.8);
+    paint(plate);
+    plate.restore();
+    plate.save();
+    plate.globalCompositeOperation='destination-out';
+    plate.translate(eyes?805:965,eyes?319:395);
+    plate.scale(eyes?870:650,eyes?200:410);
+    const mask=plate.createRadialGradient(0,0,.54,0,0,1);
+    mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');
+    plate.fillStyle=mask;plate.fillRect(-1,-1,2,2);
+    plate.restore();
+    g.drawImage(detail,0,0);
+  }
   function shoulder(g,card,t,target,renderShot){
     const p=ease((t-28)/16),yaw=(60+12*p)*Math.PI/180;
     if(renderShot){
       const radius=4.8-.65*p;
       const view=renderShot({x:radius*Math.sin(yaw),y:1.75,z:radius*Math.cos(yaw),
-        lookX:0,lookY:1.37,lookZ:0,fov:32,aspect:2},t/30,1);
+        lookX:0,lookY:1.37,lookZ:0,fov:32,aspect:2,defocus:3.5},t/30,1);
       g.drawImage(view,0,0,1536,768);
     }else g.drawImage(card.assets[1].im,0,843,1254,404,0,0,1536,768);
     g.save();
@@ -210,6 +236,7 @@ const burningCross=(()=>{
       g.translate(1230+65*p,172+40*Math.sin(p*Math.PI));
       g.rotate(-.08-.07*p);
       g.scale(2.42+.3*p,2.42+.3*p);
+      soften(g,3.2+p);
       inferno.sprite(g,card.assets[7],9,0,-134,false);
       g.restore();
     }
@@ -226,10 +253,6 @@ const burningCross=(()=>{
     const [pose,art,opponent,recoilPose,ritual,stun]=card.assets;
     if(card.assets.some(a=>!a.im.naturalWidth))return;
     const t=sample.frame-1;
-    const panel=(y,h)=>{
-      const w=1536*h/518;
-      g.drawImage(art.im,0,y,1254,404,768-w/2,384-h/2,w,h);
-    };
     const flash=(f,n)=>t>=f?1-ease((t-f)/n):0;
     const shock=flash(9,5)+flash(87,5)+flash(101,6)+flash(114,15)+flash(139,6);
     g.save();
@@ -241,7 +264,7 @@ const burningCross=(()=>{
       shoulder(g,card,t,target,renderShot);
     }else if(t>=15&&t<28||eyes){
       g.fillStyle='#090508';g.fillRect(0,0,1536,768);
-      panel(eyes?6:423,518*(eyes?1+.24*ease((t-45)/10):1));
+      closeup(g,art.im,eyes,518*(eyes?1+.24*ease((t-45)/10):1));
       if(fire){
         if(eyes)for(const x of [430,1210])inferno.glow(g,x,319,165,.23+.19*Math.sin(t*.85));
         else inferno.glow(g,1110,416,390,flash(16,12));
@@ -267,6 +290,10 @@ const burningCross=(()=>{
       }
       const camera=cameraAt(t,scale);
       camera.rear=rear;
+      const rack=ease((t-61)/14)*(1-ease((t-76)/10));
+      const travel=ease((t-87)/12)*(1-ease((t-119)/17));
+      const heat=fire?ease((t-108)/6)*(1-ease((t-116)/13)):0;
+      camera.defocus=scene?(1.8+1.6*rack+2.3*heat)*(1-exit):0;
       const lift=scene ? 19*(1-exit)/scale : 0;
       const at=(x,draw)=>{
         g.save();
@@ -279,6 +306,14 @@ const burningCross=(()=>{
         // Match the normal 30° framing while leaving room for impact shake.
         const w=1536*Math.tan(16*Math.PI/180)/Math.tan(15*Math.PI/180)/scale;
         g.drawImage(view,768-w/2,384-w/4-lift,w,w/2);
+        // Refract the background only, leaving the foreground silhouettes intact.
+        if(heat>0){
+          const strip=8;
+          for(let y=0;y<view.height;y+=strip){
+            const shift=heat*(4*Math.sin(y*.045+t*.8)+2*Math.sin(y*.09-t));
+            g.drawImage(view,0,y,view.width,strip,768-w/2+shift,384-w/4-lift+y*w/(2*view.height),w,strip*w/(2*view.height));
+          }
+        }
       }
       const cx=rear?1510:1120,cy=650-suspensionLift;
       if(sample.charge){
@@ -289,7 +324,10 @@ const burningCross=(()=>{
       if(renderShot)anchor(g,camera,scale,lift,cx);
       if(scene&&t<134){
         if(fire)inferno.glow(g,cx,617-209*enter,590,.94*enter);
+        g.save();
+        soften(g,3.4*(1-ease((t-61)/14)));
         cross(g,card.assets[8].im,cx,617,t,enter);
+        g.restore();
       }
       if(fire&&scene){
         const blast=ease((t-110)/6),decay=ease((t-121)/13);
@@ -327,9 +365,24 @@ const burningCross=(()=>{
         }
         if(victim)cast(...victim,ease((t-87)/8));
       }
-      const drawAttacker=()=>inferno.sprite(g,attacker,frame,ax,ay,false);
+      const drawAttacker=()=>{
+        soften(g,2.7*rack+3.1*travel);
+        inferno.sprite(g,attacker,frame,ax,ay,false);
+      };
       if(!rear)at(ax,drawAttacker);
-      if(victim)at(victim[2],()=>inferno.sprite(g,...victim));
+      if(victim)at(victim[2],()=>{
+        if(t>87&&t<101){
+          const [asset,index,x,y,flip]=victim;
+          const f=(t-87)/14;
+          for(let j=3;j>0;j--){
+            g.save();
+            g.globalAlpha=(4-j)*.055;
+            inferno.sprite(g,asset,index,x-j*(7-2*f),y+j*(4-6*f),flip);
+            g.restore();
+          }
+        }
+        inferno.sprite(g,...victim);
+      });
       else if(target&&t>=114)at(cx-252*clamp((t-114)/25),()=>launch(g,opponent,t,cx,mode));
       if(rear)at(ax,drawAttacker);
       if(target&&t>=104&&t<114)at(cx,()=>bind(g,cx,cy,t));

@@ -16,7 +16,7 @@ Picchiaduro 2D con combattenti disegnati a mano e fondali con profondità 3D, de
 |---|---|
 | `KKK/` | Sorgenti `AutoSprite/` (con `selection.json`) e atlanti ritagliati `Trimmed/` (`.png` + `.json`). Contiene ancora vecchie cartelle di prova (`Idle/`, `Crouch/`, `Jump/`, `WalkForward/`, `WalkBackward/`) non usate dalla build attuale. |
 | `Slave/` | Sorgenti `AutoSprite/` e atlanti ritagliati `Trimmed/` (`.png` + `.json`). |
-| `demo-moves/` | Web app vanilla HTML/CSS/JS per anteprima mosse, shader CRT WebGL, VFX procedurali, editor frame data a 60 Hz e script di importazione/build. Include `previews/` (atlanti ridotti a 1/3 per la modalità galleria). |
+| `demo-moves/` | Web app vanilla HTML/CSS/JS per anteprima mosse, shader CRT WebGL, VFX procedurali, editor frame data a 60 Hz e script di importazione/build. Include `assets/previews/` (atlanti ridotti a 1/3 per la modalità galleria). |
 | `demo-stages/` | Demo 3D WebGL con parallasse reale (`engine3d.js`, stage `mississippi-night.js`) che integra gli sprite reali di `KKK` e `Slave`, camera dinamica, confronto con fondale neutro e filtro CRT condiviso da `demo-moves/`. |
 | `REFERENCE PERSONAGGI/` | Reference grafiche del roster (`personaggi.psd`, `PNG/`, `FRONTALI/`, `PNG_FRONT/`). |
 | `PNG-RESIZED/` | Sprite statici ridimensionati di riferimento (`KKK.png`, `Negro.png`). |
@@ -38,6 +38,12 @@ Le Super (e `WalkBackward`) riutilizzano gli atlanti esistenti in `Trimmed/` sen
 `demo-moves/` non usa bundler né dipendenze npm: richiede solo **Node.js** per build e test e **PowerShell su Windows** (`System.Drawing`) per il ritaglio degli spritesheet e le anteprime.
 
 ### Visualizzatore ed editor frame data
+
+Avvia `node demo-server.cjs` dalla radice e apri il [roster](http://127.0.0.1:5511/demo-moves/#roster).
+La sezione [Per mossa](http://127.0.0.1:5511/demo-moves/#moves) confronta i combattenti. Le gallerie [Special](http://127.0.0.1:5511/demo-moves/#specials) e [Super](http://127.0.0.1:5511/demo-moves/#supers) raggruppano le tecniche per personaggio. Da [Stage 3D](http://127.0.0.1:5511/demo-moves/#stages) si accede alle scene interattive.
+
+Dentro `demo-moves/`, `assets/` contiene anteprime e illustrazioni cinematografiche, `audio/` gli effetti WAV, `scripts/` gli strumenti di importazione e test, `reports/` le verifiche visive. Le categorie sono definite in `move-groups.js`.
+
 Aprire [`demo-moves/index.html`](demo-moves/index.html) tramite un server HTTP locale (es. `npx serve .` o `python -m http.server` dalla root del repository) e navigare a `/demo-moves/`:
 - Riproduzione con play/pausa, avanzamento fotogramma per fotogramma, velocità (`0.25×`–`2×`), specchiatura, cambio sfondo e filtro CRT WebGL.
 - VFX procedurali per parate, impatti/sangue, special e Super.
@@ -47,18 +53,18 @@ Aprire [`demo-moves/index.html`](demo-moves/index.html) tramite un server HTTP l
 
 ```powershell
 # 1. Estrae, allinea e impacchetta gli atlanti da AutoSprite/ a Trimmed/ (Windows)
-.\demo-moves\import.ps1 -Character KKK
-.\demo-moves\import.ps1 -Character Slave
+.\demo-moves\scripts\import.ps1 -Character KKK
+.\demo-moves\scripts\import.ps1 -Character Slave
 
-# 2. Genera le anteprime 1/3 (256 px/cella) in demo-moves/previews/ (Windows)
-.\demo-moves\previews.ps1 -Character KKK
-.\demo-moves\previews.ps1 -Character Slave
+# 2. Genera le anteprime 1/3 (256 px/cella) in demo-moves/assets/previews/ (Windows)
+.\demo-moves\scripts\previews.ps1 -Character KKK
+.\demo-moves\scripts\previews.ps1 -Character Slave
 
 # 3. Valida gli atlanti e rigenera demo-moves/catalog.js
-node demo-moves/build.cjs
+node demo-moves/scripts/build.cjs
 
 # 4. Esegue la suite di test su timing, super e frame data (104 clip)
-node demo-moves/timing.test.cjs
+node demo-moves/scripts/timing.test.cjs
 ```
 
 ## Note per l'importazione in Godot 4

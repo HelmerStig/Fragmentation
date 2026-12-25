@@ -27,6 +27,8 @@
 <script defer src="../demo-stages/stages/mississippi-night.js"></script>
 <script defer src="../demo-stages/stages/cotton-field-summer.js"></script>
 <script defer src="../demo-stages/unchained.js"></script>
+<script defer src="move-groups.js"></script>
+<script defer src="sfx-cues.js"></script>
 <script defer src="app.js"></script>
 <body>
 <aside>
@@ -38,9 +40,11 @@
 <header><a href="#roster">Personaggi</a>　/　<span id="crumb"></span></header>
 <p id="label"></p>
 <h1></h1>
+<div id="sections"></div>
 <section id="controls" aria-label="Riproduzione">
 <button id="play">Pausa</button>
 <button id="restart">Ricomincia</button>
+<button id="combatAudio" aria-pressed="false" hidden>Audio OFF</button>
 <button id="prev" title="Fotogramma precedente" aria-label="Fotogramma precedente">◀</button>
 <button id="next" title="Fotogramma successivo" aria-label="Fotogramma successivo">▶</button>
 <select id="speed" aria-label="Velocità"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>

@@ -35,7 +35,7 @@ function Clear-JumpBackground([Drawing.Bitmap]$sheet,$frames) {
   $poly.Dispose()
  }
 }
-$root=Join-Path $PSScriptRoot "../$Character"
+$root=Join-Path $PSScriptRoot "../../$Character"
 $dest=Join-Path $root 'Trimmed'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json

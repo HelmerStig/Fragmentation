@@ -6,7 +6,7 @@ const inferno=(()=>{
       const clip=clips.find(v=>v.file===file);
       const im=new Image(),preview=small||i>0;
       im.onload=refresh;
-      im.src=(preview?'previews/'+file.replace('/Trimmed/','/'):'../'+file)+'.png';
+      im.src=(preview?'assets/previews/'+file.replace('/Trimmed/','/'):'../'+file)+'.png';
       return {im,c:clip,ratio:preview?1/3:1};
     });
   }

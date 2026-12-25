@@ -59,7 +59,7 @@ function visibility(card,visible){
   if(preview){
     card.ratio=1/3;
     im.onerror=()=>{im.onerror=null;if(card.im===im){card.ratio=1;card.shown=-1;im.src=full}};
-    im.src='previews/'+card.c.file.replace('/Trimmed/','/')+'.png';
+    im.src='assets/previews/'+card.c.file.replace('/Trimmed/','/')+'.png';
   }else im.src=full;
 }
 const bar = $('#time');
@@ -120,6 +120,79 @@ crtToggle.onclick=()=>{
   }
 };
 let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+const combatAudio=(()=>{
+  const button=$('#combatAudio'),buffers=new Map();
+  const reactions={Block:'block-high',CrouchBlock:'block-low',HurtHigh:'punch-heavy',
+    HurtMedium:'punch-medium',HurtLow:'kick-light',HurtCrouched:'kick-medium',AirHurt:'kick-heavy'};
+  // Milliseconds from the start of each air pass to its strongest transient.
+  const leadMs={
+    'whoosh-punch-light':44,'whoosh-punch-medium':74,'whoosh-punch-heavy':117,
+    'whoosh-kick-light':59,'whoosh-kick-medium':101,'whoosh-kick-heavy':157
+  };
+  const sources=new Set();
+  let context,enabled=false,current,previous=-1,lastFrame=0,step=0;
+  function reset(){
+    for(const source of sources)source.stop();
+    sources.clear();previous=-1;lastFrame=0;
+  }
+  function select(c){
+    reset();
+    const move=c?.move||'';
+    const m=/^(Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(move);
+    current=m?'whoosh-'+(m[3]+'-'+m[2]).toLowerCase():reactions[move]||mobilitySfx.cues(c||{});
+    button.hidden=!current;
+  }
+  button.onclick=async()=>{
+    if(enabled){
+      enabled=false;reset();button.textContent='Audio OFF';
+      button.setAttribute('aria-pressed','false');return;
+    }
+    button.disabled=true;button.textContent='Audio…';
+    const card=cards[0];
+    try{
+      context??=new AudioContext({latencyHint:'interactive'});
+      await context.resume();
+      const names=new Set([...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds]);
+      await Promise.all([...names].map(async name=>{
+        if(buffers.has(name))return;
+        const res=await fetch('audio/'+name+'.wav');
+        if(!res.ok)throw Error(name);
+        buffers.set(name,await context.decodeAudioData(await res.arrayBuffer()));
+      }));
+      enabled=true;button.textContent='Audio ON';button.setAttribute('aria-pressed','true');
+      if(card===cards[0]&&current)$('#restart').click();
+    }catch(error){button.textContent='Riprova audio';console.error(error)}
+    finally{button.disabled=false}
+  };
+  function sound(name){
+    if(name==='step')name=mobilitySfx.steps[step++%mobilitySfx.steps.length];
+    const source=context.createBufferSource();
+    source.buffer=buffers.get(name);
+    sources.add(source);
+    source.onended=()=>sources.delete(source);
+    source.connect(context.destination);source.start();
+  }
+  function update(sample,track){
+    if(!current||!enabled)return;
+    const impact=track.impactMs;
+    const before=sample.time<previous?-1:previous;
+    previous=sample.time;
+    if(Array.isArray(current)){
+      const old=lastFrame;
+      lastFrame=sample.frame;
+      if(!playing||document.hidden)return;
+      for(const [frame,name] of current){
+        if(frame<track.cfg.start||frame>track.cfg.end)continue;
+        if(before<0&&old?frame>old||frame<=lastFrame:frame>old&&frame<=lastFrame)sound(name);
+      }
+      return;
+    }
+    const cue=leadMs[current]?Math.max(0,(impact??0)-leadMs[current]):impact;
+    if(!playing||document.hidden||cue==null||before>=cue||sample.time<cue)return;
+    sound(current);
+  }
+  return {select,reset,update};
+})();
 const stageCatalog=[
   {
     id:'mississippi-night',
@@ -332,12 +405,15 @@ function addSuperButton(card){
   wrap.append(stage,button);
 }
 function render(){
+  combatAudio.select('');
   const requested=location.hash.slice(1);
   const roster=unique('name'), moves=unique('move');
   const single=clips.find(c=>timing.key(c)===requested);
-  const route=requested==='stages'?'stages':single||[...roster,...moves].includes(requested)?requested:'roster';
+  const pages={moves:'Per mossa',specials:'Special',supers:'Super',stages:'Stage 3D'};
+  const route=single||[...Object.keys(pages),...roster,...moves].includes(requested)?requested:'roster';
+  const collection=route==='specials'||route==='supers';
   const home=route==='roster', profile=roster.includes(route), isStages=route==='stages';
-  const title=isStages?'Stage 3D':single?clipLabel(single):home?'Il roster':names[route]||route;
+  const title=pages[route]|| (single?clipLabel(single):home?'Il roster':names[route]||route);
   document.title=title+' · Fragmentation';
   $('h1').textContent=$('#crumb').textContent=title;
   $('#label').textContent=isStages?'Ambientazioni 3D · Anteprima live':home?'Seleziona un personaggio':profile?'Animazioni del personaggio':specialWidths[single?.move||route]?'Special':'Per mossa';
@@ -346,14 +422,23 @@ function render(){
   function link(id,text){
     return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
-  $('nav').innerHTML='<strong>Personaggi</strong>'+link('roster','Roster')+roster.map(n=>link(n,n)).join('')+
-    '<strong>Stage</strong>'+link('stages','Stage 3D')+
-    '<strong>Super</strong>'+clips.filter(c=>c.level).map(c=>link(timing.key(c),names[c.move]+' · LV'+c.level+' · '+c.name)).join('')+
-    '<strong>Special</strong>'+clips.filter(c=>specialWidths[c.move]&&!c.level).map(c=>link(timing.key(c),names[c.move]+' · '+c.name)).join('')+
-    '<strong>Per mossa</strong>'+moves.filter(n=>!specialWidths[n]).map(n=>link(n,names[n])).join('');
+  const sections=$('#sections');
+  sections.replaceChildren();
+  const active=single||clips.find(c=>c.move===route);
+  const group=active&&moveGroup(active);
+  const parent=group==='Special'?'specials':group==='Super'?'supers':'moves';
+  $('nav').innerHTML='<strong>Archivio</strong>'+link('roster','Roster')+
+    Object.entries(pages).map(([id,label])=>link(id,label)).join('')+
+    '<strong>Personaggi</strong>'+roster.map(n=>link(n,n)).join('');
+  if(active){
+    $('#label').innerHTML=link(parent,pages[parent])+' / '+(single?link(single.name,single.name):group)+(level?' · LV'+level:'');
+    const nearby=clips.filter(c=>moveGroup(c)===group&&c.name===active.name);
+    $('nav').innerHTML+='<strong>'+group+'</strong>'+nearby.map(c=>link(single?timing.key(c):c.move,clipLabel(c))).join('');
+  }
+  if(collection)$('#label').textContent='Per personaggio';
   stagePreviews=[];
-  $('#controls').hidden=isStages;
-  if(isStages){
+  $('#controls').hidden=isStages||route==='moves';
+  if(isStages||route==='moves'){
     observer?.disconnect();
     cards=[];
     editing=false;
@@ -361,6 +446,12 @@ function render(){
     $('#editor').hidden=true;
     $('#workbench').classList.remove('editing','panorama');
     $('#gallery').replaceChildren();
+    if(!isStages){
+      $('#label').textContent='Confronta i personaggi';
+      $('#gallery').innerHTML=moveIndex(clips.filter(c=>!specialWidths[c.move]),link);
+      window.scrollTo(0,0);
+      return;
+    }
     for(const st of stageCatalog){
       const box=document.createElement('article');
       box.className='animation-card stage-preview-card';
@@ -379,8 +470,10 @@ function render(){
     window.scrollTo(0,0);
     return;
   }
-  const list=single?[single]:clips.filter(c=>home?c.move==='Idle':profile?c.name===route:c.move===route);
-  editing=!home&&!profile&&list.length===1;
+  const list=single?[single]:clips.filter(c=>collection?moveGroup(c)===title:home?c.move==='Idle':profile?c.name===route:c.move===route);
+  if(profile)list.sort((a,b)=>moveSections.indexOf(moveGroup(a))-moveSections.indexOf(moveGroup(b)));
+  editing=!collection&&!home&&!profile&&list.length===1;
+  if(editing)combatAudio.select(list[0]);
   observer?.disconnect();
   galleryMode=list.length>1;
   updateCrtLabel();
@@ -397,10 +490,21 @@ function render(){
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move)||usesTarget(c));
   $('#gallery').replaceChildren();
-  cards=list.map(c=>{
-    const shared=clips.some(x=>x.move===c.move&&x.name!==c.name);
-    const target=home||editing?c.name:shared?timing.key(c):c.move;
-    const text=profile?clipLabel(c):c.name;
+  cards=list.map((c,index)=>{
+    if(profile||collection){
+      const heading=clip=>profile?moveGroup(clip):clip.name;
+      if(!index||heading(list[index-1])!==heading(c)){
+        const h=document.createElement('h2');
+        h.className='group-title';h.textContent=heading(c);
+        $('#gallery').append(h);
+        const jump=document.createElement('button');
+        jump.textContent=h.textContent;
+        jump.onclick=()=>h.scrollIntoView({block:'start'});
+        sections.append(jump);
+      }
+    }
+    const target=home||editing?c.name:timing.key(c);
+    const text=profile||collection?(c.level?'LV'+c.level+' · ':'')+clipLabel(c):c.name;
     const track=timing.make(c,config(c));
     const count=clips.filter(x=>x.name===c.name).length;
     const desc=home?count+(count===1?' mossa':' mosse'):track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
@@ -493,6 +597,7 @@ function tick(t){
     }
     const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
     const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
+    if(editing)combatAudio.update(sample,track);
     if(c.level===3)measureSuper(card,t,sample);
     const i=sample.frame-1;
     if(!index){
@@ -589,6 +694,7 @@ function seek(delta){
   goToFrame(target>end?start:target<start?end:target);
 }
 function togglePlay(){
+  if(!playing&&editing&&elapsed>=cards[0].track.ms)combatAudio.reset();
   if(!playing&&editing&&elapsed>=cards[0].track.ms)elapsed=0;
   if(!playing&&editing&&elapsed===0&&cards[0].c.level===3)elapsed=inferno.chargeStart;
   play(!playing);
@@ -598,7 +704,7 @@ bar.oninput=()=>seek(0);
 $('#prev').onclick=()=>seek(-1);
 $('#next').onclick=()=>seek(1);
 $('#play').onclick=togglePlay;
-$('#restart').onclick=()=>{elapsed=editing&&cards[0].c.level===3?inferno.chargeStart:0;last=0;play(true)};
+$('#restart').onclick=()=>{combatAudio.reset();elapsed=editing&&cards[0].c.level===3?inferno.chargeStart:0;last=0;play(true)};
 $('#flip').onclick=()=>{
   mirror=!mirror;
   $('#flip').setAttribute('aria-pressed',String(mirror));

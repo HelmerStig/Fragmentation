@@ -1,0 +1,14 @@
+﻿<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KKK · Verifica trasparenza Jump</title>
+<style>body{background:#12151a;color:#eee;font:16px system-ui;margin:4vw}main{display:flex;flex-wrap:wrap;gap:14px}figure{margin:0}canvas{display:block;background:var(--bg,#104143);margin:10px 0}button{padding:10px}</style>
+<h1>KKK · Jump</h1><p>Dettagli della sprite sheet corretta della demo. Numerazione da 1.</p><button onclick="document.body.style.setProperty('--bg',this.dataset.dark?'#104143':'#121212');this.dataset.dark=this.dataset.dark?'':'1'">Cambia sfondo</button><main></main>
+<script>
+const img=new Image();
+img.onload=()=>{for(const n of [9,10,28,29,30,31]){
+const f=document.createElement('figure'),i=n-1;
+f.innerHTML='<canvas width="288" height="288"></canvas><figcaption>Frame '+n+(n===31?' · confronto':'')+'</figcaption>';
+document.querySelector('main').append(f);
+f.querySelector('canvas').getContext('2d').drawImage(img,i%8*768+(n<11?345:307),Math.floor(i/8)*768+(n<11?150:423),144,144,0,0,288,288);
+}};
+img.src='../../KKK/Trimmed/Jump.png?v=2';
+</script></html>
+

@@ -43,6 +43,15 @@ article small{margin:0 18px;padding:0 0 18px;border:0;letter-spacing:.7px}
 h2 a{display:flex;justify-content:space-between}
 h2 a:after{content:'↗';color:var(--hot)}
 [hidden]{display:none!important}
+#sections:not(:empty){display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+#sections button{border-radius:20px;padding:7px 14px}
+.group-title{grid-column:1/-1;margin:14px 0 0;padding:12px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.move-index{padding:18px}
+.move-index h2{margin:0 0 12px;color:var(--hot)}
+.move-index a{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;font-size:15px}
+.move-index a:after{content:'→';color:#a6afbd}
+.move-index a:hover,#label a:hover{color:var(--hot);text-decoration:underline}
+@media(min-width:761px){aside{position:sticky;top:0;height:100vh;overflow:auto}}
 #workbench.editing{display:grid;grid-template-columns:minmax(0,540px) 310px;align-items:start;gap:20px}
 #editor{background:#191c23;border:1px solid var(--line);border-radius:13px;padding:18px;display:grid;gap:13px}
 #editor small{padding:0 0 10px}

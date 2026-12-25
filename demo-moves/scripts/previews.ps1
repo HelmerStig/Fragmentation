@@ -1,9 +1,9 @@
 param([string[]]$Moves,[ValidateSet('KKK','Slave')][string]$Character='KKK')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
-$dest=Join-Path $PSScriptRoot "previews/$Character"
+$dest=Join-Path $PSScriptRoot "../assets/previews/$Character"
 New-Item -ItemType Directory -Force $dest | Out-Null
-foreach($file in Get-ChildItem "$PSScriptRoot/../$Character/Trimmed" -Filter '*.png'){
+foreach($file in Get-ChildItem "$PSScriptRoot/../../$Character/Trimmed" -Filter '*.png'){
  if($Moves -and $file.BaseName -notin $Moves){continue}
  $target=Join-Path $dest $file.Name
  if((Test-Path $target) -and (Get-Item $target).LastWriteTimeUtc -gt $file.LastWriteTimeUtc){continue}

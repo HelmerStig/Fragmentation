@@ -1,6 +1,6 @@
 ﻿const fs = require('node:fs');
 const path = require('node:path');
-const root = path.dirname(__dirname);
+const root = path.resolve(__dirname,'../..');
 const sources = {
   KKK: { Idle: 'Trimmed/Idle', WalkForward: 'Trimmed/WalkForward', Crouch: 'Trimmed/Crouch', Jump: 'Trimmed/Jump',
     Purification:'Trimmed/Purification',
@@ -155,6 +155,6 @@ for(const [move,indices] of combo){
   }
 }
 catalog.push(unchained);
-fs.writeFileSync(path.join(__dirname,'catalog.js'),'const clips = '+JSON.stringify(catalog)+';\n');
+fs.writeFileSync(path.join(__dirname,'../catalog.js'),'const clips = '+JSON.stringify(catalog)+';\n');
 console.log(catalog.map(c=>[c.name,c.move,c.cells.length,c.ms]));
 

@@ -8,7 +8,7 @@ const ironCyclone=(()=>{
     for(const c of [jump,fall]){
       if(!sheets.has(c)){
         const im=new Image();
-        im.src='previews/'+c.file.replace('/Trimmed/','/')+'.png';
+        im.src='assets/previews/'+c.file.replace('/Trimmed/','/')+'.png';
         sheets.set(c,im);
       }
       const im=sheets.get(c);

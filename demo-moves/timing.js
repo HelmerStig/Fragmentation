@@ -199,6 +199,6 @@ const timing = (() => {
         impact_tick:t.impactTick,landing_tick:t.landingTick,frames:t.frames};
     })};
   }
-  return {key,preset,normalize,make,sample,exportData,hasPhases,attackFor,unchainedPose,angleTexture};
+  return {key,preset,normalize,make,sample,exportData,hasPhases,jumpPhases,attackFor,unchainedPose,angleTexture};
 })();
 if(typeof module!=='undefined')module.exports=timing;

@@ -684,8 +684,18 @@
     uniform float uFirePower;
     uniform vec3 uMoonCol;
     uniform float uOpacity;
+    uniform vec3 uMotion;
     void main() {
       vec4 tex = texture2D(uTex, vUv);
+      if(uMotion.x!=0.0){
+        float reach=uMotion.z>0.0?smoothstep(0.05,0.26,-vLocal.x)*(1.0-smoothstep(.22,.38,abs(vLocal.y-.52))):1.0;
+        vec4 sum=vec4(tex.rgb*tex.a,tex.a)*5.0;
+        for(int i=1;i<=4;i++){
+          vec4 tap=texture2D(uTex,vUv+uMotion.xy*reach*float(i));
+          sum+=vec4(tap.rgb*tap.a,tap.a)*(5.0-float(i));
+        }
+        tex=vec4(sum.rgb/max(sum.a,0.001),sum.a/15.0);
+      }
       if (tex.a < 0.06) discard;
       vec3 col = tex.rgb;
       if (uUseStageLight > 0.5) {
@@ -939,6 +949,30 @@
       uniform sampler2D uInsert;
       void main(){ gl_FragColor=texture2D(uInsert,vec2(vUv.x,1.0-vUv.y)); }
     `);
+    // Sample the composited actors and links together to keep their focus continuous.
+    const focusProg=createProgram(gl,SKY_VS,`
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D uInsert;
+      uniform vec4 uFocus;
+      uniform bool uStage;
+      void main(){
+        vec2 uv=uStage?vUv:vec2(vUv.x,1.0-vUv.y);
+        float x=uFocus.z<0.0?abs(uv.x-.5):uv.x;
+        float radius=mix(uFocus.x,uFocus.y,smoothstep(abs(uFocus.z),uFocus.w,x));
+        vec4 src=texture2D(uInsert,uv);
+        if(radius<.15){gl_FragColor=src;return;}
+        vec4 sum=vec4(src.rgb*src.a,src.a)*2.0;
+        vec2 d=vec2(1.,0.);
+        for(int i=0;i<12;i++){
+          vec2 offset=d*sqrt((float(i)+.5)/12.)*radius/vec2(1536.,768.);
+          vec4 tap=texture2D(uInsert,uv+offset);
+          sum+=vec4(tap.rgb*tap.a,tap.a);
+          d=mat2(-.73737,.67549,-.67549,-.73737)*d;
+        }
+        gl_FragColor=vec4(sum.rgb/max(.001,sum.a),sum.a/14.);
+      }
+    `);
     const meshProg = createProgram(gl, MESH_VS, MESH_FS);
     const spriteProg = createProgram(gl, SPRITE_VS, SPRITE_FS);
     const spriteShadowProg = createProgram(gl, SPRITE_SHADOW_VS, SPRITE_SHADOW_FS);
@@ -1100,12 +1134,18 @@
     }
 
     const dimTex=createSolidTexture(gl,5,9,24);
-    function fullscreenTexture(texture){
-        gl.useProgram(insertProg);
+    let backdrop,backW,backH;
+    function fullscreenTexture(texture,focus,stage=false){
+        const program=focus?focusProg:insertProg;
+        gl.useProgram(program);
+        if(focus){
+          gl.uniform4fv(loc(program,'uFocus'),focus);
+          gl.uniform1i(loc(program,'uStage'),stage?1:0);
+        }
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D,texture);
-        gl.uniform1i(loc(insertProg,'uInsert'),0);
-        const pos=gl.getAttribLocation(insertProg,'aPos');
+        gl.uniform1i(loc(program,'uInsert'),0);
+        const pos=gl.getAttribLocation(program,'aPos');
         gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
         gl.enableVertexAttribArray(pos);
         gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
@@ -1120,7 +1160,7 @@
       if(camera.insert){
         gl.disable(gl.DEPTH_TEST);
         gl.disable(gl.BLEND);
-        fullscreenTexture(camera.insert);
+        fullscreenTexture(camera.insert,camera.focus);
         return;
       }
 
@@ -1371,6 +1411,23 @@
       }
 
       // 5b. Combattenti 2D ancorati sul piano 3D (es. KKK in Idle)
+      if(camera.defocus>.15){
+        gl.activeTexture(gl.TEXTURE0);
+        backdrop??=createSolidTexture(gl,0,0,0);
+        gl.bindTexture(gl.TEXTURE_2D,backdrop);
+        if(w!==backW||h!==backH){
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,w,h,0,gl.RGB,gl.UNSIGNED_BYTE,null);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+          backW=w;backH=h;
+        }
+        gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
+        gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+        fullscreenTexture(backdrop,[camera.defocus,camera.defocus,0,1],true);
+        gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+      }
       if(camera.dim>0){
         gl.disable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
@@ -1454,6 +1511,7 @@
           gl.uniform1f(loc(spriteProg, 'uFirePower'), firePower);
           gl.uniform3fv(loc(spriteProg, 'uMoonCol'), fl.moonColor);
           gl.uniform1f(loc(spriteProg, 'uOpacity'), 1.0);
+          gl.uniform3f(loc(spriteProg,'uMotion'),(f.motion||0)/3072,(f.motionY||0)/3072,f.punch?1:0);
           gl.drawElements(gl.TRIANGLES, spriteGeo.count, gl.UNSIGNED_SHORT, 0);
         }
         gl.disableVertexAttribArray(aSPos);
@@ -1505,7 +1563,7 @@
         gl.disable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-        fullscreenTexture(camera.overlay);
+        fullscreenTexture(camera.overlay,camera.focus);
         gl.enable(gl.DEPTH_TEST);
       }
       gl.depthMask(true);

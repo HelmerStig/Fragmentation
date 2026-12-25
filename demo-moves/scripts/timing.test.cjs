@@ -1,5 +1,5 @@
-const fs=require('fs'),assert=require('node:assert/strict'),vm=require('vm'),t=require('./timing.js');
-const clips=vm.runInNewContext(fs.readFileSync(__dirname+'/catalog.js','utf8')+';clips');
+const fs=require('fs'),assert=require('node:assert/strict'),vm=require('vm'),t=require('../timing.js');
+const clips=vm.runInNewContext(fs.readFileSync(__dirname+'/../catalog.js','utf8')+';clips');
 const data=t.exportData(clips,c=>t.preset(c)).moves;
 const moves=Object.fromEntries(data.filter(m=>m.character==='KKK').map(m=>[m.move,m]));
 const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
@@ -144,7 +144,7 @@ for(const [phase,n] of Object.entries({takeoff:4,air:38,landing:3})){
 }
 assert.equal(moves.Block.impact_tick,1);
 assert.equal(moves.CrouchBlock.impact_tick,1);
-const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/hurt-fx.js','utf8')+';hurtFx');
+const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/../hurt-fx.js','utf8')+';hurtFx');
 for(const name of ['HurtHigh','HurtMedium','HurtLow','HurtCrouched']){
  for(const character of ['KKK','Slave']){
   const m=data.find(c=>c.character===character && c.move===name), ms=m.impact_tick*1000/60;

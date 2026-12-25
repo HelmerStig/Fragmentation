@@ -8,13 +8,13 @@ const chainHook=(()=>{
     if(combo){
       if(!knockback){
         knockback=new Image();
-        knockback.src='previews/KKK/HeavyKnockback.png';
+        knockback.src='assets/previews/KKK/HeavyKnockback.png';
       }
       if(!knockback.complete)knockback.addEventListener('load',refresh,{once:true});
     }
     if(!target){
       target=new Image();
-      target.src='previews/KKK/HurtMedium.png';
+      target.src='assets/previews/KKK/HurtMedium.png';
     }
     if(!target.complete)target.addEventListener('load',refresh,{once:true});
   }
@@ -30,14 +30,15 @@ const chainHook=(()=>{
     ctx.restore();
   }
   // Alternate broad and edge-on steel links along a sagging cable.
-  function links(ctx,x,y,endX,endY,sag){
+  function links(ctx,x,y,endX,endY,sag,wave){
     if(Math.hypot(endX-x,endY-y)<11)return;
     const count=Math.ceil(Math.hypot(endX-x,endY-y)/25);
     for(let i=0;i<count;i++){
       const u=(i+.5)/count;
       ctx.save();
-      ctx.translate(x+(endX-x)*u,y+(endY-y)*u+4*u*(1-u)*sag);
-      ctx.rotate(Math.atan2(endY-y+4*sag*(1-2*u),endX-x));
+      const dy=wave?(wave(u+.001)-wave(u-.001))*500:0;
+      ctx.translate(x+(endX-x)*u,y+(endY-y)*u+4*u*(1-u)*sag+(wave?wave(u):0));
+      ctx.rotate(Math.atan2(endY-y+4*sag*(1-2*u)+dy,endX-x));
       const side=i%2;
       const r=side?2:11;
       ctx.beginPath();

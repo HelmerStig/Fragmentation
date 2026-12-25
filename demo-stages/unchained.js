@@ -99,7 +99,7 @@ function createUnchained(engine,embedded=false,renderStage) {
   async function prepare(){
     if(!loading){
       const files=new Set([...c.textures,...assets.filter(Boolean).map(a=>a.file)]);
-      art.src='../demo-moves/unchained.png';
+      art.src='../demo-moves/assets/slave-specials/unchained.png';
       const inserts=cutImages.map(({im,c})=>{
         files.delete(c.file);
         im.src='../'+c.file+'.png';
@@ -161,7 +161,8 @@ function createUnchained(engine,embedded=false,renderStage) {
     const p=ease((t-a[0])/(b[0]-a[0]||1));
     const [,cx,cy,yaw,r,y]=a.map((v,j)=>v+(b[j]-v)*p);
     const angle=yaw*Math.PI/180;
-    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),dim:.65*inferno.chargeLevel(charge||0,16),
+    const defocus=t<=20?1.9*ease((t-4)/12):3.2*ease((t-92)/11)*(1-ease((t-106)/12));
+    return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),defocus,dim:.65*inferno.chargeLevel(charge||0,16),
       lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30};
   }
   function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0,groundSquash=0){
@@ -240,7 +241,10 @@ function createUnchained(engine,embedded=false,renderStage) {
       if(t>=21&&t<=85){
         g.setTransform(layer.width/1536,0,0,layer.height/768,0,0);
         const camera=slaveSupers.cinematic(g,art,cutImages,t,target,mode);
-        cached={frame:t,camera:camera?{...camera,overlay:fx}:{insert:fx},fighters:[],shake:0};
+        const rack=target?ease((t-43)/10):0;
+        const focus=t<56?[4.6*(1-rack),2.6*rack,.24+.26*rack,.64+.13*rack]:[0,target?3.2:0,.51,.76];
+        cached={frame:t,camera:camera?{...camera,overlay:fx,focus,defocus:3.1}:
+          {insert:fx,focus:t<36?[0,3.8,-.25,.5]:null},fighters:[],shake:0};
       }else slaveSupers.draw(g,{c,assets},sample,target,mode,pose=>{
         const {x,ax,lift,tilt,index,victim,texture,region,shake}=pose;
         const grounded=victim.move==='HeavyKnockback'&&index>=34?ease((t-167)/3):0;
@@ -248,6 +252,13 @@ function createUnchained(engine,embedded=false,renderStage) {
           pose.angle?angleSprite(ax,pose.angle):actor(texture,region,ax,true),
           {effect:true,x:0,z:1.33,height:1024*unit,cellAspect:2.25,footRatio:151/1024,
            tex:fx,flipX:true,uvRect:[0,0,1,1]}];
+        if(t>=86&&t<128){
+          const windup=c.contacts.find(hit=>hit>t)-t;
+          if(windup<=2)Object.assign(fighters[1],{motion:windup===1?-15:-7,punch:true});
+        }
+        // Stop the trail on both contacts, including the three-frame wall hold.
+        if(t>133&&t<149)Object.assign(fighters[0],{motion:13,motionY:4});
+        if(t>151&&t<169)Object.assign(fighters[0],{motion:-11,motionY:-8*ease((t-151)/16)});
         if(!target)fighters.shift();
         cached={frame:t,fighters,shake};
       });

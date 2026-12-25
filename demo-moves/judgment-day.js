@@ -10,7 +10,7 @@ const judgmentDay=(()=>{
       const c=clips.find(c=>c.name==='Slave'&&c.move===move);
       const im=new Image();
       im.onload=refresh;
-      im.src='previews/Slave/'+move+'.png';
+      im.src='assets/previews/Slave/'+move+'.png';
       return {im,c,ratio:1/3};
     });
   }
