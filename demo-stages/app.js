@@ -321,8 +321,8 @@
 
   function tick(now) {
     // The first RAF timestamp can precede initialization after a long stage load.
-    const dtMs = Math.max(0, Math.min(50, now - lastTime));
-    const dt = superDemo.charging || superDemo.loading ? 0 : dtMs / 1000;
+    const dtMs = Math.max(0, now - lastTime);
+    const dt = superDemo.charging || superDemo.loading ? 0 : Math.min(50,dtMs) / 1000;
     lastTime = now;
     if(dt>0){
       stageTime+=dt;

@@ -126,8 +126,15 @@ slaveSuper('IronBarrage',1,'IronBarrage','ChainUppercut',[
 slaveSuper('Tempest',2,'IronCyclone','GroundBreaker',[
   ...span(0,12,16),...span(13,40,30),...span(10,19,11),...span(20,55,33)
 ],46,[16,26,36,46,57]);
+const cuts=['UnchainedHaul','UnchainedDrag','UnchainedBody','UnchainedGut'].map((move,i)=>{
+  const name=i%2?'KKK':'Slave',file=name+'/Trimmed/'+move;
+  const cells=Object.values(JSON.parse(fs.readFileSync(path.join(root,file+'.json'))).frames).map(r=>[r.x,r.y,r.w,r.h]);
+  return {name,move,file,cells};
+});
 const combo=[
-  ['ChainUppercut',[...span(0,15,19),...Array(21).fill(15),...span(16,35,15)]],
+  ['ChainUppercut',[...span(0,15,19),...Array(16).fill(15)]],
+  ['UnchainedHaul',span(0,19,20)],
+  ['UnchainedBody',[...span(0,14,15),...Array(15).fill(14)]],
   ['StandingLightPunch',[2,4,6,8,10,12,15]],
   ['StandingMediumPunch',[7,12,15,16,18,24,32,35,40]],
   ['StandingLightPunch',[3,5,6,9,10,12,15]],
@@ -137,10 +144,10 @@ const combo=[
   ['ChainUppercut',[...span(42,46,6),...span(47,68,47)]]
 ];
 const unchained={name:'Slave',move:'Unchained',level:3,file:'Slave/Trimmed/ChainUppercut',
-  contacts:[19,59,67,75,82,88,91,94,103],highHits:[59,75,88,91,94],
-  ms:5000,sequence:[],cells:[],textures:[]};
+  contacts:[19,64,89,97,105,112,118,121,124,133],highHits:[89,105,118,121,124],
+  ms:6000,cuts,sequence:[],cells:[],textures:[]};
 for(const [move,indices] of combo){
-  const clip=catalog.find(c=>c.name==='Slave'&&c.move===move);
+  const clip=cuts.find(c=>c.move===move)||catalog.find(c=>c.name==='Slave'&&c.move===move);
   for(const n of indices){
     unchained.sequence.push(n);
     unchained.cells.push(clip.cells[n]);

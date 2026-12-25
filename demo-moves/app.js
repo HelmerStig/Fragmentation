@@ -45,17 +45,18 @@ function visibility(card,visible){
     card.im=null;
     return;
   }
-  if(card.c.name==='Slave'&&card.c.level)card.assets=slaveSupers.load(card.c,galleryMode,()=>{card.shown=-1});
+  const preview=galleryMode&&card.c.level!==3;
+  if(card.c.name==='Slave'&&card.c.level)card.assets=slaveSupers.load(card.c,preview,()=>{card.shown=-1});
   if(card.c.move==='Inferno')card.assets=inferno.load(card.c,galleryMode,()=>{card.shown=-1});
   if(card.c.move==='JudgmentDay')card.assets=judgmentDay.load(()=>{card.shown=-1});
-  if(card.c.move==='BurningCross')card.assets=burningCross.load(card.c,galleryMode,()=>{card.shown=-1});
+  if(card.c.move==='BurningCross')card.assets=burningCross.load(card.c,preview,()=>{card.shown=-1});
   if(card.c.move==='IronCyclone')ironCyclone.load(()=>{card.shown=-1});
   if(card.c.move==='GroundBreaker')groundBreaker.load(()=>{card.shown=-1});
   if(usesHook(card.c))chainHook.load(()=>{card.shown=-1},card.c.move==='ChainUppercut');
   const im=card.im=new Image();
   im.decoding='async';
   const full='../'+card.c.file+'.png';
-  if(galleryMode){
+  if(preview){
     card.ratio=1/3;
     im.onerror=()=>{im.onerror=null;if(card.im===im){card.ratio=1;card.shown=-1;im.src=full}};
     im.src='previews/'+card.c.file.replace('/Trimmed/','/')+'.png';
@@ -268,7 +269,7 @@ function moveStage(id){
         scene.update(dt,ms/1000);
         engine.renderFrame(scene,{x:0,y:1.55,z:9.6,lookX:0,lookY:1.35,lookZ:0,fov:30},[],
           {time:ms/1000,neutral:false,fireIntensity:1,fogScale:.65});
-        copy.drawImage(view,0,0);
+        copy.drawImage(view,0,0,image.width,image.height);
         for(const card of cards)card.shown=-1;
       }
       return image;
@@ -280,6 +281,7 @@ function moveStage(id){
   }
   function drawSuper(ctx,sample){
     if(!loaded)return false;
+    if(view.width!==1536){view.width=1536;view.height=768}
     const shot=cinema.frameAt(sample,targetEnabled,hitMode);
     const time=sample.time/1000;
     if(!sample.charge)scene.update(1/30,time);
@@ -294,6 +296,7 @@ function moveStage(id){
     return true;
   }
   function renderShot(camera,time,intensity){
+    if(view.width!==1536){view.width=1536;view.height=768}
     if(time>0)scene.update(1/30,time);
     engine.renderFrame(scene,camera,[],{time,neutral:false,fireIntensity:intensity,fogScale:.8});
     return view;
@@ -407,7 +410,7 @@ function render(){
     $('#gallery').append(box);
     const canvas=box.querySelector('canvas');
     const height=c.cells[0][3];
-    canvas.width=canvas.height=galleryMode?height/3:height;
+    canvas.width=canvas.height=galleryMode&&c.level!==3?height/3:height;
     if(specialWidths[c.move]){
       canvas.width=canvas.height*specialWidths[c.move];
       canvas.style.aspectRatio=String(specialWidths[c.move]);
@@ -431,6 +434,22 @@ function render(){
   if(editing)populate(cards[0]);
   play(!editing||!cards[0].c.level);
   window.scrollTo(0,0);
+}
+// Count distinct animation frames, independently of monitor refresh rate.
+function measureSuper(card,now,sample){
+  if(!playing||sample.charge||sample.ended||document.hidden||(card.superButton&&!card.running)){
+    card.meter=null;
+    return;
+  }
+  const m=card.meter??={start:now,count:0,frame:sample.frame};
+  if(sample.frame!==m.frame){m.count++;m.frame=sample.frame}
+  const span=now-m.start;
+  if(span<500)return;
+  const label=card.box.querySelector('small');
+  let value=label.querySelector('span');
+  if(!value){value=document.createElement('span');label.append(value)}
+  value.textContent=' / '+Math.round(m.count*1000/span)+' FPS animazione';
+  m.start=now;m.count=0;
 }
 function tick(t){
   if(stagePreviews.length){
@@ -474,6 +493,7 @@ function tick(t){
     }
     const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
     const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
+    if(c.level===3)measureSuper(card,t,sample);
     const i=sample.frame-1;
     if(!index){
       if(card.displayFrame!==sample.frame){
@@ -495,7 +515,7 @@ function tick(t){
     const special=specialWidths[c.move];
     const march=usesSmoke(c);
     const hook=usesHook(c);
-    const effectTime=sample.charge?-sample.charge:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
+    const effectTime=sample.charge?-sample.charge:c.level===3?i:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
     if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset && card.effectTime===effectTime)continue;
     card.effectTime=effectTime;
     card.offset=offset;

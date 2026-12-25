@@ -5,12 +5,13 @@
   function load(c,small,refresh){
     const files=['KKK/Trimmed/HurtMedium','KKK/Trimmed/HeavyKnockback',c.level===3?null:c.second];
     if(c.textures)files.push('KKK/Trimmed/HurtHigh',...new Set(c.textures.filter(file=>file!==c.file)));
+    if(c.cuts)files.push(...c.cuts.filter(v=>v.name==='KKK').map(v=>v.file));
     if(c.move==='Unchained')files.push(timing.angleTexture);
     return files.map(file=>{
       const im=new Image();
       im.onload=refresh;
       im.src=file===timing.angleTexture?'../'+file:!file?'unchained.png':small?'previews/'+file.replace('/Trimmed/','/')+'.png':'../'+file+'.png';
-      return {im,c:clips.find(v=>v.file===file),ratio:small?1/3:1};
+      return {im,c:c.cuts?.find(v=>v.file===file)||clips.find(v=>v.file===file),ratio:small?1/3:1};
     });
   }
   function burst(g,x,y,p,r){
@@ -86,9 +87,15 @@
   function draw(g,card,sample,target,mode,stage=null){
     const {c,assets:[hurt,fall,extra]}=card;
     if(!stage&&card.assets.some(a=>!a.im.naturalWidth))return;
-    const t=sample.frame,n=c.sequence[t-1],lv=c.level;
-    const hit=c.contacts.filter(v=>v<=t).at(-1);
-    const age=t-hit,last=c.contacts.at(-1),after=t-last;
+    const frame=sample.frame,n=c.sequence[frame-1],lv=c.level;
+    if(lv===3&&frame>=21&&frame<=85){
+      g.save();g.translate(1536,0);g.scale(-1,1);
+      cinematic(g,extra.im,c.cuts.map(v=>card.assets.find(a=>a.c?.file===v.file)),frame,target,mode);
+      g.restore();return;
+    }
+    const t=lv===3&&frame>=86?frame-30:frame;
+    const hit=c.contacts.filter(v=>v<=frame).at(-1);
+    const age=frame-hit,last=c.contacts.at(-1),after=frame-last;
     const wall=after-16,crash=after-36;
     const jolt=a=>a<0?0:(1-clamp(a/6))**2;
     const shake=(hit?jolt(age)*(hit===last?19:8):0)
@@ -143,14 +150,14 @@
       const pull=ease((t-41)/14);
       ax=384+132*ease((t-53)/48);
       x=1210-428*pull;
-      hx=t<last?1152:729;hy=t<last?349:247;
+      hx=frame<last?1152:729;hy=frame<last?349:247;
       index=t<19?0:Math.round(8+20*pull);
-      if(t>=56&&t<last){
+      if(t>=56&&frame<last){
         const distance=332-58*ease((t-59)/7)+58*ease((t-67)/7)-58*ease((t-75)/6)+58*ease((t-82)/5)-66*ease((t-94)/8);
         x=ax+distance+28*Math.sin(Math.PI*clamp(age/6));
         const high=c.highHits.includes(hit);
         hx=ax+(high?292:211);hy=high?212:345;
-        const flinch=clamp(age/(hit>=88&&hit<94?3:6));
+        const flinch=clamp(age/(hit>=118&&hit<124?3:6));
         index=Math.round((high?10:9)+6*Math.sin(flinch*Math.PI)-5*flinch);
       }
     }
@@ -170,12 +177,13 @@
       lift=4*f*(1-f)*121;
       index=Math.round(7+23*f+13*clamp((after-21)/10));
     }
-    const angle=lv===3?timing.unchainedPose(t):null;
+    const angle=lv===3?timing.unchainedPose(frame):null;
     if(angle)ax+=angle.offset;
     else if(lv===3&&t>=50&&t<55)ax-=38*(1-ease((t-50)/5));
     if(stage){
       const victim=flying?fall:c.highHits.includes(hit)?card.assets[3]:hurt;
-      stage({x,ax,lift,tilt,shake,index,victim,angle,texture:c.textures[t-1],region:c.cells[t-1]});
+      const renderEffects=stage({x,ax,lift,tilt,shake,index,victim,angle,texture:c.textures[frame-1],region:c.cells[frame-1]});
+      if(renderEffects===false){g.restore();return}
     }else if(target){
       const victim=flying?fall:c.highHits?.includes(hit)?card.assets[3]:hurt;
       g.save();
@@ -188,22 +196,18 @@
       const {size,foot,region}=angle;
       g.drawImage(card.assets.at(-1).im,...region,ax-size/2,617-size*foot,size,size);
     }else if(!stage){
-      const texture=c.textures?.[t-1];
+      const texture=c.textures?.[frame-1];
       const actor=texture&&texture!==c.file?card.assets.find(a=>a.c?.file===texture):t>c.split?extra:card;
       const ratio=actor.ratio||1;
-      g.drawImage(actor.im,...c.cells[t-1].map(v=>v*ratio),ax-384,0,768,768);
+      g.drawImage(actor.im,...c.cells[frame-1].map(v=>v*ratio),ax-384,0,768,768);
     }
-    if(angle?.pull){
-      const tip=ax+380*angle.size/768;
-      const y=617-(t<44?315:309)*angle.size/768;
-      chainHook.links(g,tip,y,x,350,7);
-      if(target)chainHook.links(g,x,350,x+68,323,-8);
-    }else if(lv===3&&t<=55){
+    if(lv===3&&t<=20){
       const y=chainHook.exits[n-10];
       if(y!=null){
         const reach=ease((t-12)/7)*(1-ease((n-25)/6));
         const end=767+(x-767)*reach;
         chainHook.links(g,761,y,end,y+(350-y)*reach,reach*(1-reach)*137);
+        if(reach>0)chainHook.links(g,ax+78,340,end,371,45-30*reach);
         if(target&&reach>.95)chainHook.links(g,end,350,end+73,321,-9);
       }
     }
@@ -247,5 +251,59 @@
     field(g,art,t);
     g.restore();
   }
-  return {draw,load,closeup};
+  function cinematic(g,art,items,t,target,mode){
+    g.save();
+    if(t<36||t>=71){
+      const face=t>=71,p=ease((t-(face?71:21))/14);
+      g.fillStyle='#080916';g.fillRect(0,0,1536,768);
+      g.translate(768,384);g.scale(-1-.14*p,1+.14*p);
+      g.drawImage(art,5,face?5:423,1244,405,-768,-250,1536,500);
+      if(!face)burst(g,0,0,(t-26)/10,520);
+      g.restore();return null;
+    }
+    const haul=t<56,i=t-(haul?36:56),p=ease(i/(haul?19:14));
+    const yaw=(haul?-52-9*p:52+6*p)*Math.PI/180,r=5.7-.5*p;
+    const jolt=haul?0:Math.max(0,6-Math.abs(i-8)*2);
+    g.translate(jolt*Math.sin(i*7),jolt*Math.cos(i*3));
+    function fighter(id,x,y,s){
+      g.save();g.translate(x,y);g.scale(s,s);
+      g.save();g.scale(1,.17);
+      const shade=g.createRadialGradient(0,0,0,0,0,165);
+      shade.addColorStop(0,'rgba(35,12,8,.78)');shade.addColorStop(1,'rgba(35,12,8,0)');
+      g.fillStyle=shade;g.fillRect(-165,-165,330,330);g.restore();
+      if(id===2){
+        // Roll the shoulder into the gut punch while keeping the rear foot planted.
+        const lean=ease((i-3)/5)*(1-.32*ease((i-9)/5));
+        g.translate(-65,-328);g.rotate(-.27*lean);g.translate(65,328);
+      }
+      inferno.sprite(g,items[id],i,0,-617,false);g.restore();
+    }
+    if(haul){
+      const pull=ease((i-7)/12),hands=ease((i-8)/3);
+      const x=290+447*pull,y=840-180*pull,s=1.62-.49*pull;
+      const a=1100,b=620+26*p,k=1.05+.1*p;
+      fighter(0,a,b,k);
+      // Both strands turn around the far side of the waist, on opposite layers.
+      const waistX=x+(-110+65*ease((i-6)/4)+32*pull)*s,waistY=y-260*s;
+      const fistY=b-k*(375-99*hands),slack=32*(1-hands);
+      chainHook.links(g,a+k*(-200+96*hands),fistY,waistX,waistY,5+slack);
+      if(target)fighter(1,x,y,s);
+      chainHook.links(g,a+k*(-119+244*hands),fistY,waistX,waistY,29+slack);
+      if(target&&i>8){
+        g.save();g.translate(0,y-617);
+        groundBreaker.debris(g,x-90,(i-8)/14,36);g.restore();
+      }
+    }else{
+      const x=420+240*ease(i/8)-35*ease((i-8)/6);
+      if(target)fighter(3,x,680,1.26);
+      fighter(2,1010+78*ease((i-3)/5),853,1.55);
+      if(i>=8&&target){
+        hurtFx.impact(g,673,347,(i-8)/8,mode,1,-1,.49);
+        burst(g,673,347,(i-8)/7,245);
+      }
+    }
+    g.restore();
+    return {x:r*Math.sin(yaw),y:1.55,z:1.3+r*Math.cos(yaw),lookX:0,lookY:1.18,lookZ:1.3,fov:30};
+  }
+  return {draw,load,closeup,cinematic};
 })();

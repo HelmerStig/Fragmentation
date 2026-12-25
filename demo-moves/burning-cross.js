@@ -97,10 +97,10 @@ const burningCross=(()=>{
   function shadow(g,asset,index,x,y,flip,floor,air,angle,light,prone=0){
     if(!mask){
       const canvas=document.createElement('canvas');
-      canvas.width=canvas.height=256;
+      canvas.width=canvas.height=768;
       mask=canvas.getContext('2d');
     }
-    mask.setTransform(1/3,0,0,1/3,128,0);
+    mask.setTransform(1,0,0,1,384,0);
     mask.clearRect(-384,0,768,768);
     inferno.sprite(mask,asset,index,0,0,flip);
     mask.globalCompositeOperation='source-in';

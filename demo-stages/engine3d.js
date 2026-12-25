@@ -1404,8 +1404,10 @@
           const height = (f.height || 3.45) * (1 - 0.18 * prone);
           const width = (f.height || 3.45) * (f.cellAspect || 1) * (1 + 0.08 * prone);
           const rx = -0.52 * prone;
-          const sinkY = -0.07 * prone;
-          const model = mat4TRS(f.x, (f.y || 0) + sinkY - height * (f.footRatio || 0), f.z, rx, f.yaw || 0, f.tilt || 0, width, height, 1);
+          // Rotate the prone sprite about its ground contact, not the transparent padding.
+          const pad = height * (f.footRatio || 0);
+          const model = mat4TRS(f.x, (f.y || 0) - pad * Math.cos(rx), f.z - pad * Math.sin(rx),
+            rx, f.yaw || 0, f.tilt || 0, width, height, 1);
 
           // Calcola direzione e intensità luce calda (sole basso in stage diurno, oppure fuochi dinamici)
           let fireSide = -1.0, firePower = 0.0;
@@ -1499,6 +1501,13 @@
         renderParticles(scene.particles, projView, camRight, camUp, -0.2, 999, true, fireIntensity, fogScale);
       }
 
+      if(camera.overlay){
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+        fullscreenTexture(camera.overlay);
+        gl.enable(gl.DEPTH_TEST);
+      }
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }

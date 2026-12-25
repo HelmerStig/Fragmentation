@@ -6,7 +6,7 @@ const slave=data.find(m=>m.character==='Slave'&&m.move==='Idle');
 for(const [move,level,duration,hits] of [
   ['IronBarrage',1,132,[14,18,22,38]],
   ['Tempest',2,180,[16,26,36,46,57]],
-  ['Unchained',3,300,[19,59,67,75,82,88,91,94,103]]
+  ['Unchained',3,360,[19,64,89,97,105,112,118,121,124,133]]
 ]){
   const superMove=data.find(m=>m.character==='Slave'&&m.move===move);
   assert.equal(superMove.level,level);
@@ -14,7 +14,7 @@ for(const [move,level,duration,hits] of [
   assert.deepEqual(superMove.hits.map(h=>h.at_tick),hits.map(n=>2*(n-1)));
   assert.equal(superMove.hits.at(-1).on_hit,'HeavyKnockback');
   for(const f of superMove.frames){
-    const alt=level===3&&((f.frame>=38&&f.frame<=49)||(f.frame>=98&&f.frame<=113));
+    const alt=level===3&&f.frame>=128&&f.frame<=143;
     assert.equal(f.region.length,4);
     if(alt){
       assert.equal(f.texture,t.angleTexture);
@@ -27,12 +27,14 @@ const inferno=moves.Inferno;
 {
 const combo=data.find(m=>m.move==='Unchained');
 const barrage=data.find(m=>m.move==='IronBarrage');
-for(const [i,frame] of [88,91,94].entries()){
+assert.equal(combo.frames[35].texture,'Slave/Trimmed/UnchainedHaul.png');
+assert.equal(combo.frames[63].texture,'Slave/Trimmed/UnchainedBody.png');
+for(const [i,frame] of [118,121,124].entries()){
   const source=barrage.frames[barrage.hits[i].frame-1];
   assert.equal(combo.frames[frame-1].texture,source.texture);
   assert.deepEqual(combo.frames[frame-1].region,source.region);
 }
-assert.deepEqual(combo.hits.map(h=>h.on_hit),['HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtHigh','HurtHigh','HeavyKnockback']);
+assert.deepEqual(combo.hits.map(h=>h.on_hit),['HurtMedium','HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtMedium','HurtHigh','HurtHigh','HurtHigh','HeavyKnockback']);
 }
 const burning=moves.BurningCross;
 assert.equal(burning.level,3);

@@ -10,7 +10,7 @@ const timing = (() => {
   const attacks={
     'Slave/IronBarrage':{description:'Super LV1 · Tre diretti e montante con catena',start:1,impact:14,activeEnd:38,end:66,startup:13,active:25,recovery:28,fps:30,onHit:'HeavyKnockback'},
     'Slave/Tempest':{description:'Super LV2 · Vortice di catene e schianto al suolo',start:1,impact:16,activeEnd:57,end:90,startup:15,active:42,recovery:33,fps:30,onHit:'HeavyKnockback'},
-    'Slave/Unchained':{description:'Super LV3 · Aggancio e otto pugni con montante finale',start:1,impact:19,activeEnd:103,end:150,startup:18,active:85,recovery:47,fps:30,onHit:'HeavyKnockback'},
+    'Slave/Unchained':{revision:2,description:'Super LV3 · Trazione, pugno al corpo e raffica con montante finale',start:1,impact:19,activeEnd:133,end:180,startup:18,active:115,recovery:47,fps:30,onHit:'HeavyKnockback'},
     'KKK/BurningCross':{description:'Super LV3 · Pugno, evocazione, montante, catene e detonazione',start:1,impact:10,activeEnd:115,end:150,startup:9,active:106,recovery:35,fps:30,onHit:'HeavyKnockback'},
     'KKK/JudgmentDay':{description:'Super LV2 · Quattro colonne di fuoco in successione',start:1,impact:23,activeEnd:41,end:56,startup:44,active:63,recovery:53,hold:2,extra:8,onHit:'HeavyKnockback'},
     'KKK/Inferno':{description:'Super LV1 · Cambio lato e cinque impatti di fuoco',start:1,impact:71,activeEnd:99,end:132,startup:70,active:29,recovery:33,onHit:'HeavyKnockback'},
@@ -116,12 +116,10 @@ const timing = (() => {
   const angleTexture='demo-stages/assets/unchained-angles.png';
   function unchainedPose(t){
     const ease=v=>{const x=clamp(v,0,1);return x*x*(3-2*x)};
-    const pull=t>=38&&t<=49;
-    if(!pull&&(t<98||t>113))return null;
-    const i=pull?Math.round(9*ease((t-38)/5))+Math.max(0,t-43):t-98+16;
-    const size=768*(pull?1.06:.84);
-    return {pull,size,foot:(pull?621:740)/768,
-      offset:pull?80+48*ease((t-44)/5):44-38*ease((t-108)/5),
+    if(t<128||t>143)return null;
+    const i=t-128+16;
+    return {size:768*.84,foot:740/768,
+      offset:44-38*ease((t-138)/5),
       region:[i%8*512,Math.floor(i/8)*512,512,512]};
   }
   function make(c,config){
