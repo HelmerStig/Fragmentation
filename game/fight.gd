@@ -16,7 +16,13 @@ const ATTACK_MASK = PUNCH|MEDIUM|HEAVY|LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
 const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"]
 const KICKS = ["StandingLightKick","StandingMediumKick","StandingHeavyKick"]
 const CROUCH_PUNCHES = ["CrouchingLightPunch","CrouchingMediumPunch","CrouchingHeavyPunch"]
-const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES
+const CROUCH_KICKS = ["CrouchingLightKick","CrouchingMediumKick","CrouchingHeavyKick"]
+const AIR_PUNCHES = ["JumpingLightPunch","JumpingMediumPunch","JumpingHeavyPunch"]
+const AIR_KICKS = ["JumpingLightKick","JumpingMediumKick","JumpingHeavyKick"]
+const AIR_NORMALS = AIR_PUNCHES+AIR_KICKS
+const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES+CROUCH_KICKS+AIR_NORMALS
+const DOWN_SEQUENCE = ["SweepKnockdown","Grounded","WakeUp"]
+const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
 var freeze = 0
 var impacts = []
@@ -53,6 +59,7 @@ func reset():
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
+			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0,"chain_lp":false})
 
 func clip(f):
@@ -70,7 +77,9 @@ func begin_normal(f,pressed,low=false):
 	f.tap = 0
 	f.connected = false
 	f.chain_lp = false
-	if low:
+	if low and pressed & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
+		change(f,CROUCH_KICKS[2 if pressed & HEAVY_KICK else 1 if pressed & MEDIUM_KICK else 0])
+	elif low:
 		change(f,CROUCH_PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
 	elif pressed & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
 		change(f,KICKS[2 if pressed & HEAVY_KICK else 1 if pressed & MEDIUM_KICK else 0])
@@ -79,7 +88,7 @@ func begin_normal(f,pressed,low=false):
 	f.age = 0
 
 func finish_action(f):
-	if f.action in CROUCH_PUNCHES or f.action in ["HurtCrouched","CrouchBlock"]:
+	if f.action in CROUCH_PUNCHES or f.action in CROUCH_KICKS or f.action in ["HurtCrouched","CrouchBlock"]:
 		change(f,"Crouch")
 		f.age = clip(f).duration_ticks-1
 	else:
@@ -87,6 +96,40 @@ func finish_action(f):
 
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
+	if f.action in JUMPS or f.action in AIR_NORMALS:
+		f.jump_age += 1
+		var age = f.jump_age
+		var t = clampf((age-4.)/38.,0.,1.)
+		f.y = roundi(4.*JUMP_HEIGHT*t*(1.-t))
+		if age>4 and age<=42: f.x += f.direction*9
+		if not f.air_used and pressed & ATTACK_MASK:
+			f.air_buffer = pressed & ATTACK_MASK
+		if f.air_buffer and f.y>0:
+			var attack = f.air_buffer
+			f.air_buffer = 0
+			f.air_used = true
+			f.connected = false
+			if attack & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
+				change(f,AIR_KICKS[2 if attack & HEAVY_KICK else 1 if attack & MEDIUM_KICK else 0])
+			else:
+				change(f,AIR_PUNCHES[2 if attack & HEAVY else 1 if attack & MEDIUM else 0])
+		elif f.action in AIR_NORMALS and (age>=42 or f.age>=duration):
+			change(f,f.jump_move)
+			f.age = age
+		if age<clips[f.id+"/"+f.jump_move].duration_ticks: return
+		events.append("jump-land")
+		change(f,"Idle")
+	if f.action=="SweepKnockdown":
+		f.x += f.push
+		f.push = move_toward(f.push,0,1)
+		if f.age>=duration: change(f,"Grounded")
+		return
+	if f.action=="Grounded":
+		if f.age>=GROUND_TICKS: change(f,"WakeUp")
+		return
+	if f.action=="WakeUp":
+		if f.age<duration: return
+		change(f,"Idle")
 	if f.action in REACTIONS:
 		f.y = maxi(0,f.y-24)
 		f.x += f.push
@@ -104,17 +147,9 @@ func locomotion(f, buttons, pressed, dx):
 				return
 		if f.age<duration: return
 		finish_action(f)
-	if f.action in JUMPS:
-		if f.age < duration:
-			var t = clampf((f.age-4.)/38.,0.,1.)
-			f.y = roundi(4.*JUMP_HEIGHT*t*(1.-t))
-			if f.age>4 and f.age<=42: f.x += f.direction*9
-			return
-		f.y = 0
-		events.append("jump-land")
-	elif f.action in DASHES and f.age < duration:
+	if f.action in DASHES and f.age < duration:
 		if f.action=="DashForward" and pressed & ATTACK_MASK:
-			begin_normal(f,pressed,buttons & DOWN and pressed & (PUNCH|MEDIUM|HEAVY))
+			begin_normal(f,pressed,bool(buttons & DOWN))
 			return
 		var distance = 216 if f.action=="DashForward" else 168
 		var now = smoothstep(0.,duration-1.,f.age)
@@ -131,8 +166,12 @@ func locomotion(f, buttons, pressed, dx):
 		f.direction = dx
 		change(f,"Idle")
 		change(f,"Jump" if not dx else ("JumpForward" if dx==f.face else "JumpBackward"))
+		f.jump_move = f.action
+		f.jump_age = 0
+		f.air_used = false
+		f.air_buffer = pressed & ATTACK_MASK
 		events.append("jump-push")
-	elif buttons & DOWN and pressed & (PUNCH|MEDIUM|HEAVY):
+	elif buttons & DOWN and pressed & ATTACK_MASK:
 		begin_normal(f,pressed,true)
 	elif buttons & DOWN:
 		change(f,"Crouch")
@@ -199,21 +238,25 @@ func resolve_normals():
 	# Collect both contacts first so attacks on the same tick can trade.
 	for i in 2:
 		var f = fighters[i]
-		var kick = f.action in KICKS
+		var kick = f.action in KICKS or f.action in CROUCH_KICKS or f.action in AIR_KICKS
 		var strength = NORMALS.find(f.action)
 		if strength<0 or f.connected: continue
 		strength %= 3
 		var victim = fighters[1-i]
+		if victim.action in DOWN_SEQUENCE: continue
+		if f.action in CROUCH_KICKS and victim.y>0: continue
 		var point = boxes.contact_point(f,clip(f),victim,clip(victim))
 		if point==null: continue
 		var back = LEFT if victim.face==1 else RIGHT
-		var low = (f.id=="KKK" and f.action=="CrouchingMediumPunch") or (f.id=="Slave" and f.action=="CrouchingHeavyPunch")
-		var crouched = victim.action in CROUCH_PUNCHES or victim.action in ["Crouch","CrouchBlock","HurtCrouched"]
+		var low = f.action in CROUCH_KICKS or (f.id=="KKK" and f.action=="CrouchingMediumPunch") or (f.id=="Slave" and f.action=="CrouchingHeavyPunch")
+		var crouched = victim.action in CROUCH_PUNCHES or victim.action in CROUCH_KICKS or victim.action in ["Crouch","CrouchBlock","HurtCrouched"]
 		var low_guard = victim.action=="CrouchBlock" or (victim.action=="Crouch" and (victim.previous & (DOWN|back))==(DOWN|back))
 		var high_guard = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
-		var blocked = low_guard or (high_guard and not low)
+		var air = f.action in AIR_NORMALS
+		var blocked = (low_guard and not air) or (high_guard and not low)
 		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low})
 		f.connected = true
+		impacts.back().air = air
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
@@ -222,9 +265,15 @@ func resolve_normals():
 		var power = hit.strength
 		freeze = maxi(freeze,[3,5,8][power])
 		victim.push = hit.dir*([3,4,5][power] if hit.blocked else [5,7,9][power])
+		if hit.kick and hit.low and power==2 and not hit.blocked:
+			change(victim,"SweepKnockdown")
+			victim.tap = 0
+			victim.chain_lp = false
+			victim.push = hit.dir*12
+			continue
 		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
-		if hit.low or (hit.kick and power==0): reaction = "HurtLow"
+		if hit.low or (hit.kick and power==0 and not hit.air): reaction = "HurtLow"
 		if hit.crouched: reaction = "HurtCrouched"
 		if hit.blocked: reaction = "CrouchBlock" if hit.crouched else "Block"
 		change(victim,reaction)

@@ -63,6 +63,26 @@ static func strike(m,f):
 	var slave = m.character=="Slave"
 	var c
 	match m.move:
+		"JumpingLightPunch":
+			c = [326,140,432,130,21] if slave else [336,162,398,166,19]
+		"JumpingMediumPunch":
+			c = [285,202,328,256,26] if slave else [332,272,385,338,21]
+		"JumpingHeavyPunch":
+			var t = clampf((f.frame-m.impact)/6.,0.,1.)
+			c = [326-34*t,264+40*t,467,444+22*t,18] if slave else [326-24*t,244+30*t,392-46*t,278+52*t,28]
+		"JumpingLightKick":
+			c = [339,226,440,217,27] if slave else [302,222,347,304,29]
+		"JumpingMediumKick":
+			c = [329,209,445,204,30] if slave else [331,245,418,221,26]
+		"JumpingHeavyKick":
+			c = [322,278,384,373,32] if slave else [305,309,380,368,31]
+		"CrouchingLightKick":
+			c = [336,340,420,377,23] if slave else [321,340,380,377,19]
+		"CrouchingMediumKick":
+			c = [360,313,469,337,24] if slave else [288,349,408,367,22]
+		"CrouchingHeavyKick":
+			var t = smoothstep(m.impact,m.impact+(3 if slave else 6),f.frame)
+			c = [292,326,453+31*t,348,26] if slave else [307,321,436+37*t,378,23]
 		"CrouchingLightPunch":
 			c = [334,201,450,187,20] if slave else [336,252,401,230,15]
 		"CrouchingMediumPunch":
@@ -95,6 +115,24 @@ static func strike(m,f):
 	return [{"id":"hit_0","capsule":c}]
 
 const NORMAL_POSES = {
+	"KKK/JumpingLightPunch":[284,145,288,167,251,197,225,279,180,397],
+	"KKK/JumpingMediumPunch":[316,178,320,202,277,236,255,293,222,339],
+	"KKK/JumpingHeavyPunch":[306,179,311,204,267,232,248,289,221,339],
+	"KKK/JumpingLightKick":[284,141,288,162,251,195,245,261,265,341],
+	"KKK/JumpingMediumKick":[282,145,284,165,258,198,254,270,209,325],
+	"KKK/JumpingHeavyKick":[285,145,287,165,257,205,256,276,271,330],
+	"Slave/JumpingLightPunch":[283,115,285,135,260,158,236,221,194,365],
+	"Slave/JumpingMediumPunch":[276,115,280,135,244,165,242,224,208,321],
+	"Slave/JumpingHeavyPunch":[273,115,277,135,241,165,241,224,211,301],
+	"Slave/JumpingLightKick":[273,115,276,134,249,163,233,227,201,407],
+	"Slave/JumpingMediumKick":[280,115,282,135,251,161,254,230,286,310],
+	"Slave/JumpingHeavyKick":[285,115,289,135,260,162,256,231,309,290],
+	"KKK/CrouchingLightKick":[313,209,321,230,275,262,267,301,309,366],
+	"KKK/CrouchingMediumKick":[180,226,194,249,193,288,234,336,185,368],
+	"KKK/CrouchingHeavyKick":[261,235,272,253,264,277,286,323,283,366],
+	"Slave/CrouchingLightKick":[294,181,292,195,247,233,251,282,164,367],
+	"Slave/CrouchingMediumKick":[361,199,350,213,303,249,293,291,326,369],
+	"Slave/CrouchingHeavyKick":[346,250,321,256,281,265,251,318,235,366],
 	"KKK/CrouchingLightPunch":[302,208,310,230,260,271,242,306],
 	"KKK/CrouchingMediumPunch":[346,230,359,253,301,283,248,316],
 	"KKK/CrouchingHeavyPunch":[279,117,284,148,258,198,246,280],
@@ -123,6 +161,7 @@ func list(mode,m,f):
 		if f.phase!="active":
 			return []
 		return strike(m,f)
+	if m.move in ["SweepKnockdown","Grounded","WakeUp"]: return []
 	if m.move in ["Crouch","CrouchBlock","HurtCrouched"] and CROUCH_TOP.has(m.character):
 		return crouch_parts(m,f)
 	var x = anchor(m)-256

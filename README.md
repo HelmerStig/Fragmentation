@@ -24,6 +24,7 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Calcio leggero / medio / pesante | 1 / 2 / 3 | 7 / 8 / 9 | A / B / RT |
 | Parata in piedi | Indietro | Indietro | Indietro |
 | Pugni accovacciati | S + Z / X / V | ↓ + U / O / P | ↓ + X / Y / RB |
+| Calci bassi | S + 1 / 2 / 3 | ↓ + 7 / 8 / 9 | ↓ + A / B / RT |
 | Parata bassa | S + indietro | ↓ + indietro | ↓ + indietro |
 | Reset | R | R | — |
 
@@ -32,6 +33,10 @@ All’avvio KKK e Slave eseguono le intro in sequenza. Spazio o Start salta la p
 La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento con parata (F/K) e pugno leggero (G/L).
 
 ### Panoramica dello stage
+
+Durante un salto verticale, in avanti o indietro puoi eseguire un pugno (X, Y, RB) o un calcio (A, B, RT). Puoi premere il tasto anche allo stacco. È consentito un solo attacco per salto. L’atterraggio interrompe il colpo. Per parare un attacco aereo tieni indietro in piedi.
+
+I calci bassi si parano tenendo giù e indietro. Il pesante esegue una spazzata a 360° che, se va a segno, provoca caduta, 18 tick a terra e rialzata automatica. Durante questa sequenza il personaggio è protetto da altri colpi.
 
 Per concatenare i jab accovacciati, tieni premuto giù e premi di nuovo il pugno leggero dopo un impatto o una parata. Tenere premuto il pugno non ripete l’attacco. Il pesante accovacciato di KKK è un montante anti-air. Il medio di KKK e il pesante di Slave colpiscono basso e richiedono la parata bassa.
 
@@ -59,7 +64,7 @@ Come nel riferimento locale WEDOO, le coordinate sono espresse in celle alte 512
 
 Test dell'editor con `godot --headless --path game --script res://test_boxes.gd`.
 
-Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 48 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
+Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 60 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
 
 Test della simulazione con Godot nel PATH tramite `godot --headless --path game --script res://test_fight.gd`.
 

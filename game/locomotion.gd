@@ -45,7 +45,7 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS:
+		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
@@ -110,7 +110,7 @@ func fire_light(mat,point):
 	mat.set_shader_parameter("side",side/maxf(weight,.001))
 	mat.set_shader_parameter("key",total*minf(.52,1.25/peak))
 
-func project_shadow(i,f,sprite,point,pixel):
+func project_shadow(i,f,sprite,point,pixel,prone,offset):
 	var direction = Vector3(.68,0,.73)*1.05
 	if stage.night:
 		var nearest = INF
@@ -121,6 +121,7 @@ func project_shadow(i,f,sprite,point,pixel):
 				nearest = delta.length_squared()
 				direction = delta.normalized()*.72
 	var atlas = sprite.texture.get_size()
+	direction = direction.lerp(Vector3.BACK*.24,prone)
 	var uv = sprite.region_rect
 	var region = Vector4(uv.position.x/atlas.x,uv.position.y/atlas.y,uv.size.x/atlas.x,uv.size.y/atlas.y)
 	var width = pixel*512*1.11
@@ -130,12 +131,12 @@ func project_shadow(i,f,sprite,point,pixel):
 		node.visible = j==0 or f.y==0
 		if not node.visible: continue
 		var mat = node.material_override
+		if j: mat.set_shader_parameter("back_contact",prone if f.id=="Slave" else 0.)
 		mat.set_shader_parameter("sheet",sprite.texture)
 		mat.set_shader_parameter("region",region)
 		mat.set_shader_parameter("opacity",.78 if j else .68/(1.+2.*f.y*pixel))
 		var y = (Vector3.BACK*.48 if j else direction)*width
-		# The mesh starts at the lower edge of the cell, 100 px below the soles.
-		node.transform = Transform3D(Basis(x,y,Vector3.UP),point-y*(100./512.))
+		node.transform = Transform3D(Basis(x,y,Vector3.UP),point-y*((100.+offset)/512.))
 
 func _process(_delta):
 	var size = get_viewport_rect().size
@@ -152,7 +153,14 @@ func _process(_delta):
 		var r = frame.region
 		var src = Rect2(r[0],r[1],r[2],r[3])
 		var foot = center+Vector2(f.x-640,0)*unit
-		sprite.position = foot-Vector2(0,f.y+156*1.11)*unit
+		var prone = 0.
+		match f.action:
+			"SweepKnockdown": prone = smoothstep(21.,33.,frame.frame)
+			"Grounded": prone = 1.
+			"WakeUp": prone = 1.-smoothstep(8.,25.,frame.frame)
+		# Anchor the torso, allowing the chains to lie in front of the ground line.
+		var offset = prone*33. if f.id=="Slave" else 0.
+		sprite.position = foot-Vector2(0,f.y+(156.-offset)*1.11)*unit
 		sprite.scale = Vector2(f.face,1)*unit*1.11
 		sprite.texture = sheets[clip.texture]
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
@@ -164,5 +172,5 @@ func _process(_delta):
 		var point = camera.position-ray*(camera.position.y/ray.y)
 		var depth = -camera.to_local(point).z
 		var pixel = 2.*depth*tan(deg_to_rad(camera.fov*.5))*unit/size.y
-		project_shadow(i,f,sprite,point,pixel)
+		project_shadow(i,f,sprite,point,pixel,prone,offset)
 		if stage.night: fire_light(sprite.material,point)
