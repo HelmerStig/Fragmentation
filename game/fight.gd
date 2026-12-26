@@ -7,11 +7,17 @@ const GUARD = 8
 const PUNCH = 16
 const DOWN = 32
 const DASH = 64
+const MEDIUM = 128
+const HEAVY = 256
+const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"]
+const REACTIONS = ["Block","HurtHigh","HurtMedium"]
+var freeze = 0
+var impacts = []
 const DASH_WINDOW = 16
 const JUMPS = ["Jump","JumpForward","JumpBackward"]
 const JUMP_HEIGHT = 280
 const DASHES = ["DashForward","DashBackward"]
-var movement_only = false
+var training_mode = false
 const WALK = ["WalkForward", "WalkBackward"]
 var fighters = []
 var clips = {}
@@ -30,13 +36,15 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	freeze = 0
+	impacts.clear()
 	tick = 0
 	events.clear()
 	fighters.clear()
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
-			"direction":0,"tap":0,"tap_tick":-100})
+			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0})
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -51,6 +59,18 @@ func change(f, action):
 
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
+	if f.action in REACTIONS:
+		f.y = maxi(0,f.y-24)
+		f.x += f.push
+		f.push = move_toward(f.push,0,1)
+		f.stun -= 1
+		if f.stun>0:
+			f.age = minf(f.age,duration-1.)
+			return
+		change(f,"Idle")
+	elif f.action in PUNCHES:
+		if f.age<duration: return
+		change(f,"Idle")
 	if f.action in JUMPS:
 		if f.age < duration:
 			var t = clampf((f.age-4.)/38.,0.,1.)
@@ -80,6 +100,10 @@ func locomotion(f, buttons, pressed, dx):
 		change(f,"Crouch")
 		f.age = minf(f.age,clip(f).duration_ticks-1)
 		f.tap = 0
+	elif pressed & (PUNCH|MEDIUM|HEAVY):
+		f.tap = 0
+		f.connected = false
+		change(f,PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
 	elif dash or (dx and pressed & DASH):
 		f.tap = 0
 		f.direction = dx
@@ -101,7 +125,7 @@ func advance(f, buttons):
 	f.flash = maxi(0,f.flash-1)
 	var dx = int(bool(buttons & RIGHT))-int(bool(buttons & LEFT))
 	f.age += 1
-	if movement_only:
+	if training_mode:
 		locomotion(f,buttons,pressed,dx)
 		return
 	if f.action in ["HurtHigh","StandingLightPunch","Jump"]:
@@ -135,8 +159,35 @@ func advance(f, buttons):
 		f.age = fposmod(f.age,clip(f).duration_ticks)
 		f.x += dx*6
 
+func resolve_punches():
+	# Collect both contacts first so attacks on the same tick can trade.
+	for i in 2:
+		var f = fighters[i]
+		var strength = PUNCHES.find(f.action)
+		if strength<0 or f.connected: continue
+		var victim = fighters[1-i]
+		var point = boxes.contact_point(f,clip(f),victim,clip(victim))
+		if point==null: continue
+		var back = LEFT if victim.face==1 else RIGHT
+		var blocked = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
+		impacts.append({"target":1-i,"point":point,"strength":strength,"blocked":blocked,"dir":f.face})
+		f.connected = true
+	for hit in impacts:
+		var victim = fighters[hit.target]
+		var power = hit.strength
+		freeze = maxi(freeze,[3,5,8][power])
+		victim.push = hit.dir*([3,4,5][power] if hit.blocked else [5,7,9][power])
+		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
+		change(victim,"Block" if hit.blocked else ("HurtMedium" if power==1 else "HurtHigh"))
+		victim.age = clip(victim).duration_ticks*.45 if hit.blocked else clip(victim).impact_tick
+		victim.tap = 0
+
 func step(a, b):
 	events.clear()
+	impacts.clear()
+	if freeze>0:
+		freeze -= 1
+		return
 	if fighters[0].hp == 0 or fighters[1].hp == 0:
 		return
 	tick += 1
@@ -149,9 +200,11 @@ func step(a, b):
 	if absi(left.y-right.y)<125 and right.x-left.x<148:
 		left.x = clampi(roundi((left.x+right.x-148)*0.5),128,1004)
 		right.x = left.x+148
-	if not movement_only or left.y==0: left.face = 1
-	if not movement_only or right.y==0: right.face = -1
-	if movement_only: return
+	if not training_mode or left.y==0: left.face = 1
+	if not training_mode or right.y==0: right.face = -1
+	if training_mode:
+		resolve_punches()
+		return
 	# Collect both contacts before applying damage so simultaneous punches trade.
 	var contacts = []
 	for f in fighters:

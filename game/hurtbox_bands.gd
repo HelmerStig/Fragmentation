@@ -9,12 +9,16 @@ var sheet_path = ""
 var current = ""
 var bands = []
 var parts = []
+var strikes = []
+var origin = Vector2.ZERO
 
 func update_pose(sprite,store,clip,frame):
 	var key = store.key(clip,frame)
 	if key==current: return
 	current = key
 	parts = store.list(0,clip,frame)
+	strikes = store.list(1,clip,frame)
+	origin = sprite.region_rect.size*.5
 	var region = Rect2i(sprite.region_rect)
 	var cell = [clip.texture,region]
 	if not cache.has(cell):
@@ -62,14 +66,13 @@ func band_color(center):
 	return color
 
 func _draw():
-	if parts.is_empty(): return
-	draw_set_transform(-Vector2(256,256))
-	for band in bands:
+	draw_set_transform(-origin)
+	for band in bands if not parts.is_empty() else []:
 		var center = band.get_center()
 		var color = band_color(center)
 		draw_rect(band,Color(color,.14))
 		draw_line(Vector2(band.position.x,center.y),Vector2(band.end.x,center.y),color,1.)
-	for part in parts:
+	for part in parts+strikes:
 		var c = part.capsule
 		var a = Vector2(c[0],c[1])
 		var b = Vector2(c[2],c[3])
@@ -78,4 +81,6 @@ func _draw():
 			var v = Vector2.RIGHT.rotated(TAU*j/48.)
 			outline.append((a if v.dot(a-b)>=0 else b)+v*c[4])
 		outline.append(outline[0])
-		draw_polyline(outline,COLORS.get(part.id,COLORS.body),2.,true)
+		var hit = part in strikes
+		if hit: draw_colored_polygon(outline,Color(1,.04,.03,.35))
+		draw_polyline(outline,Color.ORANGE_RED if hit else COLORS.get(part.id,COLORS.body),2.,true)

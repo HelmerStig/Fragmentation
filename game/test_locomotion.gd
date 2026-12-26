@@ -69,7 +69,7 @@ func run():
 		assert(not light.is_equal_approx(mat.get_shader_parameter("key")))
 		a.x = 384
 		view._process(0.)
-	assert(view.sheets.size()==18)
+	assert(view.sheets.size()==30)
 	for sheet in view.sheets.values(): assert(sheet!=null)
 	for i in 120: sim.step(0,0)
 	assert(a.action=="Idle" and a.age==14 and b.age==15)

@@ -1,9 +1,10 @@
 extends Node2D
 
 const Fight = preload("res://fight.gd")
-const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K]]
-const PAD = [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_A,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_B]
-const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH]
+const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Z,KEY_X,KEY_V],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K,KEY_U,KEY_O,KEY_P]]
+const PAD = [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_A,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_B,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_RIGHT_SHOULDER]
+const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY]
+var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
 var stage
@@ -11,9 +12,12 @@ var sprites = []
 var projections = []
 var overlays = []
 var intro = preload("res://intro.gd").new()
+var motion_audio = preload("res://motion_audio.gd").new()
+var swapped = false
 
 func _ready():
-	sim.movement_only = true
+	swapped = get_window().get_meta("swap_controls",false)
+	sim.training_mode = true
 	for f in sim.fighters:
 		var sprite = Sprite2D.new()
 		sprite.region_enabled = true
@@ -35,9 +39,11 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES:
+		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.PUNCHES+Fight.REACTIONS:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
+	add_child(sparks)
+	add_child(motion_audio)
 	add_child(intro)
 	intro.setup(sim)
 	if not get_window().has_meta("intro_played"):
@@ -56,12 +62,27 @@ func buttons(i,pad):
 		if stick.y<-.65 or Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_UP): mask |= Fight.JUMP
 	return mask
 
+func swap_controls():
+	swapped = not swapped
+	get_window().set_meta("swap_controls",swapped)
+	var pads = Input.get_connected_joypads()
+	for i in 2:
+		var f = sim.fighters[i]
+		var slot = 1-i if swapped else i
+		f.previous = buttons(slot,pads[slot] if pads.size()>slot else -1)
+		f.tap = 0
+
+func apply_controls(p1,p2):
+	sim.step(p2 if swapped else p1,p1 if swapped else p2)
+
 func _physics_process(_delta):
 	if intro.actor>=0:
 		intro.step()
 		return
 	var pads = Input.get_connected_joypads()
-	sim.step(buttons(0,pads[0] if pads.size()>0 else -1),buttons(1,pads[1] if pads.size()>1 else -1))
+	apply_controls(buttons(0,pads[0] if pads.size()>0 else -1),buttons(1,pads[1] if pads.size()>1 else -1))
+	motion_audio.update(sim)
+	sparks.advance(sim.impacts)
 
 func fire_light(mat,point):
 	var total = Vector3.ZERO
@@ -91,7 +112,7 @@ func project_shadow(i,f,sprite,point,pixel):
 	var uv = sprite.region_rect
 	var region = Vector4(uv.position.x/atlas.x,uv.position.y/atlas.y,uv.size.x/atlas.x,uv.size.y/atlas.y)
 	var width = pixel*512*1.11
-	var x = Vector3.RIGHT*width*f.face
+	var x = Vector3.RIGHT*width*f.face*uv.size.aspect()
 	for j in 2:
 		var node = projections[i][j]
 		node.visible = j==0 or f.y==0
@@ -108,6 +129,8 @@ func _process(_delta):
 	var size = get_viewport_rect().size
 	var unit = minf(size.x/1280.,size.y/720.)
 	var center = Vector2(size.x*.5,size.y*.85)
+	sparks.position = center
+	sparks.scale = Vector2.ONE*unit
 	for i in sprites.size():
 		var f = sim.fighters[i]
 		var sprite = sprites[i]

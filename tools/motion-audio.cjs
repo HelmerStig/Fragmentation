@@ -5,13 +5,24 @@ const {mobilitySfx,chainSfx,robeSfx,voiceSfx}=vm.runInNewContext(
 const root='game/generated/';
 const sounds=new Set(mobilitySfx.steps);
 const cues={};
+const impacts=['block-high','punch-light','punch-medium','punch-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
+for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
-  if(!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward'].includes(m.move))continue;
+  const punch=/^Standing(Light|Medium|Heavy)Punch$/.exec(m.move);
+  if(!punch&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward'].includes(m.move))continue;
   const c={name:m.character,move:m.move,cells:m.frames};
   const rows=cues[timing.key(c)]=[];
+  let windup;
+  if(punch){
+    const strength=punch[1].toLowerCase();
+    const name='whoosh-punch-'+strength;
+    windup=Math.max(0,m.impact_tick-({light:44,medium:74,heavy:117})[strength]*.06);
+    rows.push([windup,name,.78,1]);
+    sounds.add(name);
+  }
   for(const [layer,prefix,volume] of [[mobilitySfx,'',1],[chainSfx,'chain-',.65],[robeSfx,'robe-',.55],[voiceSfx,'voice-',.65]]){
     for(const [frame,id,gain=1,rate=1] of layer.cues(c)||[]){
-      const pose=m.frames[frame-m.start];
+      const pose=frame==='windup'?{at_tick:windup}:frame==='impact'?{at_tick:m.impact_tick}:m.frames[frame-m.start];
       if(!pose)throw Error(timing.key(c)+' frame '+frame);
       const name=prefix+id;
       if(name!=='step')sounds.add(name);
@@ -22,4 +33,4 @@ for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
   if(!rows.length)throw Error('Missing audio for '+timing.key(c));
 }
 for(const name of sounds)fs.copyFileSync('demo-moves/audio/'+name+'.wav',root+name+'.wav');
-fs.writeFileSync(root+'motion-audio.json',JSON.stringify({steps:mobilitySfx.steps,cues},null,2)+'\n');
+fs.writeFileSync(root+'motion-audio.json',JSON.stringify({steps:mobilitySfx.steps,impacts,cues},null,2)+'\n');

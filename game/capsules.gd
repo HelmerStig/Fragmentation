@@ -56,6 +56,35 @@ static func crouch_parts(m,f):
 		{"id":"legs","capsule":[249,hip+28,252,365,47]}
 	]
 
+static func anchor(m):
+	return int(m.frames[0].region[2]*256./m.frames[0].region[3])
+
+static func punch(m,f):
+	var slave = m.character=="Slave"
+	var c
+	match m.move:
+		"StandingLightPunch":
+			c = [315,176,399 if f.frame<9 else 417,151,19] if slave else [318,200,411,186,15]
+		"StandingMediumPunch":
+			c = [312,244,391,217,24] if slave else [334,232,451,255,18]
+		"StandingHeavyPunch":
+			if slave:
+				c = [514,170,725,131+14*(int(f.frame)-19),14]
+			else:
+				c = [[348,116,398,146,20],[354,166,439,201,23],[359,205,426,262,23]][clampi(int(f.frame)-13,0,2)]
+		_:
+			c = [317,173,414,159,23]
+	return [{"id":"hit_0","capsule":c}]
+
+const PUNCH_POSES = {
+	"KKK/StandingLightPunch":[286,144,295,170,267,214,245,283],
+	"KKK/StandingMediumPunch":[327,181,339,205,296,235,244,286],
+	"KKK/StandingHeavyPunch":[333,153,346,180,302,214,248,283],
+	"Slave/StandingLightPunch":[266,120,270,144,259,192,248,257],
+	"Slave/StandingMediumPunch":[307,152,308,175,281,213,246,263],
+	"Slave/StandingHeavyPunch":[403,121,406,146,388,190,377,260]
+}
+
 func list(mode,m,f):
 	var id = key(m,f)
 	if data[mode].has(id):
@@ -63,12 +92,23 @@ func list(mode,m,f):
 	if mode==1:
 		if f.phase!="active":
 			return []
-		return [{"id":"hit_0","capsule":[317,173,414,159,23]}]
+		return punch(m,f)
 	if m.move=="Crouch" and CROUCH_TOP.has(m.character):
 		return crouch_parts(m,f)
-	return [{"id":"head","capsule":[267,131,272,155,33]},
-		{"id":"body","capsule":[255,194,249,284,54]},
-		{"id":"legs","capsule":[245,312,252,365,47]}]
+	var x = anchor(m)-256
+	var pose_key = m.character+"/"+m.move
+	if PUNCH_POSES.has(pose_key):
+		var target = PUNCH_POSES[pose_key]
+		var coords = [267+x,131,272+x,155,255+x,194,249+x,284]
+		var blend = smoothstep(m.start,m.impact,f.frame) if f.frame<m.impact else 1.-smoothstep(m.impact,m.end,f.frame)
+		if f.phase=="active": blend = 1.
+		for i in coords.size(): coords[i] = roundi(lerpf(coords[i],target[i],blend))
+		return [{"id":"head","capsule":coords.slice(0,4)+[33]},
+			{"id":"body","capsule":coords.slice(4,8)+[54]},
+			{"id":"legs","capsule":[coords[6],coords[7]+28,252+x,365,47]}]
+	return [{"id":"head","capsule":[267+x,131,272+x,155,33]},
+		{"id":"body","capsule":[255+x,194,249+x,284,54]},
+		{"id":"legs","capsule":[245+x,312,252+x,365,47]}]
 
 static func pose(m, age):
 	var result=m.frames[0]
@@ -77,10 +117,13 @@ static func pose(m, age):
 		result=f
 	return result
 
-static func endpoint(f,c,i):
-	return Vector2((c[i]-256)*f.face,c[i+1]-412)*1.11+Vector2(f.x,-f.y)
+static func endpoint(f,c,i,origin=256):
+	return Vector2((c[i]-origin)*f.face,c[i+1]-412)*1.11+Vector2(f.x,-f.y)
 
 func contact(attacker,move,victim,reaction):
+	return contact_point(attacker,move,victim,reaction)!=null
+
+func contact_point(attacker,move,victim,reaction):
 	var strikes=list(1,move,pose(move,attacker.age))
 	var targets=list(0,reaction,pose(reaction,victim.age))
 	for hit in strikes:
@@ -88,8 +131,8 @@ func contact(attacker,move,victim,reaction):
 		for part in targets:
 			var b=part.capsule
 			var near=Geometry2D.get_closest_points_between_segments(
-				endpoint(attacker,a,0),endpoint(attacker,a,2),
-				endpoint(victim,b,0),endpoint(victim,b,2))
+				endpoint(attacker,a,0,anchor(move)),endpoint(attacker,a,2,anchor(move)),
+				endpoint(victim,b,0,anchor(reaction)),endpoint(victim,b,2,anchor(reaction)))
 			if near[0].distance_to(near[1])<=(a[4]+b[4])*1.11:
-				return true
-	return false
+				return near[0].lerp(near[1],a[4]/float(a[4]+b[4]))
+	return null

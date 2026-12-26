@@ -20,6 +20,8 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Salto | W | ↑ | A |
 | Accovacciata | S | ↓ | Croce o levetta verso il basso |
 | Scatto | Direzione + E | Direzione + K | Direzione + B |
+| Pugno leggero / medio / pesante | Z / X / V | U / O / P | X / Y / RB |
+| Parata in piedi | Indietro | Indietro | Indietro |
 | Reset | R | R | — |
 
 All’avvio KKK e Slave eseguono le intro in sequenza. Spazio o Start salta la presentazione, I la ripete. Premi due volte la stessa direzione entro 16 tick (circa 0,27 secondi) per scattare oppure usa la combinazione indicata. Per il salto direzionale tieni premuta una direzione mentre salti. I controller seguono l'ordine di connessione.
@@ -27,6 +29,8 @@ All’avvio KKK e Slave eseguono le intro in sequenza. Spazio o Start salta la p
 La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento con parata (F/K) e pugno leggero (G/L).
 
 ### Panoramica dello stage
+
+**F4** scambia i comandi dei due personaggi, anche sui controller, senza cambiare posizione. La barra indica le assegnazioni attuali. La scelta resta attiva cambiando stage. Nella scena di allenamento i pugni in piedi provocano reazioni e arretramento senza KO. Con F5 le capsule offensive attive sono rosse.
 
 **F5** mostra o nasconde le fasce orizzontali delle hurtbox e i contorni delle capsule di entrambi i giocatori. Il giallo indica la testa, il fucsia il busto e il verde le gambe. La visualizzazione segue la sagoma dello sprite e usa le capsule del fotogramma corrente, modificabili con F7. Le collisioni restano basate sulle capsule.
 
@@ -48,7 +52,7 @@ Come nel riferimento locale WEDOO, le coordinate sono espresse in celle alte 512
 
 Test dell'editor con `godot --headless --path game --script res://test_boxes.gd`.
 
-Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 24 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
+Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 30 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
 
 Test della simulazione con Godot nel PATH tramite `godot --headless --path game --script res://test_fight.gd`.
 

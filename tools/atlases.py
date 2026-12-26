@@ -10,5 +10,6 @@ for source in argv[1:]:
     dest.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(path) as atlas:
         # Keep the 768 px source coordinates in the manifest, bake 512 px cells.
-        assert not atlas.width % 768 and not atlas.height % 768
+        width = 1152 if path.as_posix() == 'Slave/Trimmed/StandingHeavyPunch.png' else 768
+        assert not atlas.width % width and not atlas.height % 768
         atlas.resize((atlas.width*2//3, atlas.height*2//3), Image.Resampling.LANCZOS).save(dest, compress_level=2)
