@@ -21,6 +21,7 @@
 <script defer src="timing.js"></script>
 <script defer src="inferno.js"></script>
 <script defer src="super-charge.js"></script>
+<script defer src="super-impacts.js"></script>
 <script defer src="judgment-day.js"></script>
 <script defer src="burning-cross.js"></script>
 <script defer src="slave-supers.js"></script>
@@ -30,6 +31,7 @@
 <script defer src="../demo-stages/unchained.js"></script>
 <script defer src="move-groups.js"></script>
 <script defer src="sfx-cues.js"></script>
+<script defer src="../demo-stages/ambience.js"></script>
 <script defer src="app.js"></script>
 <body>
 <aside>
@@ -46,6 +48,8 @@
 <button id="play">Pausa</button>
 <button id="restart">Ricomincia</button>
 <button id="combatAudio" aria-pressed="false" hidden>Audio OFF</button>
+<button id="ambience" aria-pressed="false" hidden>Ambiente OFF</button>
+<input id="ambienceVolume" aria-label="Volume ambiente" type="range" min="0" max="100" value="35" hidden>
 <label id="chargeMix" hidden>Carica <input id="chargeVolume" type="range" min="0" max="100" value="80"></label>
 <label id="chainMix" hidden>Catene <input id="chainVolume" type="range" min="0" max="100" value="65"></label>
 <label id="vortexMix" hidden>Vortice <input id="vortexVolume" type="range" min="0" max="100" value="75"></label>

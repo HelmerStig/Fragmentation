@@ -1,6 +1,10 @@
 const groundSfx={
-  sounds:['ground-slam','ground-wave'],
+  sounds:['ground-slam','ground-wave','ground-crash'],
   cues(c){
+    if(c?.move==='Tempest'){
+      const slam=c.contacts.at(-1);
+      return [[slam,'crash',.87],[slam+3,'wave',.44,.95]];
+    }
     if(c?.move!=='GroundBreaker')return [];
     // The rolling debris peaks 270 ms into the sample.
     return [['impact','slam',.82],['impact','wave',.56,t=>270/Math.max(60,groundBreaker.waveMs(t))]];
@@ -8,8 +12,18 @@ const groundSfx={
 };
 
 const vortexSfx={
-  sounds:['vortex-wind'],
+  sounds:['vortex-wind','vortex-turn'],
   cues(c){
+    if(c?.move==='Tempest'){
+      // One sweep per revolution. The last pass stops before the downward whip.
+      return c.contacts.slice(0,-1).map((frame,i)=>[
+        frame-6,'turn',.36+i*.1,t=>{
+          const start=t.frames[frame-6-t.cfg.start];
+          const end=t.frames[frame+4-t.cfg.start];
+          return start&&end?20/(end.at_tick-start.at_tick):1;
+        }
+      ]);
+    }
     if(c?.move!=='IronCyclone')return [];
     // Fit the one-second wind recording to the visible vortex.
     const start=t=>(t.frames.find(f=>f.frame>=4)?.at_tick??0)*1000/60;
@@ -19,6 +33,43 @@ const vortexSfx={
 };
 
 function specialCues(c,leadMs){
+  if(c?.level){
+    const rows=superImpacts.cues(c);
+    if(c.move==='Tempest'){
+      const at=i=>track=>track.frames[c.contacts[i]-track.cfg.start]?.at_tick*1000/60;
+      rows.push(
+        [at(0),'voice-kkk-gasp',.48,1.14,'voice'],
+        [at(3),'voice-kkk-hurt',.56,1.12,'voice'],
+        [t=>at(4)(t)+67,'dash-air',.32,1.14],
+        [t=>at(4)(t)+35,'chain-link',.46,.86,'chain']
+      );
+    }
+    if(c.move==='IronBarrage'){
+      const at=i=>track=>track.frames[c.contacts[i]-track.cfg.start]?.at_tick*1000/60;
+      // Match the peak of each air pass to contact even when its pitch changes.
+      const passes=[['light',.38,1.24],['light',.43,1.06],['medium',.46,1.17],['heavy',.68,.96]];
+      passes.forEach(([weight,gain,rate],i)=>{
+        const name='whoosh-punch-'+weight;
+        rows.push([t=>Math.max(0,at(i)(t)-leadMs[name]/rate),name,gain,rate,'air']);
+      });
+      rows.push(
+        [at(2),'voice-kkk-gasp',.47,1.14,'voice'],
+        [at(3),'chain-drop',.54,1.37,'chain'],
+        [t=>at(3)(t)+38,'voice-kkk-hurt',.68,.95,'voice'],
+        [t=>at(3)(t)+80,'dash-air',.32,1.19]
+      );
+    }
+    if(c.move==='JudgmentDay')rows.push(
+      [superImpacts.hitAt(0),'voice-slave-gasp',.42,1.18,'voice'],
+      [superImpacts.hitAt(3),'voice-slave-hurt',.61,.97,'voice'],
+      [t=>judgmentDay.cueTime(t,3,judgmentDay.landing),'fall-heavy',.76,.94]
+    );
+    if(c.move==='Inferno')rows.push(
+      [superImpacts.hitAt(0),'voice-slave-gasp',.46,1.14,'voice'],
+      [superImpacts.hitAt(4),'voice-slave-hurt',.68,.96,'voice']
+    );
+    return rows;
+  }
   if(c?.move==='GroundBreaker')return [
     [groundBreaker.contactTime,'kick-medium',.68,.88],
     [groundBreaker.contactTime,'voice-kkk-gasp',.58,.94,'voice'],
@@ -57,6 +108,7 @@ function hookCues(c,leadMs){
 const smokeSfx={
   sounds:['smoke-in','smoke-out','smoke-heel'],
   cues(c){
+    if(c?.move==='Inferno')return [[17,'in',.61,1.04],[36,'out',.66,.94]];
     if(!c||!usesSmoke(c))return [];
     const kick=c.move==='PhantomKick';
     const at=p=>track=>spectralMarch.duration(track,kick)*p;
@@ -72,8 +124,27 @@ const fireSfx=(()=>{
     Hellfire:[['charge','rumble',.48],['impact','eruption',.96],['embers','embers',.58]]
   };
   const sounds=[...new Set(Object.values(events).flat().map(row=>'fire-'+row[1]))];
-  return {sounds,cues:c=>(events[c?.move]||[]).map(([marker,...args])=>
-    [track=>purification.cueTime(c.move,marker,track),...args])};
+  const columns=['column1','column2','column3','column4'];
+  sounds.push(...columns.map(name=>'fire-'+name));
+  function cues(c){
+    if(c?.move==='JudgmentDay'){
+      const {cueTime,lead,fissureStart}=judgmentDay;
+      return [
+        [t=>t.hits?.length?fissureStart*1000/60:Infinity,'rumble',.37,.86],
+        ...columns.map((name,i)=>[t=>cueTime(t,i,-lead),name,[.42,.51,.6,.73][i]]),
+        [t=>cueTime(t,3,16),'embers',.44,1.18]
+      ];
+    }
+    if(c?.move==='Inferno'){
+      const at=superImpacts.hitAt;
+      return [[49,'charge',.49,1.2],[at(0),'launch',.47,1.26],
+        [at(1),'ignite',.39,1.35],[at(2),'ignite',.46,1.13],[at(3),'ignite',.52,1.5],
+        [at(4),'eruption',.69,1.16],[t=>at(4)(t)+155,'embers',.39,1.28]];
+    }
+    return (events[c?.move]||[]).map(([marker,...args])=>
+      [track=>purification.cueTime(c.move,marker,track),...args]);
+  }
+  return {sounds,cues};
 })();
 
 // Vocal efforts are independent of impact sounds and use the attacker's own timing.
@@ -93,11 +164,8 @@ const voiceSfx=(()=>{
     SpectralMarch:[[8,'breath',.31]],PhantomKick:[[33,'power',.69,1.08]],
     IronBarrage:[[10,'breath',.42],[33,'power',.78]],
     Tempest:[[10,'effort',.58],[49,'power',.82,.95]],
-    Unchained:[[12,'effort',.55],[40,'power',.65,.91],[60,'effort',.64],
-      [86,'breath',.43],[104,'effort',.56,1.1],[127,'power',.87,.94]],
     Inferno:[[11,'breath',.41],[65,'effort',.61],[93,'power',.8]],
     JudgmentDay:[[16,'power',.75,.9]],
-    BurningCross:[[5,'effort',.57],[49,'breath',.34,.83],[79,'power',.8,.95]]
   };
   function cues(c){
     if(!['KKK','Slave'].includes(c?.name))return [];
@@ -165,10 +233,10 @@ const chainSfx=(()=>{
     ChainHook:[[6,'whip',.72],['impact','tension',.55],[25,'drag',.45,1.24]],
     IronCyclone:[[4,'swing',.45],[11,'whip',.58],[22,'whip',.53,1.14],[33,'whip',.58,.94],[44,'loose',.36]],
     GroundBreaker:[[4,'swing',.47],[12,'whip',.65],['impact','drop',.78]],
-    IronBarrage:[[9,'swing',.4],[20,'link',.38],[32,'whip',.65],[48,'loose',.3]],
-    Tempest:[[7,'whip',.6],[20,'swing',.47],[30,'whip',.6],[40,'swing',.48],[51,'whip',.72],[57,'drop',.7]],
-    Unchained:[[12,'whip',.7],[19,'tension',.57],[26,'swing',.61],[42,'tension',.75],[48,'drag',.46],
-      [60,'swing',.48],[89,'link',.32],[102,'swing',.33],[116,'loose',.4],[128,'whip',.62],[153,'loose',.28]]
+    IronBarrage:[[9,'swing',.38,1.21],[16,'link',.27,1.4],[20,'link',.34,1.18],
+      [27,'tension',.41,1.1],[32,'whip',.62],[48,'loose',.3]],
+    Tempest:[[7,'whip',.48],[20,'swing',.47,1.12],[30,'whip',.55,1.16],[40,'swing',.58,1.22],
+      [48,'tension',.44,1.42],[51,'whip',.68],[57,'drop',.63,.93],[68,'loose',.31]],
   };
   function cues(c){
     if(c?.name!=='Slave')return [];

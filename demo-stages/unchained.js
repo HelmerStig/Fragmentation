@@ -42,6 +42,28 @@ function createUnchained(engine,embedded=false,renderStage) {
   let fx,loading,active=false,playing=false,elapsed=0,previous=0;
   const $=id=>document.getElementById('super'+id);
   const play=$('Play'), pause=$('Pause'), bar=$('Frame'), status=$('Status'), exit=$('Exit');
+  const charge=superCharge.player(), chargeBuffers=new Map();
+  const impacts=[superImpacts.cues(c),superImpacts.cues(cross)],tails=new Set();
+  function silence(){
+    charge.stop();
+    for(const node of tails)node.stop();
+    tails.clear();
+  }
+  function playImpacts(before,now){
+    for(const [marker,name,gain,rate,channel] of impacts[Number(night)]){
+      const at=marker(night?crossTrack:track);
+      if(!(before<at&&at<=now))continue;
+      const node=audioContext.createBufferSource(),volume=audioContext.createGain();
+      node.buffer=chargeBuffers.get(name);
+      node.playbackRate.value=rate;
+      volume.gain.value=.78*gain*({fire:.8,ground:.8,chain:.65,voice:.65}[channel]??1);
+      node.connect(volume).connect(audioContext.destination);
+      tails.add(node);
+      node.onended=()=>tails.delete(node);
+      node.start();
+    }
+  }
+  let audioContext,chargeBus,audible=false;
   async function load(file){
     if(textures.has(file))return;
     const im=new Image();
@@ -92,6 +114,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     engine.gl.flush();
   }
   function toggle(on){
+    if(!on)silence();
     playing=on; previous=null;
     pause.textContent=on?'Pausa':'Riprendi';
   }
@@ -117,6 +140,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     try{
       await (night?prepareCross():prepare());
       if(request!==generation)return;
+      silence();
       active=true;
       elapsed=frame===1?inferno.chargeStart:(frame-1)*1000/30;
       toggle(frame===1);
@@ -130,6 +154,36 @@ function createUnchained(engine,embedded=false,renderStage) {
     }finally{if(request===generation)play.disabled=false}
   }
   if(!embedded){
+  const audio=$('Audio');
+  audio.onclick=async()=>{
+    audio.disabled=true;
+    try{
+      if(audible){
+        audible=false;
+        silence();
+      }else{
+        audio.textContent='Caricamento…';
+        audioContext??=new AudioContext();
+        await audioContext.resume();
+        if(!chargeBus){
+          chargeBus=audioContext.createGain();
+          chargeBus.gain.value=.78*.8;
+          chargeBus.connect(audioContext.destination);
+        }
+        const keys=new Set([superCharge.key(cross),superCharge.key(c),...superImpacts.sounds,...superImpacts.cinematicSounds]);
+        await Promise.all([...keys].map(async key=>{
+          if(chargeBuffers.has(key))return;
+          const res=await fetch('../demo-moves/audio/'+key+'.wav');
+          if(!res.ok)throw Error(key);
+          chargeBuffers.set(key,await audioContext.decodeAudioData(await res.arrayBuffer()));
+        }));
+        audible=true;
+      }
+      audio.textContent=audible?'Audio ON':'Audio OFF';
+      audio.setAttribute('aria-pressed',String(audible));
+    }catch(error){audio.textContent='Riprova audio';console.error(error)}
+    finally{audio.disabled=false}
+  };
   play.onclick=()=>start();
   pause.onclick=()=>{
     if(elapsed>=duration())elapsed=inferno.chargeStart;
@@ -206,7 +260,15 @@ function createUnchained(engine,embedded=false,renderStage) {
       const waiting=engine.pendingTextures>0||play.disabled||document.hidden||(night&&fighters?.length<2);
       const delta=waiting||previous===null?0:Math.max(0,now-previous);
       previous=waiting?null:now;
+      const before=elapsed;
       elapsed=elapsed<0?Math.min(0,elapsed+Math.min(delta,100)):Math.min(duration(),elapsed+delta);
+      if(audible){
+        if(waiting)silence();
+        else{
+          charge.sync(chargeBuffers.get(superCharge.key(night?cross:c)),chargeBus,elapsed-inferno.chargeStart);
+          playImpacts(before,elapsed);
+        }
+      }
       if(elapsed===duration()){toggle(false);pause.textContent='Rivedi'}
     }
     if(night){
@@ -278,5 +340,5 @@ function createUnchained(engine,embedded=false,renderStage) {
     return {camera:cached.camera||shot(time>=86?time-30:time,cached.shake,sample.charge),fighters:cached.fighters,shake:cached.shake};
   }
   return {render,prepare,frameAt,select,get title(){return title},get loading(){return play?.disabled},
-    get charging(){return active&&elapsed<0}};
+    get playing(){return active&&playing},get charging(){return active&&elapsed<0}};
 }

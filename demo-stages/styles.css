@@ -168,6 +168,7 @@ button.primary[aria-pressed=true]{background:var(--hot);color:#16191f;border-col
 .control-grid label span{display:flex;justify-content:space-between;align-items:center}
 output{font:12px monospace;color:#ff977c}
 input[type=range]{width:100%;accent-color:var(--hot)}
+#ambienceVolume{width:110px}
 .note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
 .fighter-rows{display:grid;gap:12px}
 .fighter-row{

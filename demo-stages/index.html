@@ -20,10 +20,12 @@
   <script defer src="../demo-moves/ground-breaker.js"></script>
   <script defer src="../demo-moves/inferno.js"></script>
   <script defer src="../demo-moves/super-charge.js"></script>
+  <script defer src="../demo-moves/super-impacts.js"></script>
   <script defer src="../demo-moves/purification.js"></script>
   <script defer src="../demo-moves/burning-cross.js"></script>
   <script defer src="../demo-moves/slave-supers.js"></script>
   <script defer src="unchained.js"></script>
+  <script defer src="ambience.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -70,12 +72,14 @@
       <button id="aspect" aria-pressed="false">Formato: 16:9</button>
       <button id="fullscreen" aria-pressed="false">Schermo intero</button>
       <button id="resetCam">Centra camera</button>
+      <button id="ambience" aria-pressed="false">Ambiente OFF</button>
+      <input id="ambienceVolume" aria-label="Volume ambiente" type="range" min="0" max="100" value="35">
     </section>
 
     <section class="toolbar" aria-label="Regia cinematografica">
       <button id="superPlay" class="primary">▶ Unchained · LV3</button>
       <button id="superPause" disabled>Pausa</button>
-      <button id="superAudio" aria-pressed="false">Carica OFF</button>
+      <button id="superAudio" aria-pressed="false">Audio OFF</button>
       <input id="superFrame" aria-label="Fotogramma di Unchained" type="range" min="1" max="150" value="1" disabled>
       <output id="superStatus">Slave · 6,5 s</output>
       <button id="superExit" disabled>Esci</button>

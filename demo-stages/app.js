@@ -16,12 +16,14 @@
     'cotton-field-summer': () => Stages.cottonFieldSummer(engine)
   };
   const stageCache = {};
+  const ambience=createAmbience();
 
   function selectStage() {
     const hash = location.hash.slice(1);
     const id = stageFactories[hash] ? hash : 'cotton-field-summer';
     if (!stageCache[id]) stageCache[id] = stageFactories[id]();
     scene = stageCache[id];
+    ambience.select(id);
     const isDay = scene.skyMode === 'day';
     $('#stage-title').textContent = scene.name.split(' · ')[0];
     $('#crumb').textContent = scene.name;
@@ -375,6 +377,7 @@
     camera.fov = state.fov;
 
     const shot = superDemo.render(now,camera,fighters);
+    ambience.duck(superDemo.playing);
     const preview=turnPreview(dt);
     loader(turn.loading&&turn.active?'Caricamento rotazione…':superDemo.loading?'Caricamento '+superDemo.title+'…':
       engine.pendingTextures?'Caricamento stage…':

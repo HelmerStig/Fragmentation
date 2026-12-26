@@ -47,8 +47,13 @@ const judgmentDay=(()=>{
     }
     ctx.drawImage(plate,x-384,-lift);
   }
+  const fissureStart=21,lead=3,landing=41;
+  const cueTime=(track,i,offset=0)=>{
+    const hit=track.hits?.[i];
+    return hit?Math.max(0,hit.at_tick+offset)*1000/60:Infinity;
+  };
   function fissure(ctx,t){
-    const progress=ease((t-21)/86);
+    const progress=ease((t-fissureStart)/86);
     if(!progress||t>=158)return;
     ctx.save();
     ctx.globalAlpha=1-ease((t-116)/42);
@@ -80,7 +85,7 @@ const judgmentDay=(()=>{
       const f=clamp((age-2)/39);
       lift=148*(1-f)+560*f*(1-f);
       x=positions[i]+166*(1-(1-f)**2);
-      index=Math.round(16+15*f+13*clamp((age-41)/13));
+      index=Math.round(16+15*f+13*clamp((age-landing)/13));
     }
     const shake=i<0?0:(1-clamp(age/10))**2*(i===3?15:8);
     ctx.save();
@@ -95,18 +100,18 @@ const judgmentDay=(()=>{
       glow(ctx,340,350,380,charge);
       embers(ctx,340,350,330,t,charge);
       fissure(ctx,t);
-      ages.forEach((a,j)=>eruption(ctx,j,a+3,false));
+      ages.forEach((a,j)=>eruption(ctx,j,a+lead,false));
     }
     const light=positions[Math.max(0,i)];
     const power=fire&&ages.length?ease((ages[0]+12)/12)*(1-ease((ages[3]-10)/30)):0;
     fighter(ctx,card,sample.frame-1,342,-card.c.offsetY,false,light,power);
     if(target)fighter(ctx,i<0?idle:fall,index,x,lift,true,light,power*.85);
-    if(fire)ages.forEach((a,j)=>eruption(ctx,j,a+3,true));
+    if(fire)ages.forEach((a,j)=>eruption(ctx,j,a+lead,true));
     if(target&&i>=0){
       if(age<17)hurtFx.impact(ctx,positions[i],[445,345,300,215][i],age/17,mode,.96,-1,.54);
-      if(i===3&&age>=41&&age<54){
+      if(i===3&&age>=landing&&age<landing+13){
         ctx.save();ctx.translate(x-360,0);
-        hurtFx.landing(ctx,(age-41)/13,mode);ctx.restore();
+        hurtFx.landing(ctx,(age-landing)/13,mode);ctx.restore();
       }
     }
     ctx.restore();
@@ -153,5 +158,5 @@ const judgmentDay=(()=>{
       ctx.restore();
     }
   }
-  return {draw,load};
+  return {draw,load,cueTime,lead,landing,fissureStart};
 })();

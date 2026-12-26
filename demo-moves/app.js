@@ -120,6 +120,7 @@ crtToggle.onclick=()=>{
   }
 };
 let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+const ambience=createAmbience();
 const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
   const charge=superCharge.player();
@@ -164,7 +165,7 @@ const combatAudio=(()=>{
     for(const layer of layers){
       layer.events=layer.sfx.cues(c);
       if(layer.events.length)current??=[];
-      $('#'+layer.id+'Mix').hidden=!layer.events.length;
+      $('#'+layer.id+'Mix').hidden=!layer.events.length&&!specialEvents.some(row=>row[4]===layer.id);
     }
     if(chargeClip)current??=[];
     button.hidden=!current;
@@ -194,6 +195,7 @@ const combatAudio=(()=>{
         layer.bus.connect(master);
       }
       const names=new Set([...superCharge.sounds,...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...layers.flatMap(l=>l.sfx.sounds)]);
+      for(const name of [...superImpacts.sounds,...superImpacts.cinematicSounds])names.add(name);
       await Promise.all([...names].map(async name=>{
         if(buffers.has(name))return;
         const res=await fetch('audio/'+name+'.wav');
@@ -231,8 +233,9 @@ const combatAudio=(()=>{
     const impact=track.impactMs;
     const before=sample.time<previous?-1:previous;
     previous=sample.time;
-    if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel] of specialEvents){
-      if(!targetEnabled&&channel!=='air')continue;
+    if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel,needsTarget=channel!=='air'] of specialEvents){
+      if(!targetEnabled&&needsTarget)continue;
+      if(channel==='fire'&&!fireEnabled)continue;
       const at=marker==='impact'?impact:marker(track);
       if(at!=null&&before<at&&sample.time>=at){
         sound(name,gain,rate,layers.find(layer=>layer.id===channel)?.bus||master);
@@ -383,6 +386,7 @@ $('#download').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 function play(value){
+  ambience.duck(!!(value&&editing&&cards[0]?.c.level));
   if(!value)combatAudio.stopCharge();
   playing=value;
   $('#play').textContent=value?'Pausa':editing&&cards[0]?.c.level?'▶ Play':'Riproduci';
@@ -510,6 +514,7 @@ function render(){
   stagePreviews=[];
   $('#controls').hidden=isStages||route==='moves';
   if(isStages||route==='moves'){
+    ambience.select(null);
     observer?.disconnect();
     cards=[];
     editing=false;
@@ -783,6 +788,8 @@ $('#flip').onclick=()=>{
 };
 function updateBackground(){
   const hasSuper=cards.some(card=>card.c.level);
+  ambience.select(editing&&hasSuper&&background===0?
+    (cards[0].c.name==='KKK'?'mississippi-night':'cotton-field-summer'):null);
   const colors=['radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#20252f','#ddd','#101010','#587366'];
   document.body.classList.toggle('cotton',background===0&&hasSuper);
   document.body.style.setProperty('--stage',colors[background]);
