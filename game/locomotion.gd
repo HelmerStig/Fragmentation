@@ -218,6 +218,7 @@ func _process(_delta):
 	var flame = effects.update_fire()
 	flame.x -= stage.follow_x
 	stage.air.material.set_shader_parameter("flame",flame)
+	effects.special_heat(stage.air.material,stage.follow_x)
 	stage.air.material.set_shader_parameter("fire_time",sim.tick/60.)
 	effects.queue_redraw()
 	for i in sprites.size():

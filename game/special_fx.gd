@@ -73,6 +73,22 @@ func update_chain(f,material):
 	for key in ["night","side","key","facing","flame"]:
 		chain.material.set_shader_parameter(key,material.get_shader_parameter(key))
 
+func shot_x(s):
+	return s.x+s.dir*sim.FX_UNIT*(325.+606.*s.age*s.speed/35.28)
+
+func special_heat(mat,follow):
+	var orb = Vector4.ZERO
+	var column = Vector4.ZERO
+	var caster = sim.fighters[0]
+	if not sim.shots.is_empty():
+		var s = sim.shots[0]
+		orb = Vector4(shot_x(s)-640.-follow,-362.*sim.FX_UNIT,s.dir,s.burst)
+	if caster.action=="Hellfire":
+		column = Vector4(caster.x-640.-follow+351.*caster.face*sim.FX_UNIT,
+			caster.age-42.,[.78,.93,1.08][caster.power],caster.face)
+	mat.set_shader_parameter("orb_heat",orb)
+	mat.set_shader_parameter("column_heat",column)
+
 func fire_source():
 	var caster = sim.fighters[0]
 	if caster.action=="JudgmentDay":
@@ -91,7 +107,7 @@ func fire_source():
 		return Vector4(slave.x-640.+slave.face*140.,-220.,burst*.75,.35)
 	if not sim.shots.is_empty():
 		var s = sim.shots[0]
-		var x = s.x+s.dir*sim.FX_UNIT*(325.+606.*s.age*s.speed/35.28)
+		var x = shot_x(s)
 		return Vector4(x-640,-362*sim.FX_UNIT,1.-smoothstep(0.,18.,s.burst),0.)
 	for f in sim.fighters:
 		if f.action=="GroundBreaker":

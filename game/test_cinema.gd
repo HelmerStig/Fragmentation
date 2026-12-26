@@ -11,7 +11,7 @@ func run():
 	view.set_physics_process(false)
 	view.intro.stop()
 	var sim = view.sim
-	var frames = [[18,43,76,101,144,174,189,213,228,237,259,279],[36,55,88,126,150,176,223,248,264,275,282,308]]
+	var frames = [[18,43,76,101,153,170,174,213,228,237,259,279],[36,55,88,126,150,176,223,248,264,275,282,308]]
 	var sheet = Image.create(1280,1080,false,Image.FORMAT_RGBA8)
 	if "--haul" in args:
 		frames[1] = [70,76,82,86,88,90,92,94,98,102,106,109]

@@ -13,6 +13,8 @@ uniform float pan;
 uniform bool crt=true;
 // Position relative to the fight line, intensity and column height fraction.
 uniform vec4 flame;
+uniform vec4 orb_heat;
+uniform vec4 column_heat;
 uniform float fire_time;
 float hash(vec2 p){
 	vec3 p3=fract(vec3(p.xyx)*.1031);
@@ -69,6 +71,42 @@ void fragment(){
 		vec2 ground=vec2(d.x,world.y-6.)/mix(vec2(222.,42.),vec2(325.,78.),flame.w);
 		light_pool=(1.-smoothstep(.0,1.,dot(ground,ground)))*flame.z*(.44+.56*flame.w);
 	}
+	vec3 emission=vec3(0.);
+	if(orb_heat.z!=0. || column_heat.z>0.){
+		float unit=min(1./(SCREEN_PIXEL_SIZE.x*1280.),1./(SCREEN_PIXEL_SIZE.y*720.));
+		vec2 world=(p-vec2(.5,.85))/SCREEN_PIXEL_SIZE/unit;
+		vec2 d=world-orb_heat.xy;
+		d.x*=orb_heat.z;
+		if(orb_heat.z!=0. && d.x>-290. && d.x<165. && abs(d.y)<165.){
+			float age=max(0.,orb_heat.w);
+			float live=1.-smoothstep(0.,12.,age);
+			float swirl=dust(d*vec2(.014,.036)+vec2(fire_time*9.,-fire_time*1.7));
+			float radius=length(d)+(swirl-.5)*16.;
+			float wake=smoothstep(-285.,-64.,d.x)*(1.-smoothstep(-52.,8.,d.x));
+			wake*=exp(-abs(d.y+(swirl-.5)*57.)*.034);
+			float edge=exp(-abs(radius-48.-age*6.)*.115);
+			float core=exp(-dot(d,d)*.00069);
+			emission+=live*(vec3(.98,.34,.045)*(edge*.42+wake*swirl*.86)+vec3(.68,.77,.48)*core);
+			offset.y+=(swirl-.5)*wake*live*14.*SCREEN_PIXEL_SIZE.y*unit;
+			offset+=d*vec2(orb_heat.z,1.)*edge*live*.038*SCREEN_PIXEL_SIZE*unit;
+		}
+		vec2 q=vec2((world.x-column_heat.x)*column_heat.w,-world.y);
+		if(column_heat.z>0. && abs(q.x)<265. && q.y> -55. && q.y<670.){
+			float age=column_heat.y;
+			float live=column_heat.z*(1.-smoothstep(30.,57.,age));
+			float rise=smoothstep(-2.,8.,age);
+			vec2 cells=q*vec2(.024,.009)-vec2(0.,fire_time*7.);
+			float noise=dust(cells+vec2(sin(q.y*.026+fire_time*6.)*.45,0.));
+			float plume=rise*smoothstep(-12.,53.,q.y)*(1.-smoothstep(305.,650.,q.y));
+			float ribbon=q.x+(noise-.5)*105.;
+			float flow=plume*exp(-abs(ribbon)*.016);
+			float base=exp(-length(q*vec2(.009,.051)))*smoothstep(-18.,1.,age);
+			float front=exp(-abs(length(q*vec2(1.,4.))-max(age,0.)*14.)*.043);
+			front*=rise*(1.-smoothstep(7.,18.,age));
+			emission+=live*(vec3(1.,.33,.038)*(base+front*.51+flow*noise)+vec3(.8,.71,.22)*flow*flow);
+			offset.x+=live*plume*(noise-.5)*11.*(1.-smoothstep(92.,240.,abs(q.x)))*SCREEN_PIXEL_SIZE.x*unit;
+		}
+	}
 	vec2 zone=(p-destruction.xy)*vec2(SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x,1.);
 	float r=length(zone);
 	float heat=0.;
@@ -92,6 +130,7 @@ void fragment(){
 		col=.5*col+.25*(texture(screen,p-ray).rgb+texture(screen,p+ray).rgb);
 	}
 	col+=vec3(1.,.34,.045)*light_pool*(night?.56:.35)*(1.-col);
+	col+=emission*(1.-col);
 	if(p.y>.2){
 		float h=1.-p.y;
 		float a=dust(vec2(p.x*3.1+pan*.14-stage_time*.05,h*2.2-stage_time*.18));

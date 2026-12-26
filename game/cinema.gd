@@ -138,7 +138,18 @@ func pose(key,foot,s=1.,mirror=false,tilt=0.,lift=0.,shadow=true):
 		draw_set_transform(foot-Vector2(640,360),-.12,Vector2(s*dir,-.18*s))
 		draw_texture_rect_region(tex,dest,src,Color(.02,.01,.015,.42))
 	draw_set_transform(foot-Vector2(640,360+lift),tilt,Vector2(dir*s,s))
-	draw_texture_rect_region(tex,dest,src,shade)
+	var zoom_blur = 0.
+	if key=="SlaveGuard3602":
+		zoom_blur = smoothstep(153.,169.,t)*(1.-smoothstep(171.,174.,t))
+	if zoom_blur>0.:
+		# Sample the zoom around the incoming fist, leaving the floor shadow sharp.
+		var pivot = Vector2(-38.,-350.)
+		for i in 11:
+			var z = 1.+(i-5.)*.0075*zoom_blur
+			var sample_rect = Rect2(pivot+(dest.position-pivot)*z,dest.size*z)
+			draw_texture_rect_region(tex,sample_rect,src,Color(shade,1./(i+1.)))
+	else:
+		draw_texture_rect_region(tex,dest,src,shade)
 	reset_transform()
 
 func insert(eyes,p):
