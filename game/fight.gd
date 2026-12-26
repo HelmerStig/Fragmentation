@@ -7,7 +7,9 @@ const GUARD = 8
 const PUNCH = 16
 const DOWN = 32
 const DASH = 64
+const DASH_WINDOW = 16
 const JUMPS = ["Jump","JumpForward","JumpBackward"]
+const JUMP_HEIGHT = 280
 const DASHES = ["DashForward","DashBackward"]
 var movement_only = false
 const WALK = ["WalkForward", "WalkBackward"]
@@ -17,7 +19,10 @@ var events = []
 var tick = 0
 var boxes = preload("res://capsules.gd").new()
 
-func _init():
+var spawn_offset: int
+
+func _init(offset_from_center=232):
+	spawn_offset = offset_from_center
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://generated/moves.json"))
 	assert(data.schema == "fragmentation.moves.v1" and data.ticks_per_second == 60)
 	for m in data.moves:
@@ -29,7 +34,7 @@ func reset():
 	events.clear()
 	fighters.clear()
 	for i in 2:
-		fighters.append({"id":["KKK","Slave"][i], "x":408+464*i, "y":0, "face":1-2*i,
+		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
 			"direction":0,"tap":0,"tap_tick":-100})
 
@@ -49,7 +54,7 @@ func locomotion(f, buttons, pressed, dx):
 	if f.action in JUMPS:
 		if f.age < duration:
 			var t = clampf((f.age-4.)/38.,0.,1.)
-			f.y = roundi(880*t*(1.-t))
+			f.y = roundi(4.*JUMP_HEIGHT*t*(1.-t))
 			if f.age>4 and f.age<=42: f.x += f.direction*9
 			return
 		f.y = 0
@@ -61,7 +66,7 @@ func locomotion(f, buttons, pressed, dx):
 		f.x += f.direction*(roundi(distance*now)-roundi(distance*before))
 		return
 	var tap = dx!=0 and (pressed & (LEFT|RIGHT))!=0
-	var dash = tap and f.tap==dx and tick-f.tap_tick<=12
+	var dash = tap and f.tap==dx and tick-f.tap_tick<=DASH_WINDOW
 	if tap:
 		f.tap = dx
 		f.tap_tick = tick

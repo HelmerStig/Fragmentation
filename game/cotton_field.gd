@@ -242,7 +242,7 @@ func add_pass(target,source,shader):
 func update_shortcuts():
 	var size=get_viewport_rect().size
 	var mode="Nativa" if native_resolution else "960×540"
-	shortcuts.text="KKK   A/D muovi · W salta · S abbassati · direzione + E scatto     |     Slave   ←/→ muovi · ↑ salta · ↓ abbassati · direzione + K scatto\nTab stage   ·   4/6 o mouse panoramica   ·   8/2 zoom   ·   C CRT   ·   F fuoco   ·   M audio   ·   F3 risoluzione (%s)   ·   F7 hitbox   ·   R reset   ·   H comandi" % mode
+	shortcuts.text="KKK   A/D muovi · W salta · S abbassati · direzione + E scatto     |     Slave   ←/→ muovi · ↑ salta · ↓ abbassati · direzione + K scatto\nI intro · Spazio salta intro · Tab stage · 4/6 camera · 8/2 zoom   ·   C CRT   ·   F fuoco   ·   M audio   ·   F3 %s · F5 hurtbox · F7 editor · R reset · H comandi" % mode
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/85),10,16))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -294,6 +294,13 @@ func pan(metres):
 	drift=clampf(drift-metres*100,-620,620)
 
 func _unhandled_input(event):
+	if fighters and event.is_pressed() and not event.is_echo():
+		if event is InputEventKey and event.keycode==KEY_I:
+			fighters.intro.start()
+			return
+		if (event is InputEventKey and event.keycode==KEY_SPACE) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START):
+			fighters.intro.stop()
+			return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		dragging=event.pressed
 	elif event is InputEventMouseMotion and dragging:
@@ -301,6 +308,11 @@ func _unhandled_input(event):
 			pan(-event.relative.x*12.5/get_viewport_rect().size.x)
 		else:
 			stop_drag()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F5:
+		var enabled = not fighters.overlays[0].visible
+		for overlay in fighters.overlays: overlay.visible=enabled
+		get_window().set_meta("stage_hurtboxes",enabled)
+		update_shortcuts()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_H:
 		shortcuts.visible=not shortcuts.visible
 		get_window().set_meta("stage_help",shortcuts.visible)
@@ -317,7 +329,9 @@ func _unhandled_input(event):
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		set_crt(not crt)
 	elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
-		if fighters: fighters.sim.reset()
+		if fighters:
+			fighters.intro.stop()
+			fighters.sim.reset()
 		drift=0.
 		zoom_target=8.6
 
@@ -325,6 +339,10 @@ func set_mute(value):
 	muted=value
 	get_window().set_meta("stage_muted",muted)
 	for player in audio_players: player.stream_paused=muted
+	if fighters:
+		fighters.intro.muted=muted
+		if muted:
+			for player in fighters.intro.players: player.stop()
 
 func set_crt(value):
 	crt=value

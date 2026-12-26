@@ -8,11 +8,13 @@ fs.mkdirSync(root,{recursive:true});
 fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const atlas=new Set();
 for(const m of data.moves){
- if(!['Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','StandingLightPunch'].includes(m.move))continue;
+ if(!['Intro','Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','StandingLightPunch'].includes(m.move))continue;
  atlas.add(m.texture);
 }
 require('./cotton-stage.cjs');
-for(const name of ['punch-light','block-high','whoosh-punch-light','jump-push','jump-land']){
+require('./motion-audio.cjs');
+const intro=['kkk','slave'].flatMap(id=>[1,2,3].map(n=>'voice-'+id+'-intro-'+n));
+for(const name of [...intro,'robe-hem','robe-turn','chain-drag','chain-tension','punch-light','block-high','whoosh-punch-light']){
  fs.copyFileSync('demo-moves/audio/'+name+'.wav',root+'/'+name+'.wav');
 }
 const {execFileSync}=require('node:child_process');

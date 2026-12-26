@@ -12,9 +12,42 @@ func run():
 	var view = stage.fighters
 	view.set_physics_process(false)
 	var sim = view.sim
+	assert(sim.fighters[0].x==384 and sim.fighters[1].x==896)
+	assert(view.intro.actor==0 and sim.fighters[0].action=="Intro")
+	assert(view.intro.streams.size()==10)
+	for stream in view.intro.streams.values(): assert(stream.get_length()>0)
+	for i in 180:
+		view._physics_process(0.)
+		if view.intro.actor==1: break
+	assert(sim.fighters[0].action=="Idle" and sim.fighters[1].action=="Intro")
+	for i in 180:
+		view._physics_process(0.)
+		if view.intro.actor<0: break
+	assert(view.intro.actor==-1 and sim.fighters[1].action=="Idle")
+	view.intro.start()
+	view.intro.stop()
+	assert(sim.fighters[0].action=="Idle")
 	var a = sim.fighters[0]
 	var b = sim.fighters[1]
+	assert(a.x==384 and b.x==896)
+	var toggle = InputEventKey.new()
+	toggle.keycode = KEY_F5
+	toggle.pressed = true
+	stage._unhandled_input(toggle)
 	view._process(0.)
+	for overlay in view.overlays:
+		assert(overlay.visible and overlay.parts.size()==3 and overlay.bands.size()>30)
+		assert(overlay.band_color(Vector2(267,131))==overlay.COLORS.head)
+		assert(overlay.band_color(Vector2(255,230))==overlay.COLORS.body)
+		assert(overlay.band_color(Vector2(245,365))==overlay.COLORS.legs)
+	if "--bands" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var screenshot = root.get_texture().get_image()
+		screenshot.resize(960,roundi(960.*screenshot.get_height()/screenshot.get_width()))
+		screenshot.save_png("res://.godot/bands.png")
+	stage._unhandled_input(toggle)
+	assert(not view.overlays[0].visible)
 	var mat = view.sprites[0].material
 	var shadow = view.projections[0][0]
 	var contact = view.projections[0][1]
@@ -34,9 +67,9 @@ func run():
 		a.x = 128
 		view._process(0.)
 		assert(not light.is_equal_approx(mat.get_shader_parameter("key")))
-		a.x = 408
+		a.x = 384
 		view._process(0.)
-	assert(view.sheets.size()==16)
+	assert(view.sheets.size()==18)
 	for sheet in view.sheets.values(): assert(sheet!=null)
 	for i in 120: sim.step(0,0)
 	assert(a.action=="Idle" and a.age==14 and b.age==15)
@@ -62,12 +95,26 @@ func run():
 	for i in 24: sim.step(0,0)
 	for i in 30: sim.step(Fight.DOWN,Fight.DOWN)
 	assert(a.action=="Crouch" and b.action=="Crouch")
+	stage._unhandled_input(toggle)
+	view._process(0.)
+	for i in 2:
+		var parts = view.overlays[i].parts
+		var head = parts[0].capsule
+		assert(head[1]-head[4]==[176,144][i])
+		assert(parts[2].capsule[3]+parts[2].capsule[4]==412)
+	if "--crouch" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var shot = root.get_texture().get_image()
+		shot.resize(960,roundi(960.*shot.get_height()/shot.get_width()))
+		shot.save_png("res://.godot/crouch-bands.png")
+	stage._unhandled_input(toggle)
 	for i in 15: sim.step(0,0)
 	assert(a.action=="Idle" and b.action=="Idle")
 	sim.step(Fight.JUMP|Fight.RIGHT,Fight.JUMP|Fight.RIGHT)
 	assert(a.action=="JumpForward" and b.action=="JumpBackward")
 	for i in 23: sim.step(0,0)
-	assert(a.y==220 and b.y==220)
+	assert(a.y==Fight.JUMP_HEIGHT and b.y==Fight.JUMP_HEIGHT)
 	view._process(0.)
 	assert(not contact.visible and shadow.visible)
 	assert(not mat.get_shader_parameter("grounded"))
@@ -79,7 +126,7 @@ func run():
 		var uv = cast.material_override.get_shader_parameter("region")
 		assert(Vector2(uv.x,uv.y).is_equal_approx(sprite.region_rect.position/sprite.texture.get_size()))
 		var foot = stage.camera.unproject_position(cast.transform*Vector3(0,100./512.,0))
-		assert(foot.distance_to(sprite.position+Vector2.DOWN*(156.+220./1.11)*sprite.scale.y)<.1)
+		assert(foot.distance_to(sprite.position+Vector2.DOWN*(156.+sim.fighters[i].y/1.11)*sprite.scale.y)<.1)
 	for i in 22: sim.step(0,0)
 	assert(a.y==0 and b.y==0 and a.action=="Idle")
 	view._process(0.)
@@ -87,6 +134,22 @@ func run():
 	assert(mat.get_shader_parameter("grounded"))
 	sim.step(Fight.JUMP,Fight.JUMP)
 	assert(a.action=="Jump" and b.action=="Jump")
+	sim.reset()
+	var start_x = sim.fighters[0].x
+	sim.step(Fight.JUMP|Fight.RIGHT,Fight.JUMP|Fight.RIGHT)
+	for tick in 45:
+		sim.step(0,0)
+		assert(sim.fighters[0].x==start_x+9*clampi(tick+1-4,0,38))
+	assert(sim.fighters[0].y==0)
+	for gap in [16,17]:
+		for direction in [Fight.LEFT,Fight.RIGHT]:
+			sim.reset()
+			sim.step(direction,direction)
+			for tick in gap-1: sim.step(0,0)
+			sim.step(direction,direction)
+			var prefix = "Dash" if gap==16 else "Walk"
+			assert(sim.fighters[0].action==prefix+("Forward" if direction==Fight.RIGHT else "Backward"))
+			assert(sim.fighters[1].action==prefix+("Backward" if direction==Fight.RIGHT else "Forward"))
 	stage.free()
 	print("OK locomotion")
 	quit()

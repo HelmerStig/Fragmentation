@@ -36,6 +36,26 @@ func save():
 static func key(m, f):
 	return "%s/%s/%d" % [m.character,m.move,f.frame]
 
+# Top of the hood/head in each trimmed Crouch cell, in 512 px atlas units.
+const CROUCH_TOP = {
+	"KKK":[98,104,109,119,125,125,130,140,145,148,149,158,162,165,169,176,176,176],
+	"Slave":[87,88,90,93,101,107,114,118,124,128,134,137,143,145,146,146,146,146,146,146,146,145,145,145,144,144]
+}
+
+static func crouch_parts(m,f):
+	var hood = m.character=="KKK"
+	var tops = CROUCH_TOP[m.character]
+	var top = tops[clampi(int(f.frame)-(8 if hood else 1),0,tops.size()-1)]
+	var t = (top-98.)/78. if hood else (top-87.)/59.
+	var x = roundi(lerpf(277,302,t) if hood else lerpf(255,280,t))
+	var hip = roundi(lerpf(284,301,t) if hood else lerpf(246,266,t))
+	var radius = 33 if hood else 27
+	return [
+		{"id":"head","capsule":[x,top+radius,x+4,top+(54 if hood else 32),radius]},
+		{"id":"body","capsule":[roundi(lerpf(255,265,t)),top+(98 if hood else 85),roundi(249-8*t),hip,54 if hood else 57]},
+		{"id":"legs","capsule":[249,hip+28,252,365,47]}
+	]
+
 func list(mode,m,f):
 	var id = key(m,f)
 	if data[mode].has(id):
@@ -44,6 +64,8 @@ func list(mode,m,f):
 		if f.phase!="active":
 			return []
 		return [{"id":"hit_0","capsule":[317,173,414,159,23]}]
+	if m.move=="Crouch" and CROUCH_TOP.has(m.character):
+		return crouch_parts(m,f)
 	return [{"id":"head","capsule":[267,131,272,155,33]},
 		{"id":"body","capsule":[255,194,249,284,54]},
 		{"id":"legs","capsule":[245,312,252,365,47]}]
