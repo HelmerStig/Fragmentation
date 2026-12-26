@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float stage_time;
 render_mode unshaded, cull_disabled, depth_draw_never;
 uniform sampler2D shape : filter_linear_mipmap,repeat_disable;
 uniform vec4 crop=vec4(0.,0.,1.,1.);
@@ -23,7 +24,7 @@ float floor_y(vec2 xz){
 void vertex(){
 	if(wind>0.){
 		float p=dot(MODEL_MATRIX[3].xz,vec2(.9,.6));
-		VERTEX.x+=(.66*sin(TIME*1.65+p)+.25*sin(TIME*.83+p*.42)+.13*sin(TIME*3.25+p*2.15))*wind*VERTEX.y;
+		VERTEX.x+=(.66*sin(stage_time*1.65+p)+.25*sin(stage_time*.83+p*.42)+.13*sin(stage_time*3.25+p*2.15))*wind*VERTEX.y;
 	}
 	if(!particle){
 		vec3 pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;

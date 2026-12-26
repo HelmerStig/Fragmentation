@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float stage_time;
 render_mode unshaded,cull_disabled,fog_disabled;
 uniform bool night;
 void vertex(){ POSITION=vec4(VERTEX.xy,-1.,1.); }
@@ -17,7 +18,7 @@ void fragment(){
 	float d=distance(p,vec2(-.46-pan*1.15,.64));
 	col+=vec3(1.,.76,.36)*(.65*exp(-5.2*d)+.34*exp(-1.7*d)+.16*exp(-.7*d));
 	col=mix(vec3(1.,.98,.88),col,smoothstep(.056,.068,d));
-	vec2 uv=vec2(p.x*1.75+pan*4.18+TIME*.009,p.y*4.6+.6);
+	vec2 uv=vec2(p.x*1.75+pan*4.18+stage_time*.009,p.y*4.6+.6);
 	float c=cloud(uv+vec2(.5,-.2)*cloud(uv*1.5));
 	col=mix(col,vec3(.92,.74,.53),smoothstep(.44,.78,c)*.68*(1.-smoothstep(.62,.98,p.y)));
 	if(night){
@@ -28,7 +29,7 @@ void fragment(){
 		col+=vec3(.58,.73,1.)*(.92*(1.-smoothstep(.043,.046,moon))+.38*exp(-moon*9.));
 		float glow=exp(-4.*abs(p.x+.49+pan*6.))+exp(-4.*abs(p.x-.55+pan*5.));
 		col=mix(col,vec3(.12,.13,.18),smoothstep(.4,.8,c)*.75);
-		col+=vec3(1.,.42,.1)*glow*(.36+.14*sin(TIME*3.)*c)*(1.-y)*(.6+c);
+		col+=vec3(1.,.42,.1)*glow*(.36+.14*sin(stage_time*3.)*c)*(1.-y)*(.6+c);
 	}
 	ALBEDO=clamp(col,vec3(0.),vec3(1.));
 }

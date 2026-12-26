@@ -1,9 +1,13 @@
 extends Node
 
 const ROOT = "res://generated/"
+const GROUND_GAIN = [.55,.76,1.]
 var cues = {}
 var steps = []
 var streams = {}
+var contact_bank = {}
+var enhanced = true
+var variation = RandomNumberGenerator.new()
 var pools = []
 var previous = ["",""]
 var ages = [-1.,-1.]
@@ -11,10 +15,15 @@ var footstep = [0,2]
 var muted = false
 
 func _ready():
+	enhanced = get_window().get_meta("impact_v2",true)
+	variation.randomize()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"motion-audio.json"))
 	cues = data.cues
 	steps = data.steps
 	for name in steps+data.impacts: streams[name] = load(ROOT+name+".wav")
+	for name in data.impacts+["counter"]:
+		if not name.begins_with("voice-"):
+			contact_bank[name] = load(ROOT+"impact-v2/"+name+".wav")
 	for rows in cues.values():
 		for row in rows:
 			if row[1]!="step" and not streams.has(row[1]):
@@ -34,6 +43,11 @@ func reset():
 	ages.fill(-1.)
 
 func update(sim):
+	if sim.charge>0:
+		if sim.charge==sim.CHARGE and not muted:
+			var actor = sim.fighters[sim.charging]
+			play_cue(sim.charging,cues[actor.id+"/"+actor.action][0])
+		return
 	if not muted:
 		for hit in sim.impacts:
 			var target = hit.target
@@ -42,17 +56,25 @@ func update(sim):
 					"ChainHook":[["chain-drop",.61,1.35],["punch-medium",.58,.91],["voice-kkk-gasp",.48,1.09]],
 					"Uppercut":[["punch-heavy",.92,.91],["chain-link",.46,.86],["voice-kkk-hurt",.73,.95]],
 					"IronCyclone":[["kick-heavy",.76,1.08],["chain-drop",.54,1.48],["voice-kkk-hurt",.62,1.09]],
-					"GroundBreaker":[["kick-medium",.68,.88],["voice-kkk-gasp",.58,.94]]
+					"GroundBreaker":[["kick-heavy",.81,.86],["voice-kkk-gasp",.58,.94]]
 				}
 				if cues_on_hit.has(hit.special):
-					for cue in cues_on_hit[hit.special]: play_cue(target,[0]+cue)
+					for cue in cues_on_hit[hit.special]:
+						var gain = GROUND_GAIN[sim.fighters[1-target].power] if hit.special=="GroundBreaker" and cue[0]=="kick-heavy" else 1.
+						play_cue(target,[0,cue[0],cue[1]*gain,cue[2]])
 					continue
 			var impact = ("kick-" if hit.kick else "punch-")+["light","medium","heavy"][hit.strength]
 			if hit.blocked: impact = "block-low" if hit.crouched else "block-high"
 			var take = "breath" if hit.blocked else ("gasp" if hit.strength==1 or (hit.kick and hit.strength==0) else "hurt")
 			if not hit.blocked and (hit.crouched or hit.get("air_hit",false) or hit.get("anti_air",false)): take = "hurt"
 			var vol = .88 if hit.get("anti_air",false) else .78
-			play_cue(target,[0,impact,vol,1.])
+			if enhanced and (not hit.has("special") or hit.special in ["Inferno","IronBarrage"]):
+				var counter = hit.get("counter",false) and not hit.blocked
+				var gain = vol*variation.randf_range(.94,1.)*(.86 if counter else 1.)
+				play_cue(target,[0,impact,gain,variation.randf_range(.965,1.035),0.,true])
+				if counter: play_cue(target,[0,"counter",.39,.94,0.,true])
+			else:
+				play_cue(target,[0,impact,vol,1.])
 			play_cue(target,[0,"voice-"+sim.fighters[target].id.to_lower()+"-"+take,.15 if hit.blocked else .38,1.])
 	for i in 2:
 		var f = sim.fighters[i]
@@ -76,7 +98,11 @@ func update(sim):
 					play_cue(i,row)
 					continue
 			var crossed = (at>before or at<=f.age) if looped else (at>before and at<=f.age)
-			if crossed: play_cue(i,row)
+			if not crossed: continue
+			if f.action=="GroundBreaker" and row[1] in ["ground-impact","ground-wave","chain-drop"]:
+				play_cue(i,[at,row[1],row[2]*GROUND_GAIN[f.power],row[3]])
+			else:
+				play_cue(i,row)
 
 func play_cue(i,row):
 	var sound = row[1]
@@ -86,7 +112,7 @@ func play_cue(i,row):
 	var pool = pools[i]
 	var player = pool.pop_front()
 	pool.append(player)
-	player.stream = streams[sound]
+	player.stream = contact_bank[sound] if row.size()>5 and row[5] else streams[sound]
 	player.volume_linear = row[2]
 	player.pitch_scale = row[3]
 	player.play(row[4] if row.size()>4 else 0.)

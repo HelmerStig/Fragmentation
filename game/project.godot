@@ -21,3 +21,10 @@ common/physics_ticks_per_second=60
 [rendering]
 renderer/rendering_method="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+
+[shader_globals]
+
+stage_time={
+"type": "float",
+"value": 0.0
+}

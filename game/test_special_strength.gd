@@ -39,6 +39,58 @@ func _init():
 			print(move," ",start," + ",elapsed-start)
 			last_start = start
 			last_recovery = elapsed-start
+	for family in ["GroundBreaker","IronCyclone","ChainHook"]:
+		var previous_start = 100
+		var previous_recovery = 0
+		for power in 3:
+			sim.reset()
+			var f = sim.fighters[1]
+			var dir = Fight.LEFT if family=="ChainHook" else Fight.RIGHT
+			var button = [Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK][power] if family=="GroundBreaker" else [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY][power]
+			for input in [Fight.DOWN,Fight.DOWN|dir,dir|button]: sim.step(0,input)
+			var move = family
+			assert(f.action==move and f.power==power)
+			var start = 0
+			var active_end = 0
+			var elapsed = 0
+			var pivot = sim.clip(f).impact_tick
+			var span = Fight.SPECIAL_ACTIVE[move][0]
+			for t in 180:
+				var frozen = sim.freeze>0
+				sim.step(0,0)
+				if frozen: continue
+				elapsed += 1
+				if f.action=="Idle": break
+				if not start and f.age>=pivot: start = elapsed
+				if not active_end and f.age>=pivot+span: active_end = elapsed
+			assert(f.action=="Idle" and start>0 and active_end>start)
+			assert(start<previous_start and elapsed-active_end>previous_recovery)
+			print(move," ",start," + ",active_end-start," + ",elapsed-active_end)
+			previous_start = start
+			previous_recovery = elapsed-active_end
+	for punch in [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY]:
+		for mode in ["held","single","early","freeze","pull","blocked","miss","kick","late"]:
+			sim.reset()
+			var slave = sim.fighters[1]
+			if mode=="miss": slave.x+=120
+			for input in [Fight.DOWN,Fight.DOWN|Fight.LEFT,Fight.LEFT|punch]: sim.step(0,input)
+			var hits = 0
+			var uppercut = false
+			var tapped = false
+			for t in 170:
+				var button = punch if mode=="held" else 0
+				if not tapped:
+					if (mode=="freeze" and sim.freeze>0) or (mode=="early" and t==5) or (mode=="late" and slave.age>=50.) or (mode in ["pull","blocked","miss","kick"] and slave.age>=35.):
+						button = Fight.LIGHT_KICK if mode=="kick" else punch
+						tapped = true
+				sim.step(Fight.LEFT if mode=="blocked" and slave.age>=19. else 0,button)
+				if slave.action=="ChainUppercut": uppercut = true
+				for hit in sim.impacts:
+					assert(hit.blocked==(mode=="blocked"))
+					hits+=1
+			assert(uppercut==(mode in ["freeze","pull"]),str([mode,punch]))
+			assert(hits==(2 if uppercut else 0 if mode=="miss" else 1),str([mode,punch,hits]))
+	print("OK 27 Chain Hook scenarios")
 	for kick in [false,true]:
 		sim.reset()
 		var f = sim.fighters[0]

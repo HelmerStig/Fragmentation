@@ -1,0 +1,23 @@
+shader_type canvas_item;
+render_mode unshaded, blend_add;
+uniform vec4 bounds;
+uniform vec3 tint;
+uniform float strength;
+uniform float peak;
+uniform float time_s;
+uniform bool metal;
+void fragment(){
+	float a=texture(TEXTURE,UV).a;
+	float rim=0.;
+	float glow=0.;
+	for(int i=0;i<10;i++){
+		float angle=float(i)*.628319;
+		vec2 step_uv=vec2(cos(angle),sin(angle))*TEXTURE_PIXEL_SIZE*(4.+peak*3.);
+		rim=max(rim,texture(TEXTURE,clamp(UV+step_uv,bounds.xy,bounds.zw)).a);
+		glow+=texture(TEXTURE,clamp(UV+step_uv*3.,bounds.xy,bounds.zw)).a*.1;
+	}
+	float glint=metal ? pow(max(0.,cos(UV.y/TEXTURE_PIXEL_SIZE.y*.048+time_s*33.)),18.) : 0.;
+	vec3 light=mix(tint,vec3(1.),.24+.55*peak+.2*glint);
+	vec3 edge=light*rim*(1.-a)+tint*glow*.52*(1.-a);
+	COLOR=vec4(edge+a*(peak*.52+glint*.54),strength);
+}

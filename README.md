@@ -28,17 +28,37 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Parata bassa | S + indietro | ↓ + indietro | ↓ + indietro |
 | Reset | R | R | — |
 
+Premi **F6** per confrontare gli impatti dei normali e delle parate. **Nuovi** include piccole variazioni di tono e volume e un accento sui contrattacchi. **Base** ripristina i campioni originali. La scelta resta attiva cambiando stage nella stessa sessione.
+
+### Combo in Godot
+
+Le normali a terra si possono cancellare dopo un contatto, anche in parata. Premi il tasto successivo poco prima dell'impatto (fino a 5 tick) o durante il fermo immagine. Un leggero può continuare con un leggero o un medio, un medio con un pesante. Puoi concatenare fino a tre leggeri. Ogni intensità permette di passare a una special.
+
+Prova a distanza ravvicinata. Le frecce indicano i comandi per chi guarda a destra.
+
+| Personaggio | Sequenza |
+|---|---|
+| KKK | LP → MP → HP → ↓↘→ + MP |
+| KKK | ↓ + MK → ↓↙← + MP |
+| Slave | LP → MP → ↓↘→ + HP → premi di nuovo P durante il trascinamento |
+| Slave | ↓ + MP → ↓↙← + MP |
+
+Il contatore mostra colpi e danno totale a partire dal secondo colpo. Il danno scende di 10 punti percentuali a colpo fino al 30%. La parata non aggiunge danni. Dopo il lancio sono consentiti al massimo due colpi aggiuntivi in aria. In allenamento la vita si ripristina quando il bersaglio torna libero.
+
+I file `game/combos/kkk.gd` e `game/combos/slave.gd` definiscono finestre, danni e transizioni consentite. Le regole di cancellazione verso le Super sono predisposte in `can_cancel_super`. L'attivazione delle Super e il consumo di energia restano da integrare.
+
 ### Special in Godot
 
 Le direzioni sono relative a chi guarda verso destra. Inverti destra e sinistra dopo uno scambio di lato. P indica un pugno, K un calcio.
 
 | Comando | KKK | Slave |
 |---|---|---|
-| ↓↘→ + P leggero o medio | Purification | Chain Hook |
-| ↓↘→ + P pesante | Purification | Chain Uppercut |
+| ↓↘→ + P | Purification | Chain Hook |
 | ↓↙← + P | Hellfire | Iron Cyclone |
 | ↓↘→ + K | Spectral March | Ground Breaker |
 | ↓↙← + K | Spectral March | Ground Breaker |
+
+Con Slave, premi di nuovo un pugno dopo l’aggancio, durante il trascinamento, per Chain Uppercut. Tenere premuto il primo pugno esegue solo Chain Hook.
 
 Iron Cyclone accetta anche →↓↘ + P. Per KKK il quarto di luna completo ↓↘→ senza pulsante avvia Spectral March medio. Premi un calcio in uscita dal fumo per Phantom Kick. Se hai iniziato lo scatto con un calcio, rilascialo e premilo di nuovo. Tenere premuto non attiva il colpo.
 

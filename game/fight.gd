@@ -31,14 +31,35 @@ const SPECIAL_TIMING = {
 	"Purification":[56,[16,14,12],[42,56,70]],
 	"Hellfire":[42,[16,14,12],[54,70,86]],
 	"SpectralMarch":[37,[44,37,30],[13,19,25]],
-	"PhantomKick":[38,[45,38,31],[22,29,36]]
+	"PhantomKick":[38,[45,38,31],[22,29,36]],
+	"GroundBreaker":[25,[24,22,20],[36,44,61]],
+	"IronCyclone":[20,[24,20,16],[52,53,55]],
+	"ChainHook":[21,[25,21,17],[36,39,43]],
+	"ChainUppercut":[21,[25,21,17],[75,80,83]]
+}
+# Source active span and its duration by strength. Recovery uses the remaining ticks.
+const SPECIAL_ACTIVE = {
+	"Hellfire":[26,[30,26,21]],
+	"GroundBreaker":[17,[16,15,14]],
+	"IronCyclone":[32,[38,32,26]],
+	"ChainHook":[17,[20,17,14]],
+	"ChainUppercut":[42,[49,42,35]]
 }
 const KICK_MASK = LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
+const PUNCH_MASK = PUNCH|MEDIUM|HEAVY
+const RULES = {"KKK":preload("res://combos/kkk.gd"),"Slave":preload("res://combos/slave.gd")}
+const HIT_REACTIONS = ["HurtHigh","HurtMedium","HurtLow","HurtCrouched"]
+const BUFFER_TICKS = 5
+const SCALE = [100,90,80,70,60,50,40,30]
 var shots = []
 const DOWN_SEQUENCE = ["SweepKnockdown","AirHurt","HeavyKnockback","Grounded","WakeUp"]
 const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
 var freeze = 0
+const SUPER_ONE = PUNCH|MEDIUM
+const CHARGE = 30
+var charge = 0
+var charging = -1
 var impacts = []
 var dust_events = []
 var last_striker = -1
@@ -47,6 +68,7 @@ const JUMPS = ["Jump","JumpForward","JumpBackward"]
 const JUMP_HEIGHT = 280
 const DASHES = ["DashForward","DashBackward"]
 var training_mode = false
+var stage_extension = 0
 const WALK = ["WalkForward", "WalkBackward"]
 var fighters = []
 var clips = {}
@@ -65,6 +87,8 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	charge = 0
+	charging = -1
 	shots.clear()
 	last_striker = -1
 	freeze = 0
@@ -78,9 +102,11 @@ func reset():
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
-			"forward_tick":-100,
+			"forward_tick":-100,"uppercut_queued":false,
+			"cancel_until":-1,"pending":0,"pending_until":-1,"pending_low":false,"pending_motion":0,
+			"lights":0,"juggles":0,"hits":0,"damage":0,"display_hits":0,"display_damage":0,"display_until":-1,
 			"diagonal":false,"bare_tick":-100,"power":1,"clock":0,"kick_queued":false,
-			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0.,"vy":0.,"landed":false,"chain_lp":false})
+			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0.,"vy":0.,"landed":false})
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -89,14 +115,18 @@ func change(f, action):
 	if f.action == action:
 		return
 	var reverse = action in WALK and f.action in WALK
+	f.cancel_until = -1
+	f.pending = 0
 	var phase = f.age / float(clip(f).duration_ticks)
 	f.action = action
 	f.age = fposmod((1.0-phase)*clip(f).duration_ticks,clip(f).duration_ticks) if reverse else 0
 
 func begin_normal(f,pressed,low=false):
+	f.cancel_until = -1
+	f.pending = 0
+	f.lights = 1 if pressed & (PUNCH|LIGHT_KICK) else 0
 	f.tap = 0
 	f.connected = false
-	f.chain_lp = false
 	if low and pressed & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
 		change(f,CROUCH_KICKS[2 if pressed & HEAVY_KICK else 1 if pressed & MEDIUM_KICK else 0])
 	elif low:
@@ -114,7 +144,7 @@ func finish_action(f):
 	else:
 		change(f,"Idle")
 
-func special_input(f,buttons,pressed,dx):
+func record_motion(f,buttons,pressed,dx):
 	if dx==f.face and not buttons & DOWN: f.forward_tick = tick
 	if buttons & DOWN and not dx:
 		f.down_tick = tick
@@ -129,20 +159,27 @@ func special_input(f,buttons,pressed,dx):
 		if f.id=="KKK" and f.motion>0 and f.diagonal: f.bare_tick = tick+4
 		f.down_tick = -100
 	if pressed & JUMP or dx==-f.face or buttons & DOWN: f.bare_tick = -100
+
+func special_input(f,buttons,pressed,dx):
+	record_motion(f,buttons,pressed,dx)
 	var bare = tick==f.bare_tick and not pressed & ATTACK_MASK
 	if not bare and (not pressed & ATTACK_MASK or tick-f.motion_tick>6): return false
+	return begin_special(f,pressed,bare)
+
+func begin_special(f,pressed,bare=false):
 	var kick = pressed & KICK_MASK
 	var move
+	f.power = 1 if bare else 2 if pressed & (HEAVY|HEAVY_KICK) else 1 if pressed & (MEDIUM|MEDIUM_KICK) else 0
 	if f.id=="KKK":
-		f.power = 1 if bare else 2 if pressed & (HEAVY|HEAVY_KICK) else 1 if pressed & (MEDIUM|MEDIUM_KICK) else 0
 		if kick or bare: move = "SpectralMarch"
 		else: move = "Purification" if f.motion>0 else "Hellfire"
 	elif kick: move = "GroundBreaker"
 	elif f.motion<0: move = "IronCyclone"
-	else: move = "ChainUppercut" if pressed & HEAVY else "ChainHook"
+	else: move = "ChainHook"
 	f.origin = f.x
 	f.clock = 0
 	f.kick_queued = false
+	f.uppercut_queued = false
 	f.bare_tick = -100
 	f.down_tick = -100
 	f.forward_tick = -100
@@ -153,7 +190,47 @@ func special_input(f,buttons,pressed,dx):
 	change(f,move)
 	return true
 
+# Super playback will consume this gate once its assets and meter are available.
+func can_cancel_super(f,level):
+	if level<1 or level>3 or tick>f.cancel_until: return false
+	if f.action in NORMALS: return f.action not in AIR_NORMALS
+	return level in RULES[f.id].SUPER_ROUTES.get(f.action,[])
+
+func buffer_normal(f,buttons,pressed,dx):
+	record_motion(f,buttons,pressed,dx)
+	if not pressed & ATTACK_MASK: return
+	f.pending = pressed & ATTACK_MASK
+	f.pending_until = tick+BUFFER_TICKS
+	f.pending_low = bool(buttons & DOWN)
+	f.pending_motion = f.motion if tick-f.motion_tick<=6 else 0
+
+func cancel_normal(f):
+	if not f.pending or tick>f.pending_until or tick>f.cancel_until: return false
+	var attack = f.pending
+	if f.pending_motion:
+		f.motion = f.pending_motion
+		return begin_special(f,attack)
+	var strength = NORMALS.find(f.action)%3
+	var next = 2 if attack & (HEAVY|HEAVY_KICK) else 1 if attack & (MEDIUM|MEDIUM_KICK) else 0
+	if next not in RULES[f.id].NORMAL_ROUTES[strength]: return false
+	if next==0 and f.lights>=3: return false
+	if f.action=="CrouchingLightPunch" and next==0 and f.age<6: return false
+	var count = f.lights
+	begin_normal(f,attack,f.pending_low)
+	if next==0: f.lights = count+1
+	return true
+
 func advance_special(f,pressed,duration):
+	if f.action=="ChainHook" and f.grab:
+		if pressed & PUNCH_MASK: f.uppercut_queued = true
+		if f.uppercut_queued and f.age>=36.:
+			# Both clips share the cast and pull. Continue on the same pose.
+			var age = f.age
+			change(f,"ChainUppercut")
+			duration = clip(f).duration_ticks
+			var active = SPECIAL_ACTIVE[f.action]
+			f.clock = SPECIAL_TIMING[f.action][1][f.power]+roundi((age-clip(f).impact_tick)*active[1][f.power]/active[0])
+			fighters[1-fighters.find(f)].stun = active[1][f.power]+2
 	f.clock += 1
 	var timing = SPECIAL_TIMING[f.action]
 	var start = timing[1][f.power]
@@ -175,19 +252,29 @@ func advance_special(f,pressed,duration):
 			f.kick_start = minf(.65,.7*float(f.clock)/start)
 	if f.clock<=start:
 		f.age = timing[0]*float(f.clock)/start
-	elif f.action=="Hellfire":
-		# The column rises faster with strength. Only the cooldown slows down.
-		var rise = [30,26,21][f.power]
+	elif f.action in SPECIAL_ACTIVE:
+		var active = SPECIAL_ACTIVE[f.action]
+		var span = active[0]
+		var ticks = active[1][f.power]
 		var elapsed = f.clock-start
-		if elapsed<=rise:
-			f.age = timing[0]+26.*elapsed/rise
+		if elapsed<=ticks:
+			f.age = timing[0]+float(span)*elapsed/ticks
 		else:
-			f.age = timing[0]+26.+(duration-timing[0]-26.)*(elapsed-rise)/(recovery-rise)
+			f.age = timing[0]+span+(duration-timing[0]-span)*(elapsed-ticks)/(recovery-ticks)
 	else:
 		f.age = timing[0]+(duration-timing[0])*(f.clock-start)/float(recovery)
 
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
+	if f.action in RULES[f.id].SUPER_NAMES:
+		if f.age>=duration:
+			change(f,"Idle")
+		elif f.action=="Inferno":
+			f.veil = smoothstep(21.,29.,f.age)*(1.-smoothstep(40.,47.,f.age))
+			f.x = roundi(lerpf(f.origin,f.destination,smoothstep(24.,43.,f.age)))
+		elif f.action=="IronBarrage":
+			f.x = roundi(lerpf(f.origin,f.destination,smoothstep(4.,25.,f.age)))
+		return
 	if f.action in SPECIALS[f.id]:
 		if f.action in SPECIAL_TIMING:
 			advance_special(f,pressed,duration)
@@ -284,11 +371,8 @@ func locomotion(f, buttons, pressed, dx):
 			return
 		finish_action(f)
 	elif f.action in NORMALS:
-		if f.action=="CrouchingLightPunch" and f.connected:
-			if buttons & DOWN and pressed & PUNCH: f.chain_lp = true
-			if f.chain_lp and f.age>=6:
-				begin_normal(f,PUNCH,true)
-				return
+		buffer_normal(f,buttons,pressed,dx)
+		if cancel_normal(f): return
 		if f.age<duration: return
 		finish_action(f)
 	if f.action in DASHES and f.age < duration:
@@ -380,7 +464,27 @@ func advance(f, buttons):
 		f.x += dx*6
 
 func invulnerable(f):
+	if f.action=="AirHurt":
+		return f.y<=0 or f.landed or f.juggles>=RULES[f.id].JUGGLE_LIMIT
 	return f.action=="SpectralMarch" or f.action in DOWN_SEQUENCE or f.veil>.35
+
+func score_hit(hit):
+	var attacker = fighters[1-hit.target]
+	var victim = fighters[hit.target]
+	var rules = RULES[attacker.id]
+	if hit.get("special",attacker.action)==attacker.action or (hit.get("special","")=="Uppercut" and attacker.action=="ChainUppercut"):
+		attacker.cancel_until = tick+rules.WINDOW[hit.strength]
+	hit.damage = 0
+	if hit.blocked: return
+	attacker.hits+=1
+	var scale = SCALE[mini(attacker.hits-1,SCALE.size()-1)]
+	hit.damage = maxi(1,roundi(rules.DAMAGE[hit.strength]*scale*.01))
+	attacker.damage+=hit.damage
+	victim.hp = maxi(0,victim.hp-hit.damage)
+	attacker.display_hits = attacker.hits
+	attacker.display_damage = attacker.damage
+	attacker.display_until = tick+65
+	if victim.action=="AirHurt": victim.juggles+=1
 
 func resolve_normals():
 	# Collect both contacts first so attacks on the same tick can trade.
@@ -410,10 +514,12 @@ func resolve_normals():
 		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low,"air":air,"air_hit":air_hit,"anti_air":anti_air,"counter":counter})
 		f.connected = true
 	resolve_specials()
+	resolve_supers()
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
 	for hit in impacts:
+		score_hit(hit)
 		var victim = fighters[hit.target]
 		var power = hit.strength
 		victim.veil = 0.
@@ -424,7 +530,6 @@ func resolve_normals():
 			change(victim,"AirHurt")
 			victim.age = 0
 			victim.tap = 0
-			victim.chain_lp = false
 			victim.air_buffer = 0
 			victim.landed = false
 			victim.push = hit.dir*([8.,11.,14.][power] if hit.anti_air else [6.,9.,12.][power])
@@ -433,7 +538,6 @@ func resolve_normals():
 		if hit.kick and hit.low and power==2 and not hit.blocked:
 			change(victim,"SweepKnockdown")
 			victim.tap = 0
-			victim.chain_lp = false
 			victim.landed = false
 			victim.push = hit.dir*12.
 			continue
@@ -442,13 +546,15 @@ func resolve_normals():
 			change(victim,"HeavyKnockback")
 			victim.age = 0
 			victim.tap = 0
-			victim.chain_lp = false
 			victim.landed = false
 			victim.push = hit.dir*15.
 			continue
-		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
+		victim.stun = [7,11,16][power] if hit.blocked else [12,24,25][power]
+		if hit.has("next_hit"):
+			victim.stun = hit.next_hit+2
+			victim.push = hit.dir*1.5
 		if hit.get("grab",false):
-			victim.stun = 45 if fighters[1-hit.target].action=="ChainUppercut" else 32
+			victim.stun = 32
 			victim.push = 0.
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
 		if hit.low or (hit.kick and power==0 and not hit.air): reaction = "HurtLow"
@@ -458,34 +564,103 @@ func resolve_normals():
 		victim.age = clip(victim).duration_ticks*.45 if hit.blocked else clip(victim).impact_tick
 		victim.tap = 0
 
+func try_super(i,input):
+	var f = fighters[i]
+	if (input & SUPER_ONE)!=SUPER_ONE or (f.previous & SUPER_ONE)==SUPER_ONE: return false
+	var cancel = can_cancel_super(f,1)
+	if not cancel and f.action not in WALK+["Idle","Crouch","DashForward"]: return false
+	var v = fighters[1-i]
+	change(f,RULES[f.id].SUPER_NAMES[0])
+	f.previous = input
+	f.origin = f.x
+	f.direction = f.face
+	f.motion = 0
+	f.bare_tick = -100
+	var gap = (v.x-f.x)*f.face
+	var travel = clampi(gap+278,0,800) if i==0 else clampi(gap-180,0,350)
+	# Don't reappear inside the opponent at the arena boundary.
+	if i==0 and (640+f.face*(640-f.x)+stage_extension-128)<gap+148:
+		travel = maxi(0,gap-260)
+	f.destination = f.origin+travel*f.face
+	if cancel and v.action in HIT_REACTIONS:
+		v.stun = maxi(v.stun,int(clip(f).hits[0].at_tick)+1)
+		v.push = 0.
+	charging = i
+	charge = CHARGE
+	freeze = 0
+	last_striker = i
+	return true
+
+func resolve_supers():
+	for i in 2:
+		var f = fighters[i]
+		if f.action not in RULES[f.id].SUPER_NAMES: continue
+		var v = fighters[1-i]
+		var hits = clip(f).hits
+		for j in hits.size():
+			if f.age!=roundi(hits[j].at_tick): continue
+			var distance = (v.x-f.x)*f.face
+			if distance<0 or distance>(415 if i==0 else 282) or v.y>155: continue
+			var last = j==hits.size()-1
+			if special_contact(i,f.action,Vector2(v.x,-v.y-(283 if last else 215)),f.face):
+				var hit = impacts.back()
+				hit.knock = last
+				if not last:
+					hit.strength = 1
+					hit.next_hit = roundi(hits[j+1].at_tick-hits[j].at_tick)
+
 func step(a, b):
 	events.clear()
 	impacts.clear()
 	dust_events.clear()
+	if charge>0:
+		charge -= 1
+		if charge==0: charging = -1
+		return
+	if training_mode and (try_super(0,a) or try_super(1,b)):
+		return
 	if freeze>0:
 		for i in 2:
 			var f = fighters[i]
-			if f.action=="CrouchingLightPunch" and f.connected:
+			if f.action=="ChainHook" and f.grab:
 				var input = a if i==0 else b
-				if input & DOWN and input & PUNCH and not (f.previous & PUNCH): f.chain_lp = true
+				if input & ~f.previous & PUNCH_MASK: f.uppercut_queued = true
+				f.previous = input
+			if f.action in NORMALS and f.action not in AIR_NORMALS:
+				var input = a if i==0 else b
+				buffer_normal(f,input,input & ~f.previous,int(bool(input & RIGHT))-int(bool(input & LEFT)))
 				f.previous = input
 		freeze -= 1
 		return
-	if fighters[0].hp == 0 or fighters[1].hp == 0:
+	if not training_mode and (fighters[0].hp == 0 or fighters[1].hp == 0):
 		return
 	tick += 1
+	var old_x = [fighters[0].x,fighters[1].x]
 	advance(fighters[0],a)
 	advance(fighters[1],b)
 	var left = fighters[0] if fighters[0].x < fighters[1].x else fighters[1]
 	var right = fighters[1] if left == fighters[0] else fighters[0]
+	var edge = 128-stage_extension
 	for f in fighters:
-		f.x = clampi(f.x,128,1152)
+		f.x = clampi(f.x,edge,1280-edge)
+	if stage_extension>0 and right.x-left.x>1024:
+		# Stop outward movement at the screen edges without dragging a stationary rival.
+		var limit = clampi(roundi((left.x+right.x-1024)*.5),old_x.max()-1024,old_x.min())
+		left.x = clampi(limit,left.x,right.x-1024)
+		right.x = left.x+1024
 	if absi(left.y-right.y)<125 and right.x-left.x<148 and maxf(left.veil,right.veil)<.35:
-		left.x = clampi(roundi((left.x+right.x-148)*0.5),128,1004)
+		left.x = clampi(roundi((left.x+right.x-148)*0.5),edge,1132-edge)
 		right.x = left.x+148
 	if not training_mode or (left.y==0 and left.action not in SPECIALS[left.id]): left.face = 1
 	if not training_mode or (right.y==0 and right.action not in SPECIALS[right.id]): right.face = -1
 	if training_mode:
+		for i in 2:
+			var target = fighters[1-i]
+			if target.action not in HIT_REACTIONS and target.action not in DOWN_SEQUENCE:
+				fighters[i].hits = 0
+				fighters[i].damage = 0
+				target.juggles = 0
+				target.hp = 100
 		resolve_normals()
 		return
 	# Collect both contacts before applying damage so simultaneous punches trade.
@@ -546,8 +721,8 @@ func resolve_specials():
 			var end = m.frames[42].at_tick if move=="ChainUppercut" else m.duration_ticks
 			var pull = smoothstep(.09,.43,dt/(end-m.impact_tick))
 			var reach = minf(absf(f.grab_x-f.origin),300.)
-			v.x = clampi(roundi(lerpf(f.grab_x,f.origin+f.face*reach,pull)),128,1152)
-			if move=="ChainHook" and pull>=1.: f.grab = false
+			v.x = clampi(roundi(lerpf(f.grab_x,f.origin+f.face*reach,pull)),128-stage_extension,1152+stage_extension)
+			if move=="ChainHook" and f.age>=44.: f.grab = false
 			if move=="ChainUppercut" and f.age>=m.follow_up.at_tick:
 				f.grab = false
 				special_contact(i,"Uppercut",Vector2(v.x,-290),f.face)
@@ -584,4 +759,4 @@ func resolve_specials():
 		var gap = (v.x-x)*shot.dir
 		if gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<285 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
 			shot.burst = 0
-		elif x<0 or x>1280: shots.erase(shot)
+		elif x< -stage_extension or x>1280+stage_extension: shots.erase(shot)

@@ -1232,15 +1232,15 @@
       ],
       [
         25,
-        "ground-slam",
-        0.51168,
-        1
+        "ground-wave",
+        0.40185600000000005,
+        0.9551886792452832
       ],
       [
         25,
-        "ground-wave",
-        0.3494400000000001,
-        0.9551886792452832
+        "ground-impact",
+        0.92,
+        1
       ]
     ],
     "Slave/SweepKnockdown": [
@@ -1857,6 +1857,112 @@
         "voice-slave-power",
         0.36504,
         0.96
+      ]
+    ],
+    "KKK/Inferno": [
+      [
+        -30,
+        "charge-kkk-1",
+        0.84,
+        1
+      ],
+      [
+        0,
+        "voice-kkk-inferno-sync",
+        0.94,
+        1
+      ],
+      [
+        9,
+        "smoke-in",
+        0.72,
+        1
+      ],
+      [
+        38,
+        "smoke-out",
+        0.8,
+        1
+      ],
+      [
+        50,
+        "fire-charge",
+        0.62,
+        1
+      ],
+      [
+        62,
+        "fire-launch",
+        0.85,
+        1
+      ],
+      [
+        70,
+        "fire-rumble",
+        0.74,
+        1
+      ],
+      [
+        98,
+        "fire-eruption",
+        0.86,
+        1
+      ]
+    ],
+    "Slave/IronBarrage": [
+      [
+        -30,
+        "charge-slave-1",
+        0.84,
+        1
+      ],
+      [
+        0,
+        "voice-slave-iron-barrage-sync",
+        0.94,
+        1
+      ],
+      [
+        12,
+        "chain-link",
+        0.55,
+        1
+      ],
+      [
+        22,
+        "whoosh-punch-light",
+        0.78,
+        1
+      ],
+      [
+        29,
+        "whoosh-punch-medium",
+        0.71,
+        1.15
+      ],
+      [
+        37,
+        "whoosh-punch-medium",
+        0.78,
+        1
+      ],
+      [
+        52,
+        "chain-drop",
+        0.53,
+        1.2
+      ],
+      [
+        66,
+        "whoosh-punch-heavy",
+        0.88,
+        0.92
+      ],
+      [
+        74,
+        "chain-link",
+        0.6,
+        0.9
       ]
     ]
   }

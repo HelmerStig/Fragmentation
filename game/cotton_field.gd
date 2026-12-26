@@ -14,6 +14,8 @@ var previous_aspect: int
 var dragging = false
 var preview = false
 var drift = 0.0
+var follow_x = 0.
+var manual_x = 0.
 var zoom_target = 8.6
 var data
 var geometries = []
@@ -30,6 +32,9 @@ var muted = false
 var air = ColorRect.new()
 var display = TextureRect.new()
 var prepared = SubViewport.new()
+var foliage: SubViewport
+var foliage_camera: Camera3D
+var foliage_layer: TextureRect
 var bright = SubViewport.new()
 var horizontal = SubViewport.new()
 var crt = true
@@ -118,6 +123,8 @@ func _ready():
 			mat.set_shader_parameter("lights",lights)
 		var node=place(geometries[int(obj.geo)],mat)
 		node.transform=matrix(obj.model)
+		if preview and node.position.z>0 and obj.tex in ["cotton_bush.png","field_grass.png"]:
+			node.layers = 2
 		objects.append(node)
 		if obj.tex is String and obj.tex=="hound_trot_sheet.png":
 			dog=node
@@ -180,7 +187,31 @@ func _ready():
 		fighters=preload("res://locomotion.gd").new()
 		fighters.stage=self
 		prepared.add_child(fighters)
+		# The near plants keep their 3D wind and parallax, but cover the 2D fight.
+		foliage = SubViewport.new()
+		foliage_camera = Camera3D.new()
+		foliage_layer = TextureRect.new()
+		camera.set_cull_mask_value(2,false)
+		foliage.transparent_bg = true
+		foliage.handle_input_locally = false
+		foliage.world_3d = prepared.find_world_3d()
+		foliage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		prepared.add_child(foliage)
+		foliage.add_child(foliage_camera)
+		foliage_camera.cull_mask = 2
+		foliage_camera.fov = camera.fov
+		foliage_camera.near = camera.near
+		foliage_camera.far = camera.far
+		foliage_camera.transform = camera.transform
+		foliage_camera.current = true
+		foliage_layer.texture = foliage.get_texture()
+		foliage_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		foliage_layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		prepared.add_child(foliage_layer)
 	# The CRT preparation in air must linearize the entire composite, including sprites.
+	if fighters:
+		fighters.charge_fx.refresh.hide()
+		prepared.add_child(fighters.charge_fx.refresh)
 	prepared.add_child(air)
 	setup_crt()
 	if preview:
@@ -244,7 +275,8 @@ func update_shortcuts():
 	var mode="Nativa" if native_resolution else "960×540"
 	var names = ["Slave","KKK"] if fighters.swapped else ["KKK","Slave"]
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,jump_lbl]
+	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+X Super 1 · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+O Super 1 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F6 impatti %s · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -255,6 +287,9 @@ func resize_crt():
 	for viewport in [prepared,bright,horizontal]:
 		viewport.size=pixels
 	air.size=pixels
+	if preview:
+		foliage.size=pixels
+		foliage_layer.size=pixels
 	display.size=get_viewport_rect().size
 	if preview and shortcuts.is_inside_tree(): update_shortcuts()
 
@@ -320,6 +355,10 @@ func _unhandled_input(event):
 		for overlay in fighters.overlays: overlay.visible=enabled
 		get_window().set_meta("stage_hurtboxes",enabled)
 		update_shortcuts()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F6:
+		fighters.motion_audio.enhanced = not fighters.motion_audio.enhanced
+		get_window().set_meta("impact_v2",fighters.motion_audio.enhanced)
+		update_shortcuts()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8:
 		fighters.start_demo("anti_air")
 		update_shortcuts()
@@ -354,6 +393,7 @@ func _unhandled_input(event):
 			fighters.sim.reset()
 			update_shortcuts()
 		drift=0.
+		follow_x=0.
 		zoom_target=8.6
 
 func set_mute(value):
@@ -375,7 +415,12 @@ func set_crt(value):
 	for viewport in [bright,horizontal]:
 		viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if crt else SubViewport.UPDATE_DISABLED
 
+var stage_time = 0.
+
 func _process(delta):
+	if preview and fighters and fighters.sim.charge>0: return
+	stage_time += delta
+	RenderingServer.global_shader_parameter_set("stage_time",stage_time)
 	if preview and not dragging:
 		var left=Input.is_key_pressed(KEY_4) or Input.is_key_pressed(KEY_KP_4)
 		var right=Input.is_key_pressed(KEY_6) or Input.is_key_pressed(KEY_KP_6)
@@ -383,9 +428,23 @@ func _process(delta):
 		var zoom_dir=int(Input.is_key_pressed(KEY_MINUS) or Input.is_key_pressed(KEY_KP_2))-int(Input.is_key_pressed(KEY_PLUS) or Input.is_key_pressed(KEY_EQUAL) or Input.is_key_pressed(KEY_KP_8))
 		zoom_target=clampf(zoom_target+zoom_dir*3.5*delta,6.2,12.5)
 	var weight=1.-exp(-delta*6)
-	camera.position.x=lerpf(camera.position.x,-drift*.01,weight)
 	camera.position.z=lerpf(camera.position.z,zoom_target,weight)
+	var offset = 0.
+	if preview and fighters:
+		var sim = fighters.sim
+		var a = sim.fighters[0].x
+		var b = sim.fighters[1].x
+		var target = clampf((a+b)*.5-640.,-sim.stage_extension,sim.stage_extension)
+		follow_x = lerpf(follow_x,target,1.-exp(-delta*10.))
+		follow_x = clampf(follow_x,maxf(a,b)-1152.,minf(a,b)-128.)
+		var size = prepared.get_visible_rect().size
+		var ray = camera.project_ray_normal(size*Vector2(.5,.85))
+		var depth = -camera.to_local(camera.position-ray*camera.position.y/ray.y).z
+		offset = follow_x*2.*depth*tan(deg_to_rad(camera.fov*.5))*minf(size.x/1280.,size.y/720.)/size.y
+	manual_x=lerpf(manual_x,-drift*.01,weight)
+	camera.position.x=clampf(offset+manual_x,-6.2,6.2)
 	camera.look_at(Vector3(camera.position.x,1.48,0))
+	if preview: foliage_camera.transform=camera.transform
 	# Project each painted hem onto the lane as the camera pans and zooms.
 	for pair in sack_contacts:
 		var ray=pair[1]-camera.position

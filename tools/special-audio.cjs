@@ -12,8 +12,11 @@ function add(m,c,rows,sounds){
  for(const [layer,prefix,vol] of layers)for(const [marker,id,gain,rate=1] of layer.cues(c)){
   let tick=marker==='impact'?m.impact_tick:marker(t)*.06;
   if(m.move==='Purification'&&id==='embers')tick=m.impact_tick+(tick-m.impact_tick)/1.15;
-  cue(tick,prefix+id,vol*gain*.78,typeof rate==='function'?rate(t):rate);
+  if(m.move==='GroundBreaker'&&id==='slam')continue;
+  const boost=m.move==='GroundBreaker'?1.15:1;
+  cue(tick,prefix+id,vol*gain*.78*boost,typeof rate==='function'?rate(t):rate);
  }
+ if(m.move==='GroundBreaker')cue(m.impact_tick,'ground-impact',.92);
  const [file,lead,offset]=lines[m.move];
  cue(Math.max(0,m.impact_tick-lead*.06),'voice-'+file,.65,1,offset);
  if(m.follow_up)cue(m.follow_up.at_tick-117*.06,'whoosh-punch-heavy',.71);

@@ -20,15 +20,29 @@ var projections = []
 var overlays = []
 var intro = preload("res://intro.gd").new()
 var motion_audio = preload("res://motion_audio.gd").new()
+var combo_labels = []
 var swapped = false
 var demo_mode = ""
 var demo_tick = 0
 var cpu_jump = false
 
+var charge_fx = preload("res://super_charge.gd").new()
+
 func _ready():
+	add_child(charge_fx)
 	swapped = get_window().get_meta("swap_controls",false)
 	sim.training_mode = true
+	sim.stage_extension = 840
 	for f in sim.fighters:
+		var label = Label.new()
+		label.visible = false
+		label.z_index = 0
+		label.add_theme_font_size_override("font_size",26)
+		label.add_theme_constant_override("outline_size",6)
+		label.add_theme_color_override("font_outline_color",Color("26160e"))
+		label.add_theme_color_override("font_color",Color("ffda86"))
+		add_child(label)
+		combo_labels.append(label)
 		var sprite = Sprite2D.new()
 		sprite.region_enabled = true
 		sprite.material = ShaderMaterial.new()
@@ -49,7 +63,7 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
+		for move in ["Intro","Idle","Crouch","WalkForward",Fight.RULES[f.id].SUPER_NAMES[0]]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
@@ -190,15 +204,27 @@ func project_shadow(i,f,sprite,point,pixel,prone,offset):
 func _process(_delta):
 	var size = get_viewport_rect().size
 	var unit = minf(size.x/1280.,size.y/720.)
-	var center = Vector2(size.x*.5,size.y*.85)
+	var center = Vector2(size.x*.5-stage.follow_x*unit,size.y*.85)
 	sparks.position = center
 	sparks.scale = Vector2.ONE*unit
 	effects.position = center
 	effects.scale = sparks.scale
+	var flame = effects.update_fire()
+	flame.x -= stage.follow_x
+	stage.air.material.set_shader_parameter("flame",flame)
+	stage.air.material.set_shader_parameter("fire_time",sim.tick/60.)
 	effects.queue_redraw()
 	for i in sprites.size():
 		var f = sim.fighters[i]
 		var sprite = sprites[i]
+		var label = combo_labels[i]
+		var remaining = f.display_until-sim.tick
+		label.visible = f.display_hits>=2 and remaining>0
+		if label.visible:
+			label.text = "%d HIT   ·   %d DMG" % [f.display_hits,f.display_damage]
+			label.scale = Vector2.ONE*unit
+			label.modulate.a = smoothstep(0.,12.,remaining)
+			label.position = Vector2(48.*unit if i==0 else size.x-(48.+label.get_minimum_size().x)*unit,size.y*.18)
 		sprite.modulate.a = 1.-.91*f.veil
 		sprite.z_index = -2 if i==sim.last_striker else -3
 		var clip = sim.clip(f)
@@ -217,7 +243,7 @@ func _process(_delta):
 		var offset = prone*33. if f.id=="Slave" else 0.
 		sprite.position = foot-Vector2(0,f.y+(156.-offset)*1.11)*unit
 		sprite.scale = Vector2(f.face,1)*unit*1.11
-		sprite.texture = sheets[clip.texture]
+		sprite.texture = sheets[frame.get("texture",clip.texture)]
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
 		sprite.material.set_shader_parameter("facing",float(f.face))
@@ -229,3 +255,6 @@ func _process(_delta):
 		var pixel = 2.*depth*tan(deg_to_rad(camera.fov*.5))*unit/size.y
 		project_shadow(i,f,sprite,point,pixel,prone,offset)
 		if stage.night: fire_light(sprite.material,point)
+		sprite.material.set_shader_parameter("flame",flame)
+		if f.id=="Slave": effects.update_chain(f,sprite.material)
+	charge_fx.update_charge(self,size,unit)

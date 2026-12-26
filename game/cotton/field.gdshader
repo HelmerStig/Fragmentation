@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float stage_time;
 render_mode unshaded,cull_disabled;
 uniform sampler2D diffuse : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float detail_bias=0.;
@@ -23,7 +24,7 @@ varying vec3 normal_world;
 
 void vertex(){
 	float p=dot(MODEL_MATRIX[3].xz,vec2(.9,.6));
-	float gust=.66*sin(TIME*1.65+p)+.25*sin(TIME*.83+p*.42)+.13*sin(TIME*3.25+p*2.15);
+	float gust=.66*sin(stage_time*1.65+p)+.25*sin(stage_time*.83+p*.42)+.13*sin(stage_time*3.25+p*2.15);
 	VERTEX.x+=gust*wind*max(VERTEX.y,0.);
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	normal_world=normalize(mat3(MODEL_MATRIX)*NORMAL);
@@ -52,7 +53,7 @@ float basin(vec2 p){
 }
 void fragment(){
 	vec2 uv=UV;
-	uv.x+=(sin(world.y*17.-TIME*3.1+world.x*1.7)+.45*sin(world.y*29.-TIME*4.3-world.x*2.6))*shimmer*(1.-smoothstep(.35,2.6,world.y));
+	uv.x+=(sin(world.y*17.-stage_time*3.1+world.x*1.7)+.45*sin(world.y*29.-stage_time*4.3-world.x*2.6))*shimmer*(1.-smoothstep(.35,2.6,world.y));
 	vec4 tex=texture(diffuse,uv,detail_bias);
 	if(tex.a<cutoff)discard;
 	vec3 albedo=tex.rgb*tint;
@@ -77,8 +78,8 @@ void fragment(){
 			water=smoothstep(0.,.065,depth);
 			deep=smoothstep(.03,.24,depth);
 			albedo*=(1.-.49*smoothstep(-.14,.01,depth))*(1.-.45*water);
-			float a=mud_noise(world.xz*vec2(4.2,7.)+TIME*vec2(.8,.3));
-			float b=mud_noise(world.xz*vec2(8.5,12.5)+TIME*vec2(-1.1,.55));
+			float a=mud_noise(world.xz*vec2(4.2,7.)+stage_time*vec2(.8,.3));
+			float b=mud_noise(world.xz*vec2(8.5,12.5)+stage_time*vec2(-1.1,.55));
 			n=normalize(mix(n,vec3((a-.5)*.042+(b-.5)*.022,1.,(b-a)*.036),water));
 		}
 		vec3 lit_n=albedo*(mix(vec3(.08,.06,.05),vec3(.11,.15,.24),n.y*.5+.5)+vec3(.29,.39,.57)*max(dot(n,moon),0.)+emission);
@@ -91,13 +92,13 @@ void fragment(){
 		for(int i=0;i<5;i++){
 			vec4 light=lights[i];
 			float phase=float(i)*2.34;
-			float pulse=.84+.16*sin(TIME*9.5+phase)*sin(TIME*4.3+phase*1.7)+.08*sin(TIME*17.2+phase);
+			float pulse=.84+.16*sin(stage_time*9.5+phase)*sin(stage_time*4.3+phase*1.7)+.08*sin(stage_time*17.2+phase);
 			vec3 fire=(i==4?vec3(1.6,.88,.26):vec3(1.,.48,.10)*(i<2?2.75:1.85))*pulse;
 			lit_n+=sun(light.xyz,fire,light.w,albedo,n,v);
 			if(water>0.){
 				vec3 ray=light.xyz-world;
 				float spec=max(dot(normalize(normalize(ray)+v),n),0.);
-				float ripple=.8+.2*sin(world.z*15.+world.x*5.+TIME*7.+phase);
+				float ripple=.8+.2*sin(world.z*15.+world.x*5.+stage_time*7.+phase);
 				lit_n+=water*fire*(1.2*pow(spec,40.)+.24*pow(spec,8.))*ripple/(1.+dot(ray,ray)/(light.w*light.w));
 			}
 		}
