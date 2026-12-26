@@ -243,8 +243,9 @@ func update_shortcuts():
 	var size=get_viewport_rect().size
 	var mode="Nativa" if native_resolution else "960×540"
 	var names = ["Slave","KKK"] if fighters.swapped else ["KKK","Slave"]
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · 7/8/9 calci\nI intro · Spazio salta intro · Tab stage · 4/6 camera · −/+ zoom · C CRT · F fuoco · M audio · F3 %s · F5 box · F7 editor · R reset · H comandi" % [names[0],names[1],mode]
-	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/85),10,16))
+	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,jump_lbl]
+	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
 
@@ -319,6 +320,15 @@ func _unhandled_input(event):
 		for overlay in fighters.overlays: overlay.visible=enabled
 		get_window().set_meta("stage_hurtboxes",enabled)
 		update_shortcuts()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8:
+		fighters.start_demo("anti_air")
+		update_shortcuts()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F9:
+		fighters.start_demo("knockback")
+		update_shortcuts()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F10:
+		fighters.toggle_cpu_jump()
+		update_shortcuts()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_H:
 		shortcuts.visible=not shortcuts.visible
 		get_window().set_meta("stage_help",shortcuts.visible)
@@ -337,9 +347,12 @@ func _unhandled_input(event):
 	elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
 		if fighters:
 			fighters.intro.stop()
+			fighters.demo_mode=""
+			fighters.cpu_jump=false
 			fighters.motion_audio.reset()
 			fighters.sparks.clear()
 			fighters.sim.reset()
+			update_shortcuts()
 		drift=0.
 		zoom_target=8.6
 

@@ -20,6 +20,9 @@ var overlays = []
 var intro = preload("res://intro.gd").new()
 var motion_audio = preload("res://motion_audio.gd").new()
 var swapped = false
+var demo_mode = ""
+var demo_tick = 0
+var cpu_jump = false
 
 func _ready():
 	swapped = get_window().get_meta("swap_controls",false)
@@ -49,6 +52,7 @@ func _ready():
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
+	sparks.night = stage.night
 	sparks.z_index = -1
 	add_child(sparks)
 	add_child(motion_audio)
@@ -87,14 +91,54 @@ func swap_controls():
 func apply_controls(p1,p2):
 	sim.step(p2 if swapped else p1,p1 if swapped else p2)
 
+func start_demo(mode):
+	intro.stop()
+	motion_audio.reset()
+	sparks.clear()
+	sim.reset()
+	cpu_jump = false
+	demo_mode = mode
+	demo_tick = 0
+	var atk = sim.fighters[1 if swapped else 0]
+	var def = sim.fighters[0 if swapped else 1]
+	var half = 65 if mode=="anti_air" else 75
+	atk.x = 640-atk.face*half
+	def.x = 640+atk.face*half
+
+func toggle_cpu_jump():
+	intro.stop()
+	demo_mode = ""
+	cpu_jump = not cpu_jump
+
 func _physics_process(_delta):
 	if intro.actor>=0:
 		intro.step()
 		return
 	var pads = Input.get_connected_joypads()
-	apply_controls(buttons(0,pads[0] if pads.size()>0 else -1),buttons(1,pads[1] if pads.size()>1 else -1))
+	var p1 = buttons(0,pads[0] if pads.size()>0 else -1)
+	var p2 = buttons(1,pads[1] if pads.size()>1 else -1)
+	if demo_mode!="":
+		var d1 = 0
+		var d2 = 0
+		if demo_mode=="anti_air":
+			if demo_tick==0: d2 = Fight.JUMP
+			elif demo_tick>=1 and demo_tick<9: d1 = Fight.DOWN
+			elif demo_tick==9: d1 = Fight.DOWN|Fight.HEAVY
+			elif demo_tick==11: d1 = Fight.DOWN; d2 = Fight.PUNCH
+			elif demo_tick<22: d1 = Fight.DOWN
+		elif demo_mode=="knockback":
+			if demo_tick==0: d1 = Fight.HEAVY
+			elif demo_tick==2: d2 = Fight.HEAVY
+		apply_controls(d1,d2)
+		demo_tick += 1
+		if demo_tick>145 or (demo_tick>30 and (p1!=0 or p2!=0)): demo_mode = ""
+	else:
+		if cpu_jump:
+			var def = sim.fighters[0 if swapped else 1]
+			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
+		apply_controls(p1,p2)
 	motion_audio.update(sim)
-	sparks.advance(sim.impacts)
+	sparks.advance(sim.impacts,sim.dust_events)
 
 func fire_light(mat,point):
 	var total = Vector3.ZERO
@@ -156,6 +200,8 @@ func _process(_delta):
 		var prone = 0.
 		match f.action:
 			"SweepKnockdown": prone = smoothstep(21.,33.,frame.frame)
+			"AirHurt": prone = smoothstep(22.,32.,frame.frame) if f.y==0 else 0.
+			"HeavyKnockback": prone = smoothstep(28.,40.,frame.frame)
 			"Grounded": prone = 1.
 			"WakeUp": prone = 1.-smoothstep(8.,25.,frame.frame)
 		# Anchor the torso, allowing the chains to lie in front of the ground line.

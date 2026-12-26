@@ -21,11 +21,12 @@ const AIR_PUNCHES = ["JumpingLightPunch","JumpingMediumPunch","JumpingHeavyPunch
 const AIR_KICKS = ["JumpingLightKick","JumpingMediumKick","JumpingHeavyKick"]
 const AIR_NORMALS = AIR_PUNCHES+AIR_KICKS
 const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES+CROUCH_KICKS+AIR_NORMALS
-const DOWN_SEQUENCE = ["SweepKnockdown","Grounded","WakeUp"]
+const DOWN_SEQUENCE = ["SweepKnockdown","AirHurt","HeavyKnockback","Grounded","WakeUp"]
 const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
 var freeze = 0
 var impacts = []
+var dust_events = []
 var last_striker = -1
 const DASH_WINDOW = 16
 const JUMPS = ["Jump","JumpForward","JumpBackward"]
@@ -53,6 +54,7 @@ func reset():
 	last_striker = -1
 	freeze = 0
 	impacts.clear()
+	dust_events.clear()
 	tick = 0
 	events.clear()
 	fighters.clear()
@@ -60,7 +62,7 @@ func reset():
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
-			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0,"chain_lp":false})
+			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0.,"vy":0.,"landed":false,"chain_lp":false})
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -120,8 +122,43 @@ func locomotion(f, buttons, pressed, dx):
 		events.append("jump-land")
 		change(f,"Idle")
 	if f.action=="SweepKnockdown":
-		f.x += f.push
-		f.push = move_toward(f.push,0,1)
+		f.x += roundi(f.push)
+		f.push = move_toward(f.push,0.,1.)
+		var land_frame = 26 if f.id=="Slave" else 31
+		if not f.landed and boxes.pose(clip(f),f.age).frame>=land_frame:
+			f.landed = true
+			dust_events.append({"x":f.x,"power":1,"dir":signi(int(f.push))})
+		if f.age>=duration: change(f,"Grounded")
+		return
+	if f.action=="AirHurt":
+		var land_frame = 27 if f.id=="Slave" else 25
+		var c = clip(f)
+		var land_tick = c.frames[clampi(land_frame-c.start,0,c.frames.size()-1)].at_tick
+		if f.y>0:
+			f.vy -= 1.35
+			f.y = maxi(0,roundi(f.y+f.vy))
+			f.x += roundi(f.push)
+			f.push = move_toward(f.push,0.,0.25)
+			if f.y>0:
+				f.age = minf(f.age,maxf(0.,land_tick-1.))
+				return
+		if not f.landed:
+			f.landed = true
+			f.vy = 0.
+			f.age = maxf(f.age,land_tick)
+			dust_events.append({"x":f.x,"power":2 if absf(f.push)>=10. else 1,"dir":signi(int(f.push))})
+		else:
+			f.x += roundi(f.push)
+			f.push = move_toward(f.push,0.,1.2)
+		if f.age>=duration: change(f,"Grounded")
+		return
+	if f.action=="HeavyKnockback":
+		f.x += roundi(f.push)
+		f.push = move_toward(f.push,0.,0.85)
+		var land_frame = 31 if f.id=="Slave" else 36
+		if not f.landed and boxes.pose(clip(f),f.age).frame>=land_frame:
+			f.landed = true
+			dust_events.append({"x":f.x,"power":2,"dir":signi(int(f.push))})
 		if f.age>=duration: change(f,"Grounded")
 		return
 	if f.action=="Grounded":
@@ -245,6 +282,8 @@ func resolve_normals():
 		var victim = fighters[1-i]
 		if victim.action in DOWN_SEQUENCE: continue
 		if f.action in CROUCH_KICKS and victim.y>0: continue
+		# CrouchingHeavyPunch has upper-body anti-air priority against jumping normals.
+		if f.action in AIR_NORMALS and victim.action=="CrouchingHeavyPunch" and victim.age<=clip(victim).impact_tick+6: continue
 		var point = boxes.contact_point(f,clip(f),victim,clip(victim))
 		if point==null: continue
 		var back = LEFT if victim.face==1 else RIGHT
@@ -253,23 +292,45 @@ func resolve_normals():
 		var low_guard = victim.action=="CrouchBlock" or (victim.action=="Crouch" and (victim.previous & (DOWN|back))==(DOWN|back))
 		var high_guard = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
 		var air = f.action in AIR_NORMALS
-		var blocked = (low_guard and not air) or (high_guard and not low)
-		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low})
+		var air_hit = victim.y>0
+		var anti_air = air_hit and f.action in CROUCH_PUNCHES
+		var blocked = false if air_hit else ((low_guard and not air) or (high_guard and not low))
+		var counter = not blocked and not air_hit and victim.action in NORMALS
+		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low,"air":air,"air_hit":air_hit,"anti_air":anti_air,"counter":counter})
 		f.connected = true
-		impacts.back().air = air
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
 	for hit in impacts:
 		var victim = fighters[hit.target]
 		var power = hit.strength
-		freeze = maxi(freeze,[3,5,8][power])
-		victim.push = hit.dir*([3,4,5][power] if hit.blocked else [5,7,9][power])
+		freeze = maxi(freeze,[4,6,10][power] if hit.anti_air else [3,5,8][power])
+		victim.push = hit.dir*([3.,4.,5.][power] if hit.blocked else [5.,7.,9.][power])
+		if hit.air_hit:
+			change(victim,"AirHurt")
+			victim.age = 0
+			victim.tap = 0
+			victim.chain_lp = false
+			victim.air_buffer = 0
+			victim.landed = false
+			victim.push = hit.dir*([8.,11.,14.][power] if hit.anti_air else [6.,9.,12.][power])
+			victim.vy = [11.,15.,19.][power] if hit.anti_air else [7.,10.,13.][power]
+			continue
 		if hit.kick and hit.low and power==2 and not hit.blocked:
 			change(victim,"SweepKnockdown")
 			victim.tap = 0
 			victim.chain_lp = false
-			victim.push = hit.dir*12
+			victim.landed = false
+			victim.push = hit.dir*12.
+			continue
+		if power==2 and hit.counter and not hit.blocked:
+			freeze = maxi(freeze,10)
+			change(victim,"HeavyKnockback")
+			victim.age = 0
+			victim.tap = 0
+			victim.chain_lp = false
+			victim.landed = false
+			victim.push = hit.dir*15.
 			continue
 		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
@@ -283,6 +344,7 @@ func resolve_normals():
 func step(a, b):
 	events.clear()
 	impacts.clear()
+	dust_events.clear()
 	if freeze>0:
 		for i in 2:
 			var f = fighters[i]

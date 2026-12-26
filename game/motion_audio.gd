@@ -40,8 +40,9 @@ func update(sim):
 			var impact = ("kick-" if hit.kick else "punch-")+["light","medium","heavy"][hit.strength]
 			if hit.blocked: impact = "block-low" if hit.crouched else "block-high"
 			var take = "breath" if hit.blocked else ("gasp" if hit.strength==1 or (hit.kick and hit.strength==0) else "hurt")
-			if not hit.blocked and hit.crouched: take = "hurt"
-			play_cue(target,[0,impact,.78,1.])
+			if not hit.blocked and (hit.crouched or hit.get("air_hit",false) or hit.get("anti_air",false)): take = "hurt"
+			var vol = .88 if hit.get("anti_air",false) else .78
+			play_cue(target,[0,impact,vol,1.])
 			play_cue(target,[0,"voice-"+sim.fighters[target].id.to_lower()+"-"+take,.15 if hit.blocked else .38,1.])
 	for i in 2:
 		var f = sim.fighters[i]

@@ -9,7 +9,7 @@ const impacts=['block-high','block-low','punch-light','punch-medium','punch-heav
 for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
   const attack=/^(?:Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(m.move);
-  if(!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward','SweepKnockdown','WakeUp'].includes(m.move))continue;
+  if(!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward','SweepKnockdown','AirHurt','HeavyKnockback','WakeUp'].includes(m.move))continue;
   const c={name:m.character,move:m.move,cells:m.frames};
   const rows=cues[timing.key(c)]=[];
   let windup;
@@ -23,6 +23,8 @@ for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
   }
   for(const [layer,prefix,volume] of [[mobilitySfx,'',1],[chainSfx,'chain-',.65],[robeSfx,'robe-',.55],[voiceSfx,'voice-',.65]]){
     for(const [frame,id,gain=1,rate=1] of layer.cues(c)||[]){
+      // Skip impact-frame hit/voice cues on reaction clips since motion_audio plays them on sim.impacts.
+      if((m.move==='AirHurt'||m.move==='HeavyKnockback')&&frame==='impact')continue;
       const pose=frame==='windup'?{at_tick:windup}:frame==='impact'?{at_tick:m.impact_tick}:m.frames[frame-m.start];
       if(!pose)throw Error(timing.key(c)+' frame '+frame);
       const name=prefix+id;
