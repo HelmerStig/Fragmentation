@@ -13,6 +13,7 @@ const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUN
 var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
+var effects = preload("res://special_fx.gd").new()
 var stage
 var sprites = []
 var projections = []
@@ -48,11 +49,14 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE:
+		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
 	sparks.night = stage.night
+	effects.z_index = -1
+	effects.sim = sim
+	add_child(effects)
 	sparks.z_index = -1
 	add_child(sparks)
 	add_child(motion_audio)
@@ -121,11 +125,12 @@ func _physics_process(_delta):
 		var d1 = 0
 		var d2 = 0
 		if demo_mode=="anti_air":
+			# Slave's low chain intercepts the descent, KKK meets the ascent.
+			var strike_tick = 21 if sim.fighters[1 if swapped else 0].id=="Slave" else 9
 			if demo_tick==0: d2 = Fight.JUMP
-			elif demo_tick>=1 and demo_tick<9: d1 = Fight.DOWN
-			elif demo_tick==9: d1 = Fight.DOWN|Fight.HEAVY
-			elif demo_tick==11: d1 = Fight.DOWN; d2 = Fight.PUNCH
-			elif demo_tick<22: d1 = Fight.DOWN
+			elif demo_tick<strike_tick+13: d1 = Fight.DOWN
+			if demo_tick==strike_tick: d1 |= Fight.HEAVY
+			if demo_tick==strike_tick+2: d2 = Fight.PUNCH
 		elif demo_mode=="knockback":
 			if demo_tick==0: d1 = Fight.HEAVY
 			elif demo_tick==2: d2 = Fight.HEAVY
@@ -188,9 +193,13 @@ func _process(_delta):
 	var center = Vector2(size.x*.5,size.y*.85)
 	sparks.position = center
 	sparks.scale = Vector2.ONE*unit
+	effects.position = center
+	effects.scale = sparks.scale
+	effects.queue_redraw()
 	for i in sprites.size():
 		var f = sim.fighters[i]
 		var sprite = sprites[i]
+		sprite.modulate.a = 1.-.91*f.veil
 		sprite.z_index = -2 if i==sim.last_striker else -3
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)

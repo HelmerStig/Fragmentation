@@ -57,7 +57,8 @@ func run():
 						img.resize(640,roundi(640.*img.get_height()/img.get_width()))
 						img.save_png("res://.godot/cp-%d-%d.png"%[i,power])
 						view.overlays[i].visible=false
-				var expected = 0 if scenario=="miss" or (uppercut and scenario!="jump") else (2 if chain else 1)
+				# The authored KKK uppercut starts low enough to catch a crouching opponent.
+				var expected = 0 if scenario=="miss" else (2 if chain else 1)
 				assert(hits==expected,str([i,power,scenario,hits]))
 				assert(f.action=="Crouch" and f.age==sim.clip(f).duration_ticks-1)
 	stage.free()

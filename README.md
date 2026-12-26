@@ -28,6 +28,24 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Parata bassa | S + indietro | ↓ + indietro | ↓ + indietro |
 | Reset | R | R | — |
 
+### Special in Godot
+
+Le direzioni sono relative a chi guarda verso destra. Inverti destra e sinistra dopo uno scambio di lato. P indica un pugno, K un calcio.
+
+| Comando | KKK | Slave |
+|---|---|---|
+| ↓↘→ + P leggero o medio | Purification | Chain Hook |
+| ↓↘→ + P pesante | Purification | Chain Uppercut |
+| ↓↙← + P | Hellfire | Iron Cyclone |
+| ↓↘→ + K | Spectral March | Ground Breaker |
+| ↓↙← + K | Spectral March | Ground Breaker |
+
+Iron Cyclone accetta anche →↓↘ + P. Per KKK il quarto di luna completo ↓↘→ senza pulsante avvia Spectral March medio. Premi un calcio in uscita dal fumo per Phantom Kick. Se hai iniziato lo scatto con un calcio, rilascialo e premilo di nuovo. Tenere premuto non attiva il colpo.
+
+Per KKK la versione leggera parte più lentamente e recupera prima. Quella pesante parte più rapidamente e recupera più tardi. Il proiettile di Purification viaggia al 92%, 115% o 142% della velocità della demo.
+
+Per rigenerare gli atlanti trasparenti a 30 fps dai renderer della demo esegui `node tools/special-fx.cjs` con Chrome installato. Puoi indicare il percorso dell'eseguibile nella variabile `CHROME`. Per aggiornare le tracce sonore esegui `node tools/motion-audio.cjs`.
+
 All’avvio KKK e Slave eseguono le intro in sequenza. Spazio o Start salta la presentazione, I la ripete. Premi due volte la stessa direzione entro 16 tick (circa 0,27 secondi) per scattare oppure usa la combinazione indicata. Per il salto direzionale tieni premuta una direzione mentre salti. I controller seguono l'ordine di connessione.
 
 La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento con parata (F/K) e pugno leggero (G/L).

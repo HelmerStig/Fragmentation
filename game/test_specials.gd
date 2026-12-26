@@ -1,0 +1,70 @@
+extends SceneTree
+const Fight = preload("res://fight.gd")
+
+func _init():
+	run.call_deferred()
+
+func run():
+	var stage = load("res://cotton_field.tscn").instantiate()
+	root.add_child(stage)
+	var view = stage.fighters
+	view.set_physics_process(false)
+	view.intro.stop()
+	var sim = view.sim
+	var capture = "--capture" in OS.get_cmdline_user_args()
+	var sheet = Image.create(960,1080,false,Image.FORMAT_RGBA8)
+	for i in 2:
+		for j in 4:
+			sim.reset()
+			view.sparks.clear()
+			var f = sim.fighters[i]
+			var v = sim.fighters[1-i]
+			var move = Fight.SPECIALS[f.id][j]
+			var gap = [[620,260,395,620],[600,600,250,450]][i][j]
+			f.x = 640-f.face*gap/2
+			v.x = 640+f.face*gap/2
+			var forward = Fight.RIGHT if i==0 else Fight.LEFT
+			var back = Fight.LEFT if i==0 else Fight.RIGHT
+			var dir = forward if j in ([0,2,3] if i==0 else [0,1]) else back
+			var attack = [[Fight.MEDIUM,Fight.MEDIUM,Fight.MEDIUM_KICK,Fight.MEDIUM_KICK],[Fight.PUNCH,Fight.HEAVY,Fight.PUNCH,Fight.LIGHT_KICK]][i][j]
+			for input in [Fight.DOWN,Fight.DOWN|dir,dir|attack]:
+				sim.step(input if i==0 else 0,input if i==1 else 0)
+			assert(f.action==("SpectralMarch" if move=="PhantomKick" else move),str(move))
+			var hits = 0
+			var snap = [[72,55,26,38],[21,63,26,38]][i][j]
+			for t in 220:
+				sim.step(Fight.MEDIUM_KICK if move=="PhantomKick" and t==24 else 0,0)
+				view.motion_audio.update(sim)
+				view.sparks.advance(sim.impacts,sim.dust_events)
+				for h in sim.impacts:
+					assert(h.target==1-i and not h.blocked)
+					if move=="Purification": assert(f.clock==34,str(f.clock))
+					if move=="ChainUppercut" and hits==1: assert(f.age==63)
+					hits+=1
+				if capture and f.action==move and f.age==snap:
+					snap=-1
+					await process_frame
+					await RenderingServer.frame_post_draw
+					var img = root.get_texture().get_image()
+					img.resize(480,270)
+					sheet.blit_rect(img,Rect2i(0,0,480,270),Vector2i(i*480,j*270))
+			assert(hits==(0 if move=="SpectralMarch" else 2 if move=="ChainUppercut" else 1),move+str(hits))
+			assert(f.action=="Idle" and v.action=="Idle" and sim.shots.is_empty(),str(move))
+	sim.reset()
+	for input in [Fight.LEFT,Fight.DOWN,Fight.DOWN|Fight.LEFT|Fight.PUNCH]: sim.step(0,input)
+	assert(sim.fighters[1].action=="IronCyclone")
+	for guard in [false,true]:
+		sim.reset()
+		for input in [Fight.DOWN,Fight.RIGHT|Fight.PUNCH]: sim.step(input,0)
+		assert(sim.fighters[0].action=="Purification",str(sim.fighters[0]))
+		var hits = 0
+		for t in 150:
+			sim.step(0,Fight.RIGHT if guard and t>=12 else 0)
+			for h in sim.impacts:
+				assert(h.blocked==guard)
+				hits+=1
+		assert(hits==1,str([guard,hits,sim.fighters]))
+	if capture: sheet.save_png("res://.godot/specials-review.png")
+	stage.free()
+	print("OK 8 specials")
+	quit()

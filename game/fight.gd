@@ -21,6 +21,20 @@ const AIR_PUNCHES = ["JumpingLightPunch","JumpingMediumPunch","JumpingHeavyPunch
 const AIR_KICKS = ["JumpingLightKick","JumpingMediumKick","JumpingHeavyKick"]
 const AIR_NORMALS = AIR_PUNCHES+AIR_KICKS
 const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES+CROUCH_KICKS+AIR_NORMALS
+const SPECIALS = {"KKK":["Purification","Hellfire","SpectralMarch","PhantomKick"],
+	"Slave":["ChainHook","ChainUppercut","IronCyclone","GroundBreaker"]}
+const FX_UNIT = .74
+const FIRE_SPEED = [.92,1.15,1.42]
+# Source pivot, execution ticks and recovery ticks at 60 Hz. Keep the demo's
+# timeline for poses, sounds and VFX while varying the two phases independently.
+const SPECIAL_TIMING = {
+	"Purification":[56,[16,14,12],[42,56,70]],
+	"Hellfire":[42,[16,14,12],[54,70,86]],
+	"SpectralMarch":[37,[44,37,30],[13,19,25]],
+	"PhantomKick":[38,[45,38,31],[22,29,36]]
+}
+const KICK_MASK = LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
+var shots = []
 const DOWN_SEQUENCE = ["SweepKnockdown","AirHurt","HeavyKnockback","Grounded","WakeUp"]
 const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
@@ -51,6 +65,7 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	shots.clear()
 	last_striker = -1
 	freeze = 0
 	impacts.clear()
@@ -62,6 +77,9 @@ func reset():
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
+			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
+			"forward_tick":-100,
+			"diagonal":false,"bare_tick":-100,"power":1,"clock":0,"kick_queued":false,
 			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0.,"vy":0.,"landed":false,"chain_lp":false})
 
 func clip(f):
@@ -96,8 +114,97 @@ func finish_action(f):
 	else:
 		change(f,"Idle")
 
+func special_input(f,buttons,pressed,dx):
+	if dx==f.face and not buttons & DOWN: f.forward_tick = tick
+	if buttons & DOWN and not dx:
+		f.down_tick = tick
+		f.diagonal = false
+	if buttons & DOWN and dx==f.face and tick-f.down_tick<=12: f.diagonal = true
+	if f.id=="Slave" and dx==f.face and buttons & DOWN and f.forward_tick<f.down_tick and tick-f.forward_tick<=16:
+		f.motion = -1
+		f.motion_tick = tick
+	if dx and not buttons & DOWN and tick-f.down_tick<=12:
+		f.motion = dx*f.face
+		f.motion_tick = tick
+		if f.id=="KKK" and f.motion>0 and f.diagonal: f.bare_tick = tick+4
+		f.down_tick = -100
+	if pressed & JUMP or dx==-f.face or buttons & DOWN: f.bare_tick = -100
+	var bare = tick==f.bare_tick and not pressed & ATTACK_MASK
+	if not bare and (not pressed & ATTACK_MASK or tick-f.motion_tick>6): return false
+	var kick = pressed & KICK_MASK
+	var move
+	if f.id=="KKK":
+		f.power = 1 if bare else 2 if pressed & (HEAVY|HEAVY_KICK) else 1 if pressed & (MEDIUM|MEDIUM_KICK) else 0
+		if kick or bare: move = "SpectralMarch"
+		else: move = "Purification" if f.motion>0 else "Hellfire"
+	elif kick: move = "GroundBreaker"
+	elif f.motion<0: move = "IronCyclone"
+	else: move = "ChainUppercut" if pressed & HEAVY else "ChainHook"
+	f.origin = f.x
+	f.clock = 0
+	f.kick_queued = false
+	f.bare_tick = -100
+	f.down_tick = -100
+	f.forward_tick = -100
+	f.motion_tick = -100
+	f.connected = false
+	f.grab = false
+	f.tap = 0
+	change(f,move)
+	return true
+
+func advance_special(f,pressed,duration):
+	f.clock += 1
+	var timing = SPECIAL_TIMING[f.action]
+	var start = timing[1][f.power]
+	var recovery = timing[2][f.power]
+	if f.action=="SpectralMarch":
+		if pressed & KICK_MASK and f.clock>=start*.42 and f.clock<=start+2:
+			f.kick_queued = true
+		if f.kick_queued and f.clock>=start*.65:
+			change(f,"PhantomKick")
+			timing = SPECIAL_TIMING[f.action]
+			start = timing[1][f.power]
+			duration = clip(f).duration_ticks
+			f.clock = mini(f.clock,start-1)
+			# Continue from the current position even if the dash crossed the target.
+			var other = fighters[1] if f.id==fighters[0].id else fighters[0]
+			if (other.x-f.x)*f.face<0: f.face *= -1
+			f.kick_x = f.x
+			f.kick_remaining = clampi(absi(other.x-f.x)-180,0,maxi(0,568-absi(f.x-f.origin)))
+			f.kick_start = minf(.65,.7*float(f.clock)/start)
+	if f.clock<=start:
+		f.age = timing[0]*float(f.clock)/start
+	elif f.action=="Hellfire":
+		# The column rises faster with strength. Only the cooldown slows down.
+		var rise = [30,26,21][f.power]
+		var elapsed = f.clock-start
+		if elapsed<=rise:
+			f.age = timing[0]+26.*elapsed/rise
+		else:
+			f.age = timing[0]+26.+(duration-timing[0]-26.)*(elapsed-rise)/(recovery-rise)
+	else:
+		f.age = timing[0]+(duration-timing[0])*(f.clock-start)/float(recovery)
+
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
+	if f.action in SPECIALS[f.id]:
+		if f.action in SPECIAL_TIMING:
+			advance_special(f,pressed,duration)
+			duration = clip(f).duration_ticks
+		if f.age<duration:
+			if f.action in ["SpectralMarch","PhantomKick"]:
+				var p = f.age/(clip(f).impact_tick/.7 if f.action=="PhantomKick" else float(duration))
+				f.veil = smoothstep(.31,.44,p)*(1.-smoothstep(.54,.69,p))
+				if f.action=="PhantomKick":
+					f.x = f.kick_x+roundi(f.face*f.kick_remaining*smoothstep(f.kick_start,.69,p))
+				else:
+					f.x = f.origin+roundi(f.face*568*smoothstep(.34,.66,p))
+			elif f.action=="ChainUppercut" and f.grab:
+				var frame = boxes.pose(clip(f),f.age).frame
+				f.x = f.origin+roundi(f.face*108*FX_UNIT*smoothstep(40.,45.,frame))
+			return
+		change(f,"Idle")
 	if f.action in JUMPS or f.action in AIR_NORMALS:
 		f.jump_age += 1
 		var age = f.jump_age
@@ -193,6 +300,7 @@ func locomotion(f, buttons, pressed, dx):
 		var before = smoothstep(0.,duration-1.,f.age-1)
 		f.x += f.direction*(roundi(distance*now)-roundi(distance*before))
 		return
+	if special_input(f,buttons,pressed,dx): return
 	var tap = dx!=0 and (pressed & (LEFT|RIGHT))!=0
 	var dash = tap and f.tap==dx and tick-f.tap_tick<=DASH_WINDOW
 	if tap:
@@ -271,6 +379,9 @@ func advance(f, buttons):
 		f.age = fposmod(f.age,clip(f).duration_ticks)
 		f.x += dx*6
 
+func invulnerable(f):
+	return f.action=="SpectralMarch" or f.action in DOWN_SEQUENCE or f.veil>.35
+
 func resolve_normals():
 	# Collect both contacts first so attacks on the same tick can trade.
 	for i in 2:
@@ -280,7 +391,7 @@ func resolve_normals():
 		if strength<0 or f.connected: continue
 		strength %= 3
 		var victim = fighters[1-i]
-		if victim.action in DOWN_SEQUENCE: continue
+		if invulnerable(victim): continue
 		if f.action in CROUCH_KICKS and victim.y>0: continue
 		# CrouchingHeavyPunch has upper-body anti-air priority against jumping normals.
 		if f.action in AIR_NORMALS and victim.action=="CrouchingHeavyPunch" and victim.age<=clip(victim).impact_tick+6: continue
@@ -298,15 +409,18 @@ func resolve_normals():
 		var counter = not blocked and not air_hit and victim.action in NORMALS
 		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low,"air":air,"air_hit":air_hit,"anti_air":anti_air,"counter":counter})
 		f.connected = true
+	resolve_specials()
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
 	for hit in impacts:
 		var victim = fighters[hit.target]
 		var power = hit.strength
+		victim.veil = 0.
 		freeze = maxi(freeze,[4,6,10][power] if hit.anti_air else [3,5,8][power])
 		victim.push = hit.dir*([3.,4.,5.][power] if hit.blocked else [5.,7.,9.][power])
-		if hit.air_hit:
+		if hit.air_hit or hit.get("launch",false):
+			victim.y = maxi(1,victim.y)
 			change(victim,"AirHurt")
 			victim.age = 0
 			victim.tap = 0
@@ -323,7 +437,7 @@ func resolve_normals():
 			victim.landed = false
 			victim.push = hit.dir*12.
 			continue
-		if power==2 and hit.counter and not hit.blocked:
+		if power==2 and (hit.counter or hit.get("knock",false)) and not hit.blocked:
 			freeze = maxi(freeze,10)
 			change(victim,"HeavyKnockback")
 			victim.age = 0
@@ -333,6 +447,9 @@ func resolve_normals():
 			victim.push = hit.dir*15.
 			continue
 		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
+		if hit.get("grab",false):
+			victim.stun = 45 if fighters[1-hit.target].action=="ChainUppercut" else 32
+			victim.push = 0.
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
 		if hit.low or (hit.kick and power==0 and not hit.air): reaction = "HurtLow"
 		if hit.crouched: reaction = "HurtCrouched"
@@ -363,11 +480,11 @@ func step(a, b):
 	var right = fighters[1] if left == fighters[0] else fighters[0]
 	for f in fighters:
 		f.x = clampi(f.x,128,1152)
-	if absi(left.y-right.y)<125 and right.x-left.x<148:
+	if absi(left.y-right.y)<125 and right.x-left.x<148 and maxf(left.veil,right.veil)<.35:
 		left.x = clampi(roundi((left.x+right.x-148)*0.5),128,1004)
 		right.x = left.x+148
-	if not training_mode or left.y==0: left.face = 1
-	if not training_mode or right.y==0: right.face = -1
+	if not training_mode or (left.y==0 and left.action not in SPECIALS[left.id]): left.face = 1
+	if not training_mode or (right.y==0 and right.action not in SPECIALS[right.id]): right.face = -1
 	if training_mode:
 		resolve_normals()
 		return
@@ -392,3 +509,79 @@ func step(a, b):
 			victim.y = 0
 			change(victim,"HurtHigh")
 			victim.age = 0
+
+func special_contact(i,move,point,dir):
+	var v = fighters[1-i]
+	if invulnerable(v): return false
+	var low = move=="GroundBreaker"
+	var crouched = v.action in CROUCH_PUNCHES+CROUCH_KICKS+["Crouch","CrouchBlock","HurtCrouched"]
+	var back = LEFT if v.face==1 else RIGHT
+	var guard = v.action=="CrouchBlock" or (v.action=="Crouch" and (v.previous & back)!=0)
+	if not low: guard = guard or v.action=="Block" or (v.action=="WalkBackward" and (v.previous & back)!=0)
+	var grab = move=="ChainHook"
+	var launch = move in ["IronCyclone","Hellfire","Uppercut"]
+	impacts.append({"target":1-i,"point":point,"dir":dir,"strength":1 if grab else 2,
+		"kick":move in ["GroundBreaker","PhantomKick","IronCyclone"],"low":low,"blocked":guard,
+		"crouched":crouched,"air":false,"air_hit":v.y>0,"anti_air":launch and v.y>0,
+		"counter":false,"launch":launch and not guard,"knock":move=="PhantomKick",
+		"grab":grab and not guard and v.y==0,"special":move})
+	return true
+
+func resolve_specials():
+	for i in 2:
+		var f = fighters[i]
+		var v = fighters[1-i]
+		var move = f.action
+		if move not in SPECIALS[f.id] or move=="SpectralMarch": continue
+		var m = clip(f)
+		var dt = f.age-m.impact_tick
+		if dt<0: continue
+		var distance = (v.x-f.x)*f.face
+		var point = Vector2(v.x,-v.y-215)
+		if move=="Purification":
+			if dt==0:
+				shots.append({"x":float(f.x),"dir":f.face,"owner":i,"age":-1,"burst":-1,"speed":FIRE_SPEED[f.power]})
+			continue
+		if f.grab:
+			var end = m.frames[42].at_tick if move=="ChainUppercut" else m.duration_ticks
+			var pull = smoothstep(.09,.43,dt/(end-m.impact_tick))
+			var reach = minf(absf(f.grab_x-f.origin),300.)
+			v.x = clampi(roundi(lerpf(f.grab_x,f.origin+f.face*reach,pull)),128,1152)
+			if move=="ChainHook" and pull>=1.: f.grab = false
+			if move=="ChainUppercut" and f.age>=m.follow_up.at_tick:
+				f.grab = false
+				special_contact(i,"Uppercut",Vector2(v.x,-290),f.face)
+			continue
+		if f.connected or distance<0: continue
+		var touches = false
+		match move:
+			"ChainHook","ChainUppercut":
+				touches = dt==0 and distance<=640 and v.y<155
+				move = "ChainHook"
+			"Hellfire":
+				touches = dt<26 and distance>=72 and distance<=405
+			"IronCyclone":
+				touches = dt<32 and distance<=315 and (v.y>0 or v.action!="Crouch")
+				point.y = -345
+			"GroundBreaker":
+				var progress = dt/((m.duration_ticks-m.impact_tick)*.32)
+				touches = v.y==0 and progress<=1.05 and absf(distance-(272+405*progress)*FX_UNIT)<85
+				point.y = -40
+			"PhantomKick":
+				touches = dt<6 and distance<=260 and v.y<220
+		if touches and special_contact(i,move,point,f.face):
+			f.connected = true
+			f.grab = impacts.back().grab
+			f.grab_x = v.x
+	for shot in shots.duplicate():
+		if shot.burst>=0:
+			shot.burst+=1
+			if shot.burst>=21: shots.erase(shot)
+			continue
+		var v = fighters[1-shot.owner]
+		shot.age+=1
+		var x = shot.x+shot.dir*FX_UNIT*(325+606*shot.age*shot.speed/35.28)
+		var gap = (v.x-x)*shot.dir
+		if gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<285 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
+			shot.burst = 0
+		elif x<0 or x>1280: shots.erase(shot)

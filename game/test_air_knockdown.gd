@@ -137,13 +137,24 @@ func run():
 	# 5. Shortcuts F8 (anti-air demo), F9 (heavy knockback demo), F10 (CPU auto-jump).
 	var key = InputEventKey.new()
 	key.pressed = true
-	key.keycode = KEY_F8
-	stage._unhandled_input(key)
-	var f8_air = false
-	for t in 80:
-		view._physics_process(1./60.)
-		if sim.fighters[1].action == "AirHurt": f8_air = true
-	assert(f8_air, "F8 demo should trigger AirHurt")
+	for side in 2:
+		key.keycode = KEY_F8
+		stage._unhandled_input(key)
+		var hits = 0
+		var landings = 0
+		var target = sim.fighters[1-side]
+		var woke = false
+		for t in 180:
+			view._physics_process(1./60.)
+			for hit in sim.impacts:
+				assert(hit.target==1-side and hit.anti_air and target.action=="AirHurt")
+				hits += 1
+			landings += sim.dust_events.size()
+			if target.action=="WakeUp": woke = true
+			if woke and target.action=="Idle": break
+		assert(hits==1 and landings==1 and woke and target.action=="Idle",target.id)
+		key.keycode = KEY_F4
+		stage._unhandled_input(key)
 
 	key.keycode = KEY_F9
 	stage._unhandled_input(key)

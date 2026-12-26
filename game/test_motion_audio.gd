@@ -19,20 +19,21 @@ func run():
 	var audio = Probe.new()
 	var played = audio.played
 	root.add_child(audio)
-	assert(audio.cues.size()==62)
+	assert(audio.cues.size()==70)
 	for stream in audio.streams.values(): assert(stream.get_length()>0)
-	for move in ["Idle","Crouch","WalkForward","WalkBackward","Jump","JumpForward","JumpBackward","DashForward","DashBackward","SweepKnockdown","AirHurt","HeavyKnockback","WakeUp"]+Fight.NORMALS:
+	for move in ["Idle","Crouch","WalkForward","WalkBackward","Jump","JumpForward","JumpBackward","DashForward","DashBackward","SweepKnockdown","AirHurt","HeavyKnockback","WakeUp"]+Fight.NORMALS+Fight.SPECIALS[sim.fighters[0].id]:
 		audio.reset()
 		for i in 2:
 			played[i].clear()
-			sim.change(sim.fighters[i],move)
-		for tick in 110:
+			var action = move if move not in Fight.SPECIALS.KKK else Fight.SPECIALS[sim.fighters[i].id][Fight.SPECIALS.KKK.find(move)]
+			sim.change(sim.fighters[i],action)
+		for tick in 120:
 			for f in sim.fighters:
 				f.age = minf(tick,ceil(sim.clip(f).duration_ticks)-1)
 			audio.update(sim)
 		for i in 2:
 			var expected = []
-			for row in audio.cues[sim.fighters[i].id+"/"+move]: expected.append(row[1])
+			for row in audio.cues[sim.fighters[i].id+"/"+sim.fighters[i].action]: expected.append(row[1])
 			var actual = played[i].map(func(s): return "step" if s.begins_with("step-") else s)
 			assert(actual==expected,move+str(actual))
 	audio.reset()
@@ -70,5 +71,5 @@ func run():
 	audio.reset()
 	await create_timer(.15).timeout
 	audio.free()
-	print("OK 62 movement and attack audio timelines")
+	print("OK 70 movement and attack audio timelines")
 	quit()

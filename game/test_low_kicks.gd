@@ -54,7 +54,8 @@ func run():
 						img.save_png("res://.godot/low-%d-%d-%s.png"%[i,power,target.action])
 						view.overlays[i].visible=false
 				assert(hits==int(not scenario in ["miss","jump"]),str([i,power,scenario,hits]))
-				assert(seen==(Fight.DOWN_SEQUENCE if power==2 and scenario in ["standing","crouch"] else []))
+				var sweep = ["SweepKnockdown","Grounded","WakeUp"]
+				assert(seen==(sweep if power==2 and scenario in ["standing","crouch"] else []))
 				assert(f.action=="Crouch" and target.action in ["Idle","Crouch"])
 	stage.free()
 	print("OK low kicks, low guard, jump avoidance, sweep and recovery")

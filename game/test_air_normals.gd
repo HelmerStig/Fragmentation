@@ -7,7 +7,9 @@ func _init():
 	sim.training_mode = true
 	for side in 2:
 		for j in 6:
-			for mode in ["hit","guard","low","forward","back"]:
+			var modes = ["hit","guard","low","forward","back"]
+			if side==1 and j==5: modes.append("late_guard")
+			for mode in modes:
 				sim.reset()
 				var f = sim.fighters[side]
 				var v = sim.fighters[1-side]
@@ -23,16 +25,19 @@ func _init():
 				for t in 70:
 					var input = Fight.JUMP|direction if t==0 else 0
 					if sim.tick==attack_at: input |= BUTTONS[j]
-					var guard = forward if mode=="guard" and sim.tick>=37 else Fight.DOWN|forward if mode=="low" else 0
+					# Slave's edited heavy kick can connect one tick before the nominal impact.
+					var guard = forward if mode=="guard" and sim.tick>=36 else Fight.DOWN|forward if mode=="low" else 0
+					if mode=="late_guard" and sim.tick>=37: guard = forward
 					sim.step(input if side==0 else guard,guard if side==0 else input)
 					if f.action==move:
 						assert(f.y>0)
 						started = true
 					for hit in sim.impacts:
 						hits+=1
+						if mode=="late_guard": assert(t==36)
 						assert(hit.air and hit.blocked==(mode=="guard") and hit.kick==(j>=3))
 				assert(started and f.action=="Idle" and f.y==0)
-				assert(hits<=1 and (hits==1 or mode not in ["hit","guard"]),str([side,move,mode,hits]))
+				assert(hits<=1 and (hits==1 or mode not in ["hit","guard","late_guard"]),str([side,move,mode,hits]))
 				assert(f.x==640+f.face*342*travel)
-	print("OK 60 aerial scenarios")
+	print("OK 61 aerial scenarios")
 	quit()

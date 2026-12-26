@@ -3,13 +3,14 @@ const timing=require('../demo-moves/timing.js');
 const {mobilitySfx,chainSfx,robeSfx,voiceSfx}=vm.runInNewContext(
   fs.readFileSync('demo-moves/sfx-cues.js','utf8')+';({mobilitySfx,chainSfx,robeSfx,voiceSfx})',{timing});
 const root='game/generated/';
+const specials=require('./special-audio.cjs');
 const sounds=new Set(mobilitySfx.steps);
 const cues={};
 const impacts=['block-high','block-low','punch-light','punch-medium','punch-heavy','kick-light','kick-medium','kick-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
 for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
   const attack=/^(?:Standing|Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.exec(m.move);
-  if(!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward','SweepKnockdown','AirHurt','HeavyKnockback','WakeUp'].includes(m.move))continue;
+  if(!specials.lines[m.move]&&!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward','SweepKnockdown','AirHurt','HeavyKnockback','WakeUp'].includes(m.move))continue;
   const c={name:m.character,move:m.move,cells:m.frames};
   const rows=cues[timing.key(c)]=[];
   let windup;
@@ -32,6 +33,7 @@ for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
       rows.push([pose.at_tick,name,Number((gain*volume*.78).toFixed(5)),rate]);
     }
   }
+  if(specials.lines[m.move])specials.add(m,c,rows,sounds);
   rows.sort((a,b)=>a[0]-b[0]);
   if(!rows.length)throw Error('Missing audio for '+timing.key(c));
 }
