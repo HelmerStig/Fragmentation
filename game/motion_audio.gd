@@ -68,7 +68,7 @@ func update(sim):
 			var take = "breath" if hit.blocked else ("gasp" if hit.strength==1 or (hit.kick and hit.strength==0) else "hurt")
 			if not hit.blocked and (hit.crouched or hit.get("air_hit",false) or hit.get("anti_air",false)): take = "hurt"
 			var vol = .88 if hit.get("anti_air",false) else .78
-			if enhanced and (not hit.has("special") or hit.special in ["Inferno","IronBarrage"]):
+			if enhanced and (not hit.has("special") or hit.has("super_index")):
 				var counter = hit.get("counter",false) and not hit.blocked
 				var gain = vol*variation.randf_range(.94,1.)*(.86 if counter else 1.)
 				play_cue(target,[0,impact,gain,variation.randf_range(.965,1.035),0.,true])
@@ -92,6 +92,7 @@ func update(sim):
 		if looped and not sim.clip(f).loop: continue
 		for row in cues[key]:
 			var at = row[0]
+			if f.action in sim.LEVEL_THREE and not f.super_contact and at>=sim.clip(f).hits[0].at_tick: continue
 			if f.action=="PhantomKick" and f.kick_queued:
 				if row[1]=="voice-kkk-spectral-march": continue
 				if follow_up and row[1]=="whoosh-kick-heavy" and at<=f.age:

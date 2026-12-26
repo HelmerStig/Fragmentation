@@ -4,6 +4,7 @@ render_mode unshaded;
 uniform bool night;
 uniform float facing = 1.0;
 uniform bool grounded = false;
+uniform float frame_y = 0.;
 uniform bool chain = false;
 uniform vec4 flame;
 uniform float side = -0.95;
@@ -16,10 +17,11 @@ void vertex() {
 	local_pos = vec2(pos.x*facing, -pos.y)/512.0 + vec2(0.0,0.5);
 }
 
+uniform bool silhouette;
 void fragment() {
 	vec3 ambient = night ? vec3(.34,.38,.50) : vec3(.60,.44,.30);
 	vec3 fill = night ? vec3(.36,.50,.78) : vec3(.64,.50,.38);
-	float h = local_pos.y;
+	float h = local_pos.y-frame_y/512.;
 	float luma = dot(COLOR.rgb,vec3(.299,.587,.114));
 	float contrast = mix(1.0,night ? 1.32 : 1.26,smoothstep(.23,.43,h));
 	vec3 col = clamp((COLOR.rgb-.5)*contrast+.5,0.0,1.0);
@@ -64,4 +66,5 @@ void fragment() {
 		COLOR.rgb = (COLOR.rgb*COLOR.a+vec3(.03,.02,.02)*shadow)/max(.0001,COLOR.a+shadow);
 		COLOR.a += shadow;
 	}
+	if(silhouette) COLOR.rgb=vec3(.99,.88,.68);
 }

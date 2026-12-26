@@ -4,6 +4,11 @@ render_mode unshaded;
 uniform sampler2D screen : hint_screen_texture,filter_linear;
 uniform bool night;
 uniform vec4 charge;
+uniform vec4 finish;
+// Shot weight, signed fire/steel palette, impact envelope, finisher.
+uniform vec4 cinema;
+uniform vec4 destruction;
+uniform vec4 ground_pulse;
 uniform float pan;
 uniform bool crt=true;
 // Position relative to the fight line, intensity and column height fraction.
@@ -23,8 +28,31 @@ float dust(vec2 uv){
 	float a=noise2(uv);
 	return .56*a+.28*noise2(uv*2.15+a)+.16*noise2(uv*4.5);
 }
+// Project a broken light field into the ground plane, before the CRT pass.
+vec3 ground_light(vec2 pos,vec3 surface){
+	vec2 d=pos-ground_pulse.xy;
+	if(abs(d.x)>440. || abs(d.y)>112.) return vec3(0.);
+	bool hot=ground_pulse.w>0.;
+	float t=ground_pulse.z;
+	d.y*=4.2;
+	d/=clamp(1.+d.y*.00085,.7,1.4);
+	vec2 patch=d*vec2(.018,.012);
+	float n=dust(patch+noise2(patch*.54)*2.);
+	float r=length(d)*(1.+.42*(n-.5));
+	float front=mix(38.,345.,1.-exp(-t*.105));
+	float wave=exp(-abs(r-front)*.022);
+	float pool=exp(-r*.008)*(1.-smoothstep(front,front+65.,r));
+	float grain=noise2(patch*6.);
+	float glow=smoothstep(.35,.76,n+.17*grain);
+	float fade=1.-smoothstep(hot?12.:4.,hot?40.:22.,t);
+	float light=(wave*.46+pool*.79)*(.18+glow)*fade*abs(ground_pulse.w);
+	light*=1.-smoothstep(290.,418.,length(d));
+	vec3 hue=hot?vec3(1.,.26,.035):vec3(.29,.64,1.);
+	return light*(hue+surface*.6+vec3(.38,.29,.12)*glow*glow);
+}
 void fragment(){
 	vec2 p=charge.xy+(SCREEN_UV-charge.xy)/(1.+charge.z);
+	p=vec2(.5,.53)+(p-vec2(.5,.53))/(1.+finish.x)+finish.yz;
 	vec2 offset=vec2(0.);
 	float light_pool=0.;
 	if(flame.z>0.){
@@ -41,7 +69,28 @@ void fragment(){
 		vec2 ground=vec2(d.x,world.y-6.)/mix(vec2(222.,42.),vec2(325.,78.),flame.w);
 		light_pool=(1.-smoothstep(.0,1.,dot(ground,ground)))*flame.z*(.44+.56*flame.w);
 	}
+	vec2 zone=(p-destruction.xy)*vec2(SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x,1.);
+	float r=length(zone);
+	float heat=0.;
+	float ring=0.;
+	if(cinema.x>0.){
+		float radius=.06+.81*(1.-cinema.z);
+		ring=exp(-55.*abs(r-radius))*cinema.z;
+		offset+=zone*ring*.10;
+		if(cinema.y>0. && destruction.w>0.){
+			vec2 uv=zone*vec2(12.,6.)+vec2(0.,destruction.z*5.);
+			float n=dust(uv+noise2(uv*1.6));
+			float spread=.12+.34*cinema.w;
+			heat=destruction.w*smoothstep(.22,.78,n)*exp(-abs(zone.x)*.86/spread)
+				*smoothstep(-.59,-.23,zone.y)*(1.-smoothstep(.06,.12,zone.y));
+			offset.x+=(n-.5)*heat*.044;
+		}
+	}
 	vec3 col=textureLod(screen,p+offset,0.).rgb;
+	if(finish.w>.01){
+		vec2 ray=(p-vec2(.5,.52))*finish.w*.055;
+		col=.5*col+.25*(texture(screen,p-ray).rgb+texture(screen,p+ray).rgb);
+	}
 	col+=vec3(1.,.34,.045)*light_pool*(night?.56:.35)*(1.-col);
 	if(p.y>.2){
 		float h=1.-p.y;
@@ -67,8 +116,22 @@ void fragment(){
 			vec2 split=delta*charge.w*.007;
 			col.r+=.5*(texture(screen,p+split).r-texture(screen,p).r);
 			col.b+=.5*(texture(screen,p-split).b-texture(screen,p).b);
-			col+=charge.w*(.065+.36*exp(-dist*5.));
+			col+=charge.w*(.045+.21*exp(-dist*5.));
 		}
+	}
+	if(cinema.x>0.){
+		vec3 light=cinema.y>0.?vec3(1.,.26,.025):vec3(.39,.8,1.);
+		float u=cinema.x;
+		float flash=cinema.z*(.32+.68*cinema.w);
+		col*=1.-u*.49*smoothstep(.18,.78,length(SCREEN_UV-.5));
+		col+=u*(light*(ring+flash*exp(-r*4.))+vec3(1.7,.39,.025)*heat+vec3(1.,.78,.18)*heat*heat);
+		if(cinema.w>.5 && cinema.z>.86) col=mix(col,light*smoothstep(.2,.48,dot(col,vec3(.3,.6,.1))),.64);
+		float edge=min(SCREEN_UV.y,1.-SCREEN_UV.y);
+		col*=smoothstep(.065*u,.065*u+.003,edge);
+	}
+	if(ground_pulse.w!=0.){
+		float unit=min(1./(SCREEN_PIXEL_SIZE.x*1280.),1./(SCREEN_PIXEL_SIZE.y*720.));
+		col+=ground_light((p-.5)/SCREEN_PIXEL_SIZE/unit,col)*(1.-clamp(col,0.,1.));
 	}
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);

@@ -9,6 +9,7 @@ fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const {lines}=require('./special-audio.cjs');
 const atlas=new Set();
 atlas.add('Slave/Trimmed/IronBarrage.png');
+atlas.add('KKK/Trimmed/JudgmentDay.png');
 for(const m of data.moves){
  if(lines[m.move]||['CrouchBlock','HurtCrouched','SweepKnockdown','AirHurt','HeavyKnockback','Grounded','WakeUp'].includes(m.move)||/^(?:Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.test(m.move))atlas.add(m.texture);
  if(!['Intro','Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','HurtMedium','HurtLow','StandingLightPunch','StandingMediumPunch','StandingHeavyPunch','StandingLightKick','StandingMediumKick','StandingHeavyKick'].includes(m.move))continue;

@@ -57,7 +57,13 @@ const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
 var freeze = 0
 const SUPER_ONE = PUNCH|MEDIUM
-const CHARGE = 30
+const SUPER_TWO = LIGHT_KICK|MEDIUM_KICK
+const LEVEL_TWO = ["JudgmentDay","Tempest"]
+const LEVEL_THREE = ["BurningCross","Unchained"]
+const SUPER_THREE = HEAVY|HEAVY_KICK
+const SUPER_SPEED = 1.25
+const CHARGE = 24
+const FINISH_FREEZE = [11,14]
 var charge = 0
 var charging = -1
 var impacts = []
@@ -99,7 +105,7 @@ func reset():
 	fighters.clear()
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
-			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
+			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
 			"forward_tick":-100,"uppercut_queued":false,
@@ -114,6 +120,11 @@ func clip(f):
 func change(f, action):
 	if f.action == action:
 		return
+	f.super_contact = false
+	f.super_finish = false
+	f.super_ticks = 0
+	f.carrier = -1
+	f.rebound = false
 	var reverse = action in WALK and f.action in WALK
 	f.cancel_until = -1
 	f.pending = 0
@@ -269,11 +280,19 @@ func locomotion(f, buttons, pressed, dx):
 	if f.action in RULES[f.id].SUPER_NAMES:
 		if f.age>=duration:
 			change(f,"Idle")
+		elif f.action in LEVEL_THREE:
+			var start = int(clip(f).hits[0].at_tick)
+			if f.age<=start:
+				f.x = roundi(lerpf(f.origin,f.destination,smoothstep(1.,start,f.age)))
+			elif not f.super_contact and f.age>=start+19:
+				change(f,"Idle")
 		elif f.action=="Inferno":
 			f.veil = smoothstep(21.,29.,f.age)*(1.-smoothstep(40.,47.,f.age))
 			f.x = roundi(lerpf(f.origin,f.destination,smoothstep(24.,43.,f.age)))
 		elif f.action=="IronBarrage":
 			f.x = roundi(lerpf(f.origin,f.destination,smoothstep(4.,25.,f.age)))
+		elif f.action=="Tempest":
+			f.x = roundi(lerpf(f.origin,f.destination,smoothstep(4.,29.,f.age)))
 		return
 	if f.action in SPECIALS[f.id]:
 		if f.action in SPECIAL_TIMING:
@@ -325,6 +344,7 @@ func locomotion(f, buttons, pressed, dx):
 		if f.age>=duration: change(f,"Grounded")
 		return
 	if f.action=="AirHurt":
+		if f.carrier>=0: return
 		var land_frame = 27 if f.id=="Slave" else 25
 		var c = clip(f)
 		var land_tick = c.frames[clampi(land_frame-c.start,0,c.frames.size()-1)].at_tick
@@ -333,12 +353,21 @@ func locomotion(f, buttons, pressed, dx):
 			f.y = maxi(0,roundi(f.y+f.vy))
 			f.x += roundi(f.push)
 			f.push = move_toward(f.push,0.,0.25)
+			if f.get("rebound",false) and (f.x-f.wall)*signf(f.push)>=0:
+				f.x = f.wall
+				f.rebound = false
+				f.push = -signf(f.push)*13.
+				f.vy = 5.
+				f.wall_tick = tick
+				f.wall_y = f.y
 			if f.y>0:
 				f.age = minf(f.age,maxf(0.,land_tick-1.))
 				return
 		if not f.landed:
 			f.landed = true
 			f.vy = 0.
+			f.land_tick = tick
+			f.land_x = f.x
 			f.age = maxf(f.age,land_tick)
 			dust_events.append({"x":f.x,"power":2 if absf(f.push)>=10. else 1,"dir":signi(int(f.push))})
 		else:
@@ -428,7 +457,20 @@ func advance(f, buttons):
 	f.previous = buttons
 	f.flash = maxi(0,f.flash-1)
 	var dx = int(bool(buttons & RIGHT))-int(bool(buttons & LEFT))
-	f.age += 1
+	if training_mode and f.action in RULES[f.id].SUPER_NAMES.slice(0,2):
+		# Keep pose, VFX and cue times in the original 60 Hz timeline.
+		f.super_ticks += 1
+		var target = floori(f.super_ticks*SUPER_SPEED)
+		# Land exactly on each contact, catching up on the next step.
+		if target>f.age+1:
+			for h in clip(f).hits:
+				var at = roundi(h.at_tick)
+				if f.age<at and at<target:
+					target = at
+					break
+		f.age = target
+	else:
+		f.age += 1
 	if training_mode:
 		locomotion(f,buttons,pressed,dx)
 		return
@@ -479,6 +521,11 @@ func score_hit(hit):
 	attacker.hits+=1
 	var scale = SCALE[mini(attacker.hits-1,SCALE.size()-1)]
 	hit.damage = maxi(1,roundi(rules.DAMAGE[hit.strength]*scale*.01))
+	if hit.get("special","") in LEVEL_TWO:
+		hit.damage = roundi(hit.damage*1.35)
+	if hit.get("special","") in LEVEL_THREE:
+		var damage = [7,11,10,26] if hit.special=="BurningCross" else [6,7,4,4,4,4,3,3,3,21]
+		hit.damage = maxi(1,roundi(damage[hit.super_index]*minf(1.,(scale+10.*hit.super_index)*.01)))
 	attacker.damage+=hit.damage
 	victim.hp = maxi(0,victim.hp-hit.damage)
 	attacker.display_hits = attacker.hits
@@ -524,6 +571,18 @@ func resolve_normals():
 		var power = hit.strength
 		victim.veil = 0.
 		freeze = maxi(freeze,[4,6,10][power] if hit.anti_air else [3,5,8][power])
+		if hit.has("super_index") and not hit.blocked:
+			var source = fighters[1-hit.target]
+			source.super_contact = true
+			source.super_finish = hit.knock
+			if hit.special in LEVEL_THREE:
+				freeze = 21 if hit.knock else (6 if hit.super_index<2 else 2)
+			elif hit.special in LEVEL_TWO:
+				freeze = FINISH_FREEZE[1] if hit.knock else 3
+			else:
+				freeze = FINISH_FREEZE[0] if hit.knock else [4,2,2,2][hit.super_index]
+		elif hit.has("super_index"):
+			freeze = roundi(freeze/SUPER_SPEED)
 		victim.push = hit.dir*([3.,4.,5.][power] if hit.blocked else [5.,7.,9.][power])
 		if hit.air_hit or hit.get("launch",false):
 			victim.y = maxi(1,victim.y)
@@ -534,6 +593,24 @@ func resolve_normals():
 			victim.landed = false
 			victim.push = hit.dir*([8.,11.,14.][power] if hit.anti_air else [6.,9.,12.][power])
 			victim.vy = [11.,15.,19.][power] if hit.anti_air else [7.,10.,13.][power]
+			if hit.get("special","")=="IronBarrage" and hit.knock:
+				victim.vy = 23.
+				victim.push = hit.dir*11.
+			if hit.get("special","") in LEVEL_THREE:
+				victim.vy = 20.
+				victim.push = hit.dir*13.
+				if hit.special=="Unchained":
+					victim.rebound = true
+					victim.wall_tick = -100
+					victim.land_tick = -100
+					victim.wall = clampi(victim.x+hit.dir*456,128-stage_extension,1152+stage_extension)
+					victim.push = hit.dir*30.
+			if hit.get("special","") in LEVEL_TWO:
+				victim.carrier = -1 if hit.knock else 1-hit.target
+				victim.vy = (17. if hit.special=="Tempest" else 14.) if hit.knock else 0.
+				victim.push = hit.dir*(14. if hit.special=="Tempest" else 9.) if hit.knock else 0.
+				if hit.knock and hit.special=="Tempest":
+					dust_events.append({"x":victim.x,"power":2,"dir":hit.dir})
 			continue
 		if hit.kick and hit.low and power==2 and not hit.blocked:
 			change(victim,"SweepKnockdown")
@@ -547,12 +624,13 @@ func resolve_normals():
 			victim.age = 0
 			victim.tap = 0
 			victim.landed = false
-			victim.push = hit.dir*15.
+			victim.push = hit.dir*(21. if hit.get("special","")=="Inferno" else 15.)
 			continue
 		victim.stun = [7,11,16][power] if hit.blocked else [12,24,25][power]
 		if hit.has("next_hit"):
 			victim.stun = hit.next_hit+2
 			victim.push = hit.dir*1.5
+			if hit.special in LEVEL_THREE: victim.push = 0.
 		if hit.get("grab",false):
 			victim.stun = 32
 			victim.push = 0.
@@ -566,11 +644,14 @@ func resolve_normals():
 
 func try_super(i,input):
 	var f = fighters[i]
-	if (input & SUPER_ONE)!=SUPER_ONE or (f.previous & SUPER_ONE)==SUPER_ONE: return false
-	var cancel = can_cancel_super(f,1)
+	var chord = SUPER_TWO if (input & SUPER_TWO)==SUPER_TWO else SUPER_ONE
+	if (input & SUPER_THREE)==SUPER_THREE: chord = SUPER_THREE
+	if (input & chord)!=chord or (f.previous & chord)==chord: return false
+	var level = 3 if chord==SUPER_THREE else (2 if chord==SUPER_TWO else 1)
+	var cancel = can_cancel_super(f,level)
 	if not cancel and f.action not in WALK+["Idle","Crouch","DashForward"]: return false
 	var v = fighters[1-i]
-	change(f,RULES[f.id].SUPER_NAMES[0])
+	change(f,RULES[f.id].SUPER_NAMES[level-1])
 	f.previous = input
 	f.origin = f.x
 	f.direction = f.face
@@ -582,8 +663,34 @@ func try_super(i,input):
 	if i==0 and (640+f.face*(640-f.x)+stage_extension-128)<gap+148:
 		travel = maxi(0,gap-260)
 	f.destination = f.origin+travel*f.face
+	if level==3:
+		f.veil = 0.
+		f.destination = f.origin+clampi(gap-(205 if i==0 else 350),0,1024 if cancel else 338)*f.face
+		if cancel and v.action in ["HeavyKnockback","AirHurt"] and not v.landed:
+			change(v,"HurtMedium")
+			v.y = 0
+			v.vy = 0.
+			v.push = 0.
+			v.stun = 40
+	if level==2:
+		f.veil = 0.
+		f.power = 2
+		f.destination = f.origin+clampi(gap-245,0,350)*f.face
+		f.pillar = clampi(gap,148,540)
+		f.guarded = false
+		f.resolved_hits = 0
+		f.catch_tick = -1
+		f.finish_tick = roundi(clip(f).hits.back().at_tick)
+		if cancel and v.action=="HeavyKnockback" and not v.landed:
+			change(v,"AirHurt")
+			v.y = 1
+		if cancel and v.action=="AirHurt" and not v.landed:
+			v.carrier = i
+			f.super_contact = true
+			f.catch_height = v.y
+			f.catch_x = v.x
 	if cancel and v.action in HIT_REACTIONS:
-		v.stun = maxi(v.stun,int(clip(f).hits[0].at_tick)+1)
+		v.stun = maxi(v.stun,ceili(clip(f).hits[0].at_tick/(1. if level==3 else SUPER_SPEED))+1)
 		v.push = 0.
 	charging = i
 	charge = CHARGE
@@ -591,23 +698,110 @@ func try_super(i,input):
 	last_striker = i
 	return true
 
+func pillar_x(f,index):
+	var edge = 128-stage_extension
+	var stride = minf(136.,(780.-f.pillar)/3.)
+	if f.guarded: stride = 2.
+	return clampi(roundi(f.origin+f.direction*(f.pillar+index*stride)),edge,1280-edge)
+
+# Advance the carried fighter after both actors, independent of player order.
+func carry_super(v):
+	var f = fighters[v.carrier]
+	if f.action not in LEVEL_TWO:
+		v.carrier = -1
+		return
+	var t = f.age
+	var start = clip(f).hits[0].at_tick
+	if t<start:
+		v.y = roundi(lerpf(f.catch_height,55.,smoothstep(0.,start,t)))
+		v.x = f.catch_x
+	elif f.action=="JudgmentDay":
+		var j = clampi(floori((t-52.)/20.),0,2)
+		var p = clampf((t-52.-20*j)/20.,0.,1.)
+		var heights = [1.,52.,87.,111.]
+		v.x = roundi(lerpf(pillar_x(f,j),pillar_x(f,j+1),p))
+		v.y = roundi(lerpf(heights[j],heights[j+1],p)+295.*p*(1.-p))
+	else:
+		var rise = smoothstep(30.,46.,t)
+		var slam = smoothstep(90.,112.,t)
+		v.x = roundi(lerpf(f.catch_x,f.x+f.direction*(242.+86.*slam),rise))
+		v.y = maxi(1,roundi((208.+24.*sin((t-30.)*PI/20.))*rise*(1.-slam*slam)))
+	if f.catch_tick>=0 and t<f.catch_tick+8:
+		var blend = smoothstep(f.catch_tick,f.catch_tick+8.,t)
+		v.x = roundi(lerpf(f.catch_x,v.x,blend))
+		v.y = maxi(1,roundi(lerpf(f.catch_height,v.y,blend)))
+	v.age = lerpf(3.,clip(v).duration_ticks*.43,clampf((t-start)/(112.-start),0.,1.))
+
+const SLAM_ORIGIN = 328.
+const SLAM_TRAVEL = 22.
+const WAVE_DISTANCE = 405.*FX_UNIT
+
+func level_two_contact(f,v,j,age,last):
+	if f.resolved_hits & (1<<j): return false
+	if f.action=="JudgmentDay":
+		# Each eruption occupies its own patch of ground, even beyond the caster's reach.
+		return age<=9 and absf(v.x-pillar_x(f,j))<=(148 if last else 118) and v.y<=320
+	var distance = (v.x-f.x)*f.face
+	if not last: return age==0 and distance>=0 and distance<=348 and v.y<=240
+	# The jet at the chain tips and the expanding ground wave share one hit.
+	var front = SLAM_ORIGIN+WAVE_DISTANCE*age/SLAM_TRAVEL
+	return (age<=12 and absf(distance-SLAM_ORIGIN)<=180 and v.y<=196) or (
+		age<=SLAM_TRAVEL and absf(distance-front)<=84 and v.y<=96)
+
 func resolve_supers():
 	for i in 2:
 		var f = fighters[i]
 		if f.action not in RULES[f.id].SUPER_NAMES: continue
 		var v = fighters[1-i]
 		var hits = clip(f).hits
+		# Hold alternate simulation frames during the final windup after a confirmed hit.
+		var remaining = roundi(hits.back().at_tick)-f.age
+		if f.super_contact and remaining>0 and remaining<=6:
+			freeze = maxi(freeze,1)
 		for j in hits.size():
-			if f.age!=roundi(hits[j].at_tick): continue
-			var distance = (v.x-f.x)*f.face
-			if distance<0 or distance>(415 if i==0 else 282) or v.y>155: continue
+			var age = f.age-roundi(hits[j].at_tick)
+			if age<0: continue
 			var last = j==hits.size()-1
-			if special_contact(i,f.action,Vector2(v.x,-v.y-(283 if last else 215)),f.face):
+			var carried = v.carrier==i
+			if f.action in LEVEL_TWO:
+				if carried:
+					if age!=0 or (f.resolved_hits & (1<<j)): continue
+				elif not level_two_contact(f,v,j,age,last): continue
+			elif age!=0: continue
+			if f.action=="Inferno" and j==hits.size()-1:
+				f.blast_x = f.x+f.face*clampf((v.x-f.x)*f.face,148.,415.)
+			var distance = (v.x-f.x)*f.face
+			if f.action in LEVEL_THREE:
+				if j==0:
+					if distance<0 or distance>(280 if i==0 else 510) or v.y>155: continue
+				elif not f.super_contact: continue
+			elif f.action not in LEVEL_TWO and (distance<0 or distance>(415 if i==0 else 282) or v.y>155): continue
+			var height = 50 if last and f.action=="Tempest" else (283 if last else 215)
+			if special_contact(i,f.action,Vector2(v.x,-v.y-height),f.face):
 				var hit = impacts.back()
+				if f.action in LEVEL_THREE:
+					if not hit.blocked:
+						hit.air_hit = false
+						hit.launch = last
+						v.y = 0
+						if j==0: shots.clear()
+				if f.action in LEVEL_TWO:
+					f.resolved_hits |= 1<<j
+					if last: f.finish_tick = f.age
+				if f.action=="JudgmentDay" and hit.blocked: f.guarded = true
+				if f.action in LEVEL_TWO and not hit.blocked:
+					if not carried:
+						f.catch_tick = f.age
+						f.catch_x = v.x
+						f.catch_height = v.y
+					hit.launch = true
+				hit.super_index = j
 				hit.knock = last
-				if not last:
+				if last and f.action=="IronBarrage" and not hit.blocked:
+					hit.launch = true
+				if not last and not (hit.blocked and f.action in LEVEL_THREE):
 					hit.strength = 1
-					hit.next_hit = roundi(hits[j+1].at_tick-hits[j].at_tick)
+					hit.next_hit = ceili((hits[j+1].at_tick-f.age)/(1. if f.action in LEVEL_THREE else SUPER_SPEED))
 
 func step(a, b):
 	events.clear()
@@ -638,6 +832,8 @@ func step(a, b):
 	var old_x = [fighters[0].x,fighters[1].x]
 	advance(fighters[0],a)
 	advance(fighters[1],b)
+	for v in fighters:
+		if v.carrier>=0: carry_super(v)
 	var left = fighters[0] if fighters[0].x < fighters[1].x else fighters[1]
 	var right = fighters[1] if left == fighters[0] else fighters[0]
 	var edge = 128-stage_extension
@@ -687,7 +883,7 @@ func step(a, b):
 
 func special_contact(i,move,point,dir):
 	var v = fighters[1-i]
-	if invulnerable(v): return false
+	if invulnerable(v) and not (move in LEVEL_TWO and v.carrier==i): return false
 	var low = move=="GroundBreaker"
 	var crouched = v.action in CROUCH_PUNCHES+CROUCH_KICKS+["Crouch","CrouchBlock","HurtCrouched"]
 	var back = LEFT if v.face==1 else RIGHT

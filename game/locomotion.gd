@@ -27,6 +27,7 @@ var demo_tick = 0
 var cpu_jump = false
 
 var charge_fx = preload("res://super_charge.gd").new()
+var cinema = preload("res://cinema.gd").new()
 
 func _ready():
 	add_child(charge_fx)
@@ -36,7 +37,8 @@ func _ready():
 	for f in sim.fighters:
 		var label = Label.new()
 		label.visible = false
-		label.z_index = 0
+		# Keep combo totals outside the super camera's crop and radial blur.
+		label.z_index = 1
 		label.add_theme_font_size_override("font_size",26)
 		label.add_theme_constant_override("outline_size",6)
 		label.add_theme_color_override("font_outline_color",Color("26160e"))
@@ -63,7 +65,7 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward",Fight.RULES[f.id].SUPER_NAMES[0]]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
+		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
@@ -73,6 +75,8 @@ func _ready():
 	add_child(effects)
 	sparks.z_index = -1
 	add_child(sparks)
+	cinema.z_index = -1
+	add_child(cinema)
 	add_child(motion_audio)
 	add_child(intro)
 	intro.setup(sim)
@@ -157,6 +161,7 @@ func _physics_process(_delta):
 			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
 		apply_controls(p1,p2)
 	motion_audio.update(sim)
+	effects.record_super_impacts(sim.impacts)
 	sparks.advance(sim.impacts,sim.dust_events)
 
 func fire_light(mat,point):
@@ -173,7 +178,7 @@ func fire_light(mat,point):
 	mat.set_shader_parameter("side",side/maxf(weight,.001))
 	mat.set_shader_parameter("key",total*minf(.52,1.25/peak))
 
-func project_shadow(i,f,sprite,point,pixel,prone,offset):
+func project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y):
 	var direction = Vector3(.68,0,.73)*1.05
 	if stage.night:
 		var nearest = INF
@@ -194,6 +199,7 @@ func project_shadow(i,f,sprite,point,pixel,prone,offset):
 		node.visible = j==0 or f.y==0
 		if not node.visible: continue
 		var mat = node.material_override
+		mat.set_shader_parameter("frame_y",frame_y)
 		if j: mat.set_shader_parameter("back_contact",prone if f.id=="Slave" else 0.)
 		mat.set_shader_parameter("sheet",sprite.texture)
 		mat.set_shader_parameter("region",region)
@@ -240,10 +246,24 @@ func _process(_delta):
 			"Grounded": prone = 1.
 			"WakeUp": prone = 1.-smoothstep(8.,25.,frame.frame)
 		# Anchor the torso, allowing the chains to lie in front of the ground line.
-		var offset = prone*33. if f.id=="Slave" else 0.
+		# Manifest offsets use the original 768 px cells, the runtime atlas uses 512.
+		var frame_y = frame.get("offset_y",0.)*2./3.
+		# The windup still dips below Idle's sole row (410) in the source art.
+		if f.action=="JudgmentDay":
+			match int(frame.frame):
+				9,10: frame_y -= 1.
+				11,12,13,14,15,16,17,18,19,20: frame_y -= 9.
+				21,22: frame_y -= 3.
+		sprite.material.set_shader_parameter("frame_y",frame_y)
+		var offset = frame_y+(prone*33. if f.id=="Slave" else 0.)
 		sprite.position = foot-Vector2(0,f.y+(156.-offset)*1.11)*unit
 		sprite.scale = Vector2(f.face,1)*unit*1.11
-		sprite.texture = sheets[frame.get("texture",clip.texture)]
+		var path = frame.get("texture",clip.texture)
+		# The native cinematic layer draws the dedicated angles and close-ups.
+		if not sheets.has(path) and f.action in Fight.LEVEL_THREE:
+			path = clip.texture
+			src.position = Vector2.ZERO
+		sprite.texture = sheets[path]
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
 		sprite.material.set_shader_parameter("facing",float(f.face))
@@ -253,8 +273,9 @@ func _process(_delta):
 		var point = camera.position-ray*(camera.position.y/ray.y)
 		var depth = -camera.to_local(point).z
 		var pixel = 2.*depth*tan(deg_to_rad(camera.fov*.5))*unit/size.y
-		project_shadow(i,f,sprite,point,pixel,prone,offset)
+		project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y)
 		if stage.night: fire_light(sprite.material,point)
 		sprite.material.set_shader_parameter("flame",flame)
 		if f.id=="Slave": effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)
+	cinema.update_shot(self,size,unit)

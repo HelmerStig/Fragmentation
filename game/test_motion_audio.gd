@@ -19,7 +19,7 @@ func run():
 	var audio = Probe.new()
 	var played = audio.played
 	root.add_child(audio)
-	assert(audio.cues.size()==72)
+	assert(audio.cues.size()==76)
 	for i in 2:
 		sim.reset()
 		audio.reset()
@@ -96,5 +96,5 @@ func run():
 	audio.reset()
 	await create_timer(.15).timeout
 	audio.free()
-	print("OK 72 movement and attack audio timelines")
+	print("OK 76 movement and attack audio timelines")
 	quit()

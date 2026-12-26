@@ -276,7 +276,7 @@ func update_shortcuts():
 	var names = ["Slave","KKK"] if fighters.swapped else ["KKK","Slave"]
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
 	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+X Super 1 · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+O Super 1 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F6 impatti %s · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,impact_label,jump_lbl]
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F6 impatti %s · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -435,7 +435,8 @@ func _process(delta):
 		var a = sim.fighters[0].x
 		var b = sim.fighters[1].x
 		var target = clampf((a+b)*.5-640.,-sim.stage_extension,sim.stage_extension)
-		follow_x = lerpf(follow_x,target,1.-exp(-delta*10.))
+		var tracking = sim.fighters[0].action=="JudgmentDay" or sim.fighters[1].action=="Tempest"
+		follow_x = lerpf(follow_x,target,1.-exp(-delta*(18. if tracking else 10.)))
 		follow_x = clampf(follow_x,maxf(a,b)-1152.,minf(a,b)-128.)
 		var size = prepared.get_visible_rect().size
 		var ray = camera.project_ray_normal(size*Vector2(.5,.85))
@@ -444,6 +445,8 @@ func _process(delta):
 	manual_x=lerpf(manual_x,-drift*.01,weight)
 	camera.position.x=clampf(offset+manual_x,-6.2,6.2)
 	camera.look_at(Vector3(camera.position.x,1.48,0))
+	if preview and fighters:
+		fighters.cinema.orbit(camera,fighters.sim)
 	if preview: foliage_camera.transform=camera.transform
 	# Project each painted hem onto the lane as the camera pans and zooms.
 	for pair in sack_contacts:

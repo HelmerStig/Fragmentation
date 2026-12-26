@@ -9,6 +9,30 @@ const cues={};
 const impacts=['block-high','block-low','punch-light','punch-medium','punch-heavy','kick-light','kick-medium','kick-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
 for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
+  if(['BurningCross','Unchained'].includes(m.move)){
+    const fire=m.move==='BurningCross';
+    const rows=cues[m.character+'/'+m.move]=fire?
+      [[-30,'charge-kkk-3',.95,1],[9,'whoosh-punch-heavy',.9,.9],[18,'cross-opener',1,1],[32,'voice-kkk-burning-cross-01',.96,1],[90,'cross-pulse',.89,1],[121,'cross-rise',1,1],[146,'fire-rumble',.77,.85],[166,'whoosh-punch-heavy',.94,.83],[174,'fire-launch',.87,1],[202,'cross-crack',1,1],[205,'chain-tension',.68,.87],[228,'cross-blast',1,1],[232,'fire-eruption',.86,.8],[262,'fire-embers',.8,.91]]:
+      [[-30,'charge-slave-3',.95,1],[19,'chain-swing',.85,.9],[31,'chain-whip',.95,1],[39,'chain-link',.94,.86],[43,'voice-slave-unchained-01',1,1],[70,'chain-drag',.89,1],[95,'chain-tension',.84,.93],[116,'whoosh-punch-heavy',.9,.85],[140,'chain-drop',.82,.91],[169,'unchained-flurry',.89,1],[232,'chain-swing',.8,1.3],[254,'whoosh-punch-heavy',1,.75],[264,'ground-crash',.89,.86],[280,'unchained-rebound',.97,1],[303,'ground-slam',.94,.87]];
+    for(const [,name] of rows)sounds.add(name);
+    continue;
+  }
+  if(['JudgmentDay','Tempest'].includes(m.move)){
+    const fire=m.move==='JudgmentDay';
+    const rows=cues[m.character+'/'+m.move]=[[-30,'charge-'+m.character.toLowerCase()+'-2',.88,1]];
+    if(fire)rows.push([10,'fire-charge',.7,.84],[39,'fire-rumble',.69,.9],[44,'voice-kkk-judgment-day',.98,1]);
+    else rows.push([8,'chain-tension',.58,1],[19,'vortex-wind',.72,.92],[33,'voice-slave-tempest',.98,1]);
+    m.hits.forEach(({at_tick},i)=>{
+      const t=Math.round(at_tick);
+      if(fire)rows.push([t,'fire-column'+(i+1),.76+i*.07,1]);
+      else if(i<4)rows.push([t-6,'chain-swing',.67,1+i*.06],[t,'vortex-turn',.64,.92+i*.05]);
+      else rows.push([t-13,'chain-whip',.82,.88],[t,'ground-slam',.95,.94],[t+2,'ground-crash',.87,.9],[t+6,'ground-wave',.8,.87]);
+    });
+    if(fire)rows.push([112,'fire-eruption',.92,.88],[130,'fire-embers',.55,1]);
+    rows.sort((a,b)=>a[0]-b[0]);
+    for(const [,name] of rows)sounds.add(name);
+    continue;
+  }
   if(['Inferno','IronBarrage'].includes(m.move)){
     const fire=m.move==='Inferno';
     const rows=cues[m.character+'/'+m.move]=fire?
