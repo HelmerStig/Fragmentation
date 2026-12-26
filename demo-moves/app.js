@@ -123,6 +123,129 @@ let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, b
 const ambience=createAmbience();
 const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
+  const lines={
+    KKK:["Your judgment has come.","You should have stayed away.","Go on. Make your peace."],
+    Slave:["I'm done running.","You remember these chains?","This time, I walk free."]
+  };
+  const introLine=$('#introLine'),introFile=$('#introFile'),status=$('#introStatus');
+  const recordings=new Map(),choices=new Map();
+  // Align the stressed syllable with contact. Offsets skip only leading silence.
+  const specials={
+    Purification:{file:'kkk-purification',lead:510,offset:.06},
+    Hellfire:{file:'kkk-hellfire',lead:170},
+    SpectralMarch:{file:'kkk-spectral-march',offset:.49},
+    ChainHook:{file:'slave-chain-hook',lead:350,offset:.06},
+    IronCyclone:{file:'slave-iron-cyclone',lead:330},
+    GroundBreaker:{file:'slave-ground-breaker',lead:270}
+  };
+  let specialKey;
+  const dialogueKey=()=>specialKey||(speaker?introLine.value:null);
+  const bundled={
+    KKK0:'audio/voice-kkk-intro-1.wav',
+    KKK1:'audio/voice-kkk-intro-2.wav',
+    KKK2:'audio/voice-kkk-intro-3.wav',
+    Slave0:'audio/voice-slave-intro-1.wav',
+    Slave1:'audio/voice-slave-intro-2.wav',
+    Slave2:'audio/voice-slave-intro-3.wav'
+  };
+  for(const [key,cue] of Object.entries(specials))bundled[key]='audio/voice-'+cue.file+'.wav';
+  const loading=new Map();
+  async function loadDialogue(key){
+    if(!bundled[key]||recordings.has(key))return;
+    if(loading.has(key))return loading.get(key);
+    const request=fetch(bundled[key]).then(async response=>{
+      if(!response.ok)throw Error(response.status);
+      const decoder=new OfflineAudioContext(1,1,48000);
+      const buffer=await decoder.decodeAudioData(await response.arrayBuffer());
+      const offset=specials[key]?.offset??0;
+      if(!recordings.has(key))recordings.set(key,{buffer,offset,duration:buffer.duration-offset});
+    }).catch(error=>console.warn('Voce non disponibile',key,error)).finally(()=>{
+      loading.delete(key);
+      if(speaker&&introLine.value===key)showLine();
+    });
+    loading.set(key,request);
+    return request;
+  }
+  let speaker,previewVoice,dialogueStarted=false,dialogueBus,introRevision=0;
+  function unlockDialogue(){
+    if(!speaker&&!specialKey)return;
+    context??=new AudioContext({latencyHint:'interactive'});
+    if(!dialogueBus){
+      dialogueBus=context.createGain();
+      dialogueBus.gain.value=$('#voiceVolume').value/100;
+      dialogueBus.connect(context.destination);
+    }
+    if(context.state!=='running')context.resume().then(showLine).catch(showLine);
+  }
+  function showLine(){
+    if(!speaker)return;
+    const take=recordings.get(introLine.value);
+    status.textContent=take?(context?.state==='running'?'Voce caricata':'Premi Ricomincia per attivare la voce'):
+      loading.has(introLine.value)?'Caricamento voce…':
+      bundled[introLine.value]?'Errore caricamento voce':'Registrazione mancante · solo effetti';
+    $('#introListen').disabled=!take;
+    $('#introLoad').textContent=take?'Sostituisci audio':'Carica audio';
+    $('#voiceMix').hidden=!take;
+  }
+  introLine.onchange=async()=>{
+    const key=introLine.value;
+    choices.set(speaker,key);
+    reset();
+    const revision=introRevision;
+    unlockDialogue();
+    play(false);
+    const pending=loadDialogue(key);
+    showLine();
+    await pending;
+    if(revision===introRevision&&speaker&&introLine.value===key)$('#restart').click();
+  };
+  $('#introLoad').onclick=()=>introFile.click();
+  function playTake(take,bus){
+    const source=context.createBufferSource();
+    source.buffer=take.buffer;
+    source.connect(bus);
+    sources.add(source);
+    source.onended=()=>{
+      sources.delete(source);
+      if(previewVoice===source)previewVoice=null;
+    };
+    source.start(0,take.offset,take.duration);
+    return source;
+  }
+  $('#introListen').onclick=async()=>{
+    const take=recordings.get(introLine.value);
+    if(!take)return;
+    reset();
+    play(false);
+    try{
+      unlockDialogue();
+      await context.resume();
+      if(take!==recordings.get(introLine.value)||!speaker)return;
+      previewVoice?.stop();
+      previewVoice=playTake(take,dialogueBus);
+      status.textContent=Number($('#voiceVolume').value)?'Voce caricata':'Volume voce a zero';
+    }catch{status.textContent='Riproduzione bloccata dal browser'}
+  };
+  introFile.onchange=async()=>{
+    const file=introFile.files[0],key=introLine.value,actor=speaker;
+    if(!file||!actor)return;
+    introFile.value='';
+    try{
+      context??=new AudioContext({latencyHint:'interactive'});
+      await context.resume();
+      const buffer=await context.decodeAudioData(await file.arrayBuffer());
+      // The three-line studio reels use equal 3.5 second slots.
+      if(Math.abs(buffer.duration-10.5)<.03){
+        lines[actor].forEach((_,i)=>recordings.set(actor+i,{buffer,offset:i*3.5,duration:3.5}));
+      }else recordings.set(key,{buffer,offset:0,duration:buffer.duration});
+      if(speaker===actor){
+        showLine();
+        $('#restart').click();
+      }
+    }catch{
+      if(speaker===actor)status.textContent='Audio non leggibile';
+    }
+  };
   const charge=superCharge.player();
   let chargeClip,chargeBus;
   $('#chargeVolume').oninput=e=>chargeBus?.gain.setTargetAtTime(e.target.value/100,context.currentTime,.01);
@@ -145,13 +268,21 @@ const combatAudio=(()=>{
   ];
   for(const layer of layers){
     const volume=layer.volume=$('#'+layer.id+'Volume');
-    volume.oninput=()=>layer.bus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
+    volume.oninput=()=>{
+      layer.bus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
+      if(layer.id==='voice')dialogueBus?.gain.setTargetAtTime(volume.value/100,context.currentTime,.01);
+    };
   }
   let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0,specialEvents=[];
   function reset(){
+    introRevision++;
+    if(master){
+      master.gain.cancelScheduledValues(context.currentTime);
+      master.gain.value=.78;
+    }
     charge.stop();
     for(const source of sources)source.stop();
-    sources.clear();previous=-1;lastFrame=0;
+    sources.clear();previous=-1;lastFrame=0;dialogueStarted=false;
   }
   function select(c){
     reset();
@@ -168,15 +299,38 @@ const combatAudio=(()=>{
       $('#'+layer.id+'Mix').hidden=!layer.events.length&&!specialEvents.some(row=>row[4]===layer.id);
     }
     if(chargeClip)current??=[];
+    speaker=move==='Intro'&&lines[c.name]?c.name:null;
+    const baseMove=({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
+    specialKey=specials[baseMove]?baseMove:null;
+    if(specialKey){
+      unlockDialogue();
+      loadDialogue(specialKey);
+      $('#voiceMix').hidden=false;
+    }
+    button.textContent=(speaker||specialKey?'Effetti':'Audio')+(enabled?' ON':' OFF');
+    $('#introPanel').hidden=!speaker;
+    if(speaker){
+      unlockDialogue();
+      introLine.replaceChildren(...lines[speaker].map((line,i)=>new Option(line,speaker+i)));
+      introLine.value=choices.get(speaker)||speaker+'0';
+      loadDialogue(introLine.value);
+      showLine();
+      current??=[];
+    }
     button.hidden=!current;
   }
   button.onclick=async()=>{
     if(enabled){
-      enabled=false;reset();button.textContent='Audio OFF';
+      enabled=false;
+      if(speaker||specialKey){
+        for(const source of sources)if(source!==previewVoice)source.stop();
+      }else reset();
+      button.textContent=speaker||specialKey?'Effetti OFF':'Audio OFF';
       button.setAttribute('aria-pressed','false');return;
     }
     button.disabled=true;button.textContent='Audio…';
     const card=cards[0];
+    const revision=introRevision;
     try{
       context??=new AudioContext({latencyHint:'interactive'});
       await context.resume();
@@ -196,19 +350,24 @@ const combatAudio=(()=>{
       }
       const names=new Set([...superCharge.sounds,...Object.keys(leadMs),...Object.values(reactions),...mobilitySfx.sounds,...layers.flatMap(l=>l.sfx.sounds)]);
       for(const name of [...superImpacts.sounds,...superImpacts.cinematicSounds])names.add(name);
-      await Promise.all([...names].map(async name=>{
+      const results=await Promise.allSettled([...names].map(async name=>{
         if(buffers.has(name))return;
         const res=await fetch('audio/'+name+'.wav');
         if(!res.ok)throw Error(name);
         buffers.set(name,await context.decodeAudioData(await res.arrayBuffer()));
       }));
-      enabled=true;button.textContent='Audio ON';button.setAttribute('aria-pressed','true');
-      if(card===cards[0]&&current)$('#restart').click();
+      const failed=results.filter(result=>result.status==='rejected');
+      if(failed.length)console.warn('Effetti non caricati',failed.map(r=>r.reason));
+      if(!buffers.size)throw Error('Nessun effetto disponibile');
+      if(dialogueKey())await loadDialogue(dialogueKey());
+      enabled=true;button.textContent=speaker||specialKey?'Effetti ON':'Audio ON';button.setAttribute('aria-pressed','true');
+      if(card===cards[0]&&current&&revision===introRevision)$('#restart').click();
     }catch(error){button.textContent='Riprova audio';console.error(error)}
     finally{button.disabled=false}
   };
   function sound(name,level,rate=1,bus){
     if(name==='step')name=mobilitySfx.steps[step++%mobilitySfx.steps.length];
+    if(!buffers.has(name))return;
     const source=context.createBufferSource();
     source.buffer=buffers.get(name);
     sources.add(source);
@@ -222,6 +381,20 @@ const combatAudio=(()=>{
     source.start();
   }
   function update(sample,track,preview=sample.time){
+    if(dialogueKey()&&playing&&!document.hidden&&!dialogueStarted&&context?.state==='running'){
+      const take=recordings.get(dialogueKey());
+      const lead=specials[specialKey]?.lead;
+      const at=lead==null?0:Math.max(0,(track.impactMs??0)-lead);
+      if(take&&sample.time>=at){
+        dialogueStarted=true;
+        previewVoice=playTake(take,dialogueBus);
+        if(specialKey&&enabled&&Number($('#voiceVolume').value)>0){
+          const now=context.currentTime;
+          master.gain.setTargetAtTime(.47,now,.018);
+          master.gain.setTargetAtTime(.78,now+take.duration-.12,.06);
+        }
+      }
+    }
     if(!current||!enabled)return;
     if(chargeClip&&playing){
       const lv3=chargeClip.level===3;
@@ -242,6 +415,8 @@ const combatAudio=(()=>{
       }
     }
     if(playing&&!document.hidden)for(const layer of layers)for(const [marker,name,gain,rate] of layer.events){
+      // Keep generic efforts as a fallback if the dialogue file failed to load.
+      if(layer.id==='voice'&&specialKey&&recordings.has(specialKey))continue;
       if(layer.id==='fire'&&!fireEnabled)continue;
       if(layer.id==='smoke'&&!smokeEnabled)continue;
       const at=typeof marker==='function'?marker(track):
@@ -264,7 +439,7 @@ const combatAudio=(()=>{
     if(!playing||document.hidden||cue==null||before>=cue||sample.time<cue)return;
     sound(current);
   }
-  return {select,reset,update,stopCharge:charge.stop};
+  return {select,reset,update,unlockDialogue,waiting:()=>loading.has(dialogueKey()),stopCharge:charge.stop};
 })();
 const stageCatalog=[
   {
@@ -386,6 +561,7 @@ $('#download').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 function play(value){
+  if(value)combatAudio.unlockDialogue();
   ambience.duck(!!(value&&editing&&cards[0]?.c.level));
   if(!value)combatAudio.stopCharge();
   playing=value;
@@ -659,7 +835,7 @@ function tick(t){
     card.loader(failed?'Sprite non disponibile':stage?.loading?'Caricamento stage…':
       loading?(c.level?'Caricamento Super…':'Caricamento sprite…'):'',failed);
   }
-  const ready=galleryMode||!cards[0].busy;
+  const ready=galleryMode||(!cards[0].busy&&!combatAudio.waiting());
   const delta=ready&&playing&&last?(t-last)*Number($('#speed').value):0;
   elapsed+=delta;
   last=ready?t:0;

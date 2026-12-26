@@ -1,0 +1,27 @@
+<!doctype html><body>testing<script>
+(async()=>{
+ const f=document.createElement('iframe');f.src='/demo-moves/#Slave/ChainHook';document.body.append(f);
+ await new Promise(r=>f.onload=r);
+ const w=f.contentWindow,$=id=>w.document.getElementById(id);
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let results=[],log=[],ms=0;
+ const timer=setInterval(()=>document.title=JSON.stringify(results),500);
+ const start=w.AudioBufferSourceNode.prototype.start;
+ w.AudioBufferSourceNode.prototype.start=function(...args){
+ if(args.length===3)log.push([this.context.state,this.buffer.duration,args[1],ms]);
+ return start.apply(this,args)};
+ const routes=['Slave/ChainHook','Slave/ChainUppercut','Slave/IronCyclone','Slave/GroundBreaker','KKK/Purification','KKK/Hellfire','KKK/SpectralMarch','KKK/PhantomKick','KKK/Intro'];
+ for(const route of routes){
+ f.contentWindow.location.hash=route;
+ for(let i=0;i<500;i++){await wait(50);if(w.eval("cards[0]&&timing.key(cards[0].c)")===route&&!w.eval('combatAudio.waiting()'))break}
+ if(route===routes[0])await $('combatAudio').onclick();
+ log=[];
+ for(let n=0;n<2;n++){
+ $('restart').click();
+ for(ms=0;ms<800;ms+=10)w.eval('combatAudio.update({frame:1,time:'+ms+'},cards[0].track)');
+ }
+ results.push([route,log]);
+ }
+ clearInterval(timer);document.body.innerText=JSON.stringify(results)
+})().catch(e=>document.body.innerText=e.stack)
+</script>

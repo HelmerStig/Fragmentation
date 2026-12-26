@@ -26,7 +26,7 @@ L'avvio predefinito apre il campo di cotone a schermo intero, senza combattenti 
 
 ### Panoramica dello stage
 
-**Tab** alterna Cotton Field e Mississippi Night (KKK). Il cambio riporta la camera al centro e conserva le impostazioni del CRT e dell?audio.
+**F** attiva o disattiva la profondit? di campo mantenendo a fuoco il piano dei combattenti. **Tab** alterna Cotton Field e Mississippi Night (KKK). Il cambio riporta la camera al centro e conserva le impostazioni del CRT e dell?audio.
 
 Trascinare lo scenario orizzontalmente con il tasto sinistro del mouse oppure tenere premuto 4 per guardare a sinistra e 6 per guardare a destra. Funzionano anche i tasti del tastierino numerico. Lo stage conserva tutta l'altezza e adatta la porzione visibile ai lati senza stirare l'immagine.
 

@@ -19,6 +19,7 @@ var data
 var geometries = []
 var objects = []
 var shadows = []
+var sack_contacts = []
 var dog
 var dog_shadow
 var life
@@ -32,6 +33,7 @@ var prepared = SubViewport.new()
 var bright = SubViewport.new()
 var horizontal = SubViewport.new()
 var crt = true
+var focus_pass
 
 func _ready():
 	if night: base_dir="res://generated/night/"
@@ -58,6 +60,12 @@ func _ready():
 	sky_mesh.size=Vector2(2,2)
 	var sky=place(sky_mesh,material(SKY))
 	sky.extra_cull_margin=80
+	var focus_material=material(preload("res://cotton/focus.gdshader"))
+	# Process opaque scenery before transparent smoke, sparks and shadows.
+	focus_material.render_priority=-127
+	focus_pass=place(sky_mesh,focus_material)
+	focus_pass.extra_cull_margin=140
+	focus_pass.visible=get_window().get_meta("stage_focus",true)
 	data=JSON.parse_string(FileAccess.get_file_as_string(base_dir+"scene.json"))
 	# Sample the original indexed terrain instead of a tangent plane.
 	var terrain=data.geometry[0]
@@ -86,6 +94,8 @@ func _ready():
 			tint*=vec(obj.tex)/255.
 		else:
 			mat.set_shader_parameter("diffuse",load(base_dir+obj.tex))
+			if not night and obj.tex in ["cotton_sacks.png","farm_tools.png"]:
+				mat.set_shader_parameter("detail_bias",.65)
 		if obj.has("normalTex"):
 			mat.set_shader_parameter("relief",load(base_dir+obj.normalTex))
 		mat.set_shader_parameter("tint",tint)
@@ -110,6 +120,17 @@ func _ready():
 			ground_material=mat
 		if obj.tex is String and obj.tex=="cotton_wagon.png":
 			wagon=node
+		if obj.tex is String and obj.tex=="cotton_sacks.png":
+			# The front hem is 10 pixels above the bottom of the 256px sprite.
+			node.position.y=-1.35*node.scale.y*10./256.
+			for hem in [Vector2(-.21,20.),Vector2(.19,10.)]:
+				var contact=material(SOFT)
+				contact.set_shader_parameter("soft",true)
+				contact.set_shader_parameter("opacity",.95)
+				var patch=place(flat,contact)
+				patch.scale=Vector3(1.02,1.,.72)*node.scale.y
+				var foot=node.transform*(Vector3(hem.x,hem.y/256.,0.)*1.35)
+				sack_contacts.append([patch,foot])
 	if wagon:
 		wagon.position.y+=.05
 		ground_material.set_shader_parameter("wagon_y",wagon.position.y)
@@ -143,7 +164,8 @@ func _ready():
 		if item.flipX: x=-x
 		var y=Vector3(item.castDir[0],.001,item.castDir[1])*item.size[1]*item.castLen
 		y.y+=y.x*item.slope[0]+y.z*item.slope[1]
-		node.transform=Transform3D(Basis(x,y,x.cross(y).normalized()),vec(item.basePos)+Vector3.UP*.021-y*item.footRatio)
+		var padding=10./256. if item.tex=="cotton_sacks.png" else item.footRatio
+		node.transform=Transform3D(Basis(x,y,x.cross(y).normalized()),vec(item.basePos)+Vector3.UP*.021-y*padding)
 		if item.tex=="hound_trot_sheet.png": dog_shadow=node
 	life=preload("res://cotton/night_life.gd").new() if night else Life.new()
 	life.setup(self)
@@ -246,6 +268,10 @@ func _unhandled_input(event):
 			stop_drag()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
 		set_mute(not muted)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
+		focus_pass.visible=not focus_pass.visible
+		get_window().set_meta("stage_focus",focus_pass.visible)
+		if night: life.fire_material.set_shader_parameter("focused",focus_pass.visible)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		set_crt(not crt)
 	elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
@@ -276,6 +302,10 @@ func _process(delta):
 	camera.position.x=lerpf(camera.position.x,-drift*.01,weight)
 	camera.position.z=lerpf(camera.position.z,zoom_target,weight)
 	camera.look_at(Vector3(camera.position.x,1.48,0))
+	# Project each painted hem onto the lane as the camera pans and zooms.
+	for pair in sack_contacts:
+		var ray=pair[1]-camera.position
+		pair[0].position=camera.position+ray*((.01-camera.position.y)/ray.y)
 	air.material.set_shader_parameter("pan",camera.position.x)
 	life.update(self,minf(delta,.05))
 

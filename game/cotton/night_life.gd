@@ -1,5 +1,6 @@
 extends "res://cotton/life.gd"
 
+var fire_material
 var flames=MultiMesh.new()
 
 func setup(s):
@@ -19,7 +20,9 @@ func setup(s):
 		flames.set_instance_custom_data(i,Color(f.fps,f.phase,float(f.flip),f.alpha))
 	var node=MultiMeshInstance3D.new()
 	node.multimesh=flames
-	node.material_override=s.material(preload("res://cotton/fire.gdshader"))
+	fire_material=s.material(preload("res://cotton/fire.gdshader"))
+	fire_material.set_shader_parameter("focused",s.focus_pass.visible)
+	node.material_override=fire_material
 	node.material_override.set_shader_parameter("atlas",load(s.base_dir+"fire_spritesheet.png"))
 	s.world.add_child(node)
 	for p in s.data.particles:

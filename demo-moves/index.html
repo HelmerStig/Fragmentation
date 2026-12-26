@@ -48,6 +48,13 @@
 <button id="play">Pausa</button>
 <button id="restart">Ricomincia</button>
 <button id="combatAudio" aria-pressed="false" hidden>Audio OFF</button>
+<span id="introPanel" hidden>
+<select id="introLine" aria-label="Battuta di ingresso"></select>
+<button id="introListen" disabled>Ascolta voce</button>
+<button id="introLoad">Carica audio</button>
+<input type="file" id="introFile" accept="audio/*" hidden>
+<span id="introStatus" role="status"></span>
+</span>
 <button id="ambience" aria-pressed="false" hidden>Ambiente OFF</button>
 <input id="ambienceVolume" aria-label="Volume ambiente" type="range" min="0" max="100" value="35" hidden>
 <label id="chargeMix" hidden>Carica <input id="chargeVolume" type="range" min="0" max="100" value="80"></label>

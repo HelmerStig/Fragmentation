@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded,cull_disabled;
 uniform sampler2D diffuse : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float detail_bias=0.;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tint;
 uniform float strength;
@@ -52,7 +53,7 @@ float basin(vec2 p){
 void fragment(){
 	vec2 uv=UV;
 	uv.x+=(sin(world.y*17.-TIME*3.1+world.x*1.7)+.45*sin(world.y*29.-TIME*4.3-world.x*2.6))*shimmer*(1.-smoothstep(.35,2.6,world.y));
-	vec4 tex=texture(diffuse,uv);
+	vec4 tex=texture(diffuse,uv,detail_bias);
 	if(tex.a<cutoff)discard;
 	vec3 albedo=tex.rgb*tint;
 	vec3 n=normalize(normal_world);
