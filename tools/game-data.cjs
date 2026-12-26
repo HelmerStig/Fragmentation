@@ -11,9 +11,7 @@ for(const m of data.moves){
  if(!['Idle','WalkForward','WalkBackward','Jump','Block','HurtHigh','StandingLightPunch'].includes(m.move))continue;
  atlas.add(m.texture);
 }
-for(const name of ['day_oaks','cotton_bush','cotton_wagon','plantation_mansion','ground_dry','cotton_sacks']){
- fs.copyFileSync('demo-stages/assets/cotton/'+name+'.png',root+'/'+name+'.png');
-}
+require('./cotton-stage.cjs');
 for(const name of ['punch-light','block-high','whoosh-punch-light','jump-push','jump-land']){
  fs.copyFileSync('demo-moves/audio/'+name+'.wav',root+'/'+name+'.wav');
 }

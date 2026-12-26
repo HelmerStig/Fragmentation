@@ -286,7 +286,7 @@ func _process(delta):
 	if i!=frame: step_to(i,false)
 
 func leave():
-	get_tree().change_scene_to_file("res://cotton_field.tscn")
+	get_tree().change_scene_to_file(get_tree().root.get_meta("stage_path","res://cotton_field.tscn"))
 
 func close_editor():
 	if dirty: dialog.popup_centered()

@@ -24,6 +24,16 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 
 L'avvio predefinito apre il campo di cotone a schermo intero, senza combattenti o HUD. Per provare i comandi della tabella, aprire `arena.tscn` in Godot ed eseguire la scena con F6. Il primo e il secondo controller rilevati corrispondono rispettivamente a P1 e P2. Al KO la simulazione si ferma fino al reset.
 
+### Panoramica dello stage
+
+**Tab** alterna Cotton Field e Mississippi Night (KKK). Il cambio riporta la camera al centro e conserva le impostazioni del CRT e dell?audio.
+
+Trascinare lo scenario orizzontalmente con il tasto sinistro del mouse oppure tenere premuto 4 per guardare a sinistra e 6 per guardare a destra. Funzionano anche i tasti del tastierino numerico. Lo stage conserva tutta l'altezza e adatta la porzione visibile ai lati senza stirare l'immagine.
+
+Il campo usa una camera prospettica a 30°. A/D e le frecce orizzontali controllano la panoramica, W/S avvicinano e allontanano la camera e R ripristina la posizione iniziale. C alterna il filtro CRT e M silenzia o riattiva l'ambiente. La panoramica automatica resta disattivata.
+
+Per aggiornare solo il campo eseguire `node tools/cotton-stage.cjs`. Lo script legge il generatore della demo web, esporta geometrie, trasformazioni, ombre e dati delle animazioni e copia le texture e i loop in `game/generated/cotton/`. Godot usa questi file locali senza avviare il server. Gli shader e le animazioni in tempo reale sono in `game/cotton/`.
+
 ### Editor collisioni
 
 Premere **F7** per aprire l'editor. F7 o Esc torna allo stage. Selezionare personaggio, mossa e tipo di capsula. Le frecce cambiano fotogramma e Spazio avvia la riproduzione. Trascinare il corpo per spostare la capsula, i cerchi bianchi per cambiarne gli estremi o quello giallo per il raggio. Canc elimina, Ctrl+Z annulla e Ctrl+S salva.

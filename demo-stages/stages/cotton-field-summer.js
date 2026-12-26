@@ -275,11 +275,11 @@
     meshes.push({ geo: bellCrossGeo, tex: woodTex, normalTex: woodNrm, normalStrength: 1.2, model: mat4TRS(bellX + 0.32, bellBaseY + 2.95, bellZ, 0, 0.08, 0.02, 1, 1, 1), color: [0.90, 0.80, 0.68, 1] });
     addSunCastShadow(bellX, bellZ, 0.6, 0.6, 2.2, 0.50);
     const bellQuad = uploadGeometry(buildQuad(0.76, 0.76, false));
-    const bellPivot = { x: bellX + 0.64, y: bellBaseY + 2.88, z: bellZ + 0.04 };
+    const bellPivot = { arm: 0.28, x: bellX + 0.64, y: bellBaseY + 2.88, z: bellZ + 0.04 };
     const bellMesh = {
       geo: bellQuad,
       tex: bellTex,
-      model: mat4TRS(bellPivot.x, bellPivot.y - 0.35, bellPivot.z, 0, 0, 0, 1, 1, 1),
+      model: mat4TRS(bellPivot.x, bellPivot.y - bellPivot.arm, bellPivot.z, 0, 0, 0, 1, 1, 1),
       color: [1.0, 0.92, 0.80, 1],
       alphaCutoff: 0.35
     };
@@ -426,15 +426,17 @@
     }
 
     // --- 9. Primo piano (z > +2.6): piante di cotone ai margini per forte parallasse ---
-    const fgCottonQuad = uploadGeometry(buildQuad(1.85, 1.55, true));
+    const fgCottonQuad = uploadGeometry(buildQuad(1.55, 1.55, true));
     for (let i = 0; i < 10; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const fx = side * (2.6 + rand() * 7.5);
       const fz = 2.75 + rand() * 1.65;
+      rand(); // Mantiene la sequenza originale dopo la rimozione della larghezza casuale.
+      const scale = 0.75 + rand() * 0.4;
       meshes.push({
         geo: fgCottonQuad,
         tex: cottonTex,
-        model: mat4TRS(fx, -0.52, fz, 0, 0, 0, 0.85 + rand() * 0.45, 0.75 + rand() * 0.4, 1),
+        model: mat4TRS(fx, -0.52, fz, 0, 0, 0, scale, scale, 1),
         color: [0.46, 0.38, 0.28, 0.90],
         alphaCutoff: 0.30,
         blend: true,
@@ -619,7 +621,7 @@
 
         // Oscillazione leggera della campana da campo nel vento caldo
         const bSwing = Math.sin(time * 1.65) * 0.075 * gustMult;
-        bellMesh.model = mat4TRS(bellPivot.x + Math.sin(bSwing) * 0.32, bellPivot.y - Math.cos(bSwing) * 0.32, bellPivot.z, 0, 0, bSwing, 1, 1, 1);
+        bellMesh.model = mat4TRS(bellPivot.x + Math.sin(bSwing) * bellPivot.arm, bellPivot.y - Math.cos(bSwing) * bellPivot.arm, bellPivot.z, 0, 0, bSwing, 1, 1, 1);
 
         // Stormo di avvoltoi 3D in volo (loop frame 1..13 dallo spritesheet AutoSprite) + ombre sul campo
         for (const b of birdFlock) {

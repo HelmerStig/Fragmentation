@@ -527,15 +527,18 @@
     }
 
     // --- 9. Primo piano (z > +2.6) per forte parallasse ---
-    const fgGrassQuad = uploadGeometry(buildQuad(2.0, 1.18, true));
+    // field_grass.png is square. Keep its proportions at every depth.
+    const fgGrassQuad = uploadGeometry(buildQuad(1.18, 1.18, true));
     for (let i = 0; i < 14; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const fx = side * (2.1 + rand() * 8.5);
       const fz = 2.65 + rand() * 1.85;
+      rand(); // Preserve the seeded layout after removing the independent width.
+      const scale = 0.65 + rand() * 0.45;
       meshes.push({
         geo: fgGrassQuad,
         tex: grassTex,
-        model: mat4TRS(fx, -0.34, fz, 0, 0, 0, 0.85 + rand() * 0.6, 0.65 + rand() * 0.45, 1),
+        model: mat4TRS(fx, -0.34, fz, 0, 0, 0, scale, scale, 1),
         color: [0.16, 0.14, 0.13, 0.88],
         alphaCutoff: 0.25,
         blend: true,

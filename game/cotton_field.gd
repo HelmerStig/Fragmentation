@@ -1,28 +1,281 @@
 extends Node2D
 
-const ROOT = "res://generated/"
-var textures = {}
-var drift := 0.0:
-	set(value):
-		if drift != value:
-			drift = value
-			queue_redraw()
+@export var night=false
+var heights
+var grid
+var base_dir = "res://generated/cotton/"
+const FIELD = preload("res://cotton/field.gdshader")
+const SKY = preload("res://cotton/sky.gdshader")
+const SOFT = preload("res://cotton/soft.gdshader")
+const Life = preload("res://cotton/life.gd")
+var camera = Camera3D.new()
+var world = Node3D.new()
+var previous_aspect: int
+var dragging = false
+var preview = false
+var drift = 0.0
+var zoom_target = 8.6
+var data
+var geometries = []
+var objects = []
+var shadows = []
+var dog
+var dog_shadow
+var life
+var flat = PlaneMesh.new()
+var billboard = QuadMesh.new()
+var audio_players = []
+var muted = false
+var air = ColorRect.new()
+var display = TextureRect.new()
+var prepared = SubViewport.new()
+var bright = SubViewport.new()
+var horizontal = SubViewport.new()
+var crt = true
 
 func _ready():
-	for name_id in ["day_oaks","cotton_bush","plantation_mansion","cotton_wagon","ground_dry","cotton_sacks"]:
-		textures[name_id] = load(ROOT+name_id+".png")
+	if night: base_dir="res://generated/night/"
+	preview = get_parent()==get_tree().root
+	set_process_unhandled_input(preview)
+	if preview:
+		var window=get_window()
+		previous_aspect=window.content_scale_aspect
+		window.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
+		window.focus_exited.connect(stop_drag)
+	# Nested viewports render in dependency order, from the field to the CRT.
+	add_child(horizontal)
+	horizontal.add_child(bright)
+	bright.add_child(prepared)
+	prepared.add_child(world)
+	world.add_child(camera)
+	camera.fov=30
+	camera.near=.2
+	camera.far=140
+	camera.position=Vector3(0,1.72,8.6)
+	camera.look_at(Vector3(0,1.48,0))
+	camera.current=true
+	var sky_mesh=QuadMesh.new()
+	sky_mesh.size=Vector2(2,2)
+	var sky=place(sky_mesh,material(SKY))
+	sky.extra_cull_margin=80
+	data=JSON.parse_string(FileAccess.get_file_as_string(base_dir+"scene.json"))
+	# Sample the original indexed terrain instead of a tangent plane.
+	var terrain=data.geometry[0]
+	var stride=int(terrain.idx[1])
+	var points=terrain.pos
+	var h=PackedFloat32Array()
+	for i in range(1,points.size(),3): h.append(points[i]+data.meshes[0].model[13])
+	heights=ImageTexture.create_from_image(Image.create_from_data(stride,h.size()/stride,false,Image.FORMAT_RF,h.to_byte_array()))
+	grid=Vector4(points[0]+data.meshes[0].model[12],points[2]+data.meshes[0].model[14],points[3]-points[0],points[stride*3+2]-points[2])
+	for geo in data.geometry:
+		var arrays=[]
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX]=PackedFloat32Array(geo.pos).to_byte_array().to_vector3_array()
+		arrays[Mesh.ARRAY_NORMAL]=PackedFloat32Array(geo.nor).to_byte_array().to_vector3_array()
+		arrays[Mesh.ARRAY_TEX_UV]=PackedFloat32Array(geo.uv).to_byte_array().to_vector2_array()
+		arrays[Mesh.ARRAY_INDEX]=PackedInt32Array(geo.idx)
+		var mesh=ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		geometries.append(mesh)
+	var ground_material
+	var wagon
+	for obj in data.meshes:
+		var mat=material(FIELD)
+		var tint=vec(obj.color)
+		if obj.tex is Array:
+			tint*=vec(obj.tex)/255.
+		else:
+			mat.set_shader_parameter("diffuse",load(base_dir+obj.tex))
+		if obj.has("normalTex"):
+			mat.set_shader_parameter("relief",load(base_dir+obj.normalTex))
+		mat.set_shader_parameter("tint",tint)
+		mat.set_shader_parameter("strength",obj.get("normalStrength",0.))
+		mat.set_shader_parameter("cutoff",obj.get("alphaCutoff",0.))
+		mat.set_shader_parameter("wind",obj.get("wind",0.))
+		mat.set_shader_parameter("shimmer",obj.get("shimmer",0.))
+		mat.set_shader_parameter("fade",obj.get("desaturate",0.))
+		mat.set_shader_parameter("gloss",obj.get("specPower",0.))
+		if night:
+			mat.set_shader_parameter("emission",vec(obj.get("emissive",[0,0,0])))
+			mat.set_shader_parameter("ground",obj.get("puddles",false))
+			var lights=PackedVector4Array()
+			for l in data.lights: lights.append(Vector4(l.pos[0],l.pos[1],l.pos[2],l.radius))
+			mat.set_shader_parameter("lights",lights)
+		var node=place(geometries[int(obj.geo)],mat)
+		node.transform=matrix(obj.model)
+		objects.append(node)
+		if obj.tex is String and obj.tex=="hound_trot_sheet.png":
+			dog=node
+		if obj.tex is String and obj.tex=="ground_dry.png":
+			ground_material=mat
+		if obj.tex is String and obj.tex=="cotton_wagon.png":
+			wagon=node
+	if wagon:
+		wagon.position.y+=.05
+		ground_material.set_shader_parameter("wagon_y",wagon.position.y)
+		ground_material.set_shader_parameter("ground",true)
+		ground_material.set_shader_parameter("wagon_center",Vector2(wagon.position.x,wagon.position.z))
+		var axis=wagon.transform.basis.x
+		ground_material.set_shader_parameter("wagon_axis",Vector2(axis.x,axis.z).normalized())
+	for plane in [flat,billboard]:
+		plane.subdivide_width=12
+		if plane is PlaneMesh: plane.subdivide_depth=12
+		else: plane.subdivide_height=12
+	flat.size=Vector2.ONE
+	billboard.center_offset=Vector3(0,.5,0)
+	for item in data.shadows:
+		var mat=material(SOFT)
+		mat.set_shader_parameter("soft",true)
+		mat.set_shader_parameter("opacity",item.alpha*.78)
+		var node=place(flat,mat)
+		node.transform=matrix(item.model)
+		shadows.append(node)
+	for item in data.silhouettes:
+		var mat=material(SOFT)
+		mat.set_shader_parameter("shape",load(base_dir+item.tex))
+		mat.set_shader_parameter("opacity",item.alpha)
+		mat.set_shader_parameter("wind",item.wind)
+		var node=place(billboard,mat)
+		var x=Vector3(1,item.slope[0],0)*item.size[0]
+		if abs(item.castDir[1])<.0001:
+			node.visible=false
+			continue
+		if item.flipX: x=-x
+		var y=Vector3(item.castDir[0],.001,item.castDir[1])*item.size[1]*item.castLen
+		y.y+=y.x*item.slope[0]+y.z*item.slope[1]
+		node.transform=Transform3D(Basis(x,y,x.cross(y).normalized()),vec(item.basePos)+Vector3.UP*.021-y*item.footRatio)
+		if item.tex=="hound_trot_sheet.png": dog_shadow=node
+	life=preload("res://cotton/night_life.gd").new() if night else Life.new()
+	life.setup(self)
+	air.material=material(preload("res://cotton/air.gdshader"))
+	air.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	prepared.add_child(air)
+	setup_crt()
+	for id in (["bonfire","crickets"] if night else ["leaves","birds"]):
+		var player=AudioStreamPlayer.new()
+		player.stream=load(base_dir+id+".wav")
+		player.stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		player.stream.loop_end=roundi(player.stream.get_length()*player.stream.mix_rate)
+		player.volume_db=linear_to_db(.35)
+		add_child(player)
+		audio_players.append(player)
+		# The headless test runner has no mixer to drain looping playback.
+		if DisplayServer.get_name()!="headless":
+			player.play()
+	if preview:
+		set_mute(get_window().get_meta("stage_muted",false))
+		set_crt(get_window().get_meta("stage_crt",true))
 
-func prop(id,x,y,w,h,tint=Color.WHITE):
-	draw_texture_rect(textures[id],Rect2(x,y,w,h),false,tint)
+func setup_crt():
+	for viewport in [prepared,bright,horizontal]:
+		viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+		viewport.handle_input_locally=false
+	bright.disable_3d=true
+	horizontal.disable_3d=true
+	add_pass(bright,prepared,preload("res://cotton/bright.gdshader"))
+	add_pass(horizontal,bright,preload("res://cotton/blur.gdshader"))
+	display.texture=prepared.get_texture()
+	display.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	display.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	display.material=material(preload("res://cotton/crt.gdshader"))
+	display.material.set_shader_parameter("horizontal",horizontal.get_texture())
+	add_child(display)
+	resize_crt()
+	get_viewport().size_changed.connect(resize_crt)
 
-func _draw():
-	draw_rect(Rect2(0,0,1280,720),Color("ffdaa0"))
-	draw_circle(Vector2(830+drift,182),75,Color("fff3c9"))
-	prop("day_oaks",-100+drift,45,1440,480,Color("efc9aa"))
-	prop("plantation_mansion",601+drift,63,512,384,Color("ffdbb6"))
-	for i in 9:
-		prop("cotton_bush",i*185-200+drift*2,305,224,174,Color("f4d0a5"))
-	draw_rect(Rect2(0,0,1280,460),Color(1,.72,.44,.17))
-	draw_texture_rect(textures.ground_dry,Rect2(0,445,1280,275),true,Color("f2bb86"))
-	prop("cotton_wagon",-104+drift*2,215,390,293)
-	prop("cotton_sacks",1084+drift*2,288,240,240)
+func add_pass(target,source,shader):
+	var rect=TextureRect.new()
+	rect.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	rect.texture=source.get_texture()
+	rect.material=material(shader)
+	target.add_child(rect)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func resize_crt():
+	var pixels=get_window().size
+	if pixels.x<2 or pixels.y<2: return
+	for viewport in [prepared,bright,horizontal]:
+		viewport.size=pixels
+	air.size=pixels
+	display.size=get_viewport_rect().size
+
+func vec(a):
+	return Vector3(a[0],a[1],a[2])
+
+func matrix(a):
+	return Transform3D(Basis(vec(a),vec(a.slice(4,7)),vec(a.slice(8,11))),vec(a.slice(12,15)))
+
+func material(shader):
+	var m=ShaderMaterial.new()
+	m.shader=shader
+	if shader in [SKY,FIELD,SOFT,preload("res://cotton/air.gdshader")]:
+		m.set_shader_parameter("night",night)
+	if shader==SOFT:
+		m.set_shader_parameter("heights",heights)
+		m.set_shader_parameter("grid",grid)
+	return m
+
+func place(mesh,mat):
+	var obj=MeshInstance3D.new()
+	obj.mesh=mesh
+	obj.material_override=mat
+	obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(obj)
+	return obj
+
+func _exit_tree():
+	for player in audio_players:
+		player.stop()
+	if preview:
+		get_window().content_scale_aspect=previous_aspect
+		get_window().focus_exited.disconnect(stop_drag)
+
+func stop_drag():
+	dragging=false
+
+func pan(metres):
+	drift=clampf(drift-metres*100,-620,620)
+
+func _unhandled_input(event):
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		dragging=event.pressed
+	elif event is InputEventMouseMotion and dragging:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			pan(-event.relative.x*12.5/get_viewport_rect().size.x)
+		else:
+			stop_drag()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
+		set_mute(not muted)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
+		set_crt(not crt)
+	elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
+		drift=0.
+		zoom_target=8.6
+
+func set_mute(value):
+	muted=value
+	get_window().set_meta("stage_muted",muted)
+	for player in audio_players: player.stream_paused=muted
+
+func set_crt(value):
+	crt=value
+	get_window().set_meta("stage_crt",crt)
+	air.material.set_shader_parameter("crt",crt)
+	display.material.set_shader_parameter("crt",crt)
+	for viewport in [bright,horizontal]:
+		viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if crt else SubViewport.UPDATE_DISABLED
+
+func _process(delta):
+	if preview and not dragging:
+		var left=Input.is_key_pressed(KEY_4) or Input.is_key_pressed(KEY_KP_4) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A)
+		var right=Input.is_key_pressed(KEY_6) or Input.is_key_pressed(KEY_KP_6) or Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)
+		pan((int(right)-int(left))*4.2*delta)
+		var zoom_dir=int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))
+		zoom_target=clampf(zoom_target+zoom_dir*3.5*delta,6.2,12.5)
+	var weight=1.-exp(-delta*6)
+	camera.position.x=lerpf(camera.position.x,-drift*.01,weight)
+	camera.position.z=lerpf(camera.position.z,zoom_target,weight)
+	camera.look_at(Vector3(camera.position.x,1.48,0))
+	air.material.set_shader_parameter("pan",camera.position.x)
+	life.update(self,minf(delta,.05))
+
