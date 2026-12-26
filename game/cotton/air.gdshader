@@ -125,6 +125,21 @@ void fragment(){
 		float flash=cinema.z*(.32+.68*cinema.w);
 		col*=1.-u*.49*smoothstep(.18,.78,length(SCREEN_UV-.5));
 		col+=u*(light*(ring+flash*exp(-r*4.))+vec3(1.7,.39,.025)*heat+vec3(1.,.78,.18)*heat*heat);
+		if(cinema.y>0. && destruction.z>2.23 && destruction.z<3.94){
+			float tick=destruction.z*60.;
+			float energy=smoothstep(134.,159.,tick)*(1.-smoothstep(226.,236.,tick));
+			vec2 local=zone-vec2(0.,.07);
+			if(abs(local.x)<.29 && abs(local.y)<.17){
+				float height=clamp(-local.y*16.,0.,1.);
+				float flow=dust(local*vec2(37.,9.)+vec2(0.,destruction.z*4.));
+				float width=mix(.134,.048,height)*(.64+.7*flow);
+				float plume=exp(-abs(local.x)/width-abs(local.y+.024)*23.);
+				float pool=exp(-length(local*vec2(8.,61.)));
+				float field=energy*(plume*(.52+flow)+pool);
+				col=mix(col,vec3(.025,.19,.95),min(.82,field));
+				col+=vec3(.22,.74,1.)*field*field*.52;
+			}
+		}
 		if(cinema.w>.5 && cinema.z>.86) col=mix(col,light*smoothstep(.2,.48,dot(col,vec3(.3,.6,.1))),.64);
 		float edge=min(SCREEN_UV.y,1.-SCREEN_UV.y);
 		col*=smoothstep(.065*u,.065*u+.003,edge);

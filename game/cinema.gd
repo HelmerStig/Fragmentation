@@ -259,7 +259,7 @@ func ritual():
 	var energy = smoothstep(134.,159.,t)*(1.-smoothstep(226.,236.,t))
 	var a = cells.wood
 	var h = 525.*rise-lift*.58
-	var w = 418.
+	var w = 418.*(1.-lift*.58/525.)
 	var exit = smoothstep(233.,265.,t)
 	if rise>0 and blast<8:
 		draw_texture_rect(glow,Rect2(ground-Vector2(380,h+80),Vector2(760,h+160)),false,Color(1.,.23,.03,.77*rise))
