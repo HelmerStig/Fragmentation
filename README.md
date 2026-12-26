@@ -8,7 +8,33 @@ Picchiaduro 2D con combattenti disegnati a mano e fondali con profondità 3D, de
 
 - **Asset e moveset dei primi due combattenti pronti** (`KKK` e `Slave`): **104 clip totali** (52 per personaggio), comprendenti movimenti, normali in piedi/accovacciate/in salto, parate, reazioni ai colpi, KO, intro, vittorie, special e 3 Super (LV1, LV2, LV3) per ciascun personaggio.
 - **Archivio mosse, VFX ed editor frame data a 60 Hz** operativo in [`demo-moves/`](demo-moves/) con export JSON (`fragmentation.moves.v1`) e suite di test automatici.
-- **Progetto Godot 4 (`game/`)** ancora da inizializzare a partire dagli atlanti `Trimmed/` e dal JSON esportato da `demo-moves/`.
+- **Prototipo Godot 4.7** in [game/](game/) con KKK e Slave nel campo di cotone, simulazione separata dalla grafica e una prima selezione delle animazioni.
+
+### Avvio del prototipo
+
+Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godot 4.7 e premere F5. Il launcher usa il percorso locale di Godot 4.7.2, modificabile tramite la variabile di ambiente `GODOT`. Il server web non serve.
+
+| Azione | P1 KKK | P2 Slave | Controller Xbox |
+|---|---|---|---|
+| Movimento | A / D | ← / → | Croce o levetta sinistra |
+| Salto | W | ↑ | A |
+| Parata | F | K | B |
+| Pugno leggero | G | L | X |
+| Reset | R | R | Start |
+
+L'avvio predefinito apre il campo di cotone a schermo intero, senza combattenti o HUD. Per provare i comandi della tabella, aprire `arena.tscn` in Godot ed eseguire la scena con F6. Il primo e il secondo controller rilevati corrispondono rispettivamente a P1 e P2. Al KO la simulazione si ferma fino al reset.
+
+### Editor collisioni
+
+Premere **F7** per aprire l'editor. F7 o Esc torna allo stage. Selezionare personaggio, mossa e tipo di capsula. Le frecce cambiano fotogramma e Spazio avvia la riproduzione. Trascinare il corpo per spostare la capsula, i cerchi bianchi per cambiarne gli estremi o quello giallo per il raggio. Canc elimina, Ctrl+Z annulla e Ctrl+S salva.
+
+Come nel riferimento locale WEDOO, le coordinate sono espresse in celle alte 512 px. Le capsule iniziali sono approssimative. I file `game/data_overrides/manual-hitboxes.json` e `manual-hurtboxes.json` contengono le correzioni per personaggio, mossa e numero di frame sorgente. Una lista vuota disattiva le capsule di quel tipo sul frame. La scena arena usa le capsule al tick di impatto del pugno leggero. L'editor legge gli atlanti sorgenti del repository e mostra gli sprite, senza gli effetti o la regia delle Super.
+
+Test dell'editor con `godot --headless --path game --script res://test_boxes.gd`.
+
+Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 12 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
+
+Test della simulazione con Godot nel PATH tramite `godot --headless --path game --script res://test_fight.gd`.
 
 ## Struttura del repository
 
@@ -98,7 +124,7 @@ Il riferimento tecnico locale è `F:\Personali\wedoo-fighters-godot`. Leggere pr
 | Fase | Stato | Lavoro | Criterio di completamento |
 |---|---|---|---|
 | 0 · Preproduzione e spritesheet | **Completata** (per `KKK` e `Slave`) | Scelta dei primi due combattenti, pipeline `AutoSprite -> Trimmed`, viewer/editor `demo-moves/`, frame data 60 Hz e VFX di riferimento per normali, special e Super. | Atlanti validati (`build.cjs`) e test di timing verdi (`timing.test.cjs`, 104 clip). |
-| 1 · Base giocabile (Godot 4) | **Prossimo passo** | Nuovo progetto Godot 4 (`game/`), simulazione 2D a 60 tick/s, input locale, cambio lato, limiti arena, salto, parata, colpo e reset. | Una sequenza di input registrata produce lo stesso esito a 30, 60 e 120 FPS di rendering. Nessuna dipendenza dal repository WEDOO. |
+| 1 · Base giocabile (Godot 4) | **Prototipo disponibile** | Simulazione 2D a 60 tick/s, input locale, cambio lato, limiti arena, salto, parata, colpo e reset. | Il test confronta 180 tick a cadenze simulate di 30, 60 e 120 FPS. Da verificare i controller fisici. |
 | 2 · Importazione sprite e collisioni | In attesa | Importer Godot 4 per `fragmentation.moves.v1` e atlanti `Trimmed/`, pivot e piedi stabili, hitbox/hurtbox frame per frame con override persistenti, eventi audio e VFX. | Importazione ripetibile senza perdere le correzioni manuali; misurata memoria texture. |
 | 3 · Prova visiva | In attesa | Costruzione del tetto con parallasse, illuminazione, HUD essenziale, shader CRT opzionale e impatti. Applicazione della regola di confronto. | Registrazione di 20 s leggibile sia a 16:9 sia a 16:10; 60 FPS stabili (budget ≤ 16,7 ms/frame) anche durante le Super. |
 | 4 · Primo incontro completo | In attesa | `KKK` vs `Slave` con attacchi alti/bassi, presa, special, Super LV1–LV3, danni, barra, timer, caduta, KO, selezione e rivincita. | Due giocatori completano tre incontri consecutivi con tastiera e pad; testati angoli, cambio lato, parate, combo e KO durante una Super. |
