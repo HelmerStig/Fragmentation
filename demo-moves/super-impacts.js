@@ -73,7 +73,7 @@ const superImpacts=(()=>{
   ]){
     unchained.push([frame-1,'whoosh-punch-light',.31,1.32,'air'],[frame,name,gain,rate]);
   }
-  const cinematicSounds=[...new Set([...cross,...unchained].map(row=>row[1]))];
+  const cinematicSounds=[...new Set(['cross-opener',...cross.map(row=>row[1]),...unchained.map(row=>row[1])])];
   function cues(c){
     if(!c?.level)return [];
     if(c.move==='Unchained')return unchained.map(([frame,...args])=>[frameAt(frame),...args]);
@@ -92,6 +92,10 @@ const superImpacts=(()=>{
     for(let i=0;i<count;i++){
       const last=i===count-1;
       const at=c.contacts?frameAt(c.contacts[i]):hitAt(i);
+      if(c.move==='BurningCross'&&i===0){
+        rows.push([at,'cross-opener',.81,1]);
+        continue;
+      }
       const high=c.highHits?.includes(c.contacts[i]);
       const name=last?'punch-heavy':high?'kick-heavy':sounds[i%2];
       rows.push([at,name,last?.91:.64,last?.88:[1.12,.97,1.18,1.04][i%4]]);

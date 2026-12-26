@@ -386,7 +386,7 @@ const burningCross=(()=>{
       else if(target&&t>=114)at(cx-252*clamp((t-114)/25),()=>launch(g,opponent,t,cx,mode));
       if(rear)at(ax,drawAttacker);
       if(target&&t>=104&&t<114)at(cx,()=>bind(g,cx,cy,t));
-      if(sample.charge)at(ax,()=>inferno.chargeLight(g,ax+70,330,sample.charge,16));
+      if(sample.charge)at(ax,()=>inferno.chargeLight(g,ax+70,330,sample.charge,16,3,{im:attacker.im,region:attacker.c.cells[frame],ratio:attacker.ratio,x:ax,y:ay}));
       if(fire&&t>=114&&t<129){
         const age=t-114,rise=ease((age+1)/5),fade=ease((age-5)/10);
         const x=cx-252*age/25;

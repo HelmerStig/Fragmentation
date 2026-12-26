@@ -131,7 +131,7 @@ const fireSfx=(()=>{
       const {cueTime,lead,fissureStart}=judgmentDay;
       return [
         [t=>t.hits?.length?fissureStart*1000/60:Infinity,'rumble',.37,.86],
-        ...columns.map((name,i)=>[t=>cueTime(t,i,-lead),name,[.42,.51,.6,.73][i]]),
+        ...columns.map((name,i)=>[t=>cueTime(t,i,-lead),name,[.63,.765,.9,1.095][i]]),
         [t=>cueTime(t,3,16),'embers',.44,1.18]
       ];
     }

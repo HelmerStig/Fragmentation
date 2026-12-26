@@ -217,7 +217,7 @@ function createUnchained(engine,embedded=false,renderStage) {
     const angle=yaw*Math.PI/180;
     const defocus=t<=20?1.9*ease((t-4)/12):3.2*ease((t-92)/11)*(1-ease((t-106)/12));
     return {x:cx+r*Math.sin(angle),y,z:1.3+r*Math.cos(angle),defocus,dim:.65*inferno.chargeLevel(charge||0,16),
-      lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30};
+      lookX:cx+shake*.003*Math.sin(t*7),lookY:cy+shake*.003*Math.cos(t*3),lookZ:1.3,fov:30/inferno.chargeZoom(charge||0)};
   }
   function actor(file,[x,y,w,h],center,flipX,lift=0,tilt=0,groundSquash=0){
     const a=textures.get(file);
@@ -246,11 +246,19 @@ function createUnchained(engine,embedded=false,renderStage) {
       t<=9?victim:{...victim,x:victim.x+.24*recoil,tex:hurt.tex,uvRect:hurt.uvRect}
     ];
     ctx.clearRect(0,0,1536,768);
-    if(charge)inferno.chargeLight(ctx,768+x/unit+70,330,charge,16);
+    if(charge){
+      const size=attacker.height/unit;
+      ctx.save();
+      ctx.translate(768+x/unit,617);
+      ctx.scale(size/768,size/768);
+      ctx.translate(0,-617);
+      inferno.chargeLight(ctx,35,330,charge,16,3,{...attacker.pose,x:0});
+      ctx.restore();
+    }
     if(t>=9)hurtFx.impact(ctx,768+hitX/unit,377,(t-9)/10,2,1,-1,.42);
     if(charge||t>=9)pair.push({effect:true,x:0,z:1.37,height:768*unit,cellAspect:2,
       footRatio:151/768,tex:crossTexture,uvRect:[0,0,1,1]});
-    return {stageOpening:true,camera:{...camera,dim:.68*inferno.chargeLevel(charge||0,16)},fighters:pair};
+    return {stageOpening:true,camera:{...camera,fov:camera.fov/inferno.chargeZoom(charge||0),dim:.68*inferno.chargeLevel(charge||0,16)},fighters:pair};
   }
   let lastCrossFrame=0;
   function render(now,camera,fighters){
@@ -307,7 +315,7 @@ function createUnchained(engine,embedded=false,renderStage) {
         const focus=t<56?[4.6*(1-rack),2.6*rack,.24+.26*rack,.64+.13*rack]:[0,target?3.2:0,.51,.76];
         cached={frame:t,camera:camera?{...camera,overlay:fx,focus,defocus:3.1}:
           {insert:fx,focus:t<36?[0,3.8,-.25,.5]:null},fighters:[],shake:0};
-      }else slaveSupers.draw(g,{c,assets},sample,target,mode,pose=>{
+      }else slaveSupers.draw(g,{c,assets,im:textures.get(c.textures[0])?.im},sample,target,mode,pose=>{
         const {x,ax,lift,tilt,index,victim,texture,region,shake}=pose;
         const grounded=victim.move==='HeavyKnockback'&&index>=34?ease((t-167)/3):0;
         const fighters=[actor(victim.file,victim.cells[index],x,false,lift,tilt,grounded),

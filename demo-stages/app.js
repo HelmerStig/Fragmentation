@@ -85,6 +85,7 @@
       img.decoding = 'async';
       img.onload = () => {
         texState.pending=false;
+        texState.image=img;
         texState.width = img.naturalWidth;
         texState.height = img.naturalHeight;
         texState.tex = engine.uploadImageTexture(img);
@@ -346,6 +347,7 @@
         footRatio: f.footRatio,
         cellAspect: cw / ch,
         tex: f.texState.tex,
+        pose:{im:f.texState.image,region:[cx,cy,cw,ch]},
         uvRect: [cx / f.texState.width, cy / f.texState.height, (cx + cw) / f.texState.width, (cy + ch) / f.texState.height],
         flipX: f.flipX
       });

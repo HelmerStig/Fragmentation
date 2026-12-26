@@ -91,20 +91,20 @@ const judgmentDay=(()=>{
     ctx.save();
     ctx.scale(.8,.8);
     ctx.translate(shake*Math.sin(t*2),224+shake*Math.cos(t*2.7));
-    const charge=ease(t/4)*(1-ease((t-10)/11));
+    const charge=inferno.chargeLevel(sample.charge||0,16);
     ctx.fillStyle='rgba(6,3,14,'+(.55*charge+.25*ease(t/16)*(1-ease((t-130)/34)))+')';
     ctx.fillRect(-20,-245,1960,1000);
     shadow(ctx,342,0);
     if(target)shadow(ctx,x,lift);
     if(fire){
-      glow(ctx,340,350,380,charge);
-      embers(ctx,340,350,330,t,charge);
       fissure(ctx,t);
       ages.forEach((a,j)=>eruption(ctx,j,a+lead,false));
     }
     const light=positions[Math.max(0,i)];
     const power=fire&&ages.length?ease((ages[0]+12)/12)*(1-ease((ages[3]-10)/30)):0;
     fighter(ctx,card,sample.frame-1,342,-card.c.offsetY,false,light,power);
+    if(sample.charge)inferno.chargeLight(ctx,342,350+card.c.offsetY,sample.charge,16,2,
+      {im:card.im,region:card.c.cells[0],ratio:card.ratio,x:342,y:card.c.offsetY});
     if(target)fighter(ctx,i<0?idle:fall,index,x,lift,true,light,power*.85);
     if(fire)ages.forEach((a,j)=>eruption(ctx,j,a+lead,true));
     if(target&&i>=0){

@@ -14,6 +14,14 @@ func run():
 		assert(player.stream.loop_end>0 and player.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD)
 	var event=InputEventKey.new()
 	event.pressed=true
+	event.keycode=KEY_F3
+	assert(stage.native_resolution and stage.prepared.size==root.size)
+	stage._unhandled_input(event)
+	assert(stage.prepared.size==Vector2i(960,540))
+	stage._unhandled_input(event)
+	for pass_view in [stage.prepared,stage.bright,stage.horizontal]:
+		assert(pass_view.size==root.size)
+	assert(stage.air.size==Vector2(root.size))
 	for code in [KEY_C,KEY_M]:
 		event.keycode=code
 		stage._unhandled_input(event)
@@ -42,6 +50,11 @@ func run():
 	stage=load("res://mississippi.tscn").instantiate()
 	root.add_child(stage)
 	assert(stage.night and stage.life.flames.instance_count==142)
+	assert(stage.native_resolution and stage.prepared.size==root.size)
+	event.keycode=KEY_F3
+	stage._unhandled_input(event)
+	for pass_view in [stage.prepared,stage.bright,stage.horizontal]:
+		assert(pass_view.size==Vector2i(960,540))
 	assert(stage.audio_players.size()==2)
 	var lamp=stage.objects[stage.data.lantern]
 	var start=lamp.position

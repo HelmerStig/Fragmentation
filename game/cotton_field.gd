@@ -33,11 +33,16 @@ var prepared = SubViewport.new()
 var bright = SubViewport.new()
 var horizontal = SubViewport.new()
 var crt = true
+const DEMO_SIZE = Vector2i(960,540)
+var native_resolution = true
 var focus_pass
+var fighters
+var shortcuts = Label.new()
 
 func _ready():
 	if night: base_dir="res://generated/night/"
 	preview = get_parent()==get_tree().root
+	native_resolution = not preview or get_window().get_meta("stage_native",true)
 	set_process_unhandled_input(preview)
 	if preview:
 		var window=get_window()
@@ -171,8 +176,28 @@ func _ready():
 	life.setup(self)
 	air.material=material(preload("res://cotton/air.gdshader"))
 	air.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	if preview:
+		fighters=preload("res://locomotion.gd").new()
+		fighters.stage=self
+		prepared.add_child(fighters)
+	# The CRT preparation in air must linearize the entire composite, including sprites.
 	prepared.add_child(air)
 	setup_crt()
+	if preview:
+		shortcuts.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		shortcuts.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		shortcuts.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		shortcuts.add_theme_color_override("font_color",Color("fff1d9"))
+		var panel=StyleBoxFlat.new()
+		panel.bg_color=Color("120f10dc")
+		panel.border_color=Color("d4a26699")
+		panel.border_width_top=1
+		shortcuts.add_theme_stylebox_override("normal",panel)
+		shortcuts.visible=get_window().get_meta("stage_help",true)
+		add_child(shortcuts)
+		update_shortcuts()
+	else:
+		shortcuts.free()
 	for id in (["bonfire","crickets"] if night else ["leaves","birds"]):
 		var player=AudioStreamPlayer.new()
 		player.stream=load(base_dir+id+".wav")
@@ -198,6 +223,7 @@ func setup_crt():
 	add_pass(horizontal,bright,preload("res://cotton/blur.gdshader"))
 	display.texture=prepared.get_texture()
 	display.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	display.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	display.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	display.material=material(preload("res://cotton/crt.gdshader"))
 	display.material.set_shader_parameter("horizontal",horizontal.get_texture())
@@ -213,13 +239,22 @@ func add_pass(target,source,shader):
 	target.add_child(rect)
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+func update_shortcuts():
+	var size=get_viewport_rect().size
+	var mode="Nativa" if native_resolution else "960×540"
+	shortcuts.text="KKK   A/D muovi · W salta · S abbassati · direzione + E scatto     |     Slave   ←/→ muovi · ↑ salta · ↓ abbassati · direzione + K scatto\nTab stage   ·   4/6 o mouse panoramica   ·   8/2 zoom   ·   C CRT   ·   F fuoco   ·   M audio   ·   F3 risoluzione (%s)   ·   F7 hitbox   ·   R reset   ·   H comandi" % mode
+	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/85),10,16))
+	shortcuts.size=Vector2(size.x,52)
+	shortcuts.position=Vector2(0,size.y-52)
+
 func resize_crt():
-	var pixels=get_window().size
+	var pixels=get_window().size if native_resolution else DEMO_SIZE
 	if pixels.x<2 or pixels.y<2: return
 	for viewport in [prepared,bright,horizontal]:
 		viewport.size=pixels
 	air.size=pixels
 	display.size=get_viewport_rect().size
+	if preview and shortcuts.is_inside_tree(): update_shortcuts()
 
 func vec(a):
 	return Vector3(a[0],a[1],a[2])
@@ -266,6 +301,13 @@ func _unhandled_input(event):
 			pan(-event.relative.x*12.5/get_viewport_rect().size.x)
 		else:
 			stop_drag()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_H:
+		shortcuts.visible=not shortcuts.visible
+		get_window().set_meta("stage_help",shortcuts.visible)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F3:
+		native_resolution=not native_resolution
+		get_window().set_meta("stage_native",native_resolution)
+		resize_crt()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
 		set_mute(not muted)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
@@ -275,6 +317,7 @@ func _unhandled_input(event):
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		set_crt(not crt)
 	elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
+		if fighters: fighters.sim.reset()
 		drift=0.
 		zoom_target=8.6
 
@@ -293,10 +336,10 @@ func set_crt(value):
 
 func _process(delta):
 	if preview and not dragging:
-		var left=Input.is_key_pressed(KEY_4) or Input.is_key_pressed(KEY_KP_4) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A)
-		var right=Input.is_key_pressed(KEY_6) or Input.is_key_pressed(KEY_KP_6) or Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)
+		var left=Input.is_key_pressed(KEY_4) or Input.is_key_pressed(KEY_KP_4)
+		var right=Input.is_key_pressed(KEY_6) or Input.is_key_pressed(KEY_KP_6)
 		pan((int(right)-int(left))*4.2*delta)
-		var zoom_dir=int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))
+		var zoom_dir=int(Input.is_key_pressed(KEY_2) or Input.is_key_pressed(KEY_KP_2))-int(Input.is_key_pressed(KEY_8) or Input.is_key_pressed(KEY_KP_8))
 		zoom_target=clampf(zoom_target+zoom_dir*3.5*delta,6.2,12.5)
 	var weight=1.-exp(-delta*6)
 	camera.position.x=lerpf(camera.position.x,-drift*.01,weight)

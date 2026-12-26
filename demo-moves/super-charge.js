@@ -1,4 +1,4 @@
-// The LV3 clock starts before frame one. Lower levels charge inside the move.
+// The caller supplies the charge clock, including any pre-roll before frame one.
 const superCharge=(()=>{
   const key=c=>'charge-'+c.name.toLowerCase()+'-'+c.level;
   const sounds=['kkk','slave'].flatMap(id=>[1,2,3].map(l=>'charge-'+id+'-'+l));

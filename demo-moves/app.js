@@ -120,6 +120,8 @@ crtToggle.onclick=()=>{
   }
 };
 let cards=[], stagePreviews=[], playing=true, mirror=false, elapsed=0, last=0, background=0;
+// A frozen charge runs before frame one, outside the editable timeline.
+const frozenCharge=c=>!!c.level;
 const ambience=createAmbience();
 const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
@@ -136,7 +138,12 @@ const combatAudio=(()=>{
     SpectralMarch:{file:'kkk-spectral-march',offset:.49},
     ChainHook:{file:'slave-chain-hook',lead:350,offset:.06},
     IronCyclone:{file:'slave-iron-cyclone',lead:330},
-    GroundBreaker:{file:'slave-ground-breaker',lead:270}
+    GroundBreaker:{file:'slave-ground-breaker',lead:270},
+    // Milliseconds from the start of the take to the stressed syllable.
+    Inferno:{file:'kkk-inferno-sync',hit:2,lead:1370},
+    JudgmentDay:{file:'kkk-judgment-day',hit:3,lead:1130},
+    IronBarrage:{file:'slave-iron-barrage-sync',hit:3,lead:1230},
+    Tempest:{file:'slave-tempest',hit:4,lead:1320}
   };
   let specialKey;
   const dialogueKey=()=>specialKey||(speaker?introLine.value:null);
@@ -150,7 +157,21 @@ const combatAudio=(()=>{
   };
   for(const [key,cue] of Object.entries(specials))bundled[key]='audio/voice-'+cue.file+'.wav';
   const loading=new Map();
+  // Milliseconds relative to the first moving frame, including the charge freeze.
+  const cinema={
+    BurningCross:[[-500,.33],[1160,.06],[2140,0,2],[3930,0]],
+    Unchained:[[-500,0],[1250,0],[2460,0,2],[4120,0,2]]
+  };
+  for(const [move,rows] of Object.entries(cinema)){
+    const file=move==='BurningCross'?'kkk-burning-cross':'slave-unchained';
+    rows.forEach((_,i)=>{
+      bundled[move+i]='audio/voice-'+file+'-0'+(i+1)+'.wav';
+    });
+  }
+  let nextLine=0;
+  const waiting=()=>cinema[specialKey]?.some((_,i)=>loading.has(specialKey+i))??loading.has(dialogueKey());
   async function loadDialogue(key){
+    if(cinema[key])return Promise.all(cinema[key].map((_,i)=>loadDialogue(key+i)));
     if(!bundled[key]||recordings.has(key))return;
     if(loading.has(key))return loading.get(key);
     const request=fetch(bundled[key]).then(async response=>{
@@ -200,10 +221,42 @@ const combatAudio=(()=>{
     if(revision===introRevision&&speaker&&introLine.value===key)$('#restart').click();
   };
   $('#introLoad').onclick=()=>introFile.click();
-  function playTake(take,bus){
+  const rooms=new Map();
+  let roomReturn;
+  function superVoice(source,bus,level){
+    const strong=level===2;
+    const low=context.createBiquadFilter();
+    low.type='lowshelf';
+    low.frequency.value=170;
+    low.gain.value=strong?2.4:1.5;
+    source.connect(low);
+    low.connect(bus);
+    // Short, diffuse reflections with a little pre-delay for clear consonants.
+    if(!rooms.has(level)){
+      const rate=context.sampleRate;
+      const impulse=context.createBuffer(2,Math.round(rate*(strong ? .56 : .34)),rate);
+      for(let channel=0;channel<2;channel++){
+        const samples=impulse.getChannelData(channel);
+        const start=Math.round(rate*.023);
+        for(let i=start;i<samples.length;i++){
+          samples[i]=(Math.random()*2-1)*Math.pow(1-(i-start)/(samples.length-start),3);
+        }
+      }
+      rooms.set(level,impulse);
+    }
+    const room=context.createConvolver();
+    room.buffer=rooms.get(level);
+    roomReturn=context.createGain();
+    roomReturn.gain.value=strong ? .24 : .16;
+    low.connect(room);
+    room.connect(roomReturn);
+    roomReturn.connect(bus);
+  }
+  function playTake(take,bus,level=0){
     const source=context.createBufferSource();
     source.buffer=take.buffer;
-    source.connect(bus);
+    if(level)superVoice(source,bus,level);
+    else source.connect(bus);
     sources.add(source);
     source.onended=()=>{
       sources.delete(source);
@@ -275,7 +328,10 @@ const combatAudio=(()=>{
   }
   let context,master,enabled=false,current,previous=-1,lastFrame=0,step=0,specialEvents=[];
   function reset(){
+    nextLine=0;
     introRevision++;
+    roomReturn?.disconnect();
+    roomReturn=null;
     if(master){
       master.gain.cancelScheduledValues(context.currentTime);
       master.gain.value=.78;
@@ -301,7 +357,7 @@ const combatAudio=(()=>{
     if(chargeClip)current??=[];
     speaker=move==='Intro'&&lines[c.name]?c.name:null;
     const baseMove=({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
-    specialKey=specials[baseMove]?baseMove:null;
+    specialKey=specials[baseMove]||cinema[baseMove]?baseMove:null;
     if(specialKey){
       unlockDialogue();
       loadDialogue(specialKey);
@@ -381,26 +437,45 @@ const combatAudio=(()=>{
     source.start();
   }
   function update(sample,track,preview=sample.time){
-    if(dialogueKey()&&playing&&!document.hidden&&!dialogueStarted&&context?.state==='running'){
+    const sequence=cinema[specialKey];
+    if(sequence&&playing&&!document.hidden&&context?.state==='running'&&!waiting()){
+      while(nextLine<sequence.length&&preview>=sequence[nextLine][0]){
+        const [at,offset,room]=sequence[nextLine];
+        const take=recordings.get(specialKey+nextLine++);
+        if(!take||preview-at>250)continue;
+        previewVoice?.stop();
+        const duration=take.duration-offset;
+        previewVoice=playTake({...take,offset,duration},dialogueBus,room);
+        if(enabled&&Number($('#voiceVolume').value)>0){
+          const now=context.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(.37,now,.018);
+          master.gain.setTargetAtTime(.78,now+Math.max(.01,duration-.12),.09);
+        }
+      }
+    }
+    if(!sequence&&!sample.charge&&dialogueKey()&&playing&&!document.hidden&&!dialogueStarted&&context?.state==='running'){
       const take=recordings.get(dialogueKey());
-      const lead=specials[specialKey]?.lead;
-      const at=lead==null?0:Math.max(0,(track.impactMs??0)-lead);
+      const cue=specials[specialKey];
+      const level=cue?.hit!=null?chargeClip?.level:0;
+      const hit=track.hits?.[cue?.hit];
+      const accent=hit?hit.at_tick*1000/60:track.impactMs;
+      const at=cue?.lead==null?0:Math.max(0,(accent??0)-cue.lead);
       if(take&&sample.time>=at){
         dialogueStarted=true;
-        previewVoice=playTake(take,dialogueBus);
+        previewVoice=playTake(take,dialogueBus,level);
         if(specialKey&&enabled&&Number($('#voiceVolume').value)>0){
           const now=context.currentTime;
-          master.gain.setTargetAtTime(.47,now,.018);
-          master.gain.setTargetAtTime(.78,now+take.duration-.12,.06);
+          const duck=level===2 ? .37 : level===1 ? .41 : .47;
+          master.gain.setTargetAtTime(duck,now,.018);
+          master.gain.setTargetAtTime(.78,now+take.duration-.12,level ? .11 : .06);
         }
       }
     }
     if(!current||!enabled)return;
     if(chargeClip&&playing){
-      const lv3=chargeClip.level===3;
-      const ms=lv3?preview-inferno.chargeStart:sample.time;
-      if(lv3||track.cfg.start===1)
-        charge.sync(buffers.get(superCharge.key(chargeClip)),chargeBus,ms,Number($('#speed').value));
+      const ms=preview-inferno.chargeStart;
+      charge.sync(buffers.get(superCharge.key(chargeClip)),chargeBus,ms,Number($('#speed').value));
       if(sample.charge)return;
     }
     const impact=track.impactMs;
@@ -409,6 +484,7 @@ const combatAudio=(()=>{
     if(playing&&!document.hidden)for(const [marker,name,gain,rate,channel,needsTarget=channel!=='air'] of specialEvents){
       if(!targetEnabled&&needsTarget)continue;
       if(channel==='fire'&&!fireEnabled)continue;
+      if(sequence&&channel==='voice'&&name.startsWith('voice-'+chargeClip.name.toLowerCase()+'-')&&sequence.every((_,i)=>recordings.has(specialKey+i)))continue;
       const at=marker==='impact'?impact:marker(track);
       if(at!=null&&before<at&&sample.time>=at){
         sound(name,gain,rate,layers.find(layer=>layer.id===channel)?.bus||master);
@@ -439,7 +515,7 @@ const combatAudio=(()=>{
     if(!playing||document.hidden||cue==null||before>=cue||sample.time<cue)return;
     sound(current);
   }
-  return {select,reset,update,unlockDialogue,waiting:()=>loading.has(dialogueKey()),stopCharge:charge.stop};
+  return {select,reset,update,unlockDialogue,waiting,stopCharge:charge.stop};
 })();
 const stageCatalog=[
   {
@@ -585,7 +661,7 @@ function moveStage(id){
         loaded=null;
         cinema.prepare().then(()=>{loaded=true;dirty=true}).catch(error=>{loaded=false;console.error(error)});
       }
-      const ms=galleryMode||cards[0].c.level===3?0:Math.floor(elapsed/50)*50;
+      const ms=galleryMode||cards[0].c.level===3?0:Math.max(0,Math.floor(elapsed/50)*50);
       if(dirty||stamp!==ms){
         dirty=false;
         const dt=Math.max(0,Math.min(.05,(ms-stamp)/1000));
@@ -643,7 +719,7 @@ function addSuperButton(card){
     if(card.running){stopSuper(card);return}
     for(const other of cards)if(other.running)stopSuper(other);
     if(card.position>=card.track.ms)card.position=0;
-    if(card.position===0&&card.c.level===3)card.position=inferno.chargeStart;
+    if(card.position===0&&frozenCharge(card.c))card.position=inferno.chargeStart;
     card.running=true;
     button.textContent='Pausa';
     button.setAttribute('aria-label','Pausa '+clipLabel(card.c));
@@ -837,18 +913,18 @@ function tick(t){
   }
   const ready=galleryMode||(!cards[0].busy&&!combatAudio.waiting());
   const delta=ready&&playing&&last?(t-last)*Number($('#speed').value):0;
-  elapsed+=delta;
+  elapsed=elapsed<0?Math.min(0,elapsed+delta):elapsed+delta;
   last=ready?t:0;
   for(const [index,card] of cards.entries()){
     const {c,im,ctx,box}=card;
     if(!im||card.busy)continue;
     const {track}=card;
     if(card.running){
-      card.position=Math.min(track.ms,card.position+delta);
+      card.position=Math.min(card.position<0?0:track.ms,card.position+delta);
       if(card.position>=track.ms)stopSuper(card);
     }
     const preview=card.superButton?card.position:!editing&&!track.cfg.loop?elapsed%(track.ms+600):elapsed;
-    const sample=c.level===3?inferno.superSample(track,preview):timing.sample(track,preview);
+    const sample=frozenCharge(c)?inferno.superSample(track,preview):timing.sample(track,preview);
     if(editing)combatAudio.update(sample,track,preview);
     if(c.level===3)measureSuper(card,t,sample);
     const i=sample.frame-1;
@@ -885,6 +961,11 @@ function tick(t){
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,(special||1)*h,h);
+    if(sample.charge&&(c.level<3||c.move==='BurningCross')){
+      const [px,py]=({BurningCross:[546,330],Inferno:[332,345],JudgmentDay:[274,421],IronBarrage:[480,361],Tempest:[659,407]})[c.move];
+      const zoom=inferno.chargeZoom(sample.charge);
+      ctx.translate(px,py);ctx.scale(zoom,zoom);ctx.translate(-px,-py);
+    }
     const backdrop=c.level?(c.name==='KKK'?mississippi:field):null;
     card.backdrop=backdrop;
     if(backdrop&&c.move!=='Unchained'){
@@ -948,7 +1029,7 @@ function seek(delta){
 function togglePlay(){
   if(!playing&&editing&&elapsed>=cards[0].track.ms)combatAudio.reset();
   if(!playing&&editing&&elapsed>=cards[0].track.ms)elapsed=0;
-  if(!playing&&editing&&elapsed===0&&cards[0].c.level===3)elapsed=inferno.chargeStart;
+  if(!playing&&editing&&elapsed===0&&frozenCharge(cards[0].c))elapsed=inferno.chargeStart;
   play(!playing);
   last=0;
 }
@@ -956,7 +1037,7 @@ bar.oninput=()=>seek(0);
 $('#prev').onclick=()=>seek(-1);
 $('#next').onclick=()=>seek(1);
 $('#play').onclick=togglePlay;
-$('#restart').onclick=()=>{combatAudio.reset();elapsed=editing&&cards[0].c.level===3?inferno.chargeStart:0;last=0;play(true)};
+$('#restart').onclick=()=>{combatAudio.reset();elapsed=editing&&frozenCharge(cards[0].c)?inferno.chargeStart:0;last=0;play(true)};
 $('#flip').onclick=()=>{
   mirror=!mirror;
   $('#flip').setAttribute('aria-pressed',String(mirror));

@@ -8,7 +8,7 @@ fs.mkdirSync(root,{recursive:true});
 fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const atlas=new Set();
 for(const m of data.moves){
- if(!['Idle','WalkForward','WalkBackward','Jump','Block','HurtHigh','StandingLightPunch'].includes(m.move))continue;
+ if(!['Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','StandingLightPunch'].includes(m.move))continue;
  atlas.add(m.texture);
 }
 require('./cotton-stage.cjs');

@@ -60,7 +60,7 @@ const inferno=(()=>{
     const age=count?Math.max(0,tick-hits[count-1].at_tick):Infinity;
     const final=count===5;
     const flight=final?clamp((age-2)/28):0;
-    const freeze=ease(t/3)*(1-ease((t-14)/9));
+    const freeze=chargeLevel(sample.charge||0,16);
     const cross=ease((t-24)/19),x=332+868*cross;
     const veil=ease((t-21)/8)*(1-ease((t-40)/7));
     const p=clamp((t-8)/55);
@@ -69,17 +69,7 @@ const inferno=(()=>{
     ctx.save();
     ctx.fillStyle='rgba(8,3,10,'+(.78*freeze+.39*ease((t-16)/8)*(1-ease((t-98)/27)))+')';
     ctx.fillRect(0,0,1536,768);
-    if(fire&&freeze){
-      glow(ctx,340,355,384,freeze);
-      embers(ctx,340,355,354,t,freeze);
-      ctx.save();
-      ctx.translate(340,355);
-      ctx.scale(1,.25);
-      ctx.lineWidth=7;
-      ctx.strokeStyle='rgba(255,172,80,'+freeze+')';
-      ctx.beginPath();ctx.arc(0,0,310-235*ease(t/17),0,Math.PI*2);ctx.stroke();
-      ctx.restore();
-    }
+
     if(smoke&&p>0&&p<1)spectralMarch.smoke(ctx,p,false,true);
     if(target){
       const index=final?Math.min(46,5+Math.round(flight*41)):count?3+Math.min(6,Math.floor(age)):0;
@@ -90,6 +80,7 @@ const inferno=(()=>{
     const index=c.sequence[frame-1];
     sprite(ctx,frame<=c.split?card:cast,frame<=c.split?frame-1:index,x,0,frame>c.turn);
     ctx.restore();
+    if(sample.charge)chargeLight(ctx,x,345,sample.charge,16,1,{im:card.im,region:c.cells[0],ratio:card.ratio,x});
     if(smoke&&p>0&&p<1){
       spectralMarch.smoke(ctx,p,true,true);
       if(veil){
@@ -131,29 +122,93 @@ const inferno=(()=>{
     }
     ctx.restore();
   }
+  // Scale the reference's three phases to the shared pre-roll.
+  const progress=(frame,release=16)=>clamp((frame-1)/(release-1));
   function chargeLevel(frame,release){
-    return ease((frame-1)/3)*(1-ease((frame-release+4)/6));
+    const p=progress(frame,release);
+    return ease(p*9)*(1-ease(3*p-2));
   }
-  function chargeLight(g,x,y,frame,release){
-    const power=chargeLevel(frame,release);
-    if(!power)return;
-    const p=ease((frame-1)/(release-2));
-    glow(g,x,y,350,.76*power);
-    embers(g,x,y,320,frame,power);
+  function chargeZoom(frame){
+    const p=progress(frame);
+    return 1+.06*ease((p-.11)/.44)*(1-ease(3*p-2));
+  }
+  const mask=document.createElement('canvas'),rim=document.createElement('canvas');
+  mask.width=mask.height=rim.width=rim.height=384;
+  const ink=mask.getContext('2d'),edge=rim.getContext('2d');
+  function outline(g,actor,p,tint,level){
+    const {im,region,x,y=0,ratio=1}=actor;
+    if(!im?.naturalWidth)return;
+    const pulse=.5+.5*Math.sin(p*29);
+    const reach=level===1?2+1.5*pulse:4+1.5*pulse;
+    ink.clearRect(0,0,384,384);
+    ink.drawImage(im,...region.map(v=>v*ratio),0,0,384,384);
+    ink.globalCompositeOperation='source-in';
+    ink.fillStyle=tint;
+    ink.fillRect(0,0,384,384);
+    ink.globalCompositeOperation='source-over';
+    edge.clearRect(0,0,384,384);
+    for(const scale of [2.4,1]){
+      edge.globalAlpha=scale===1?1:.13;
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        edge.drawImage(mask,Math.cos(a)*reach*scale,Math.sin(a)*reach*scale);
+      }
+    }
+    edge.globalCompositeOperation='destination-out';
+    edge.drawImage(mask,0,0);
+    edge.globalCompositeOperation='source-over';
+    const fade=1-ease(3*p-2);
+    g.globalAlpha=fade*(.68+.32*pulse);
+    g.drawImage(rim,x-384,y,768,768);
+    const flash=1-ease((p-.025)/.14);
+    ink.globalCompositeOperation='source-in';
+    ink.fillStyle='#fff';ink.fillRect(0,0,384,384);
+    ink.globalCompositeOperation='source-over';
+    g.globalAlpha=fade*(flash+.23*ease((p-.42)/.13)*(1-ease((p-.55)/.16)));
+    g.drawImage(mask,x-384,y,768,768);
+  }
+  function chargeLight(g,x,y,frame,release,level=3,actor){
+    const p=progress(frame,release),t=clamp(3*p-2);
+    const tint=['','#65eeff','#ffcf42','#ffb46a'][level];
     g.save();
+    if(actor)outline(g,actor,p,tint,level);
     g.translate(x,y);
     g.globalCompositeOperation='lighter';
-    g.globalAlpha=power;
-    for(let i=0;i<24;i++){
-      const a=i*2.4+frame*.025,r=(1-p)*(160+90*Math.sin(i*17))+24;
-      g.strokeStyle=i%3?'#ff9b43':'#fff4c9';
-      g.lineWidth=2+i%3;
-      g.beginPath();
-      g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
-      g.lineTo(Math.cos(a)*(r+58),Math.sin(a)*(r+58));
-      g.stroke();
+    const line=(a,b,width,color,alpha)=>{
+      g.globalAlpha=alpha;g.strokeStyle=color;g.lineWidth=width;
+      g.beginPath();g.moveTo(a,0);g.lineTo(b,0);g.stroke();
+    };
+    if(p>=2/9&&p<2/3){
+      const u=(p-2/9)*2.25;
+      g.save();
+      for(let j=0;j<52;j++){
+        const d=45+(1-u)*(380+j*73%820),end=d+40+j*31%180;
+        line(d,end,9,tint,.22*u);
+        line(d,end,1+j%3,tint,Math.min(1,u*2));
+        g.rotate(2.39996);
+      }
+      g.restore();
     }
-    glow(g,0,0,64+96*p,power);
+    const strength=ease((p-4/9)*9)*(1-t);
+    if(strength>0){
+      const r=85+375*(1-(1-t)**2);
+      const glow=g.createRadialGradient(0,0,0,0,0,165);
+      glow.addColorStop(0,'#fff');glow.addColorStop(.3,tint);glow.addColorStop(1,tint+'00');
+      g.globalAlpha=.6*strength;g.fillStyle=glow;g.fillRect(-165,-165,330,330);
+      g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+      g.globalAlpha=.24*strength;g.lineWidth=18;g.strokeStyle=tint;g.stroke();
+      g.globalAlpha=strength;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
+      if(t>0)for(let j=0;j<42;j++){
+        const tip=90+t*(220+j*53%430),tail=tip-28-j*19%65;
+        if(level>1){
+          const w=3+j%6;
+          g.fillStyle=level===2?'#ff8023':'#ff5020';
+          g.beginPath();g.moveTo(tip,0);g.lineTo(tail,w);g.lineTo(tail,-w);g.fill();
+        }
+        line(tail,tip,3,level===3?'#fff':tint,strength);
+        g.rotate(2.39996);
+      }
+    }
     g.restore();
   }
   // Negative playback time belongs to the charge, outside the editable move.
@@ -163,5 +218,5 @@ const inferno=(()=>{
     sample.charge=ms<0?1+15*(1-ms/chargeStart):0;
     return sample;
   }
-  return {draw,load,sprite,glow,embers,chargeLevel,chargeLight,chargeStart,superSample};
+  return {draw,load,sprite,glow,embers,chargeLevel,chargeZoom,chargeLight,chargeStart,superSample};
 })();

@@ -5,6 +5,11 @@ const RIGHT = 2
 const JUMP = 4
 const GUARD = 8
 const PUNCH = 16
+const DOWN = 32
+const DASH = 64
+const JUMPS = ["Jump","JumpForward","JumpBackward"]
+const DASHES = ["DashForward","DashBackward"]
+var movement_only = false
 const WALK = ["WalkForward", "WalkBackward"]
 var fighters = []
 var clips = {}
@@ -25,7 +30,8 @@ func reset():
 	fighters.clear()
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":408+464*i, "y":0, "face":1-2*i,
-			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0})
+			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
+			"direction":0,"tap":0,"tap_tick":-100})
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -38,12 +44,61 @@ func change(f, action):
 	f.action = action
 	f.age = fposmod((1.0-phase)*clip(f).duration_ticks,clip(f).duration_ticks) if reverse else 0
 
+func locomotion(f, buttons, pressed, dx):
+	var duration = clip(f).duration_ticks
+	if f.action in JUMPS:
+		if f.age < duration:
+			var t = clampf((f.age-4.)/38.,0.,1.)
+			f.y = roundi(880*t*(1.-t))
+			if f.age>4 and f.age<=42: f.x += f.direction*9
+			return
+		f.y = 0
+		events.append("jump-land")
+	elif f.action in DASHES and f.age < duration:
+		var distance = 216 if f.action=="DashForward" else 168
+		var now = smoothstep(0.,duration-1.,f.age)
+		var before = smoothstep(0.,duration-1.,f.age-1)
+		f.x += f.direction*(roundi(distance*now)-roundi(distance*before))
+		return
+	var tap = dx!=0 and (pressed & (LEFT|RIGHT))!=0
+	var dash = tap and f.tap==dx and tick-f.tap_tick<=12
+	if tap:
+		f.tap = dx
+		f.tap_tick = tick
+	if pressed & JUMP:
+		f.tap = 0
+		f.direction = dx
+		change(f,"Idle")
+		change(f,"Jump" if not dx else ("JumpForward" if dx==f.face else "JumpBackward"))
+		events.append("jump-push")
+	elif buttons & DOWN:
+		change(f,"Crouch")
+		f.age = minf(f.age,clip(f).duration_ticks-1)
+		f.tap = 0
+	elif dash or (dx and pressed & DASH):
+		f.tap = 0
+		f.direction = dx
+		change(f,"Idle")
+		change(f,"DashForward" if dx==f.face else "DashBackward")
+	elif dx:
+		change(f,WALK[0 if dx==f.face else 1])
+		f.age = fposmod(f.age,clip(f).duration_ticks)
+		f.x += dx*(5 if dx==f.face else 4)
+	elif f.action=="Crouch" and f.age>1:
+		f.age -= 2
+	else:
+		change(f,"Idle")
+		f.age = fposmod(f.age,clip(f).duration_ticks)
+
 func advance(f, buttons):
 	var pressed = buttons & ~f.previous
 	f.previous = buttons
 	f.flash = maxi(0,f.flash-1)
 	var dx = int(bool(buttons & RIGHT))-int(bool(buttons & LEFT))
 	f.age += 1
+	if movement_only:
+		locomotion(f,buttons,pressed,dx)
+		return
 	if f.action in ["HurtHigh","StandingLightPunch","Jump"]:
 		if f.age >= clip(f).duration_ticks:
 			if f.action == "Jump":
@@ -89,8 +144,9 @@ func step(a, b):
 	if absi(left.y-right.y)<125 and right.x-left.x<148:
 		left.x = clampi(roundi((left.x+right.x-148)*0.5),128,1004)
 		right.x = left.x+148
-	left.face = 1
-	right.face = -1
+	if not movement_only or left.y==0: left.face = 1
+	if not movement_only or right.y==0: right.face = -1
+	if movement_only: return
 	# Collect both contacts before applying damage so simultaneous punches trade.
 	var contacts = []
 	for f in fighters:

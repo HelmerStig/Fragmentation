@@ -18,19 +18,23 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 |---|---|---|---|
 | Movimento | A / D | ← / → | Croce o levetta sinistra |
 | Salto | W | ↑ | A |
-| Parata | F | K | B |
-| Pugno leggero | G | L | X |
-| Reset | R | R | Start |
+| Accovacciata | S | ↓ | Croce o levetta verso il basso |
+| Scatto | Direzione + E | Direzione + K | Direzione + B |
+| Reset | R | R | — |
 
-L'avvio predefinito apre il campo di cotone a schermo intero, senza combattenti o HUD. Per provare i comandi della tabella, aprire `arena.tscn` in Godot ed eseguire la scena con F6. Il primo e il secondo controller rilevati corrispondono rispettivamente a P1 e P2. Al KO la simulazione si ferma fino al reset.
+Il gioco si avvia a schermo intero con KKK e Slave in idle, senza HUD. Premi due volte la stessa direzione entro 12 tick (0,2 secondi) per scattare oppure usa la combinazione indicata. Per il salto direzionale tieni premuta una direzione mentre salti. I controller seguono l'ordine di connessione.
+
+La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento con parata (F/K) e pugno leggero (G/L).
 
 ### Panoramica dello stage
+
+Il gioco parte alla risoluzione nativa dello schermo. **F3** alterna la risoluzione nativa e 960×540. Il gioco resta a schermo intero e conserva la scelta quando cambi stage. Su schermi diversi da 16:9 la modalità 960×540 ritaglia i bordi per mantenere le proporzioni.
 
 **F** attiva o disattiva la profondit? di campo mantenendo a fuoco il piano dei combattenti. **Tab** alterna Cotton Field e Mississippi Night (KKK). Il cambio riporta la camera al centro e conserva le impostazioni del CRT e dell?audio.
 
 Trascinare lo scenario orizzontalmente con il tasto sinistro del mouse oppure tenere premuto 4 per guardare a sinistra e 6 per guardare a destra. Funzionano anche i tasti del tastierino numerico. Lo stage conserva tutta l'altezza e adatta la porzione visibile ai lati senza stirare l'immagine.
 
-Il campo usa una camera prospettica a 30°. A/D e le frecce orizzontali controllano la panoramica, W/S avvicinano e allontanano la camera e R ripristina la posizione iniziale. C alterna il filtro CRT e M silenzia o riattiva l'ambiente. La panoramica automatica resta disattivata.
+Il campo usa una camera prospettica a 30°. 8 e 2 regolano lo zoom dello stage. R ripristina la camera e i combattenti. C alterna il filtro CRT e M silenzia o riattiva l'ambiente. La panoramica automatica resta disattivata.
 
 Per aggiornare solo il campo eseguire `node tools/cotton-stage.cjs`. Lo script legge il generatore della demo web, esporta geometrie, trasformazioni, ombre e dati delle animazioni e copia le texture e i loop in `game/generated/cotton/`. Godot usa questi file locali senza avviare il server. Gli shader e le animazioni in tempo reale sono in `game/cotton/`.
 
@@ -42,7 +46,7 @@ Come nel riferimento locale WEDOO, le coordinate sono espresse in celle alte 512
 
 Test dell'editor con `godot --headless --path game --script res://test_boxes.gd`.
 
-Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 12 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
+Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 22 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
 
 Test della simulazione con Godot nel PATH tramite `godot --headless --path game --script res://test_fight.gd`.
 
