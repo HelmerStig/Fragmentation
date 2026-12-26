@@ -5,18 +5,19 @@ const {mobilitySfx,chainSfx,robeSfx,voiceSfx}=vm.runInNewContext(
 const root='game/generated/';
 const sounds=new Set(mobilitySfx.steps);
 const cues={};
-const impacts=['block-high','punch-light','punch-medium','punch-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
+const impacts=['block-high','punch-light','punch-medium','punch-heavy','kick-light','kick-medium','kick-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
 for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
-  const punch=/^Standing(Light|Medium|Heavy)Punch$/.exec(m.move);
-  if(!punch&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward'].includes(m.move))continue;
+  const attack=/^Standing(Light|Medium|Heavy)(Punch|Kick)$/.exec(m.move);
+  if(!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward'].includes(m.move))continue;
   const c={name:m.character,move:m.move,cells:m.frames};
   const rows=cues[timing.key(c)]=[];
   let windup;
-  if(punch){
-    const strength=punch[1].toLowerCase();
-    const name='whoosh-punch-'+strength;
-    windup=Math.max(0,m.impact_tick-({light:44,medium:74,heavy:117})[strength]*.06);
+  if(attack){
+    const strength=attack[1].toLowerCase();
+    const name='whoosh-'+attack[2].toLowerCase()+'-'+strength;
+    const lead=attack[2]==='Kick'?{light:59,medium:117,heavy:157}:{light:44,medium:74,heavy:117};
+    windup=Math.max(0,m.impact_tick-lead[strength]*.06);
     rows.push([windup,name,.78,1]);
     sounds.add(name);
   }

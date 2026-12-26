@@ -1,12 +1,121 @@
 {
+	"KKK/StandingHeavyKick/15": [
+		{
+			"capsule": [
+				320,
+				215,
+				460,
+				93,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/16": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/17": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/18": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/19": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/20": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/21": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/22": [
+		{
+			"capsule": [
+				320,
+				215,
+				456,
+				79,
+				38
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyKick/23": [],
+	"KKK/StandingHeavyKick/25": [
+		{
+			"capsule": [
+				320,
+				192,
+				455,
+				160,
+				35
+			],
+			"id": "hit_0"
+		}
+	],
 	"KKK/StandingHeavyPunch/13": [
 		{
 			"capsule": [
-				343,
-				121,
-				415,
-				155,
-				26
+				343.0,
+				121.0,
+				415.0,
+				155.0,
+				26.0
 			],
 			"id": "hit_0"
 		}
@@ -14,11 +123,11 @@
 	"KKK/StandingHeavyPunch/14": [
 		{
 			"capsule": [
-				370,
-				168,
-				439,
-				261,
-				26
+				370.0,
+				168.0,
+				439.0,
+				261.0,
+				26.0
 			],
 			"id": "hit_0"
 		}
@@ -26,11 +135,11 @@
 	"KKK/StandingHeavyPunch/15": [
 		{
 			"capsule": [
-				379,
-				201,
-				405,
-				348,
-				26
+				379.0,
+				201.0,
+				405.0,
+				348.0,
+				26.0
 			],
 			"id": "hit_0"
 		}
@@ -38,23 +147,145 @@
 	"KKK/StandingHeavyPunch/16": [
 		{
 			"capsule": [
-				379,
-				201,
-				386,
-				361,
-				26
+				379.0,
+				201.0,
+				386.0,
+				361.0,
+				26.0
 			],
 			"id": "hit_0"
 		}
 	],
+	"KKK/StandingLightKick/13": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/14": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/15": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/16": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/17": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/18": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/19": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/20": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/21": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/22": [
+		{
+			"capsule": [
+				349,
+				307,
+				428,
+				370,
+				34
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightKick/23": [],
+	"KKK/StandingLightKick/24": [],
 	"KKK/StandingLightPunch/10": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -62,11 +293,11 @@
 	"KKK/StandingLightPunch/11": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -74,11 +305,11 @@
 	"KKK/StandingLightPunch/12": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -86,11 +317,11 @@
 	"KKK/StandingLightPunch/13": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -98,11 +329,11 @@
 	"KKK/StandingLightPunch/14": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -110,11 +341,11 @@
 	"KKK/StandingLightPunch/15": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -122,11 +353,11 @@
 	"KKK/StandingLightPunch/16": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -134,11 +365,11 @@
 	"KKK/StandingLightPunch/17": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -146,11 +377,11 @@
 	"KKK/StandingLightPunch/18": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -158,11 +389,11 @@
 	"KKK/StandingLightPunch/19": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -170,11 +401,11 @@
 	"KKK/StandingLightPunch/20": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -182,11 +413,11 @@
 	"KKK/StandingLightPunch/21": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -194,11 +425,11 @@
 	"KKK/StandingLightPunch/22": [
 		{
 			"capsule": [
-				318,
-				200,
-				424,
-				183,
-				21
+				318.0,
+				200.0,
+				424.0,
+				183.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -206,11 +437,11 @@
 	"KKK/StandingLightPunch/23": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -218,11 +449,11 @@
 	"KKK/StandingLightPunch/24": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -230,11 +461,11 @@
 	"KKK/StandingLightPunch/25": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -242,11 +473,11 @@
 	"KKK/StandingLightPunch/26": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -254,11 +485,11 @@
 	"KKK/StandingLightPunch/27": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -266,11 +497,11 @@
 	"KKK/StandingLightPunch/28": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -278,11 +509,11 @@
 	"KKK/StandingLightPunch/29": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -290,11 +521,11 @@
 	"KKK/StandingLightPunch/30": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -302,11 +533,11 @@
 	"KKK/StandingLightPunch/31": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -314,11 +545,11 @@
 	"KKK/StandingLightPunch/32": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -326,11 +557,11 @@
 	"KKK/StandingLightPunch/33": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -338,11 +569,11 @@
 	"KKK/StandingLightPunch/34": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -350,11 +581,11 @@
 	"KKK/StandingLightPunch/35": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
@@ -362,24 +593,157 @@
 	"KKK/StandingLightPunch/36": [
 		{
 			"capsule": [
-				318,
-				200,
-				411,
-				187,
-				21
+				318.0,
+				200.0,
+				411.0,
+				187.0,
+				21.0
 			],
 			"id": "hit_0"
 		}
 	],
 	"KKK/StandingLightPunch/37": [],
+	"KKK/StandingMediumKick/21": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/22": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/23": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/24": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/25": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/26": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/27": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/28": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/29": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/30": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/31": [
+		{
+			"capsule": [
+				289,
+				230,
+				426,
+				205,
+				33
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumKick/32": [],
 	"KKK/StandingMediumPunch/13": [
 		{
 			"capsule": [
-				348,
-				236,
-				473,
-				260,
-				18
+				348.0,
+				236.0,
+				473.0,
+				260.0,
+				18.0
 			],
 			"id": "hit_0"
 		}
@@ -387,11 +751,11 @@
 	"KKK/StandingMediumPunch/14": [
 		{
 			"capsule": [
-				348,
-				236,
-				473,
-				260,
-				18
+				348.0,
+				236.0,
+				473.0,
+				260.0,
+				18.0
 			],
 			"id": "hit_0"
 		}
@@ -399,11 +763,11 @@
 	"KKK/StandingMediumPunch/15": [
 		{
 			"capsule": [
-				348,
-				236,
-				473,
-				260,
-				18
+				348.0,
+				236.0,
+				473.0,
+				260.0,
+				18.0
 			],
 			"id": "hit_0"
 		}
@@ -411,11 +775,11 @@
 	"KKK/StandingMediumPunch/16": [
 		{
 			"capsule": [
-				348,
-				236,
-				473,
-				260,
-				18
+				348.0,
+				236.0,
+				473.0,
+				260.0,
+				18.0
 			],
 			"id": "hit_0"
 		}
@@ -423,11 +787,95 @@
 	"KKK/StandingMediumPunch/17": [
 		{
 			"capsule": [
-				348,
-				236,
-				450,
-				262,
-				18
+				348.0,
+				236.0,
+				450.0,
+				262.0,
+				18.0
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/11": [
+		{
+			"capsule": [
+				335,
+				171,
+				466,
+				102,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/12": [
+		{
+			"capsule": [
+				335,
+				171,
+				466,
+				102,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/13": [
+		{
+			"capsule": [
+				335,
+				171,
+				466,
+				102,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/14": [
+		{
+			"capsule": [
+				335,
+				171,
+				466,
+				102,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/15": [
+		{
+			"capsule": [
+				335,
+				171,
+				466,
+				102,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/16": [
+		{
+			"capsule": [
+				335,
+				171,
+				457,
+				125,
+				43
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyKick/17": [
+		{
+			"capsule": [
+				335,
+				171,
+				464,
+				139,
+				43
 			],
 			"id": "hit_0"
 		}
@@ -435,11 +883,11 @@
 	"Slave/StandingHeavyPunch/19": [
 		{
 			"capsule": [
-				454,
-				177,
-				725,
-				131,
-				27
+				454.0,
+				177.0,
+				725.0,
+				131.0,
+				27.0
 			],
 			"id": "hit_0"
 		}
@@ -447,11 +895,11 @@
 	"Slave/StandingHeavyPunch/20": [
 		{
 			"capsule": [
-				454,
-				177,
-				742,
-				142,
-				27
+				454.0,
+				177.0,
+				742.0,
+				142.0,
+				27.0
 			],
 			"id": "hit_0"
 		}
@@ -459,11 +907,11 @@
 	"Slave/StandingHeavyPunch/21": [
 		{
 			"capsule": [
-				454,
-				177,
-				744,
-				154,
-				27
+				454.0,
+				177.0,
+				744.0,
+				154.0,
+				27.0
 			],
 			"id": "hit_0"
 		}
@@ -471,11 +919,11 @@
 	"Slave/StandingHeavyPunch/22": [
 		{
 			"capsule": [
-				454,
-				177,
-				744,
-				172,
-				27
+				454.0,
+				177.0,
+				744.0,
+				172.0,
+				27.0
 			],
 			"id": "hit_0"
 		}
@@ -483,11 +931,11 @@
 	"Slave/StandingHeavyPunch/23": [
 		{
 			"capsule": [
-				454,
-				159,
-				740,
-				194,
-				23
+				454.0,
+				159.0,
+				740.0,
+				194.0,
+				23.0
 			],
 			"id": "hit_0"
 		}
@@ -495,11 +943,11 @@
 	"Slave/StandingHeavyPunch/24": [
 		{
 			"capsule": [
-				479,
-				149,
-				734,
-				224,
-				23
+				479.0,
+				149.0,
+				734.0,
+				224.0,
+				23.0
 			],
 			"id": "hit_0"
 		}
@@ -507,11 +955,11 @@
 	"Slave/StandingHeavyPunch/25": [
 		{
 			"capsule": [
-				479,
-				149,
-				713,
-				251,
-				23
+				479.0,
+				149.0,
+				713.0,
+				251.0,
+				23.0
 			],
 			"id": "hit_0"
 		}
@@ -519,23 +967,48 @@
 	"Slave/StandingHeavyPunch/26": [
 		{
 			"capsule": [
-				479,
-				149,
-				689,
-				260,
-				23
+				479.0,
+				149.0,
+				689.0,
+				260.0,
+				23.0
 			],
 			"id": "hit_0"
 		}
 	],
+	"Slave/StandingLightKick/6": [
+		{
+			"capsule": [
+				363,
+				254,
+				467,
+				281,
+				35
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightKick/7": [
+		{
+			"capsule": [
+				363,
+				254,
+				452,
+				302,
+				35
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightKick/8": [],
 	"Slave/StandingLightPunch/10": [
 		{
 			"capsule": [
-				306,
-				164,
-				453,
-				147,
-				30
+				306.0,
+				164.0,
+				453.0,
+				147.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -543,11 +1016,11 @@
 	"Slave/StandingLightPunch/11": [
 		{
 			"capsule": [
-				306,
-				164,
-				453,
-				147,
-				30
+				306.0,
+				164.0,
+				453.0,
+				147.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -555,11 +1028,11 @@
 	"Slave/StandingLightPunch/12": [
 		{
 			"capsule": [
-				306,
-				164,
-				430,
-				150,
-				30
+				306.0,
+				164.0,
+				430.0,
+				150.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -567,11 +1040,11 @@
 	"Slave/StandingLightPunch/13": [
 		{
 			"capsule": [
-				306,
-				164,
-				430,
-				150,
-				30
+				306.0,
+				164.0,
+				430.0,
+				150.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -579,11 +1052,11 @@
 	"Slave/StandingLightPunch/14": [
 		{
 			"capsule": [
-				306,
-				164,
-				404,
-				154,
-				30
+				306.0,
+				164.0,
+				404.0,
+				154.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -591,11 +1064,11 @@
 	"Slave/StandingLightPunch/15": [
 		{
 			"capsule": [
-				306,
-				164,
-				404,
-				154,
-				30
+				306.0,
+				164.0,
+				404.0,
+				154.0,
+				30.0
 			],
 			"id": "hit_0"
 		}
@@ -603,11 +1076,71 @@
 	"Slave/StandingLightPunch/9": [
 		{
 			"capsule": [
-				306,
-				164,
-				453,
-				147,
-				30
+				306.0,
+				164.0,
+				453.0,
+				147.0,
+				30.0
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumKick/10": [
+		{
+			"capsule": [
+				295,
+				227,
+				430,
+				198,
+				36
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumKick/11": [
+		{
+			"capsule": [
+				295,
+				227,
+				418,
+				197,
+				36
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumKick/12": [
+		{
+			"capsule": [
+				295,
+				227,
+				418,
+				197,
+				36
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumKick/13": [
+		{
+			"capsule": [
+				295,
+				227,
+				418,
+				197,
+				36
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumKick/14": [
+		{
+			"capsule": [
+				295,
+				227,
+				418,
+				197,
+				36
 			],
 			"id": "hit_0"
 		}
@@ -615,11 +1148,11 @@
 	"Slave/StandingMediumPunch/18": [
 		{
 			"capsule": [
-				312,
-				244,
-				397,
-				223,
-				24
+				312.0,
+				244.0,
+				397.0,
+				223.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -627,11 +1160,11 @@
 	"Slave/StandingMediumPunch/19": [
 		{
 			"capsule": [
-				312,
-				244,
-				412,
-				211,
-				24
+				312.0,
+				244.0,
+				412.0,
+				211.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -639,11 +1172,11 @@
 	"Slave/StandingMediumPunch/20": [
 		{
 			"capsule": [
-				322,
-				237,
-				418,
-				194,
-				24
+				322.0,
+				237.0,
+				418.0,
+				194.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -651,11 +1184,11 @@
 	"Slave/StandingMediumPunch/21": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -663,11 +1196,11 @@
 	"Slave/StandingMediumPunch/22": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -675,11 +1208,11 @@
 	"Slave/StandingMediumPunch/23": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -687,11 +1220,11 @@
 	"Slave/StandingMediumPunch/24": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -699,11 +1232,11 @@
 	"Slave/StandingMediumPunch/25": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -711,11 +1244,11 @@
 	"Slave/StandingMediumPunch/26": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -723,11 +1256,11 @@
 	"Slave/StandingMediumPunch/27": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -735,11 +1268,11 @@
 	"Slave/StandingMediumPunch/28": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -747,11 +1280,11 @@
 	"Slave/StandingMediumPunch/29": [
 		{
 			"capsule": [
-				322,
-				237,
-				442,
-				199,
-				24
+				322.0,
+				237.0,
+				442.0,
+				199.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -759,11 +1292,11 @@
 	"Slave/StandingMediumPunch/30": [
 		{
 			"capsule": [
-				322,
-				237,
-				422,
-				205,
-				24
+				322.0,
+				237.0,
+				422.0,
+				205.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -771,11 +1304,11 @@
 	"Slave/StandingMediumPunch/31": [
 		{
 			"capsule": [
-				329,
-				232,
-				408,
-				205,
-				24
+				329.0,
+				232.0,
+				408.0,
+				205.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -783,11 +1316,11 @@
 	"Slave/StandingMediumPunch/32": [
 		{
 			"capsule": [
-				333,
-				232,
-				412,
-				205,
-				24
+				333.0,
+				232.0,
+				412.0,
+				205.0,
+				24.0
 			],
 			"id": "hit_0"
 		}
@@ -795,11 +1328,11 @@
 	"Slave/StandingMediumPunch/33": [
 		{
 			"capsule": [
-				333,
-				232,
-				395,
-				210,
-				24
+				333.0,
+				232.0,
+				395.0,
+				210.0,
+				24.0
 			],
 			"id": "hit_0"
 		}

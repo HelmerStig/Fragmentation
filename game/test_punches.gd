@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Fight = preload("res://fight.gd")
-const BUTTONS = [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY]
+const BUTTONS = [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK]
 
 func _init():
 	run.call_deferred()
@@ -14,20 +14,23 @@ func run():
 	view.intro.stop()
 	var sim = view.sim
 	for i in 2:
-		for power in 3:
+		for attack in BUTTONS.size():
+			var power = attack%3
+			var kick = attack>=3
 			for scenario in ["miss","guard","hit"]:
 				sim.reset()
 				view.sparks.clear()
 				var f = sim.fighters[i]
 				var victim = sim.fighters[1-i]
 				var gap = 512 if scenario=="miss" else 148
-				if scenario=="hit" and i==1 and power==2: gap=358
+				if scenario=="hit" and i==1 and attack==2: gap=358
+				if scenario=="hit" and kick: gap=200
 				victim.x = 640+f.face*gap/2
 				f.x = 640-f.face*gap/2
 				var count = 0
 				for t in 65:
 					var input = [0,0]
-					if t==0: input[i]=BUTTONS[power]
+					if t==0: input[i]=BUTTONS[attack]
 					if scenario=="guard": input[1-i]=Fight.RIGHT if i==0 else Fight.LEFT
 					sim.step(input[0],input[1])
 					view.sparks.advance(sim.impacts)
@@ -41,12 +44,14 @@ func run():
 						await RenderingServer.frame_post_draw
 						var fx = root.get_texture().get_image()
 						fx.resize(640,roundi(640.*fx.get_height()/fx.get_width()))
-						fx.save_png("res://.godot/fx-%d-%d-%s.png"%[i,power,scenario])
+						fx.save_png("res://.godot/fx-%d-%d-%s.png"%[i,attack,scenario])
 					if sim.impacts.is_empty(): continue
 					count += 1
 					var hit = sim.impacts[0]
 					assert(hit.target==1-i and hit.strength==power)
 					assert(hit.blocked==(scenario=="guard"))
+					assert(hit.kick==kick)
+					if kick and not hit.blocked: assert(victim.action==["HurtLow","HurtMedium","HurtHigh"][power])
 					assert(t>=sim.clip(f).impact_tick and sim.freeze>0)
 					if "--capture" in OS.get_cmdline_user_args() and scenario=="hit":
 						view.overlays[i].visible=true
@@ -54,9 +59,9 @@ func run():
 						await RenderingServer.frame_post_draw
 						var img = root.get_texture().get_image()
 						img.resize(640,roundi(640.*img.get_height()/img.get_width()))
-						img.save_png("res://.godot/punch-%d-%d.png"%[i,power])
+						img.save_png("res://.godot/normal-%d-%d.png"%[i,attack])
 						view.overlays[i].visible=false
-				assert(count==(0 if scenario=="miss" else 1),str([i,power,scenario,count]))
+				assert(count==(0 if scenario=="miss" else 1),str([i,attack,scenario,count]))
 				assert(f.action=="Idle")
 				assert(sim.last_striker==(i if scenario=="hit" else -1))
 			for forward in [true,false]:
@@ -67,10 +72,10 @@ func run():
 				sim.step(input[0],input[1])
 				for tick in 8: sim.step(0,0)
 				var x = sim.fighters[i].x
-				input[i] = direction|BUTTONS[power]
+				input[i] = direction|BUTTONS[attack]
 				sim.step(input[0],input[1])
 				if forward:
-					assert(sim.fighters[i].action==Fight.PUNCHES[power])
+					assert(sim.fighters[i].action==Fight.NORMALS[attack])
 					assert(sim.fighters[i].age==0 and sim.fighters[i].x==x)
 				else:
 					assert(sim.fighters[i].action=="DashBackward")
@@ -93,5 +98,5 @@ func run():
 	stage._unhandled_input(toggle)
 	assert(not view.swapped and stage.shortcuts.text.begins_with("KKK"))
 	stage.free()
-	print("OK punches, misses, blocks, trades")
+	print("OK punches, kicks, misses, blocks, trades")
 	quit()

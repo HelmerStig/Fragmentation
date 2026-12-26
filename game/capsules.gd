@@ -59,10 +59,18 @@ static func crouch_parts(m,f):
 static func anchor(m):
 	return int(m.frames[0].region[2]*256./m.frames[0].region[3])
 
-static func punch(m,f):
+static func strike(m,f):
 	var slave = m.character=="Slave"
 	var c
 	match m.move:
+		"StandingLightKick":
+			c = [348,257,452,284,25] if slave else [345,313,420,360,21]
+			if slave and f.frame==7: c = [346,263,435,294,24]
+		"StandingMediumKick":
+			c = [297,231,411,204,26] if slave else [315,234,414,210,23]
+		"StandingHeavyKick":
+			var t = clampf((f.frame-m.impact)/float(4 if slave else 10),0.,1.)
+			c = [335,166,463,111,27] if slave else [329,192,444,roundi(104+32*t),25]
 		"StandingLightPunch":
 			c = [315,176,399 if f.frame<9 else 417,151,19] if slave else [318,200,411,186,15]
 		"StandingMediumPunch":
@@ -76,7 +84,13 @@ static func punch(m,f):
 			c = [317,173,414,159,23]
 	return [{"id":"hit_0","capsule":c}]
 
-const PUNCH_POSES = {
+const NORMAL_POSES = {
+	"KKK/StandingLightKick":[321,150,333,178,293,213,289,275,309,370],
+	"KKK/StandingMediumKick":[254,120,265,151,228,198,231,260,189,369],
+	"KKK/StandingHeavyKick":[284,106,291,132,279,182,302,238,303,369],
+	"Slave/StandingLightKick":[312,121,312,148,279,184,287,247,326,370],
+	"Slave/StandingMediumKick":[213,121,220,147,193,184,202,245,166,369],
+	"Slave/StandingHeavyKick":[267,116,272,140,270,175,309,230,314,369],
 	"KKK/StandingLightPunch":[286,144,295,170,267,214,245,283],
 	"KKK/StandingMediumPunch":[327,181,339,205,296,235,244,286],
 	"KKK/StandingHeavyPunch":[333,153,346,180,302,214,248,283],
@@ -92,20 +106,22 @@ func list(mode,m,f):
 	if mode==1:
 		if f.phase!="active":
 			return []
-		return punch(m,f)
+		return strike(m,f)
 	if m.move=="Crouch" and CROUCH_TOP.has(m.character):
 		return crouch_parts(m,f)
 	var x = anchor(m)-256
 	var pose_key = m.character+"/"+m.move
-	if PUNCH_POSES.has(pose_key):
-		var target = PUNCH_POSES[pose_key]
+	if NORMAL_POSES.has(pose_key):
+		var target = NORMAL_POSES[pose_key]
 		var coords = [267+x,131,272+x,155,255+x,194,249+x,284]
 		var blend = smoothstep(m.start,m.impact,f.frame) if f.frame<m.impact else 1.-smoothstep(m.impact,m.end,f.frame)
 		if f.phase=="active": blend = 1.
 		for i in coords.size(): coords[i] = roundi(lerpf(coords[i],target[i],blend))
+		var foot = Vector2(252+x,365)
+		if target.size()==10: foot = foot.lerp(Vector2(target[8],target[9]),blend)
 		return [{"id":"head","capsule":coords.slice(0,4)+[33]},
 			{"id":"body","capsule":coords.slice(4,8)+[54]},
-			{"id":"legs","capsule":[coords[6],coords[7]+28,252+x,365,47]}]
+			{"id":"legs","capsule":[coords[6],coords[7]+28,roundi(foot.x),roundi(foot.y),47]}]
 	return [{"id":"head","capsule":[267+x,131,272+x,155,33]},
 		{"id":"body","capsule":[255+x,194,249+x,284,54]},
 		{"id":"legs","capsule":[245+x,312,252+x,365,47]}]

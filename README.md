@@ -17,10 +17,11 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Azione | P1 KKK | P2 Slave | Controller Xbox |
 |---|---|---|---|
 | Movimento | A / D | ← / → | Croce o levetta sinistra |
-| Salto | W | ↑ | A |
+| Salto | W | ↑ | LB o direzione su |
 | Accovacciata | S | ↓ | Croce o levetta verso il basso |
-| Scatto | Direzione + E | Direzione + K | Direzione + B |
+| Scatto | Direzione + E | Direzione + K | Direzione + LT |
 | Pugno leggero / medio / pesante | Z / X / V | U / O / P | X / Y / RB |
+| Calcio leggero / medio / pesante | 1 / 2 / 3 | 7 / 8 / 9 | A / B / RT |
 | Parata in piedi | Indietro | Indietro | Indietro |
 | Reset | R | R | — |
 
@@ -30,9 +31,9 @@ La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento 
 
 ### Panoramica dello stage
 
-Durante uno scatto in avanti puoi premere un pugno per interrompere subito lo scatto e iniziare l’attacco. Lo scatto all’indietro resta invariato. Chi manda a segno l’ultimo colpo rimane in primo piano anche al ritorno in guardia. Parate, colpi a vuoto e scambi simultanei conservano l’ordine precedente.
+Per i calci usa la fila numerica superiore. Durante uno scatto in avanti puoi premere un pugno o un calcio per interrompere subito lo scatto e iniziare l’attacco. Lo scatto all’indietro resta invariato. Chi manda a segno l’ultimo colpo rimane in primo piano anche al ritorno in guardia. Parate, colpi a vuoto e scambi simultanei conservano l’ordine precedente.
 
-**F4** scambia i comandi dei due personaggi, anche sui controller, senza cambiare posizione. La barra indica le assegnazioni attuali. La scelta resta attiva cambiando stage. Nella scena di allenamento i pugni in piedi provocano reazioni e arretramento senza KO. Con F5 le capsule offensive attive sono rosse.
+**F4** scambia i comandi dei due personaggi, anche sui controller, senza cambiare posizione. La barra indica le assegnazioni attuali. La scelta resta attiva cambiando stage. Nella scena di allenamento i pugni e i calci in piedi provocano reazioni e arretramento senza KO. Con F5 le capsule offensive attive sono rosse.
 
 **F5** mostra o nasconde le fasce orizzontali delle hurtbox e i contorni delle capsule di entrambi i giocatori. Il giallo indica la testa, il fucsia il busto e il verde le gambe. La visualizzazione segue la sagoma dello sprite e usa le capsule del fotogramma corrente, modificabili con F7. Le collisioni restano basate sulle capsule.
 
@@ -42,7 +43,7 @@ Il gioco parte alla risoluzione nativa dello schermo. **F3** alterna la risoluzi
 
 Trascinare lo scenario orizzontalmente con il tasto sinistro del mouse oppure tenere premuto 4 per guardare a sinistra e 6 per guardare a destra. Funzionano anche i tasti del tastierino numerico. Lo stage conserva tutta l'altezza e adatta la porzione visibile ai lati senza stirare l'immagine.
 
-Il campo usa una camera prospettica a 30°. 8 e 2 regolano lo zoom dello stage. R ripristina la camera e i combattenti. C alterna il filtro CRT e M silenzia o riattiva l'ambiente. La panoramica automatica resta disattivata.
+Il campo usa una camera prospettica a 30°. Usa −/+ o 2/8 del tastierino numerico per lo zoom. R ripristina la camera e i combattenti. C alterna il filtro CRT e M silenzia o riattiva l'ambiente. La panoramica automatica resta disattivata.
 
 Per aggiornare solo il campo eseguire `node tools/cotton-stage.cjs`. Lo script legge il generatore della demo web, esporta geometrie, trasformazioni, ombre e dati delle animazioni e copia le texture e i loop in `game/generated/cotton/`. Godot usa questi file locali senza avviare il server. Gli shader e le animazioni in tempo reale sono in `game/cotton/`.
 
@@ -54,7 +55,7 @@ Come nel riferimento locale WEDOO, le coordinate sono espresse in celle alte 512
 
 Test dell'editor con `godot --headless --path game --script res://test_boxes.gd`.
 
-Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 30 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
+Per rigenerare i dati dalla radice eseguire `node tools/game-data.cjs` con Python 3 e Pillow disponibili. La variabile `PYTHON` permette di scegliere l'interprete. Lo script esporta i preset delle 104 clip e prepara 38 atlanti con celle da 512 px per le mosse implementate. Le modifiche salvate solo nel browser non sono incluse. Per ricostruire gli atlanti da zero rimuovere soltanto le copie PNG interessate sotto `game/generated/` prima della rigenerazione.
 
 Test della simulazione con Godot nel PATH tramite `godot --headless --path game --script res://test_fight.gd`.
 

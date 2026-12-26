@@ -243,7 +243,7 @@ func update_shortcuts():
 	var size=get_viewport_rect().size
 	var mode="Nativa" if native_resolution else "960×540"
 	var names = ["Slave","KKK"] if fighters.swapped else ["KKK","Slave"]
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni\nI intro · Spazio salta intro · Tab stage · 4/6 camera · 8/2 zoom · C CRT · F fuoco · M audio · F3 %s · F5 box · F7 editor · R reset · H comandi" % [names[0],names[1],mode]
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · 7/8/9 calci\nI intro · Spazio salta intro · Tab stage · 4/6 camera · −/+ zoom · C CRT · F fuoco · M audio · F3 %s · F5 box · F7 editor · R reset · H comandi" % [names[0],names[1],mode]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/85),10,16))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -367,7 +367,7 @@ func _process(delta):
 		var left=Input.is_key_pressed(KEY_4) or Input.is_key_pressed(KEY_KP_4)
 		var right=Input.is_key_pressed(KEY_6) or Input.is_key_pressed(KEY_KP_6)
 		pan((int(right)-int(left))*4.2*delta)
-		var zoom_dir=int(Input.is_key_pressed(KEY_2) or Input.is_key_pressed(KEY_KP_2))-int(Input.is_key_pressed(KEY_8) or Input.is_key_pressed(KEY_KP_8))
+		var zoom_dir=int(Input.is_key_pressed(KEY_MINUS) or Input.is_key_pressed(KEY_KP_2))-int(Input.is_key_pressed(KEY_PLUS) or Input.is_key_pressed(KEY_EQUAL) or Input.is_key_pressed(KEY_KP_8))
 		zoom_target=clampf(zoom_target+zoom_dir*3.5*delta,6.2,12.5)
 	var weight=1.-exp(-delta*6)
 	camera.position.x=lerpf(camera.position.x,-drift*.01,weight)

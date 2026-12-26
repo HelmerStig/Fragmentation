@@ -10,6 +10,9 @@
     "punch-light",
     "punch-medium",
     "punch-heavy",
+    "kick-light",
+    "kick-medium",
+    "kick-heavy",
     "voice-kkk-hurt",
     "voice-kkk-gasp",
     "voice-kkk-breath",
@@ -188,6 +191,66 @@
         "robe-settle",
         0.10725,
         1.4
+      ]
+    ],
+    "KKK/StandingLightKick": [
+      [
+        1.46,
+        "whoosh-kick-light",
+        0.78,
+        1
+      ],
+      [
+        1.46,
+        "robe-hem",
+        0.09867,
+        1.52
+      ],
+      [
+        1.46,
+        "voice-kkk-breath",
+        0.16224,
+        0.96
+      ]
+    ],
+    "KKK/StandingMediumKick": [
+      [
+        0.9800000000000004,
+        "whoosh-kick-medium",
+        0.78,
+        1
+      ],
+      [
+        0.9800000000000004,
+        "robe-hem",
+        0.14157,
+        1.52
+      ],
+      [
+        0.9800000000000004,
+        "voice-kkk-effort",
+        0.26364,
+        0.96
+      ]
+    ],
+    "KKK/StandingHeavyKick": [
+      [
+        2.58,
+        "whoosh-kick-heavy",
+        0.78,
+        1
+      ],
+      [
+        2.58,
+        "robe-turn",
+        0.20592,
+        1.25
+      ],
+      [
+        2.58,
+        "voice-kkk-power",
+        0.36504,
+        0.96
       ]
     ],
     "KKK/DashForward": [
@@ -604,6 +667,66 @@
         "chain-loose",
         0.13689,
         1
+      ]
+    ],
+    "Slave/StandingLightKick": [
+      [
+        1.46,
+        "whoosh-kick-light",
+        0.78,
+        1
+      ],
+      [
+        1.46,
+        "chain-link",
+        0.09633,
+        1
+      ],
+      [
+        1.46,
+        "voice-slave-breath",
+        0.16224,
+        0.96
+      ]
+    ],
+    "Slave/StandingMediumKick": [
+      [
+        0.9800000000000004,
+        "whoosh-kick-medium",
+        0.78,
+        1
+      ],
+      [
+        0.9800000000000004,
+        "chain-swing",
+        0.09633,
+        1
+      ],
+      [
+        0.9800000000000004,
+        "voice-slave-effort",
+        0.26364,
+        0.96
+      ]
+    ],
+    "Slave/StandingHeavyKick": [
+      [
+        2.58,
+        "whoosh-kick-heavy",
+        0.78,
+        1
+      ],
+      [
+        2.58,
+        "chain-swing",
+        0.09633,
+        1
+      ],
+      [
+        2.58,
+        "voice-slave-power",
+        0.36504,
+        0.96
       ]
     ]
   }

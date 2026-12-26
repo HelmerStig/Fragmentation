@@ -1,9 +1,15 @@
 extends Node2D
 
 const Fight = preload("res://fight.gd")
-const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Z,KEY_X,KEY_V],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K,KEY_U,KEY_O,KEY_P]]
-const PAD = [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_A,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_B,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_RIGHT_SHOULDER]
-const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY]
+const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Z,KEY_X,KEY_V,KEY_1,KEY_2,KEY_3],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K,KEY_U,KEY_O,KEY_P,KEY_7,KEY_8,KEY_9]]
+const PAD = {
+	JOY_BUTTON_DPAD_LEFT: Fight.LEFT, JOY_BUTTON_DPAD_RIGHT: Fight.RIGHT,
+	JOY_BUTTON_DPAD_UP: Fight.JUMP, JOY_BUTTON_DPAD_DOWN: Fight.DOWN,
+	JOY_BUTTON_LEFT_SHOULDER: Fight.JUMP,
+	JOY_BUTTON_X: Fight.PUNCH, JOY_BUTTON_Y: Fight.MEDIUM, JOY_BUTTON_RIGHT_SHOULDER: Fight.HEAVY,
+	JOY_BUTTON_A: Fight.LIGHT_KICK, JOY_BUTTON_B: Fight.MEDIUM_KICK
+}
+const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK]
 var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
@@ -39,7 +45,7 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.PUNCHES+Fight.REACTIONS:
+		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
@@ -55,13 +61,17 @@ func _ready():
 func buttons(i,pad):
 	var mask = 0
 	for j in FLAGS.size():
-		if Input.is_physical_key_pressed(KEYS[i][j]) or (pad>=0 and Input.is_joy_button_pressed(pad,PAD[j])):
+		if Input.is_physical_key_pressed(KEYS[i][j]):
 			mask |= FLAGS[j]
 	if pad>=0:
+		for button in PAD:
+			if Input.is_joy_button_pressed(pad,button): mask |= PAD[button]
+		if Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.5: mask |= Fight.DASH
+		if Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.5: mask |= Fight.HEAVY_KICK
 		var stick = Vector2(Input.get_joy_axis(pad,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad,JOY_AXIS_LEFT_Y))
 		if absf(stick.x)>.45: mask |= Fight.LEFT if stick.x<0 else Fight.RIGHT
 		if stick.y>.55: mask |= Fight.DOWN
-		if stick.y<-.65 or Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_UP): mask |= Fight.JUMP
+		if stick.y<-.65: mask |= Fight.JUMP
 	return mask
 
 func swap_controls():
