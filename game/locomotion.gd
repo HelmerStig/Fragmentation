@@ -27,7 +27,7 @@ func _ready():
 		add_child(sprite)
 		sprites.append(sprite)
 		var overlay = preload("res://hurtbox_bands.gd").new()
-		overlay.z_index = 1
+		overlay.z_as_relative = false
 		overlay.visible = get_window().get_meta("stage_hurtboxes",false)
 		sprite.add_child(overlay)
 		overlays.append(overlay)
@@ -42,6 +42,8 @@ func _ready():
 		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.JUMPS+Fight.DASHES+Fight.PUNCHES+Fight.REACTIONS:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
+	# Keep all gameplay layers before the stage's screen-reading CRT pass.
+	sparks.z_index = -1
 	add_child(sparks)
 	add_child(motion_audio)
 	add_child(intro)
@@ -134,6 +136,7 @@ func _process(_delta):
 	for i in sprites.size():
 		var f = sim.fighters[i]
 		var sprite = sprites[i]
+		sprite.z_index = -2 if i==sim.last_striker else -3
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)
 		var r = frame.region

@@ -13,6 +13,7 @@ const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"
 const REACTIONS = ["Block","HurtHigh","HurtMedium"]
 var freeze = 0
 var impacts = []
+var last_striker = -1
 const DASH_WINDOW = 16
 const JUMPS = ["Jump","JumpForward","JumpBackward"]
 const JUMP_HEIGHT = 280
@@ -36,6 +37,7 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	last_striker = -1
 	freeze = 0
 	impacts.clear()
 	tick = 0
@@ -56,6 +58,11 @@ func change(f, action):
 	var phase = f.age / float(clip(f).duration_ticks)
 	f.action = action
 	f.age = fposmod((1.0-phase)*clip(f).duration_ticks,clip(f).duration_ticks) if reverse else 0
+
+func begin_punch(f,pressed):
+	f.tap = 0
+	f.connected = false
+	change(f,PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
 
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
@@ -80,6 +87,9 @@ func locomotion(f, buttons, pressed, dx):
 		f.y = 0
 		events.append("jump-land")
 	elif f.action in DASHES and f.age < duration:
+		if f.action=="DashForward" and pressed & (PUNCH|MEDIUM|HEAVY):
+			begin_punch(f,pressed)
+			return
 		var distance = 216 if f.action=="DashForward" else 168
 		var now = smoothstep(0.,duration-1.,f.age)
 		var before = smoothstep(0.,duration-1.,f.age-1)
@@ -101,9 +111,7 @@ func locomotion(f, buttons, pressed, dx):
 		f.age = minf(f.age,clip(f).duration_ticks-1)
 		f.tap = 0
 	elif pressed & (PUNCH|MEDIUM|HEAVY):
-		f.tap = 0
-		f.connected = false
-		change(f,PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
+		begin_punch(f,pressed)
 	elif dash or (dx and pressed & DASH):
 		f.tap = 0
 		f.direction = dx
@@ -172,6 +180,9 @@ func resolve_punches():
 		var blocked = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
 		impacts.append({"target":1-i,"point":point,"strength":strength,"blocked":blocked,"dir":f.face})
 		f.connected = true
+	# A simultaneous trade has no unique winner. Preserve the existing order.
+	if impacts.size()==1 and not impacts[0].blocked:
+		last_striker = 1-impacts[0].target
 	for hit in impacts:
 		var victim = fighters[hit.target]
 		var power = hit.strength

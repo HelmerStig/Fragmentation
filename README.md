@@ -30,6 +30,8 @@ La scena separata `arena.tscn` (F6 in Godot) conserva la prova di combattimento 
 
 ### Panoramica dello stage
 
+Durante uno scatto in avanti puoi premere un pugno per interrompere subito lo scatto e iniziare l’attacco. Lo scatto all’indietro resta invariato. Chi manda a segno l’ultimo colpo rimane in primo piano anche al ritorno in guardia. Parate, colpi a vuoto e scambi simultanei conservano l’ordine precedente.
+
 **F4** scambia i comandi dei due personaggi, anche sui controller, senza cambiare posizione. La barra indica le assegnazioni attuali. La scelta resta attiva cambiando stage. Nella scena di allenamento i pugni in piedi provocano reazioni e arretramento senza KO. Con F5 le capsule offensive attive sono rosse.
 
 **F5** mostra o nasconde le fasce orizzontali delle hurtbox e i contorni delle capsule di entrambi i giocatori. Il giallo indica la testa, il fucsia il busto e il verde le gambe. La visualizzazione segue la sagoma dello sprite e usa le capsule del fotogramma corrente, modificabili con F7. Le collisioni restano basate sulle capsule.

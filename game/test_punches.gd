@@ -31,6 +31,17 @@ func run():
 					if scenario=="guard": input[1-i]=Fight.RIGHT if i==0 else Fight.LEFT
 					sim.step(input[0],input[1])
 					view.sparks.advance(sim.impacts)
+					view._process(0.)
+					if sim.last_striker==i:
+						assert(view.sprites[i].z_index>view.sprites[1-i].z_index)
+					assert(view.sparks.z_index>view.sprites[i].z_index)
+					if scenario=="miss": assert(view.sparks.bursts.is_empty())
+					if "--fx" in OS.get_cmdline_user_args() and not view.sparks.bursts.is_empty() and view.sparks.bursts[0].age==3:
+						await process_frame
+						await RenderingServer.frame_post_draw
+						var fx = root.get_texture().get_image()
+						fx.resize(640,roundi(640.*fx.get_height()/fx.get_width()))
+						fx.save_png("res://.godot/fx-%d-%d-%s.png"%[i,power,scenario])
 					if sim.impacts.is_empty(): continue
 					count += 1
 					var hit = sim.impacts[0]
@@ -47,12 +58,29 @@ func run():
 						view.overlays[i].visible=false
 				assert(count==(0 if scenario=="miss" else 1),str([i,power,scenario,count]))
 				assert(f.action=="Idle")
+				assert(sim.last_striker==(i if scenario=="hit" else -1))
+			for forward in [true,false]:
+				sim.reset()
+				var direction = Fight.RIGHT if (i==0)==forward else Fight.LEFT
+				var input = [0,0]
+				input[i] = direction|Fight.DASH
+				sim.step(input[0],input[1])
+				for tick in 8: sim.step(0,0)
+				var x = sim.fighters[i].x
+				input[i] = direction|BUTTONS[power]
+				sim.step(input[0],input[1])
+				if forward:
+					assert(sim.fighters[i].action==Fight.PUNCHES[power])
+					assert(sim.fighters[i].age==0 and sim.fighters[i].x==x)
+				else:
+					assert(sim.fighters[i].action=="DashBackward")
 	sim.reset()
 	sim.fighters[0].x=560
 	sim.fighters[1].x=720
 	sim.step(Fight.PUNCH,Fight.PUNCH)
 	for t in 4: sim.step(0,0)
 	assert(sim.impacts.size()==2)
+	assert(sim.last_striker==-1)
 	sim.reset()
 	var toggle = InputEventKey.new()
 	toggle.keycode = KEY_F4

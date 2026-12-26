@@ -1,0 +1,807 @@
+{
+	"KKK/StandingHeavyPunch/13": [
+		{
+			"capsule": [
+				343,
+				121,
+				415,
+				155,
+				26
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyPunch/14": [
+		{
+			"capsule": [
+				370,
+				168,
+				439,
+				261,
+				26
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyPunch/15": [
+		{
+			"capsule": [
+				379,
+				201,
+				405,
+				348,
+				26
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingHeavyPunch/16": [
+		{
+			"capsule": [
+				379,
+				201,
+				386,
+				361,
+				26
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/10": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/11": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/12": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/13": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/14": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/15": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/16": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/17": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/18": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/19": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/20": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/21": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/22": [
+		{
+			"capsule": [
+				318,
+				200,
+				424,
+				183,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/23": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/24": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/25": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/26": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/27": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/28": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/29": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/30": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/31": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/32": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/33": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/34": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/35": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/36": [
+		{
+			"capsule": [
+				318,
+				200,
+				411,
+				187,
+				21
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingLightPunch/37": [],
+	"KKK/StandingMediumPunch/13": [
+		{
+			"capsule": [
+				348,
+				236,
+				473,
+				260,
+				18
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumPunch/14": [
+		{
+			"capsule": [
+				348,
+				236,
+				473,
+				260,
+				18
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumPunch/15": [
+		{
+			"capsule": [
+				348,
+				236,
+				473,
+				260,
+				18
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumPunch/16": [
+		{
+			"capsule": [
+				348,
+				236,
+				473,
+				260,
+				18
+			],
+			"id": "hit_0"
+		}
+	],
+	"KKK/StandingMediumPunch/17": [
+		{
+			"capsule": [
+				348,
+				236,
+				450,
+				262,
+				18
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/19": [
+		{
+			"capsule": [
+				454,
+				177,
+				725,
+				131,
+				27
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/20": [
+		{
+			"capsule": [
+				454,
+				177,
+				742,
+				142,
+				27
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/21": [
+		{
+			"capsule": [
+				454,
+				177,
+				744,
+				154,
+				27
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/22": [
+		{
+			"capsule": [
+				454,
+				177,
+				744,
+				172,
+				27
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/23": [
+		{
+			"capsule": [
+				454,
+				159,
+				740,
+				194,
+				23
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/24": [
+		{
+			"capsule": [
+				479,
+				149,
+				734,
+				224,
+				23
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/25": [
+		{
+			"capsule": [
+				479,
+				149,
+				713,
+				251,
+				23
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingHeavyPunch/26": [
+		{
+			"capsule": [
+				479,
+				149,
+				689,
+				260,
+				23
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/10": [
+		{
+			"capsule": [
+				306,
+				164,
+				453,
+				147,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/11": [
+		{
+			"capsule": [
+				306,
+				164,
+				453,
+				147,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/12": [
+		{
+			"capsule": [
+				306,
+				164,
+				430,
+				150,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/13": [
+		{
+			"capsule": [
+				306,
+				164,
+				430,
+				150,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/14": [
+		{
+			"capsule": [
+				306,
+				164,
+				404,
+				154,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/15": [
+		{
+			"capsule": [
+				306,
+				164,
+				404,
+				154,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingLightPunch/9": [
+		{
+			"capsule": [
+				306,
+				164,
+				453,
+				147,
+				30
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/18": [
+		{
+			"capsule": [
+				312,
+				244,
+				397,
+				223,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/19": [
+		{
+			"capsule": [
+				312,
+				244,
+				412,
+				211,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/20": [
+		{
+			"capsule": [
+				322,
+				237,
+				418,
+				194,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/21": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/22": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/23": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/24": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/25": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/26": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/27": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/28": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/29": [
+		{
+			"capsule": [
+				322,
+				237,
+				442,
+				199,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/30": [
+		{
+			"capsule": [
+				322,
+				237,
+				422,
+				205,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/31": [
+		{
+			"capsule": [
+				329,
+				232,
+				408,
+				205,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/32": [
+		{
+			"capsule": [
+				333,
+				232,
+				412,
+				205,
+				24
+			],
+			"id": "hit_0"
+		}
+	],
+	"Slave/StandingMediumPunch/33": [
+		{
+			"capsule": [
+				333,
+				232,
+				395,
+				210,
+				24
+			],
+			"id": "hit_0"
+		}
+	]
+}
