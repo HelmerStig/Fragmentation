@@ -15,8 +15,9 @@ const HEAVY_KICK = 2048
 const ATTACK_MASK = PUNCH|MEDIUM|HEAVY|LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
 const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"]
 const KICKS = ["StandingLightKick","StandingMediumKick","StandingHeavyKick"]
-const NORMALS = PUNCHES+KICKS
-const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow"]
+const CROUCH_PUNCHES = ["CrouchingLightPunch","CrouchingMediumPunch","CrouchingHeavyPunch"]
+const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES
+const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
 var freeze = 0
 var impacts = []
 var last_striker = -1
@@ -52,7 +53,7 @@ func reset():
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0,
-			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0})
+			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0,"chain_lp":false})
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -65,13 +66,24 @@ func change(f, action):
 	f.action = action
 	f.age = fposmod((1.0-phase)*clip(f).duration_ticks,clip(f).duration_ticks) if reverse else 0
 
-func begin_normal(f,pressed):
+func begin_normal(f,pressed,low=false):
 	f.tap = 0
 	f.connected = false
-	if pressed & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
+	f.chain_lp = false
+	if low:
+		change(f,CROUCH_PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
+	elif pressed & (LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK):
 		change(f,KICKS[2 if pressed & HEAVY_KICK else 1 if pressed & MEDIUM_KICK else 0])
 	else:
 		change(f,PUNCHES[2 if pressed & HEAVY else 1 if pressed & MEDIUM else 0])
+	f.age = 0
+
+func finish_action(f):
+	if f.action in CROUCH_PUNCHES or f.action in ["HurtCrouched","CrouchBlock"]:
+		change(f,"Crouch")
+		f.age = clip(f).duration_ticks-1
+	else:
+		change(f,"Idle")
 
 func locomotion(f, buttons, pressed, dx):
 	var duration = clip(f).duration_ticks
@@ -83,10 +95,15 @@ func locomotion(f, buttons, pressed, dx):
 		if f.stun>0:
 			f.age = minf(f.age,duration-1.)
 			return
-		change(f,"Idle")
+		finish_action(f)
 	elif f.action in NORMALS:
+		if f.action=="CrouchingLightPunch" and f.connected:
+			if buttons & DOWN and pressed & PUNCH: f.chain_lp = true
+			if f.chain_lp and f.age>=6:
+				begin_normal(f,PUNCH,true)
+				return
 		if f.age<duration: return
-		change(f,"Idle")
+		finish_action(f)
 	if f.action in JUMPS:
 		if f.age < duration:
 			var t = clampf((f.age-4.)/38.,0.,1.)
@@ -97,7 +114,7 @@ func locomotion(f, buttons, pressed, dx):
 		events.append("jump-land")
 	elif f.action in DASHES and f.age < duration:
 		if f.action=="DashForward" and pressed & ATTACK_MASK:
-			begin_normal(f,pressed)
+			begin_normal(f,pressed,buttons & DOWN and pressed & (PUNCH|MEDIUM|HEAVY))
 			return
 		var distance = 216 if f.action=="DashForward" else 168
 		var now = smoothstep(0.,duration-1.,f.age)
@@ -115,6 +132,8 @@ func locomotion(f, buttons, pressed, dx):
 		change(f,"Idle")
 		change(f,"Jump" if not dx else ("JumpForward" if dx==f.face else "JumpBackward"))
 		events.append("jump-push")
+	elif buttons & DOWN and pressed & (PUNCH|MEDIUM|HEAVY):
+		begin_normal(f,pressed,true)
 	elif buttons & DOWN:
 		change(f,"Crouch")
 		f.age = minf(f.age,clip(f).duration_ticks-1)
@@ -181,14 +200,19 @@ func resolve_normals():
 	for i in 2:
 		var f = fighters[i]
 		var kick = f.action in KICKS
-		var strength = KICKS.find(f.action) if kick else PUNCHES.find(f.action)
+		var strength = NORMALS.find(f.action)
 		if strength<0 or f.connected: continue
+		strength %= 3
 		var victim = fighters[1-i]
 		var point = boxes.contact_point(f,clip(f),victim,clip(victim))
 		if point==null: continue
 		var back = LEFT if victim.face==1 else RIGHT
-		var blocked = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
-		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face})
+		var low = (f.id=="KKK" and f.action=="CrouchingMediumPunch") or (f.id=="Slave" and f.action=="CrouchingHeavyPunch")
+		var crouched = victim.action in CROUCH_PUNCHES or victim.action in ["Crouch","CrouchBlock","HurtCrouched"]
+		var low_guard = victim.action=="CrouchBlock" or (victim.action=="Crouch" and (victim.previous & (DOWN|back))==(DOWN|back))
+		var high_guard = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
+		var blocked = low_guard or (high_guard and not low)
+		impacts.append({"target":1-i,"point":point,"strength":strength,"kick":kick,"blocked":blocked,"dir":f.face,"crouched":crouched,"low":low})
 		f.connected = true
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
@@ -200,8 +224,10 @@ func resolve_normals():
 		victim.push = hit.dir*([3,4,5][power] if hit.blocked else [5,7,9][power])
 		victim.stun = [7,11,16][power] if hit.blocked else [12,17,25][power]
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
-		if hit.kick and power==0: reaction = "HurtLow"
-		change(victim,"Block" if hit.blocked else reaction)
+		if hit.low or (hit.kick and power==0): reaction = "HurtLow"
+		if hit.crouched: reaction = "HurtCrouched"
+		if hit.blocked: reaction = "CrouchBlock" if hit.crouched else "Block"
+		change(victim,reaction)
 		victim.age = clip(victim).duration_ticks*.45 if hit.blocked else clip(victim).impact_tick
 		victim.tap = 0
 
@@ -209,6 +235,12 @@ func step(a, b):
 	events.clear()
 	impacts.clear()
 	if freeze>0:
+		for i in 2:
+			var f = fighters[i]
+			if f.action=="CrouchingLightPunch" and f.connected:
+				var input = a if i==0 else b
+				if input & DOWN and input & PUNCH and not (f.previous & PUNCH): f.chain_lp = true
+				f.previous = input
 		freeze -= 1
 		return
 	if fighters[0].hp == 0 or fighters[1].hp == 0:

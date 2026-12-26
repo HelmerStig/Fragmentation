@@ -5,10 +5,10 @@ const {mobilitySfx,chainSfx,robeSfx,voiceSfx}=vm.runInNewContext(
 const root='game/generated/';
 const sounds=new Set(mobilitySfx.steps);
 const cues={};
-const impacts=['block-high','punch-light','punch-medium','punch-heavy','kick-light','kick-medium','kick-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
+const impacts=['block-high','block-low','punch-light','punch-medium','punch-heavy','kick-light','kick-medium','kick-heavy',...['kkk','slave'].flatMap(id=>['hurt','gasp','breath'].map(t=>'voice-'+id+'-'+t))];
 for(const name of impacts)sounds.add(name);
 for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
-  const attack=/^Standing(Light|Medium|Heavy)(Punch|Kick)$/.exec(m.move);
+  const attack=/^(?:Standing|Crouching(?=\w+Punch$))(Light|Medium|Heavy)(Punch|Kick)$/.exec(m.move);
   if(!attack&&!['Idle','WalkForward','WalkBackward','Crouch','Jump','DashForward','DashBackward','JumpForward','JumpBackward'].includes(m.move))continue;
   const c={name:m.character,move:m.move,cells:m.frames};
   const rows=cues[timing.key(c)]=[];

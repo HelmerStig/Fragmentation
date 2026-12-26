@@ -8,6 +8,7 @@ fs.mkdirSync(root,{recursive:true});
 fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const atlas=new Set();
 for(const m of data.moves){
+ if(['CrouchBlock','HurtCrouched','CrouchingLightPunch','CrouchingMediumPunch','CrouchingHeavyPunch'].includes(m.move))atlas.add(m.texture);
  if(!['Intro','Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','HurtMedium','HurtLow','StandingLightPunch','StandingMediumPunch','StandingHeavyPunch','StandingLightKick','StandingMediumKick','StandingHeavyKick'].includes(m.move))continue;
  atlas.add(m.texture);
 }

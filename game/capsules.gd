@@ -45,7 +45,7 @@ const CROUCH_TOP = {
 static func crouch_parts(m,f):
 	var hood = m.character=="KKK"
 	var tops = CROUCH_TOP[m.character]
-	var top = tops[clampi(int(f.frame)-(8 if hood else 1),0,tops.size()-1)]
+	var top = tops[clampi(int(f.frame)-(8 if hood else 1),0,tops.size()-1)] if m.move=="Crouch" else tops.back()
 	var t = (top-98.)/78. if hood else (top-87.)/59.
 	var x = roundi(lerpf(277,302,t) if hood else lerpf(255,280,t))
 	var hip = roundi(lerpf(284,301,t) if hood else lerpf(246,266,t))
@@ -63,6 +63,16 @@ static func strike(m,f):
 	var slave = m.character=="Slave"
 	var c
 	match m.move:
+		"CrouchingLightPunch":
+			c = [334,201,450,187,20] if slave else [336,252,401,230,15]
+		"CrouchingMediumPunch":
+			c = [333,237,411,277,19] if slave else [348,296,447,373,18]
+		"CrouchingHeavyPunch":
+			if slave:
+				c = [447,287,712,317 if f.frame==16 else 298,14]
+			else:
+				var lift = smoothstep(15.,21.,f.frame)
+				c = [278,133-26*lift,309-12*lift,69-31*lift,24]
 		"StandingLightKick":
 			c = [348,257,452,284,25] if slave else [345,313,420,360,21]
 			if slave and f.frame==7: c = [346,263,435,294,24]
@@ -85,6 +95,12 @@ static func strike(m,f):
 	return [{"id":"hit_0","capsule":c}]
 
 const NORMAL_POSES = {
+	"KKK/CrouchingLightPunch":[302,208,310,230,260,271,242,306],
+	"KKK/CrouchingMediumPunch":[346,230,359,253,301,283,248,316],
+	"KKK/CrouchingHeavyPunch":[279,117,284,148,258,198,246,280],
+	"Slave/CrouchingLightPunch":[293,170,295,181,264,217,248,261],
+	"Slave/CrouchingMediumPunch":[322,187,329,204,290,238,251,268],
+	"Slave/CrouchingHeavyPunch":[415,176,419,189,397,231,369,268],
 	"KKK/StandingLightKick":[321,150,333,178,293,213,289,275,309,370],
 	"KKK/StandingMediumKick":[254,120,265,151,228,198,231,260,189,369],
 	"KKK/StandingHeavyKick":[284,106,291,132,279,182,302,238,303,369],
@@ -107,13 +123,17 @@ func list(mode,m,f):
 		if f.phase!="active":
 			return []
 		return strike(m,f)
-	if m.move=="Crouch" and CROUCH_TOP.has(m.character):
+	if m.move in ["Crouch","CrouchBlock","HurtCrouched"] and CROUCH_TOP.has(m.character):
 		return crouch_parts(m,f)
 	var x = anchor(m)-256
 	var pose_key = m.character+"/"+m.move
 	if NORMAL_POSES.has(pose_key):
 		var target = NORMAL_POSES[pose_key]
 		var coords = [267+x,131,272+x,155,255+x,194,249+x,284]
+		if m.move.begins_with("Crouching"):
+			var low = crouch_parts(m,f)
+			coords = low[0].capsule.slice(0,4)+low[1].capsule.slice(0,4)
+			for j in range(0,8,2): coords[j] += x
 		var blend = smoothstep(m.start,m.impact,f.frame) if f.frame<m.impact else 1.-smoothstep(m.impact,m.end,f.frame)
 		if f.phase=="active": blend = 1.
 		for i in coords.size(): coords[i] = roundi(lerpf(coords[i],target[i],blend))

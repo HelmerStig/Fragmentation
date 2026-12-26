@@ -19,7 +19,7 @@ func run():
 	var audio = Probe.new()
 	var played = audio.played
 	root.add_child(audio)
-	assert(audio.cues.size()==30)
+	assert(audio.cues.size()==36)
 	for stream in audio.streams.values(): assert(stream.get_length()>0)
 	for move in ["Idle","Crouch","WalkForward","WalkBackward","Jump","JumpForward","JumpBackward","DashForward","DashBackward"]+Fight.NORMALS:
 		audio.reset()
@@ -70,5 +70,5 @@ func run():
 	audio.reset()
 	await create_timer(.15).timeout
 	audio.free()
-	print("OK 30 movement and attack audio timelines")
+	print("OK 36 movement and attack audio timelines")
 	quit()

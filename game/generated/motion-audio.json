@@ -7,6 +7,7 @@
   ],
   "impacts": [
     "block-high",
+    "block-low",
     "punch-light",
     "punch-medium",
     "punch-heavy",
@@ -251,6 +252,72 @@
         "voice-kkk-power",
         0.36504,
         0.96
+      ]
+    ],
+    "KKK/CrouchingLightPunch": [
+      [
+        1.3600000000000003,
+        "whoosh-punch-light",
+        0.78,
+        1
+      ],
+      [
+        1.3600000000000003,
+        "robe-sleeve",
+        0.09009,
+        1.18
+      ],
+      [
+        1.3600000000000003,
+        "voice-kkk-breath",
+        0.16224,
+        1.04
+      ]
+    ],
+    "KKK/CrouchingMediumPunch": [
+      [
+        1.5600000000000005,
+        "whoosh-punch-medium",
+        0.78,
+        1
+      ],
+      [
+        1.5600000000000005,
+        "robe-sleeve",
+        0.13728,
+        1.18
+      ],
+      [
+        1.5600000000000005,
+        "voice-kkk-effort",
+        0.26364,
+        1.04
+      ]
+    ],
+    "KKK/CrouchingHeavyPunch": [
+      [
+        1.9800000000000004,
+        "whoosh-punch-heavy",
+        0.78,
+        1
+      ],
+      [
+        1.9800000000000004,
+        "robe-sleeve",
+        0.16302,
+        1
+      ],
+      [
+        1.9800000000000004,
+        "voice-kkk-power",
+        0.36504,
+        1.04
+      ],
+      [
+        9,
+        "robe-settle",
+        0.10725,
+        1.4
       ]
     ],
     "KKK/DashForward": [
@@ -727,6 +794,72 @@
         "voice-slave-power",
         0.36504,
         0.96
+      ]
+    ],
+    "Slave/CrouchingLightPunch": [
+      [
+        1.3600000000000003,
+        "whoosh-punch-light",
+        0.78,
+        1
+      ],
+      [
+        1.3600000000000003,
+        "chain-link",
+        0.15717,
+        1
+      ],
+      [
+        1.3600000000000003,
+        "voice-slave-breath",
+        0.16224,
+        1.04
+      ]
+    ],
+    "Slave/CrouchingMediumPunch": [
+      [
+        1.5600000000000005,
+        "whoosh-punch-medium",
+        0.78,
+        1
+      ],
+      [
+        1.5600000000000005,
+        "chain-swing",
+        0.15717,
+        1
+      ],
+      [
+        1.5600000000000005,
+        "voice-slave-effort",
+        0.26364,
+        1.04
+      ]
+    ],
+    "Slave/CrouchingHeavyPunch": [
+      [
+        1.9800000000000004,
+        "whoosh-punch-heavy",
+        0.78,
+        1
+      ],
+      [
+        1.9800000000000004,
+        "chain-whip",
+        0.31434,
+        1.2
+      ],
+      [
+        1.9800000000000004,
+        "voice-slave-power",
+        0.36504,
+        1.04
+      ],
+      [
+        9,
+        "chain-loose",
+        0.13689,
+        1
       ]
     ]
   }
