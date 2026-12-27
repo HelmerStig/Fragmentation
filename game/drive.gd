@@ -19,6 +19,8 @@ static func intercept(sim,hit):
 	hit.blocked = true
 	hit.damage = 0
 	hit.break_guard = false
+	f.deflect_until = sim.tick+22
+	f.deflect_label = "PERFECT DEFLECT" if perfect else "DEFLECT"
 	f.drive = mini(MAXIMUM,f.drive+(100 if perfect else 55))
 	f.perfect = f.perfect or perfect
 	sim.freeze = maxi(sim.freeze,PERFECT_FREEZE if perfect else 5)
@@ -90,7 +92,7 @@ static func rush_step(sim,f,buttons):
 
 static func advance(sim,f,buttons):
 	if f.drive_delay>0: f.drive_delay-=1
-	elif f.action!="DriveImpact": f.drive=mini(MAXIMUM,f.drive+1)
+	elif f.action not in ["DriveImpact","Parry"]: f.drive=mini(MAXIMUM,f.drive+1)
 	if parry(sim,f,buttons): return true
 	if f.rush:
 		rush_step(sim,f,buttons)

@@ -75,6 +75,29 @@ func draw_dust(d):
 		var speck = Color(.24,.18,.14,alpha*1.3) if night else Color(.55,.40,.24,alpha*1.2)
 		draw_circle(pos,2.5*(1.-.5*t),speck)
 
+func fragments(hit,age):
+	var parried = hit.get("parried",false)
+	var hot = not parried and hit.target==1
+	var color = Color("ff4b11" if hot else "148aff")
+	var core = Color("ffec93" if hot else "a4faff")
+	var big = not parried or hit.perfect
+	var t = age/21.
+	var reach = (315. if big else 161.)*(1.-pow(1.-t,3.))
+	for j in (168 if big else 86):
+		var angle = j*2.39996+.17*sin(j*91.)
+		var p = Vector2.from_angle(angle)*(10.+reach*(.62+.42*sin(j*43.2)))
+		p.y+=t*t*(52.+j%93)-38.*t
+		var fade = 1.-smoothstep(.26+.1*(j%4),1.,t)
+		var size = (1.7+(j%8)*.72)*(.32+.68*fade)
+		draw_circle(p,size*2.2,Color(color,.23*fade))
+		if j%3==0:
+			var tip = Vector2.from_angle(angle+t*7.)*size
+			var side = tip.orthogonal()*.65
+			draw_colored_polygon(PackedVector2Array([p+tip*1.75,p-tip+side,p-tip-side]),Color(core,fade))
+		else:
+			draw_circle(p,size,Color(color,fade))
+			draw_circle(p,size*.62,Color(core,fade))
+
 func _draw():
 	for d in dust:
 		draw_dust(d)
@@ -83,14 +106,8 @@ func _draw():
 		var t = b.age/16.
 		var size = .75+.25*h.strength+(0.15 if h.get("anti_air",false) else 0.)
 		draw_set_transform(h.point-Vector2(640,0),0,Vector2(h.dir,1)*size)
-		if h.get("parried",false):
-			var progress = b.age/21.
-			var radius = (215. if h.perfect else 107.)*(1.-pow(1.-progress,3.))+10.
-			draw_arc(Vector2.ZERO,radius*.68,0,TAU,60,Color(.15,.55,1.,1.-progress),7.*(1.-progress),true)
-			for j in (38 if h.perfect else 18):
-				var ray = Vector2.from_angle(2.4*j)*radius*(.6+.5*sin(j*13.))
-				draw_line(ray*progress,ray,Color(.06,.46,1.,1.-progress),6.,true)
-				draw_line(ray*progress,ray*.89,Color(.7,.98,1.,1.-progress),2.,true)
+		if h.get("parried",false) or h.get("special","")=="DriveImpact":
+			fragments(h,b.age)
 			continue
 		if not h.blocked:
 			strike(b.age,h.strength,h.get("anti_air",false))

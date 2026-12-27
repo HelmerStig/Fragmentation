@@ -195,6 +195,7 @@ func _physics_process(_delta):
 			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
 		apply_controls(p1,p2)
 	motion_audio.update(sim)
+	hud.record_combat(sim)
 	record_rush_frames()
 	effects.record_super_impacts(sim.impacts)
 	record_drive_hit()
@@ -296,10 +297,15 @@ func _process(_delta):
 		var sprite = sprites[i]
 		var label = combo_labels[i]
 		var remaining = f.display_until-sim.tick
-		label.visible = f.display_hits>=2 and remaining>0
+		var deflected = f.get("deflect_until",0)>sim.tick and sim.round_over==""
+		label.visible = (not hud.visible) and (deflected or (f.display_hits>=2 and remaining>0))
 		if label.visible:
 			label.text = "%d HIT   ·   %d DMG" % [f.display_hits,f.display_damage]
 			label.scale = Vector2.ONE*unit
+			label.modulate = Color("7eeaff") if deflected else Color.WHITE
+			if deflected:
+				label.text = f.deflect_label
+				remaining = f.deflect_until-sim.tick
 			label.modulate.a = smoothstep(0.,12.,remaining)
 			label.position = Vector2(48.*unit if i==0 else size.x-(48.+label.get_minimum_size().x)*unit,size.y*.18)
 		sprite.modulate.a = 1.-.91*f.veil

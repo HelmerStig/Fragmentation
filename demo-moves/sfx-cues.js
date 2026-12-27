@@ -34,6 +34,20 @@ const vortexSfx={
 
 function specialCues(c,leadMs){
   if(c?.paired){
+    const at=frame=>track=>track.frames[frame+1-track.cfg.start]?.at_tick*1000/60;
+    if(c.move==='Surge')return [
+      [at(8),'dash-air',.78,1,'air'],[at(8),'vortex-wind',.43,1.65,'air'],
+      [at(8),'whoosh-punch-heavy',.76,1.3,'air'],[at(28),'whoosh-punch-light',.6,1,'air'],
+      ['impact','punch-light',.85,1,'air',true]];
+    if(c.move.endsWith('Deflect')){
+      const {counter}=pairedData[c.name+'/'+c.move];
+      const cues=[[at(0),'whoosh-punch-heavy',.63,.65,'air',true],
+        ['impact','block-low',.77,counter?.68:.95,'air',true],
+        ['impact','chain-link',counter?.85:.42,counter?.62:.88,'air',true]];
+      if(counter)cues.push(['impact','ground-slam',.6,.79,'air',true],
+        [at(counter-4),'whoosh-punch-light',.6,1,'air'],[at(counter),'punch-light',.85,1,'air',true]);
+      return cues;
+    }
     const drive=c.move==='DriveImpact',head=c.move==='SkullCrusher';
     const wind=drive?(c.name==='KKK'?'fire-ignite':'chain-tension'):c.move==='IronSwing'?'chain-whip':'whoosh-punch-heavy';
     return [[()=>0,wind,.72,.84,'air',false],['impact',drive||head?'punch-heavy':'fall-heavy',.92,.84,'air',true]];

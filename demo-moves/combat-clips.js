@@ -1,6 +1,6 @@
 const combatClips = ['KKK','Slave'].flatMap(name=>
-  ['DriveImpact',...(name==='KKK'?['FrontThrow','BackThrow']:['SkullCrusher','IronSwing'])].map(move=>({
-    name,move,file:name+'/Trimmed/'+move,ms:1000,paired:true,
+  ['DriveImpact','Surge','Deflect','PerfectDeflect',...(name==='KKK'?['FrontThrow','BackThrow']:['SkullCrusher','IronSwing'])].map(move=>({
+    name,move,file:name+'/Trimmed/'+({Surge:'DashForward',Deflect:'Block',PerfectDeflect:'Block'}[move]||move),ms:1000,paired:true,
     cells:Array.from({length:49},(_,i)=>[i%7*768,Math.floor(i/7)*768,768,768])
   })));
 if(typeof module!=='undefined') module.exports=combatClips;

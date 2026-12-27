@@ -477,15 +477,15 @@ func ground_burst(f,age,travel):
 func draw_deflect(f):
 	var t = sim.tick-f.parry_start
 	draw_set_transform(Vector2(f.x-640,-197),0,Vector2(f.face,1))
-	for j in 3:
-		var radius = 188.+j*8.+5.*sin(t*.19+j)
-		draw_arc(Vector2(-48,0),radius,-1.23,1.23,48,Color(.02,.38,1.,.09),18.,true)
-		var a = -.96+.76*sin(t*.09+j*2.1)
-		draw_arc(Vector2(-48,0),radius,a,a+.48,16,Color(.45,.94,1.,.9),2.6,true)
-	for j in 34:
-		var u = fposmod(t*.025+j*.618,1.)
-		var p = Vector2(26.+sin(2.4*j+u*3.)*136.,200.-390.*u)
-		draw_line(p,p+Vector2(-3,6+j%13),Color(.14,.72,1.,sin(PI*u)*.85),2.+j%3,true)
+	for j in 108:
+		var u = fposmod(t*(.009+.002*(j%5))+j*.618,1.)
+		var radius = 180.+sin(j*51.7+t*.09)*32.
+		var p = Vector2(-48,0)+Vector2.from_angle(1.42-2.84*u)*radius
+		var glow = sin(PI*u)*(.68+.32*cos(t*.27+j))
+		var size = 1.+(j%6)*.68
+		draw_circle(p,size*3.,Color(.02,.28,1.,glow*.21))
+		draw_circle(p,size,Color(.18,.79,1.,glow))
+		if j%3==0: draw_circle(p,size*.6,Color(.89,1.,1.,glow))
 	draw_set_transform(Vector2.ZERO)
 
 func draw_rush(f):
@@ -509,17 +509,16 @@ func draw_drive(f):
 	var ink=Color("ff3510" if hot else "176aff")
 	var core=Color("ffce56" if hot else "86faff")
 	draw_set_transform(Vector2(f.x-640,-225),0,Vector2(f.face,1))
-	for j in 36:
+	for j in 125:
 		var k=fposmod(j*.618+t*.035,1.)
 		var h=sin(j*3.1+1.)*135.
 		var p=Vector2(158.*u-k*360.,h*(.35+k)+16.*sin(t*.4+j))
-		var tail=Vector2((45.+86.*k)*u,h*.2)
-		draw_line(p,p-tail,Color(ink,.43*u*(1.-k)),(5.+j%6)*u,true)
-		draw_line(p,p-tail*.65,Color(core,.92*u*(1.-k)),2.8,true)
-	if t>=24 and t<39:
-		var a=(t-24.)/15.
-		for j in 3:
-			draw_arc(Vector2(158,-4),20.+a*150+j*11.,-2.+j*.3,1.8-j*.2,36,Color(core,(1.-a)*.74),5.-j,true)
+		p.y+=sin(j*16.1+t*.15)*28.-k*k*36.
+		var alpha = u*(1.-k)
+		var size = (2.+j%7)*(.4+.6*alpha)
+		draw_circle(p,size*2.5,Color(ink,.24*alpha))
+		draw_circle(p,size,Color(ink,alpha))
+		draw_circle(p,size*.57,Color(core,alpha))
 	draw_set_transform(Vector2.ZERO)
 
 func draw_birds(f):

@@ -28,6 +28,7 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
 Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
 Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
+Object.assign(names,{Surge:'Surge',Deflect:'Deflect',PerfectDeflect:'Perfect Deflect'});
 const victoryLabels={
   KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
   Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}
@@ -739,9 +740,9 @@ function render(){
   const requested=location.hash.slice(1).replace(/(^|\/)Shatter$/, '$1DriveImpact');
   const roster=unique('name'), moves=unique('move');
   const single=clips.find(c=>timing.key(c)===requested);
-  const pages={moves:'Per mossa',specials:'Special',supers:'Super',stages:'Stage 3D'};
+  const pages={moves:'Per mossa',fracture:'Fracture',specials:'Special',supers:'Super',stages:'Stage 3D'};
   const route=single||[...Object.keys(pages),...roster,...moves].includes(requested)?requested:'roster';
-  const collection=route==='specials'||route==='supers';
+  const collection=['fracture','specials','supers'].includes(route);
   const home=route==='roster', profile=roster.includes(route), isStages=route==='stages';
   const title=pages[route]|| (single?clipLabel(single):home?'Il roster':names[route]||route);
   document.title=title+' · Fragmentation';
@@ -756,7 +757,7 @@ function render(){
   sections.replaceChildren();
   const active=single||clips.find(c=>c.move===route);
   const group=active&&moveGroup(active);
-  const parent=group==='Special'?'specials':group==='Super'?'supers':'moves';
+  const parent=group==='Fracture'?'fracture':group==='Special'?'specials':group==='Super'?'supers':'moves';
   $('nav').innerHTML='<strong>Archivio</strong>'+link('roster','Roster')+
     Object.entries(pages).map(([id,label])=>link(id,label)).join('')+
     '<strong>Personaggi</strong>'+roster.map(n=>link(n,n)).join('');
@@ -1025,6 +1026,7 @@ function goToFrame(frame){
   last=0;
 }
 function seek(delta){
+  if(!cards.length)return;
   play(false);
   const {start,end}=cards[0].track.cfg;
   const target=Number(bar.value)+delta;

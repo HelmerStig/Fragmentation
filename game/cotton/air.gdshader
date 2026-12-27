@@ -244,13 +244,14 @@ void fragment(){
 		float fade=1.-smoothstep(0.,24.,t);
 		float grain=noise2(axis*43.+floor(impact_radius*12.)*.12);
 		float brush=noise2(axis*14.+impact_radius*2.-t*.15);
-		float streak=smoothstep(.57,.84,grain)*smoothstep(.06,.32,impact_radius)*fade;
+		float flecks=noise2(d*96./(.48+t*.055));
+		float streak=smoothstep(.71,.95,flecks)*grain*(1.-smoothstep(.22,.62,impact_radius))*fade;
 		vec2 split=impact_ray*(.025*kick+.019*impact_wave);
 		col.r=mix(col.r,texture(screen,clamp(p+split,vec2(.001),vec2(.999))).r,.65);
 		col.b=mix(col.b,texture(screen,clamp(p-split,vec2(.001),vec2(.999))).b,.65);
-		float ink=smoothstep(.32,.68,brush+.25*grain)*impact_wave;
+		float ink=smoothstep(.48,.86,brush+.25*grain)*impact_wave;
 		col*=1.-min(.72,.42*kick*smoothstep(.12,.6,impact_radius)+ink*.62);
-		col+=hue*(streak*1.35+impact_wave*(.22+grain)+exp(-impact_radius*6.)*kick);
+		col+=hue*(streak*1.35+ink*(.16+grain)+exp(-impact_radius*6.)*kick);
 		col+=vec3(1.,.93,.79)*(exp(-impact_radius*26.)*kick*2.+ink*ink*.81+streak*streak*.34);
 	}
 	if(ko.w>0.){
@@ -266,7 +267,7 @@ void fragment(){
 		float gray=dot(col,vec3(.299,.587,.114));
 		vec3 steel=vec3(.47,.68,.91)*gray;
 		col=mix(col,steel,deflect_power*.86*(1.-smoothstep(.12,.48,col.b-col.r)));
-		col+=vec3(.09,.54,1.)*ripple;
+		col+=vec3(.09,.54,1.)*ripple*smoothstep(.29,.83,noise2((p-deflect.xy)*52.));
 	}
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);

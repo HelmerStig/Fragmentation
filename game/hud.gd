@@ -60,6 +60,9 @@ var hp_flash = [0., 0.]
 var hp_shake = [0., 0.]
 var super_flash = [0., 0.]
 var super_prev_lv = [3, 3]
+var combo_prev_hits = [0, 0]
+var combo_pop = [0.0, 0.0]
+var callouts = [[], []]
 var banner_text = ""
 var sub_banner_text = ""
 var banner_age = 999.
@@ -272,6 +275,9 @@ func reset_visuals():
 		hp_shake[i] = 0.0
 		super_flash[i] = 0.0
 		super_prev_lv[i] = int(sim.fighters[i].meter / 100.0) if sim else 3
+		combo_prev_hits[i] = 0
+		combo_pop[i] = 0.0
+		callouts[i].clear()
 	last_round_number = sim.round_number if sim else 1
 	last_round_phase = 0
 	if sim and sim.match_rules:
@@ -279,6 +285,54 @@ func reset_visuals():
 	else:
 		banner_age = 999.0
 		sub_banner_text = ""
+
+func push_callout(side: int, text: String, col: Color, dur: float = 1.05):
+	if side < 0 or side > 1: return
+	var list = callouts[side]
+	for item in list:
+		if item.text == text and item.age < 0.25:
+			item.age = 0.0
+			return
+	list.push_front({"text": text, "col": col, "age": 0.0, "dur": dur})
+	if list.size() > 2:
+		list.pop_back()
+
+func record_combat(s):
+	if s == null: return
+	for ev in s.events:
+		if ev == "throw-break":
+			push_callout(0, "THROW BREAK!", Color("ffdd33"), 1.0)
+			push_callout(1, "THROW BREAK!", Color("ffdd33"), 1.0)
+		elif ev.begins_with("rush-"):
+			var id = ev.substr(5)
+			var side = 0 if s.fighters[0].id == id else 1
+			push_callout(side, "FRACTURE RUSH!", Color("22ff44") if side == 0 else Color("ff2233"), 0.95)
+	for hit in s.impacts:
+		var def = hit.target
+		var atk = 1 - def
+		if hit.get("parried", false):
+			var ptext = "PERFECT DEFLECT!" if hit.get("perfect", false) else "DEFLECT!"
+			push_callout(def, ptext, Color("ffdd33") if hit.get("perfect", false) else (Color("22ff44") if def == 0 else Color("ff2233")), 1.05)
+			continue
+		if hit.get("armored", false):
+			push_callout(def, "ARMOR!", Color("ffdd33"), 0.9)
+			continue
+		var sp = hit.get("special", "")
+		if sp == "DriveImpact":
+			if hit.get("break_guard", false):
+				push_callout(atk, "GUARD BREAK!", Color("ffaa22"), 1.2)
+			else:
+				push_callout(atk, "FRACTURE IMPACT!", Color("ffdd33"), 1.1)
+			continue
+		if sp == "Throw":
+			push_callout(atk, "THROW!", Color("22ff44") if atk == 0 else Color("ff2233"), 0.95)
+			continue
+		if hit.get("blocked", false):
+			continue
+		if hit.get("anti_air", false):
+			push_callout(atk, "ANTI-AIR!", Color("ffaa22"), 1.05)
+		elif hit.get("counter", false):
+			push_callout(atk, "COUNTER!", Color("ffdd33"), 1.05)
 
 func update_hud(delta: float, screen_size: Vector2, unit: float):
 	if sim == null: return
@@ -356,6 +410,16 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 
 	for i in 2:
 		var f = sim.fighters[i]
+		if f.display_hits > combo_prev_hits[i] and f.display_hits >= 2:
+			combo_pop[i] = 1.0
+		combo_prev_hits[i] = f.display_hits if f.display_until > sim.tick else 0
+		combo_pop[i] = move_toward(combo_pop[i], 0.0, delta * 5.2)
+		var kept = []
+		for item in callouts[i]:
+			item.age += delta
+			if item.age < item.dur:
+				kept.append(item)
+		callouts[i] = kept
 		if f.hp < hp_prev[i]:
 			hp_hold[i] = 16
 			hp_flash[i] = 1.0
@@ -545,6 +609,10 @@ func _draw():
 			d_out.append(dia[0])
 			draw_polyline(d_out, col if won else Color(col.r, col.g, col.b, 0.45), 1.8 * unit, true)
 
+	if sim.round_over == "":
+		for i in 2:
+			draw_combo_and_callouts(i, unit)
+
 	if banner_label.visible:
 		if sim.round_over=="": ResultTitle.opening(self)
 		else: ResultTitle.paint(self)
@@ -554,16 +622,120 @@ func draw_drive(i,unit):
 	var bar = stun_bars[i]
 	var dir = 1 if i==0 else -1
 	var start = bar.position+Vector2(0 if i==0 else bar.size.x,19.*unit)
-	var width = (bar.size.x-112.*unit)/6.
+	var width = (bar.size.x-129.*unit)/6.
 	if width<4.: return
 	var ink = Color("57f7d1") if sim.fighters[i].drive>=100 else Color("ff7558")
 	for j in 6:
-		var p = start+Vector2(dir*(94.*unit+j*width),0)
+		var p = start+Vector2(dir*(111.*unit+j*width),0)
 		var fill = clampf(sim.fighters[i].drive*.01-j,0.,1.)
 		draw_line(p,p+Vector2(dir*(width-2.*unit),0),Color("111520"),10.*unit)
 		if fill>0.:
 			var end = p+Vector2(dir*(width-3.*unit)*fill,0)
 			draw_line(p,end,Color(ink,.3),9.*unit)
 			draw_line(p,end,ink,5.*unit)
-	var x = 45. if i==0 else -89.
-	draw_string(ThemeDB.fallback_font,start+Vector2(x,4)*unit,"DRIVE",HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(9,roundi(10*unit)),ink)
+	var x = 45. if i==0 else -104.
+	draw_string(ThemeDB.fallback_font,start+Vector2(x,4)*unit,"FRACTURE",HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,roundi(10*unit)),ink)
+
+func draw_combo_and_callouts(i: int, unit: float):
+	var f = sim.fighters[i]
+	var right_side = (i == 1)
+	var base_x = (hud_size.x - 36.0 * unit) if right_side else (36.0 * unit)
+	var y_cursor = 148.0 * unit
+	var neon = Color("ff2233") if right_side else Color("22ff44")
+
+	# 1. Neon Combo Counter (2+ hits) with live damage, scaling, and decaying bar
+	var remaining = f.display_until - sim.tick
+	if f.display_hits >= 2 and remaining > 0:
+		var alpha = clampf(remaining / 12.0, 0.0, 1.0)
+		var pop = 1.0 + 0.34 * pow(combo_pop[i], 2.0)
+		var num_str = "%d" % f.display_hits
+		var tag_str = "HITS"
+		var scale_pct = sim.SCALE[mini(f.display_hits - 1, sim.SCALE.size() - 1)]
+		var sub_str = "%d DMG  ·  %d%%" % [f.display_damage, scale_pct]
+
+		var num_px = maxi(18, roundi(52.0 * unit * pop))
+		var tag_px = maxi(12, roundi(20.0 * unit))
+		var sub_px = maxi(10, roundi(14.0 * unit))
+		var num_w = font.get_string_size(num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
+		var tag_w = font.get_string_size(tag_str, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px).x
+		var sub_w = font.get_string_size(sub_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_px).x
+		var block_w = maxf(num_w + tag_w + 10.0 * unit, maxf(sub_w + 8.0 * unit, 132.0 * unit))
+		var lx = (base_x - block_w) if right_side else base_x
+		var num_x = (base_x - tag_w - 8.0 * unit - num_w) if right_side else lx
+		var tag_x = (base_x - tag_w) if right_side else (lx + num_w + 8.0 * unit)
+		var num_y = y_cursor + 42.0 * unit
+
+		# Soft blurred dark drop shadow + neon glow behind hit number
+		draw_string_outline(font, Vector2(num_x + 4.0 * unit, num_y + 5.0 * unit), num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, maxi(4, roundi(14.0 * unit)), Color(0.0, 0.0, 0.0, 0.65 * alpha))
+		draw_string_outline(font, Vector2(num_x, num_y), num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, maxi(3, roundi(10.0 * unit)), Color(neon.r, neon.g, neon.b, 0.45 * alpha))
+		draw_string_outline(font, Vector2(num_x, num_y), num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, maxi(2, roundi(4.0 * unit)), Color(0.0, 0.0, 0.0, 0.92 * alpha))
+		draw_string(font, Vector2(num_x, num_y), num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, Color(1.0, 1.0, 1.0, alpha))
+
+		# HITS label
+		draw_string_outline(font, Vector2(tag_x + 3.0 * unit, num_y + 3.0 * unit), tag_str, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px, maxi(3, roundi(10.0 * unit)), Color(0.0, 0.0, 0.0, 0.60 * alpha))
+		draw_string_outline(font, Vector2(tag_x, num_y), tag_str, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px, maxi(2, roundi(5.0 * unit)), Color(neon.r, neon.g, neon.b, 0.55 * alpha))
+		draw_string(font, Vector2(tag_x, num_y), tag_str, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px, Color(1.0, 1.0, 1.0, alpha))
+
+		# Decaying neon accent bar
+		var bar_y = num_y + 8.0 * unit
+		var frac = clampf(float(remaining) / 65.0, 0.0, 1.0)
+		draw_rect(Rect2(lx + 3.0 * unit, bar_y + 3.0 * unit, block_w, 5.0 * unit), Color(0.0, 0.0, 0.0, 0.55 * alpha))
+		draw_rect(Rect2(lx, bar_y, block_w, 4.0 * unit), Color(0.04, 0.05, 0.09, 0.85 * alpha))
+		var fill_w = block_w * frac
+		var fill_x = (lx + block_w - fill_w) if right_side else lx
+		draw_rect(Rect2(fill_x, bar_y - 1.5 * unit, fill_w, 7.0 * unit), Color(neon.r, neon.g, neon.b, 0.30 * alpha))
+		draw_rect(Rect2(fill_x, bar_y, fill_w, 4.0 * unit), Color(neon.r, neon.g, neon.b, 0.95 * alpha))
+
+		# Damage & scaling readout (pure white text)
+		var sub_x = (base_x - sub_w) if right_side else lx
+		var sub_y = bar_y + 20.0 * unit
+		draw_string_outline(font, Vector2(sub_x + 2.5 * unit, sub_y + 3.0 * unit), sub_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_px, maxi(3, roundi(8.0 * unit)), Color(0.0, 0.0, 0.0, 0.65 * alpha))
+		draw_string_outline(font, Vector2(sub_x, sub_y), sub_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_px, maxi(2, roundi(3.5 * unit)), Color(0.0, 0.0, 0.0, 0.92 * alpha))
+		draw_string(font, Vector2(sub_x, sub_y), sub_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_px, Color(1.0, 1.0, 1.0, alpha))
+
+		y_cursor = sub_y + 18.0 * unit
+
+	# 2. Live Combat Callout Badges (COUNTER!, ANTI-AIR!, FRACTURE IMPACT!, THROW BREAK!, etc.)
+	for idx in callouts[i].size():
+		var item = callouts[i][idx]
+		var t = item.age
+		var fade = 1.0 - smoothstep(item.dur - 0.22, item.dur, t)
+		var enter = clampf(t / 0.10, 0.0, 1.0)
+		var slide = pow(1.0 - enter, 3.0) * 28.0 * unit * (1.0 if right_side else -1.0)
+		var px = maxi(11, roundi(16.0 * unit))
+		var tw = font.get_string_size(item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var pill_w = tw + 26.0 * unit
+		var pill_h = 26.0 * unit
+		var slant = 8.0 * unit
+		var bx = ((base_x - pill_w) if right_side else base_x) + slide
+		var by = y_cursor + idx * (pill_h + 7.0 * unit)
+		var col: Color = item.col
+
+		# Soft multi-pass blurred dark shadow matching parallelogram shape
+		for k in 3:
+			var pad = (5.0 - k * 1.5) * unit
+			var sh = PackedVector2Array([
+				Vector2(bx + slant - pad + 4.0 * unit, by - pad + 5.0 * unit),
+				Vector2(bx + pill_w + pad + 4.0 * unit, by - pad + 5.0 * unit),
+				Vector2(bx + pill_w - slant + pad + 4.0 * unit, by + pill_h + pad + 5.0 * unit),
+				Vector2(bx - pad + 4.0 * unit, by + pill_h + pad + 5.0 * unit)
+			])
+			draw_colored_polygon(sh, Color(0.0, 0.0, 0.0, (0.14 + k * 0.06) * fade))
+
+		var pill = PackedVector2Array([
+			Vector2(bx + slant, by),
+			Vector2(bx + pill_w, by),
+			Vector2(bx + pill_w - slant, by + pill_h),
+			Vector2(bx, by + pill_h)
+		])
+		draw_colored_polygon(pill, Color(0.03, 0.04, 0.09, 0.88 * fade))
+		var p_out = pill.duplicate()
+		p_out.append(pill[0])
+		draw_polyline(p_out, Color(col.r, col.g, col.b, 0.32 * fade), 6.0 * unit, true)
+		draw_polyline(p_out, Color(col.r, col.g, col.b, 0.96 * fade), 2.0 * unit, true)
+
+		var tx = bx + (pill_w - tw) * 0.5
+		var ty = by + pill_h * 0.5 + px * 0.35
+		draw_string_outline(font, Vector2(tx + 2.0 * unit, ty + 2.5 * unit), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(2, roundi(6.0 * unit)), Color(0.0, 0.0, 0.0, 0.65 * fade))
+		draw_string_outline(font, Vector2(tx, ty), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(2, roundi(3.0 * unit)), Color(0.0, 0.0, 0.0, 0.92 * fade))
+		draw_string(font, Vector2(tx, ty), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1.0, 1.0, 1.0, fade))

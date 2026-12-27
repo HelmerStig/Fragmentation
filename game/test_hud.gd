@@ -129,6 +129,24 @@ func run():
 	view._process(1./60.)
 	assert(sim.round_over == "TIME OVER")
 
+	# 8. Live Combat HUD: Neon Combo Counter + Callout Badges (COUNTER!, ANTI-AIR!, THROW BREAK!, FRACTURE RUSH!).
+	sim.match_rules = false
+	sim.reset()
+	hud.reset_visuals()
+	sim.events = ["throw-break", "rush-KKK"]
+	sim.impacts = [
+		{"target": 1, "counter": true, "anti_air": false, "blocked": false},
+		{"target": 0, "counter": false, "anti_air": true, "blocked": false}
+	]
+	hud.record_combat(sim)
+	assert(hud.callouts[0].size() == 2 and hud.callouts[0][0].text == "COUNTER!")
+	assert(hud.callouts[1].size() == 2 and hud.callouts[1][0].text == "ANTI-AIR!")
+	sim.fighters[0].display_hits = 3
+	sim.fighters[0].display_damage = 28
+	sim.fighters[0].display_until = sim.tick + 50
+	view._process(1./60.)
+	assert(hud.combo_pop[0] > 0.8, "Expected combo pop animation on multi-hit combo")
+
 	stage.free()
 	print("OK neon HUD, meter, timer, stun/dizzy, match/training toggle")
 	quit()
