@@ -276,7 +276,8 @@ func update_shortcuts():
 	var names = ["Slave","KKK"] if fighters.swapped else ["KKK","Slave"]
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
 	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Indietro per parare · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F3 %s · F5 box · F6 impatti %s · F7 editor · F8 anti-air · F9 knockback · F10 salto P2 (%s) · R reset · H comandi" % [names[0],names[1],mode,impact_label,jump_lbl]
+	var rules_lbl = "Match" if fighters.sim.match_rules else "Training"
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Indietro para · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 impatti %s · F7 editor · F8/F9/F10 demo (%s) · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -350,6 +351,20 @@ func _unhandled_input(event):
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F4:
 		fighters.swap_controls()
 		update_shortcuts()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F1:
+		fighters.hud_enabled = not fighters.hud_enabled
+		fighters.hud.visible = fighters.hud_enabled and not fighters.cinema.visible
+		get_window().set_meta("stage_hud",fighters.hud_enabled)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F2:
+		fighters.sim.match_rules = not fighters.sim.match_rules
+		fighters.sim.wins = [0,0]
+		fighters.sim.round_number = 1
+		fighters.intro.stop()
+		fighters.motion_audio.reset()
+		fighters.sparks.clear()
+		fighters.sim.reset()
+		fighters.hud.reset_visuals()
+		update_shortcuts()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F5:
 		var enabled = not fighters.overlays[0].visible
 		for overlay in fighters.overlays: overlay.visible=enabled
@@ -391,6 +406,7 @@ func _unhandled_input(event):
 			fighters.motion_audio.reset()
 			fighters.sparks.clear()
 			fighters.sim.reset()
+			fighters.hud.reset_visuals()
 			update_shortcuts()
 		drift=0.
 		follow_x=0.

@@ -321,6 +321,7 @@
     }
 
     // --- 5. Recinzione rurale rotta (z ≈ -4.25) con pali inclinati e assi cadute ---
+    const perches = [];
     const fencePostGeo = uploadGeometry(buildBox(0.15, 1.22, 0.15, [0.45, 0.9]));
     const fenceRailGeo = uploadGeometry(buildBox(2.42, 0.11, 0.06, [0.85, 0.35]));
     for (let x = -14; x <= 14; x += 2.35) {
@@ -335,6 +336,8 @@
         model: mat4TRS(x, 0.54, zOff, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.15, lean, 1, 0.9 + rand() * 0.22, 1),
         color: [0.80, 0.72, 0.64, 1]
       });
+      const post = meshes[meshes.length-1].model;
+      perches.push([0,1,2].map(i=>post[12+i]+.61*post[4+i]));
       addPropShadow(x, zOff, 0.55, 0.45, 1.35, 0.68);
       if (x < 12.5 && !(x > -0.6 && x < 4.1)) {
         for (const [idxR, ry] of [0.44, 0.88].entries()) {
@@ -470,6 +473,12 @@
 
     // 6f. Corvi posati sui pali della recinzione e sui fili del telegrafo
     const crowQuad = uploadGeometry(buildQuad(0.46, 0.46, true));
+    function crowModel(c, tilt=0, hop=0) {
+      const dx=.035*c.dir*c.scale, dy=.091*c.scale;
+      const x=c.x+dx*(1-Math.cos(tilt))+dy*Math.sin(tilt);
+      const y=c.y+dy*(1-Math.cos(tilt))-dx*Math.sin(tilt);
+      return mat4TRS(x, y+hop, c.z, 0, 0, tilt, c.dir*c.scale, c.scale, 1);
+    }
     const perchedCrows = [
       { x: -2.35, y: 1.08, z: -4.20, dir: 1, phase: 0.4, scale: 1.0 },
       { x: 6.95,  y: 1.12, z: -4.22, dir: -1, phase: 2.1, scale: 0.95 },
@@ -477,10 +486,16 @@
       { x: -2.10, y: 6.12, z: -13.0, dir: 1, phase: 1.3, scale: 1.35 },
       { x: 8.60,  y: 6.08, z: -13.1, dir: -1, phase: 4.8, scale: 1.35 }
     ].map(c => {
+      if(c.z>-5){
+        const top=perches.reduce((a,b)=>Math.abs(a[0]-c.x)<Math.abs(b[0]-c.x)?a:b);
+        c.x=top[0]-.035*c.dir*c.scale;
+        c.y=top[1]-.091*c.scale;
+        c.z=top[2]+.06;
+      }
       const m = {
         geo: crowQuad,
         tex: crowTex,
-        model: mat4TRS(c.x, c.y, c.z, 0, 0, 0, c.dir * c.scale, c.scale, 1),
+        model: crowModel(c),
         color: [0.85, 0.88, 0.96, 1],
         alphaCutoff: 0.35
       };
@@ -737,7 +752,7 @@
         for (const cr of perchedCrows) {
           const hop = Math.max(0, Math.sin(time * 1.4 + cr.phase) - 0.92) * 0.65;
           const tilt = Math.sin(time * 2.2 + cr.phase) * 0.05;
-          cr.mesh.model = mat4TRS(cr.x, cr.y + hop, cr.z, 0, 0, tilt, cr.dir * cr.scale, cr.scale, 1);
+          cr.mesh.model = crowModel(cr,tilt,hop);
         }
 
         for (let i = 0; i < particles.length; i++) {

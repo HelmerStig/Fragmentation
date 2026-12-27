@@ -97,29 +97,40 @@ const chainHook=(()=>{
     const hookEnd=second && track.frames.find(f=>f.frame===43);
     const duration=(hookEnd?hookEnd.at_tick*1000/60:track.ms)-hit;
     const age=hit==null?-1:(time-hit)/duration;
-    const pull=ease((age-.09)/.34);
+    const ticks=(time-hit)*.06;
+    const pull=ease((ticks-6)/(.43*duration*.06-6));
     const close=second?ease((frame-28)/8):0;
     const center=1210-362*pull-106*close+(flight==null?0:431*(1-(1-flight)**2));
     const reaction=age<0?0:age<.12?7+Math.floor(age*65):15+Math.round(32*ease((age-.12)/.85));
-    if(showTarget)opponent(ctx,center,reaction,flight);
-    const step=second?ease((frame-40)/(second.frame-40)):0;
-    ctx.drawImage(im,...source,step*108,0,768,768);
+    const wrap=showTarget && target?.naturalWidth && hit!=null && ticks>=0;
+    const release=ease((frame-26)/6);
+    const loose=1-ease(ticks/6);
     const y=exits[frame-11];
-    if(y!=null){
+    const cut=wrap?([690,654,596,596,596,596,596,596,596,608,608,625,625,612,612][frame-16]||768):768;
+    if(wrap && y!=null && release<1)
+      links(ctx,center-74,386,center-74+177*ease(ticks/2),372,-16);
+    if(wrap && y!=null){
+      if(cut<768){
+        const x=cut-6, h=Math.min(y,275);
+        links(ctx,x,h,x+(center-74-x)*(1-release),386+(h-386)*release,18*loose+40*release);
+      }
+    }else if(y!=null){
       const launch=track.frames.find(f=>f.frame===11)?.at_tick*1000/60||0;
       const cast=hit==null?ease((frame-10)/6):ease((time-launch)/Math.max(1,hit-launch));
-      const release=ease((frame-26)/6);
       const reach=cast*(1-release);
-      const tip=767+(center-767)*reach;
+      const tip=767+(center-767-(showTarget?74:0))*reach;
       const level=y+(351+ease(age/.11)*36-y)*reach;
       links(ctx,761,y,tip,level,reach*(1-cast)*105+release*(1-release)*57);
-      if(showTarget && age>=0 && release<1){
-        ctx.save();
-        ctx.globalAlpha=1-release;
-        links(ctx,tip-6,level,tip+78,level-19,4);
-        links(ctx,tip+78,level-19,tip+57,level-45,-7);
-        ctx.restore();
-      }
+    }
+    // The hood occludes the incoming strand. Only the waist loop goes in front.
+    const armBehind=showTarget && frame>=10 && frame<=32 && center-384<390/.74;
+    if(showTarget && !armBehind)opponent(ctx,center,reaction,flight);
+    const step=second?ease((frame-40)/(second.frame-40)):0;
+    ctx.drawImage(im,source[0],source[1],source[2]*cut/768,source[3],step*108,0,cut,768);
+    if(armBehind)opponent(ctx,center,reaction,flight);
+    if(wrap && y!=null){
+      const progress=ease((ticks-1)/5)*(1-release);
+      links(ctx,center+103,372,center+103-177*progress,372+14*progress,progress*(15+22*loose));
     }
     if(showTarget && target?.naturalWidth && hitMode){
       if(hit!=null){

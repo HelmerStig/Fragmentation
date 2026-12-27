@@ -20,11 +20,12 @@ var wall_age = 100
 var floor_age = 100
 var wall_pos = Vector2.ZERO
 var floor_pos = Vector2.ZERO
+const ChainLinks = preload("res://chain_links.gd")
 var links = []
 
 func _ready():
 	for side in [false,true]:
-		links.append(make_link(side))
+		links.append(ChainLinks.make_link(side))
 	cells = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"cells.json"))
 	for c in cells.values():
 		if not pages.has(c[0]): pages[c[0]] = load(ROOT+str(int(c[0]))+".png")
@@ -163,44 +164,9 @@ func insert(eyes,p):
 		var x = fposmod(j*271.+t*39.,1580.)
 		draw_line(Vector2(x,y),Vector2(x-75.,y+1),Color(1.,.62,.28,.22),1.6,true)
 
-# Bake soft, rounded iron links once. Keep the two strands on separate draw layers.
-func make_link(side):
-	var image = Image.create(56,42,false,Image.FORMAT_RGBA8)
-	var half_height = 2. if side else 11.
-	var corner = minf(8.,half_height)
-	var steel = Gradient.new()
-	steel.offsets = PackedFloat32Array([0.,.38,.7,1.])
-	steel.colors = PackedColorArray([Color("97827a"),Color("4e4041"),Color("2d252b"),Color("51454b")])
-	for y in 42:
-		for x in 56:
-			var p = Vector2(x-27.5,y-20.5)
-			var q = p.abs()-Vector2(17.,half_height)+Vector2.ONE*corner
-			var d = absf(q.max(Vector2.ZERO).length()+minf(maxf(q.x,q.y),0.)-corner)
-			var color = steel.sample(.5+.5*p.y/(half_height+3.))
-			color = color.lerp(Color("170f16"),smoothstep(1.4,4.6,d))
-			color.a = 1.-smoothstep(2.9,7.3,d)
-			image.set_pixel(x,y,color)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
-
 func chain(a,b,sag,far=false,wrap=false):
-	if a.distance_to(b)<8.: return
-	var n = maxi(2,roundi(a.distance_to(b)/24.))
 	var speed = sin(PI*smoothstep(82.,109.,t)) if cut else 1.
-	var tint = shade*Color(.81,.75,.73,.92 if far else 1.)
-	for j in n:
-		var p = (j+.5)/n
-		var point = a.lerp(b,p)+Vector2(0,4.*p*(1.-p)*sag)
-		var rot = (b-a+Vector2(0,4.*sag*(1.-2.*p))).angle()
-		var taper = smoothstep(.70,1.,p) if wrap else 0.
-		draw_set_transform(point-Vector2(640,360),rot,Vector2(.94-.24*taper,.94))
-		var blur = (.9 if far else .45)+speed*(1.+p*2.7)
-		if wrap:
-			blur *= .56
-			draw_texture(links[j%2],Vector2(-28,-17),Color(.045,.018,.014,.48))
-		for s in [-1,1]:
-			draw_texture(links[j%2],Vector2(-28+s*blur,-21+s*.7),Color(tint,.24))
-		draw_texture(links[j%2],Vector2(-28,-21),Color(tint,tint.a*.85))
+	ChainLinks.strand(self,links,a-Vector2(640,360),b-Vector2(640,360),sag,shade,speed,far,wrap)
 	reset_transform()
 
 func rupture(center,age,hot):

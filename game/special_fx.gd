@@ -2,6 +2,26 @@ extends Node2D
 var sim
 var atlases = {}
 var chain = Sprite2D.new()
+const ChainLinks = preload("res://chain_links.gd")
+const GRIP = [690,654,596,596,596,596,596,596,596,608,608,625,625,612,612]
+
+func close_hook(f,frame):
+	return f.action in ["ChainHook","ChainUppercut"] and frame>=10 and frame<=32 and absf(sim.fighters[0].x-f.x)<390.
+
+func short_cast(f):
+	return absf(sim.fighters[0].x-f.x)<=384.*sim.FX_UNIT and sim.fighters[0].y==0 and (f.grab or f.age<=sim.clip(f).impact_tick)
+
+func hook_cut(f,frame):
+	var cut = 768
+	if f.grab and f.action in ["ChainHook","ChainUppercut"] and frame>=16 and frame<=30:
+		cut = GRIP[int(frame)-16]
+	# Stop the painted links inside the target silhouette at point-blank range.
+	if close_hook(f,frame) and short_cast(f):
+		cut = mini(cut,384+roundi(absf(sim.fighters[0].x-f.x)/sim.FX_UNIT))
+	return cut
+const EXITS = [264,267,267,268,267,268,275,269,270,267,271,270,268,269,285,285,316,316,368,368,386,386]
+var hook_layers = [Node2D.new(),Node2D.new()]
+var iron = []
 var orb_rect = ColorRect.new()
 var shock_rects = []
 var shockwaves = []
@@ -24,11 +44,18 @@ func _ready():
 		for move in moves:
 			atlases[move] = load("res://generated/fx-"+move+".png")
 	chain.region_enabled = true
+	chain.z_index = -3 # The extended cable passes behind the opponent even before contact.
 	chain.visible = false
 	chain.material = ShaderMaterial.new()
 	chain.material.shader = preload("res://cotton/fighter.gdshader")
 	chain.material.set_shader_parameter("chain",true)
 	add_child(chain)
+	for i in 2:
+		iron.append(ChainLinks.make_link(i))
+		var layer = hook_layers[i]
+		layer.z_index = -3 if i==0 else 0
+		add_child(layer)
+		layer.draw.connect(draw_hook.bind(layer,i==0))
 	orb_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	orb_rect.color = Color.WHITE
 	orb_rect.visible = false
@@ -65,13 +92,61 @@ func record_super_impacts(contacts):
 
 func update_chain(f,material):
 	chain.visible = f.action in ["ChainHook","ChainUppercut"]
+	if sim.throws.owner==1:
+		chain.material.set_shader_parameter("night",material.get_shader_parameter("night"))
+	for layer in hook_layers:
+		layer.visible = (chain.visible and f.grab and f.age<44) or (sim.throws.owner==1 and sim.throws.time<16)
+		if layer.visible: layer.queue_redraw()
+	chain.modulate.a = 0. if hook_layers[0].visible else 1.
 	if not chain.visible: return
+	if short_cast(f):
+		chain.modulate.a = 0.
 	chain.texture = atlases[f.action]
 	chain.region_rect = region_at(f.age)
 	chain.position = Vector2(f.x-640+384*f.face*sim.FX_UNIT,-330*sim.FX_UNIT)
 	chain.scale = Vector2(f.face,1)*3.*sim.FX_UNIT
 	for key in ["night","side","key","facing","flame"]:
 		chain.material.set_shader_parameter(key,material.get_shader_parameter(key))
+
+func draw_hook(layer,rear):
+	var f = sim.fighters[1]
+	var v = sim.fighters[0]
+	if sim.throws.owner==1:
+		var t = sim.throws.time
+		var close = smoothstep(0.,5.,t)*(1.-smoothstep(10.,16.,t))
+		var pivot = Vector2(v.x-640,-v.y-176.-50.*smoothstep(9.,13.,t))
+		var width = Vector2(f.face*64,-6)
+		var hand = Vector2(f.x-640+f.face*128,-219-115*smoothstep(7.,15.,t))
+		var steel = Color(.85,.78,.82) if chain.material.get_shader_parameter("night") else Color(.98,.91,.85)
+		if rear:
+			ChainLinks.strand(layer,iron,hand,pivot-width,12.,steel,.6,true,false,.74)
+		else:
+			ChainLinks.strand(layer,iron,pivot+width,pivot+width*(1.-2.*close),12.*close,steel,.6,false,true,.74)
+		return
+	if f.action not in ["ChainHook","ChainUppercut"] or not f.grab: return
+	var m = sim.clip(f)
+	var idx = int(sim.boxes.pose(m,f.age).frame)-11
+	if idx<0 or idx>=EXITS.size(): return
+	var u = sim.FX_UNIT
+	var dx = f.face*u
+	var age = f.age-m.impact_tick
+	var release = smoothstep(36.,44.,f.age)
+	var tighten = smoothstep(0.,6.,age)
+	var cut = hook_cut(f,idx+11)
+	var start = Vector2(f.x-640+(cut-390)*dx,(minf(EXITS[idx],275.)-618)*u)
+	var waist = Vector2(v.x-640,-v.y-238*u)
+	var near = waist+Vector2(-74*dx,4)
+	var turn = waist+Vector2(103*dx,-6)
+	var tone = Color(.83,.78,.85) if chain.material.get_shader_parameter("night") else Color(1.,.94,.88)
+	if rear:
+		# Use the opponent's sprite alpha to hide the cable behind the hood.
+		if cut<768:
+			ChainLinks.strand(layer,iron,start,near.lerp(start,release),13.*(1.-tighten)+30.*release,tone,1.-tighten,false,false,u)
+		ChainLinks.strand(layer,iron,near,near.lerp(turn,smoothstep(0.,2.,age)), -12.,tone,1.-tighten,true,false,u)
+	else:
+		var progress = smoothstep(1.,6.,age)*(1.-release)
+		var end = turn.lerp(near,progress)
+		ChainLinks.strand(layer,iron,turn,end,progress*(11.+16.*(1.-tighten)),tone,1.-tighten,false,true,u)
 
 func shot_x(s):
 	return s.x+s.dir*sim.FX_UNIT*(325.+606.*s.age*s.speed/35.28)
@@ -91,6 +166,9 @@ func special_heat(mat,follow):
 
 func fire_source():
 	var caster = sim.fighters[0]
+	if sim.throws.collar() and sim.throws.time>=sim.throws.RELEASE:
+		var t = sim.throws.time-sim.throws.RELEASE
+		return Vector4(caster.x-640+caster.face*125,-365,.86*(1.-smoothstep(0.,5.,t)),.18)
 	if caster.action=="JudgmentDay":
 		var j = clampi(floori((caster.age-52.)/20.),0,3)
 		var t = caster.age-52.-20.*j

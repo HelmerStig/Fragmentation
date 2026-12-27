@@ -1979,6 +1979,14 @@
         1
       ],
       [
+        -30,
+        "voice-kkk-burning-cross-01",
+        1,
+        1,
+        0.33,
+        "dialogue"
+      ],
+      [
         9,
         "whoosh-punch-heavy",
         0.9,
@@ -1991,10 +1999,12 @@
         1
       ],
       [
-        32,
-        "voice-kkk-burning-cross-01",
-        0.96,
-        1
+        70,
+        "voice-kkk-burning-cross-02",
+        1,
+        1,
+        0.06,
+        "dialogue"
       ],
       [
         90,
@@ -2007,6 +2017,14 @@
         "cross-rise",
         1,
         1
+      ],
+      [
+        129,
+        "voice-kkk-burning-cross-03",
+        1,
+        1,
+        0,
+        "dialogue"
       ],
       [
         146,
@@ -2049,6 +2067,14 @@
         "fire-eruption",
         0.86,
         0.8
+      ],
+      [
+        236,
+        "voice-kkk-burning-cross-04",
+        1,
+        1,
+        1.8,
+        "dialogue"
       ],
       [
         262,
@@ -2219,6 +2245,14 @@
         1
       ],
       [
+        -30,
+        "voice-slave-unchained-01",
+        1,
+        1,
+        0.84,
+        "dialogue"
+      ],
+      [
         19,
         "chain-swing",
         0.85,
@@ -2237,10 +2271,12 @@
         0.86
       ],
       [
-        43,
-        "voice-slave-unchained-01",
+        58,
+        "voice-slave-unchained-02",
         1,
-        1
+        1,
+        0.04,
+        "dialogue"
       ],
       [
         70,
@@ -2267,6 +2303,14 @@
         0.91
       ],
       [
+        155,
+        "voice-slave-unchained-03",
+        1,
+        1,
+        0,
+        "dialogue"
+      ],
+      [
         169,
         "unchained-flurry",
         0.89,
@@ -2283,6 +2327,14 @@
         "whoosh-punch-heavy",
         1,
         0.75
+      ],
+      [
+        259,
+        "voice-slave-unchained-04",
+        1,
+        1,
+        0,
+        "dialogue"
       ],
       [
         264,

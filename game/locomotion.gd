@@ -28,9 +28,15 @@ var cpu_jump = false
 
 var charge_fx = preload("res://super_charge.gd").new()
 var cinema = preload("res://cinema.gd").new()
+var hud = preload("res://hud.gd").new()
+var hud_enabled = true
 
 func _ready():
 	add_child(charge_fx)
+	hud.sim = sim
+	hud_enabled = get_window().get_meta("stage_hud",true)
+	hud.visible = hud_enabled
+	add_child(hud)
 	swapped = get_window().get_meta("swap_controls",false)
 	sim.training_mode = true
 	sim.stage_extension = 840
@@ -236,6 +242,15 @@ func _process(_delta):
 		sprite.z_index = -2 if i==sim.last_striker else -3
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)
+		if sim.throws.owner<0 and f.throw_tick>=15 and f.throw_landed and (i==1 or f.throw_back):
+			frame = sim.throws.pose(sim,i)
+		if sim.throws.owner>=0:
+			frame = sim.throws.pose(sim,i)
+			if sim.throws.back and sim.throws.time>=12 and sim.throws.time<=24:
+				sprite.z_index = -2 if i==sim.throws.owner else -3
+		# The reaching arm is painted into Slave's sheet. Pass it behind the hood
+		# only during the hook, without changing priority for the follow-up.
+		if effects.close_hook(f,frame.frame): sprite.z_index = -4
 		var r = frame.region
 		var src = Rect2(r[0],r[1],r[2],r[3])
 		var foot = center+Vector2(f.x-640,0)*unit
@@ -265,6 +280,10 @@ func _process(_delta):
 			path = clip.texture
 			src.position = Vector2.ZERO
 		sprite.texture = sheets[path]
+		# Replace the straight chain beyond the fist while the victim is tethered.
+		var cut = effects.hook_cut(f,frame.frame)
+		sprite.offset.x = (cut-768.)/3.
+		if cut<768: src.size.x = cut
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
 		sprite.material.set_shader_parameter("facing",float(f.face))
@@ -280,3 +299,5 @@ func _process(_delta):
 		if f.id=="Slave": effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)
 	cinema.update_shot(self,size,unit)
+	hud.visible = hud_enabled and not cinema.visible
+	if hud.visible: hud.update_hud(_delta,size,unit)

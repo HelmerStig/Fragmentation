@@ -52,6 +52,7 @@ const HIT_REACTIONS = ["HurtHigh","HurtMedium","HurtLow","HurtCrouched"]
 const BUFFER_TICKS = 5
 const SCALE = [100,90,80,70,60,50,40,30]
 var shots = []
+var throws = preload("res://throws.gd").new()
 const DOWN_SEQUENCE = ["SweepKnockdown","AirHurt","HeavyKnockback","Grounded","WakeUp"]
 const GROUND_TICKS = 18
 const REACTIONS = ["Block","HurtHigh","HurtMedium","HurtLow","CrouchBlock","HurtCrouched"]
@@ -64,8 +65,16 @@ const SUPER_THREE = HEAVY|HEAVY_KICK
 const SUPER_SPEED = 1.25
 const CHARGE = 24
 const FINISH_FREEZE = [11,14]
+const MAX_METER = 300.0
+const ROUND_SECONDS = 99
 var charge = 0
 var charging = -1
+var match_rules = false
+var round_ticks = ROUND_SECONDS*60
+var round_number = 1
+var round_over = ""
+var round_winner = -1
+var wins = [0,0]
 var impacts = []
 var dust_events = []
 var last_striker = -1
@@ -93,8 +102,12 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	throws.owner = -1
 	charge = 0
 	charging = -1
+	round_ticks = ROUND_SECONDS*60
+	round_over = ""
+	round_winner = -1
 	shots.clear()
 	last_striker = -1
 	freeze = 0
@@ -105,10 +118,10 @@ func reset():
 	fighters.clear()
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
-			"action":"Idle", "age":0, "previous":0, "hp":100, "flash":0, "carrier":-1,
+			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
-			"forward_tick":-100,"uppercut_queued":false,
+			"forward_tick":-100,"uppercut_queued":false,"throw_tick":-1,"throw_back":false,
 			"cancel_until":-1,"pending":0,"pending_until":-1,"pending_low":false,"pending_motion":0,
 			"lights":0,"juggles":0,"hits":0,"damage":0,"display_hits":0,"display_damage":0,"display_until":-1,
 			"diagonal":false,"bare_tick":-100,"power":1,"clock":0,"kick_queued":false,
@@ -120,6 +133,7 @@ func clip(f):
 func change(f, action):
 	if f.action == action:
 		return
+	f.throw_tick = -1
 	f.super_contact = false
 	f.super_finish = false
 	f.super_ticks = 0
@@ -453,6 +467,9 @@ func locomotion(f, buttons, pressed, dx):
 		f.age = fposmod(f.age,clip(f).duration_ticks)
 
 func advance(f, buttons):
+	if training_mode and throws.advance(self,f,buttons):
+		f.previous = buttons
+		return
 	var pressed = buttons & ~f.previous
 	f.previous = buttons
 	f.flash = maxi(0,f.flash-1)
@@ -517,7 +534,15 @@ func score_hit(hit):
 	if hit.get("special",attacker.action)==attacker.action or (hit.get("special","")=="Uppercut" and attacker.action=="ChainUppercut"):
 		attacker.cancel_until = tick+rules.WINDOW[hit.strength]
 	hit.damage = 0
-	if hit.blocked: return
+	var is_super = attacker.action in rules.SUPER_NAMES
+	if hit.blocked:
+		if not is_super:
+			attacker.meter = minf(MAX_METER,attacker.meter+[6.,9.,12.][hit.strength])
+			victim.meter = minf(MAX_METER,victim.meter+[4.,6.,8.][hit.strength])
+		return
+	if not is_super:
+		attacker.meter = minf(MAX_METER,attacker.meter+[14.,22.,32.][hit.strength])
+		victim.meter = minf(MAX_METER,victim.meter+[8.,12.,18.][hit.strength])
 	attacker.hits+=1
 	var scale = SCALE[mini(attacker.hits-1,SCALE.size()-1)]
 	hit.damage = maxi(1,roundi(rules.DAMAGE[hit.strength]*scale*.01))
@@ -644,12 +669,15 @@ func resolve_normals():
 
 func try_super(i,input):
 	var f = fighters[i]
+	if throws.owner>=0 or f.throw_tick>=0: return false
 	var chord = SUPER_TWO if (input & SUPER_TWO)==SUPER_TWO else SUPER_ONE
 	if (input & SUPER_THREE)==SUPER_THREE: chord = SUPER_THREE
 	if (input & chord)!=chord or (f.previous & chord)==chord: return false
 	var level = 3 if chord==SUPER_THREE else (2 if chord==SUPER_TWO else 1)
+	if match_rules and f.meter < level*100.: return false
 	var cancel = can_cancel_super(f,level)
 	if not cancel and f.action not in WALK+["Idle","Crouch","DashForward"]: return false
+	if match_rules: f.meter = maxf(0.,f.meter-level*100.)
 	var v = fighters[1-i]
 	change(f,RULES[f.id].SUPER_NAMES[level-1])
 	f.previous = input
@@ -807,6 +835,8 @@ func step(a, b):
 	events.clear()
 	impacts.clear()
 	dust_events.clear()
+	if match_rules and round_over!="":
+		return
 	if charge>0:
 		charge -= 1
 		if charge==0: charging = -1
@@ -829,6 +859,10 @@ func step(a, b):
 	if not training_mode and (fighters[0].hp == 0 or fighters[1].hp == 0):
 		return
 	tick += 1
+	if throws.owner>=0:
+		throws.step(self,[a,b])
+		advance_shots(false)
+		return
 	var old_x = [fighters[0].x,fighters[1].x]
 	advance(fighters[0],a)
 	advance(fighters[1],b)
@@ -856,8 +890,19 @@ func step(a, b):
 				fighters[i].hits = 0
 				fighters[i].damage = 0
 				target.juggles = 0
-				target.hp = 100
+				if not match_rules: target.hp = 100
 		resolve_normals()
+		if impacts.is_empty(): throws.contact(self)
+		if match_rules:
+			round_ticks = maxi(0,round_ticks-1)
+			if fighters[0].hp==0 or fighters[1].hp==0:
+				round_over = "DOUBLE K.O." if (fighters[0].hp==0 and fighters[1].hp==0) else "K.O."
+				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[1].hp==0 else 1)
+				if round_winner>=0: wins[round_winner] += 1
+			elif round_ticks==0:
+				round_over = "TIME OVER"
+				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[0].hp>fighters[1].hp else 1)
+				if round_winner>=0: wins[round_winner] += 1
 		return
 	# Collect both contacts before applying damage so simultaneous punches trade.
 	var contacts = []
@@ -915,7 +960,7 @@ func resolve_specials():
 			continue
 		if f.grab:
 			var end = m.frames[42].at_tick if move=="ChainUppercut" else m.duration_ticks
-			var pull = smoothstep(.09,.43,dt/(end-m.impact_tick))
+			var pull = smoothstep(6.,.43*(end-m.impact_tick),dt)
 			var reach = minf(absf(f.grab_x-f.origin),300.)
 			v.x = clampi(roundi(lerpf(f.grab_x,f.origin+f.face*reach,pull)),128-stage_extension,1152+stage_extension)
 			if move=="ChainHook" and f.age>=44.: f.grab = false
@@ -944,6 +989,9 @@ func resolve_specials():
 			f.connected = true
 			f.grab = impacts.back().grab
 			f.grab_x = v.x
+	advance_shots(true)
+
+func advance_shots(can_hit):
 	for shot in shots.duplicate():
 		if shot.burst>=0:
 			shot.burst+=1
@@ -953,6 +1001,6 @@ func resolve_specials():
 		shot.age+=1
 		var x = shot.x+shot.dir*FX_UNIT*(325+606*shot.age*shot.speed/35.28)
 		var gap = (v.x-x)*shot.dir
-		if gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<285 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
+		if can_hit and gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<285 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
 			shot.burst = 0
 		elif x< -stage_extension or x>1280+stage_extension: shots.erase(shot)

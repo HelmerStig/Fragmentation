@@ -5,7 +5,7 @@ class Probe extends "res://motion_audio.gd":
 	var played = [[],[]]
 	func play_cue(i,row):
 		super.play_cue(i,row)
-		var player = pools[i].back()
+		var player = dialogue[i] if row.size()>5 and row[5] is String and row[5]=="dialogue" else pools[i].back()
 		assert(is_equal_approx(player.volume_linear,row[2]))
 		assert(is_equal_approx(player.pitch_scale,row[3]))
 		played[i].append(player.stream.resource_path.get_file().get_basename())
@@ -20,6 +20,33 @@ func run():
 	var played = audio.played
 	root.add_child(audio)
 	assert(audio.cues.size()==76)
+	for i in 2:
+		var prefix = ["voice-kkk-burning-cross-0","voice-slave-unchained-0"][i]
+		for miss in [false,true]:
+			sim.reset()
+			audio.reset()
+			played[i].clear()
+			var actor = sim.fighters[i]
+			if miss:
+				actor.x = 640-actor.face*485
+				sim.fighters[1-i].x = 640+actor.face*485
+			var free_at = 0.
+			var count = 0
+			for n in 500:
+				var command = Fight.SUPER_THREE if n==0 else 0
+				sim.step(command if i==0 else 0,command if i==1 else 0)
+				var before = played[i].size()
+				audio.update(sim)
+				for sound in played[i].slice(before):
+					if not sound.begins_with(prefix): continue
+					count+=1
+					assert(sound==prefix+str(count))
+					assert(n>=free_at,str([sound,n,free_at]))
+					var row = audio.cues[actor.id+"/"+actor.action].filter(func(r): return r[1]==sound)[0]
+					var duration = audio.streams[sound].get_length()-row[4]
+					assert(duration>0.)
+					free_at = n+duration*60.
+			assert(count==(1 if miss else 4),str([i,miss,count]))
 	for i in 2:
 		sim.reset()
 		audio.reset()

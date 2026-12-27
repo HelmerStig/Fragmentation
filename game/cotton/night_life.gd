@@ -41,8 +41,11 @@ func update(s,dt):
 	lamp.position=Vector3(pivot.x+.26*sin(swing),pivot.y-.26*cos(swing),pivot.z)
 	for c in s.data.crows:
 		var bird=s.objects[c.mesh]
-		bird.position.y=c.y+maxf(0.,sin(time*1.4+c.phase)-.92)*.65
 		bird.rotation.z=sin(time*2.2+c.phase)*.05
+		var feet=Vector2(.035*c.dir,.091)*c.scale
+		var offset=feet-feet.rotated(bird.rotation.z)
+		bird.position.x=c.x+offset.x
+		bird.position.y=c.y+offset.y+maxf(0.,sin(time*1.4+c.phase)-.92)*.65
 	for i in particles.instance_count:
 		var p=s.data.particles[i]
 		if p.type=="fgEmber" and p.age+dt>=p.life:

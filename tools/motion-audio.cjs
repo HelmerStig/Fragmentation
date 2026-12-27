@@ -12,8 +12,14 @@ for(const m of JSON.parse(fs.readFileSync(root+'moves.json')).moves){
   if(['BurningCross','Unchained'].includes(m.move)){
     const fire=m.move==='BurningCross';
     const rows=cues[m.character+'/'+m.move]=fire?
-      [[-30,'charge-kkk-3',.95,1],[9,'whoosh-punch-heavy',.9,.9],[18,'cross-opener',1,1],[32,'voice-kkk-burning-cross-01',.96,1],[90,'cross-pulse',.89,1],[121,'cross-rise',1,1],[146,'fire-rumble',.77,.85],[166,'whoosh-punch-heavy',.94,.83],[174,'fire-launch',.87,1],[202,'cross-crack',1,1],[205,'chain-tension',.68,.87],[228,'cross-blast',1,1],[232,'fire-eruption',.86,.8],[262,'fire-embers',.8,.91]]:
-      [[-30,'charge-slave-3',.95,1],[19,'chain-swing',.85,.9],[31,'chain-whip',.95,1],[39,'chain-link',.94,.86],[43,'voice-slave-unchained-01',1,1],[70,'chain-drag',.89,1],[95,'chain-tension',.84,.93],[116,'whoosh-punch-heavy',.9,.85],[140,'chain-drop',.82,.91],[169,'unchained-flurry',.89,1],[232,'chain-swing',.8,1.3],[254,'whoosh-punch-heavy',1,.75],[264,'ground-crash',.89,.86],[280,'unchained-rebound',.97,1],[303,'ground-slam',.94,.87]];
+      [[-30,'charge-kkk-3',.95,1],[9,'whoosh-punch-heavy',.9,.9],[18,'cross-opener',1,1],[90,'cross-pulse',.89,1],[121,'cross-rise',1,1],[146,'fire-rumble',.77,.85],[166,'whoosh-punch-heavy',.94,.83],[174,'fire-launch',.87,1],[202,'cross-crack',1,1],[205,'chain-tension',.68,.87],[228,'cross-blast',1,1],[232,'fire-eruption',.86,.8],[262,'fire-embers',.8,.91]]:
+      [[-30,'charge-slave-3',.95,1],[19,'chain-swing',.85,.9],[31,'chain-whip',.95,1],[39,'chain-link',.94,.86],[70,'chain-drag',.89,1],[95,'chain-tension',.84,.93],[116,'whoosh-punch-heavy',.9,.85],[140,'chain-drop',.82,.91],[169,'unchained-flurry',.89,1],[232,'chain-swing',.8,1.3],[254,'whoosh-punch-heavy',1,.75],[264,'ground-crash',.89,.86],[280,'unchained-rebound',.97,1],[303,'ground-slam',.94,.87]];
+    // Source ticks and playback offsets in seconds. Leave the recordings intact.
+    const dialogue=fire?[[-30,.33],[70,.06],[129,0],[236,1.8]]:
+      [[-30,.84],[58,.04],[155,0],[259,0]];
+    const prefix=fire?'voice-kkk-burning-cross-0':'voice-slave-unchained-0';
+    dialogue.forEach(([at,offset],i)=>rows.push([at,prefix+(i+1),1,1,offset,'dialogue']));
+    rows.sort((a,b)=>a[0]-b[0]);
     for(const [,name] of rows)sounds.add(name);
     continue;
   }
