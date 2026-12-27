@@ -2,12 +2,13 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const timing=require('../demo-moves/timing.js');
 process.chdir(path.resolve(__dirname,'..'));
 const clips=vm.runInNewContext(fs.readFileSync('demo-moves/catalog.js','utf8')+';clips');
+clips.push(...require("../demo-moves/combat-clips.js").filter(c=>c.move==="DriveImpact"));
 const data=timing.exportData(clips,timing.preset);
 const root='game/generated';
 fs.mkdirSync(root,{recursive:true});
 fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const {lines}=require('./special-audio.cjs');
-const atlas=new Set();
+const atlas=new Set(['KKK/Trimmed/DriveImpact.png','Slave/Trimmed/DriveImpact.png']);
 atlas.add('KKK/Trimmed/FrontThrow.png');
 atlas.add('KKK/Trimmed/BackThrow.png');
 atlas.add('Slave/Trimmed/GrabbedByNeck.png');
@@ -16,7 +17,7 @@ atlas.add('Slave/Trimmed/IronSwing.png');
 atlas.add('Slave/Trimmed/IronBarrage.png');
 atlas.add('KKK/Trimmed/JudgmentDay.png');
 for(const m of data.moves){
- if(lines[m.move]||['CrouchBlock','HurtCrouched','SweepKnockdown','AirHurt','HeavyKnockback','Grounded','WakeUp'].includes(m.move)||/^(?:Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.test(m.move))atlas.add(m.texture);
+ if(lines[m.move]||['CrouchBlock','HurtCrouched','SweepKnockdown','AirHurt','HeavyKnockback','Grounded','WakeUp','Dizzy'].includes(m.move)||/^(?:Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.test(m.move))atlas.add(m.texture);
  if(!['Intro','Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','HurtMedium','HurtLow','StandingLightPunch','StandingMediumPunch','StandingHeavyPunch','StandingLightKick','StandingMediumKick','StandingHeavyKick'].includes(m.move))continue;
  atlas.add(m.texture);
 }

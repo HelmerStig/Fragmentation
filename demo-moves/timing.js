@@ -8,6 +8,8 @@ const timing = (() => {
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'KKK/DriveImpact':{startup:26,impact:19,activeEnd:22,active:4,recovery:28},
+    'Slave/DriveImpact':{startup:26,impact:22,activeEnd:25,active:4,recovery:28},
     'Slave/IronBarrage':{description:'Super LV1 · Tre diretti e montante con catena',start:1,impact:14,activeEnd:38,end:66,startup:13,active:25,recovery:28,fps:30,onHit:'HeavyKnockback'},
     'Slave/Tempest':{description:'Super LV2 · Vortice di catene e schianto al suolo',start:1,impact:16,activeEnd:57,end:90,startup:15,active:42,recovery:33,fps:30,onHit:'HeavyKnockback'},
     'Slave/Unchained':{revision:2,description:'Super LV3 · Trazione, pugno al corpo e raffica con montante finale',start:1,impact:19,activeEnd:133,end:180,startup:18,active:115,recovery:47,fps:30,onHit:'HeavyKnockback'},
@@ -56,7 +58,7 @@ const timing = (() => {
     'KKK/StandingMediumPunch':{description:'Diretto al corpo con caricamento al fianco',start:1,impact:13,activeEnd:15,end:28,startup:6,active:3,recovery:13},
     'KKK/StandingHeavyPunch':{description:'Pugno pesante ad arco discendente',start:3,impact:13,activeEnd:15,end:44,startup:10,active:4,recovery:20}
   };
-  const attackFor=c=>attacks[key(c)];
+  const attackFor=c=>c.contact?null:attacks[key(c)];
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function preset(c,source=false){
     const n=c.cells.length;
@@ -64,6 +66,7 @@ const timing = (() => {
     const slaveImpact=c.name==='Slave' && {HurtHigh:8,HurtMedium:4,HurtLow:3,HurtCrouched:5}[c.move];
     const impact=slaveImpact||{Hellfire:22,Purification:29,Block:13,CrouchBlock:19,HurtHigh:11,HurtMedium:9,HurtLow:11,HurtCrouched:2,AirHurt:1}[c.move]||0;
     cfg.impact=impact<=n?impact:0;
+    if(c.contact)return {...cfg,impact:c.contact,fps:60,loop:false};
     if(source)return cfg;
     if(attackFor(c))return normalize(c,{...cfg,fps:60,...attackFor(c),loop:false});
     if(c.move.startsWith('Victory'))return normalize(c,{...cfg,fps:30,loop:false});

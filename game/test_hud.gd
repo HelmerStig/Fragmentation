@@ -48,7 +48,7 @@ func run():
 	assert(sim.fighters[0].meter > 0.0, "Landing hits should build meter")
 	assert(sim.fighters[1].hp < 100, "HP should not auto-regen in Match mode")
 
-	# 4. Super spends 100 meter in Match mode; KO ends round cleanly.
+	# 4. Super spends 100 meter in Match mode; KO + PERFECT! -> KKK WINS -> auto Round 2 -> Match Win!
 	for t in 30:
 		sim.step(0, 0)
 	sim.fighters[0].meter = 150.0
@@ -56,16 +56,76 @@ func run():
 	assert(sim.charging == 0 and is_equal_approx(sim.fighters[0].meter, 50.0))
 	sim.charge = 0
 	sim.charging = -1
+	sim.fighters[0].hp = 100
 	sim.fighters[1].hp = 0
 	sim.step(0, 0)
-	assert(sim.round_over == "K.O." and sim.round_winner == 0 and sim.wins[0] == 1)
+	assert(sim.round_over == "K.O." and sim.round_winner == 0 and sim.round_perfect and sim.wins[0] == 1)
 	view._process(1./60.)
-	assert(hud.banner_label.visible and hud.banner_label.text == "K.O.")
+	assert(hud.banner_label.visible and hud.banner_label.text == "K.O." and hud.sub_banner_label.text == "PERFECT!")
+	for t in 62:
+		sim.step(0, 0)
+	view._process(1./60.)
+	assert(hud.banner_label.text == "KKK WINS" and hud.sub_banner_label.text == "PERFECT!")
+	for t in 95:
+		sim.step(0, 0)
+	assert(sim.round_number == 2 and sim.round_over == "" and sim.fighters[1].hp == 100, "Expected auto-advance to Round 2")
+	view._process(1./60.)
+	assert(hud.banner_label.text == "ROUND 2")
+	# Second win by KKK triggers match_winner == 0 and holds on KKK WINS!
+	sim.fighters[1].hp = 0
+	sim.step(0, 0)
+	assert(sim.match_winner == 0 and sim.wins[0] == 2)
+	for t in 65:
+		sim.step(0, 0)
+	view._process(1./60.)
+	assert(hud.banner_label.text == "KKK WINS!" and "NUOVO MATCH" in hud.sub_banner_label.text)
 
 	# 5. F2 switches back to Training mode cleanly.
 	stage._unhandled_input(key)
 	assert(not sim.match_rules and is_equal_approx(sim.fighters[0].meter, 300.0))
 
+	# 6. Stun builds on hits, triggers Dizzy at 100, HUD shows DIZZY!, and next hit clears Dizzy.
+	sim.reset()
+	sim.fighters[0].x = 560
+	sim.fighters[1].x = 708
+	sim.fighters[1].stun_meter = 80.0
+	for t in 55:
+		sim.step(Fight.HEAVY if t == 0 else 0, 0)
+		view._process(1./60.)
+		if sim.fighters[1].action == "Dizzy": break
+	assert(sim.fighters[1].action == "Dizzy", "Expected Dizzy when stun reaches 100")
+	view._process(1./60.)
+	assert(hud.stun_labels[1].text == "DIZZY!")
+	for t in 30:
+		sim.step(Fight.PUNCH if t == 0 else 0, 0)
+		view._process(1./60.)
+	assert(sim.fighters[1].action != "Dizzy" and sim.fighters[1].dizzy_ticks == 0)
+
+	# 7. Preview shortcuts Ctrl+1..5 (Start, K.O., Perfect, Double K.O., Time Over) and F11 cycle.
+	var ckey = InputEventKey.new()
+	ckey.pressed = true
+	ckey.ctrl_pressed = true
+	ckey.keycode = KEY_1
+	stage._unhandled_input(ckey)
+	view._process(1./60.)
+	assert(hud.banner_label.text == "ROUND 1")
+	ckey.keycode = KEY_2
+	stage._unhandled_input(ckey)
+	view._process(1./60.)
+	assert(sim.round_over == "K.O." and not sim.round_perfect)
+	ckey.keycode = KEY_3
+	stage._unhandled_input(ckey)
+	view._process(1./60.)
+	assert(sim.round_over == "K.O." and sim.round_perfect and hud.sub_banner_label.text == "PERFECT!")
+	ckey.keycode = KEY_4
+	stage._unhandled_input(ckey)
+	view._process(1./60.)
+	assert(sim.round_over == "DOUBLE K.O.")
+	ckey.keycode = KEY_5
+	stage._unhandled_input(ckey)
+	view._process(1./60.)
+	assert(sim.round_over == "TIME OVER")
+
 	stage.free()
-	print("OK neon HUD, meter, timer, match/training toggle")
+	print("OK neon HUD, meter, timer, stun/dizzy, match/training toggle")
 	quit()

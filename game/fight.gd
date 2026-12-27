@@ -12,6 +12,8 @@ const HEAVY = 256
 const LIGHT_KICK = 512
 const MEDIUM_KICK = 1024
 const HEAVY_KICK = 2048
+const DRIVE = 4096
+const Drive = preload("res://drive.gd")
 const ATTACK_MASK = PUNCH|MEDIUM|HEAVY|LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
 const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"]
 const KICKS = ["StandingLightKick","StandingMediumKick","StandingHeavyKick"]
@@ -66,7 +68,11 @@ const SUPER_SPEED = 1.25
 const CHARGE = 24
 const FINISH_FREEZE = [11,14]
 const MAX_METER = 300.0
+const MAX_STUN = 100.0
+const DIZZY_TICKS = 150
 const ROUND_SECONDS = 99
+const WINS_TO_MATCH = 2
+const ROUND_OVER_TICKS = 150
 var charge = 0
 var charging = -1
 var match_rules = false
@@ -74,6 +80,9 @@ var round_ticks = ROUND_SECONDS*60
 var round_number = 1
 var round_over = ""
 var round_winner = -1
+var round_perfect = false
+var round_over_ticks = 0
+var match_winner = -1
 var wins = [0,0]
 var impacts = []
 var dust_events = []
@@ -108,6 +117,8 @@ func reset():
 	round_ticks = ROUND_SECONDS*60
 	round_over = ""
 	round_winner = -1
+	round_perfect = false
+	round_over_ticks = 0
 	shots.clear()
 	last_striker = -1
 	freeze = 0
@@ -118,14 +129,27 @@ func reset():
 	fighters.clear()
 	for i in 2:
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
-			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "flash":0, "carrier":-1,
+			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "stun_meter":0., "stun_cooldown":0, "dizzy_ticks":0, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
+			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
 			"forward_tick":-100,"uppercut_queued":false,"throw_tick":-1,"throw_back":false,
 			"cancel_until":-1,"pending":0,"pending_until":-1,"pending_low":false,"pending_motion":0,
 			"lights":0,"juggles":0,"hits":0,"damage":0,"display_hits":0,"display_damage":0,"display_until":-1,
 			"diagonal":false,"bare_tick":-100,"power":1,"clock":0,"kick_queued":false,
 			"direction":0,"tap":0,"tap_tick":-100,"connected":false,"stun":0,"push":0.,"vy":0.,"landed":false})
+
+func next_round():
+	var saved_meter = [fighters[0].meter, fighters[1].meter] if fighters.size()==2 else [0.,0.]
+	round_number += 1
+	reset()
+	for i in 2: fighters[i].meter = saved_meter[i]
+
+func reset_match():
+	wins = [0,0]
+	round_number = 1
+	match_winner = -1
+	reset()
 
 func clip(f):
 	return clips[f.id + "/" + f.action]
@@ -403,7 +427,18 @@ func locomotion(f, buttons, pressed, dx):
 		return
 	if f.action=="WakeUp":
 		if f.age<duration: return
+		if f.dizzy_ticks>0:
+			change(f,"Dizzy")
+			return
 		change(f,"Idle")
+	if f.action=="Dizzy":
+		f.age = fposmod(f.age,duration)
+		f.dizzy_ticks -= 1 + (3 if (pressed & (ATTACK_MASK|LEFT|RIGHT|DOWN|JUMP))!=0 else 0)
+		if f.dizzy_ticks<=0:
+			f.dizzy_ticks = 0
+			f.stun_meter = 0.
+			change(f,"Idle")
+		return
 	if f.action in REACTIONS:
 		f.y = maxi(0,f.y-24)
 		f.x += f.push
@@ -411,6 +446,9 @@ func locomotion(f, buttons, pressed, dx):
 		f.stun -= 1
 		if f.stun>0:
 			f.age = minf(f.age,duration-1.)
+			return
+		if f.dizzy_ticks>0:
+			change(f,"Dizzy")
 			return
 		finish_action(f)
 	elif f.action in NORMALS:
@@ -467,6 +505,7 @@ func locomotion(f, buttons, pressed, dx):
 		f.age = fposmod(f.age,clip(f).duration_ticks)
 
 func advance(f, buttons):
+	if training_mode and Drive.advance(self,f,buttons): return
 	if training_mode and throws.advance(self,f,buttons):
 		f.previous = buttons
 		return
@@ -543,6 +582,16 @@ func score_hit(hit):
 	if not is_super:
 		attacker.meter = minf(MAX_METER,attacker.meter+[14.,22.,32.][hit.strength])
 		victim.meter = minf(MAX_METER,victim.meter+[8.,12.,18.][hit.strength])
+	if victim.action=="Dizzy":
+		victim.dizzy_ticks = 0
+		victim.stun_meter = 0.
+		victim.stun_cooldown = 0
+	else:
+		var stun_add = [10.,18.,28.][hit.strength]*(.45 if is_super else 1.)
+		victim.stun_meter = minf(MAX_STUN,victim.stun_meter+stun_add)
+		victim.stun_cooldown = 90
+		if victim.stun_meter>=MAX_STUN and victim.dizzy_ticks==0:
+			victim.dizzy_ticks = DIZZY_TICKS
 	attacker.hits+=1
 	var scale = SCALE[mini(attacker.hits-1,SCALE.size()-1)]
 	hit.damage = maxi(1,roundi(rules.DAMAGE[hit.strength]*scale*.01))
@@ -587,14 +636,20 @@ func resolve_normals():
 		f.connected = true
 	resolve_specials()
 	resolve_supers()
+	Drive.contacts(self)
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
 	for hit in impacts:
-		score_hit(hit)
+		if hit.get("armored",false):
+			freeze=maxi(freeze,4)
+			continue
+		if hit.get("break_guard",false): hit.damage=0
+		else: score_hit(hit)
 		var victim = fighters[hit.target]
 		var power = hit.strength
 		victim.veil = 0.
+		if Drive.crush(self,hit,victim): continue
 		freeze = maxi(freeze,[4,6,10][power] if hit.anti_air else [3,5,8][power])
 		if hit.has("super_index") and not hit.blocked:
 			var source = fighters[1-hit.target]
@@ -836,6 +891,9 @@ func step(a, b):
 	impacts.clear()
 	dust_events.clear()
 	if match_rules and round_over!="":
+		round_over_ticks += 1
+		if match_winner<0 and round_over_ticks>=ROUND_OVER_TICKS:
+			next_round()
 		return
 	if charge>0:
 		charge -= 1
@@ -886,6 +944,9 @@ func step(a, b):
 	if training_mode:
 		for i in 2:
 			var target = fighters[1-i]
+			if target.action!="Dizzy" and target.dizzy_ticks==0:
+				if target.stun_cooldown>0: target.stun_cooldown -= 1
+				elif target.stun_meter>0.: target.stun_meter = maxf(0.,target.stun_meter-.35)
 			if target.action not in HIT_REACTIONS and target.action not in DOWN_SEQUENCE:
 				fighters[i].hits = 0
 				fighters[i].damage = 0
@@ -898,11 +959,19 @@ func step(a, b):
 			if fighters[0].hp==0 or fighters[1].hp==0:
 				round_over = "DOUBLE K.O." if (fighters[0].hp==0 and fighters[1].hp==0) else "K.O."
 				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[1].hp==0 else 1)
-				if round_winner>=0: wins[round_winner] += 1
+				round_perfect = round_winner>=0 and fighters[round_winner].hp==100
+				round_over_ticks = 0
+				if round_winner>=0:
+					wins[round_winner] += 1
+					if wins[round_winner]>=WINS_TO_MATCH: match_winner = round_winner
 			elif round_ticks==0:
 				round_over = "TIME OVER"
 				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[0].hp>fighters[1].hp else 1)
-				if round_winner>=0: wins[round_winner] += 1
+				round_perfect = round_winner>=0 and fighters[round_winner].hp==100
+				round_over_ticks = 0
+				if round_winner>=0:
+					wins[round_winner] += 1
+					if wins[round_winner]>=WINS_TO_MATCH: match_winner = round_winner
 		elif round_ticks==0:
 			round_ticks = ROUND_SECONDS*60
 		return

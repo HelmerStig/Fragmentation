@@ -33,6 +33,11 @@ const vortexSfx={
 };
 
 function specialCues(c,leadMs){
+  if(c?.paired){
+    const drive=c.move==='DriveImpact',head=c.move==='SkullCrusher';
+    const wind=drive?(c.name==='KKK'?'fire-ignite':'chain-tension'):c.move==='IronSwing'?'chain-whip':'whoosh-punch-heavy';
+    return [[()=>0,wind,.72,.84,'air',false],['impact',drive||head?'punch-heavy':'fall-heavy',.92,.84,'air',true]];
+  }
   if(c?.level){
     const rows=superImpacts.cues(c);
     if(c.move==='Tempest'){

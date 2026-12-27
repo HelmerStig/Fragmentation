@@ -1,5 +1,6 @@
 // One classification for character galleries and side-by-side comparisons.
 function moveGroup(c){
+  if(c.paired)return c.move==='DriveImpact'?'Drive':'Prese';
   if(c.level)return 'Super';
   if(specialWidths[c.move])return 'Special';
   if(/Punch$/.test(c.move))return 'Pugni';
@@ -8,7 +9,7 @@ function moveGroup(c){
   if(/Intro|Victory|KO|TimeOver/.test(c.move))return 'Incontro';
   return 'Movimento';
 }
-const moveSections=['Movimento','Difesa e reazioni','Pugni','Calci','Incontro','Special','Super'];
+const moveSections=['Movimento','Difesa e reazioni','Pugni','Calci','Incontro','Prese','Drive','Special','Super'];
 function moveIndex(list,link){
   return moveSections.map(section=>{
     const moves=[...new Set(list.filter(c=>moveGroup(c)===section).map(c=>c.move))];

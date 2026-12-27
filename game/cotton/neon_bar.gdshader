@@ -4,7 +4,8 @@ render_mode unshaded;
 // Generalized 2D materic neon energy bar shader (stage-agnostic, CRT-bloom friendly).
 uniform float fill : hint_range(0.0, 1.0) = 1.0;
 uniform float trail : hint_range(0.0, 1.0) = 1.0;
-uniform float segments = 1.0;
+uniform float border_w = 0.008;
+uniform float slant_amt = 0.035;
 uniform float time_s = 0.0;
 uniform float danger = 0.0;
 uniform float flash = 0.0;
@@ -18,7 +19,7 @@ uniform vec4 col_frame : source_color = vec4(0.35, 0.92, 1.0, 1.0);
 void fragment() {
 	vec2 uv = UV;
 	// Angled arcade parallelogram bevel
-	float slant = (0.5 - uv.y) * 0.035 * (mirror ? -1.0 : 1.0);
+	float slant = (0.5 - uv.y) * slant_amt * (mirror ? -1.0 : 1.0);
 	float u = uv.x + slant;
 	float edge_mask = step(0.0, u) * step(u, 1.0);
 	float prog = mirror ? (1.0 - u) : u;
@@ -26,7 +27,7 @@ void fragment() {
 	// Outer border / smoked glass chamber
 	float border_x = min(u, 1.0 - u);
 	float border_y = min(uv.y, 1.0 - uv.y);
-	float is_border = 1.0 - step(0.008, border_x) * step(0.09, border_y);
+	float is_border = 1.0 - step(border_w, border_x) * step(0.09, border_y);
 
 	// Subtle horizontal brushed-glass scanline texture
 	float scan = 0.92 + 0.08 * sin(uv.y * 90.0);
@@ -59,14 +60,6 @@ void fragment() {
 	vec3 inner = bg;
 	inner = mix(inner, col_trail.rgb * (0.9 + 0.15 * sin(time_s * 24.0)), in_trail);
 	inner = mix(inner, fill_col * shade + col_high.rgb * spec, in_fill);
-
-	// Segment dividers for multi-level Super bars
-	if (segments > 1.5) {
-		float seg_pos = fract(prog * segments);
-		float notch = (1.0 - step(0.024, seg_pos)) + step(0.976, seg_pos);
-		notch *= step(0.05, prog) * step(prog, 0.95);
-		inner = mix(inner, vec3(0.01, 0.01, 0.03), clamp(notch, 0.0, 0.92));
-	}
 
 	// Vivid neon tube frame with danger/ready boost
 	float frame_pulse = 0.92 + 0.22 * sin(time_s * (danger > 0.01 ? 14.0 : 5.0));

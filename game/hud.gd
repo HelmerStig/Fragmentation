@@ -2,19 +2,30 @@ extends Node2D
 
 const BAR_SHADER = preload("res://cotton/neon_bar.gdshader")
 const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
+const PORTRAIT_SHADER = preload("res://cotton/hud_portrait.gdshader")
+const PORTRAITS = {
+	"KKK": preload("res://generated/portrait-kkk.png"),
+	"Slave": preload("res://generated/portrait-slave.png")
+}
 
 var sim
 var font: SystemFont
+var portrait_rects = []
+var portrait_shadows = []
 var hp_bars = []
 var hp_shadows = []
+var stun_bars = []
+var stun_shadows = []
 var super_bars = []
 var super_shadows = []
 var timer_shadow = ColorRect.new()
 var name_labels = []
+var stun_labels = []
 var lv_labels = []
 var timer_label = Label.new()
 var mode_label = Label.new()
 var banner_label = Label.new()
+var sub_banner_label = Label.new()
 
 var hp_trail = [100., 100.]
 var hp_hold = [0, 0]
@@ -24,8 +35,11 @@ var hp_shake = [0., 0.]
 var super_flash = [0., 0.]
 var super_prev_lv = [3, 3]
 var banner_text = ""
+var sub_banner_text = ""
 var banner_age = 999.
-var banner_color = Color("00f5ff")
+var banner_color = Color("ffdd44")
+var last_round_number = 1
+var last_round_phase = 0
 var hud_size = Vector2(1280, 720)
 var hud_unit = 1.0
 var time_s = 0.0
@@ -46,6 +60,23 @@ func _ready():
 		[Color("880011"), Color("ff3b1f"), Color("ffffff"), Color("ff2e3b")]
 	]
 	for i in 2:
+		var psh = make_shadow(-1.0 if i == 0 else 1.0, 0.22, 0.82)
+		add_child(psh)
+		portrait_shadows.append(psh)
+
+		var pr = TextureRect.new()
+		pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var pmat = ShaderMaterial.new()
+		pmat.shader = PORTRAIT_SHADER
+		pmat.set_shader_parameter("mirror", i == 1)
+		pmat.set_shader_parameter("col_frame", hp_palettes[i][3])
+		pmat.set_shader_parameter("col_bg", hp_palettes[i][0])
+		pr.material = pmat
+		add_child(pr)
+		portrait_rects.append(pr)
+
 		var hsh = make_shadow(-1.0 if i == 0 else 1.0, 0.18, 0.80)
 		add_child(hsh)
 		hp_shadows.append(hsh)
@@ -55,7 +86,8 @@ func _ready():
 		hp.color = Color.WHITE
 		var hmat = ShaderMaterial.new()
 		hmat.shader = BAR_SHADER
-		hmat.set_shader_parameter("segments", 1.0)
+		hmat.set_shader_parameter("border_w", 0.008)
+		hmat.set_shader_parameter("slant_amt", 0.035)
 		hmat.set_shader_parameter("mirror", i == 0)
 		hmat.set_shader_parameter("col_low", hp_palettes[i][0])
 		hmat.set_shader_parameter("col_high", hp_palettes[i][1])
@@ -65,28 +97,58 @@ func _ready():
 		add_child(hp)
 		hp_bars.append(hp)
 
-		var ssh = make_shadow(-1.0 if i == 1 else 1.0, 0.20, 0.80)
-		add_child(ssh)
-		super_shadows.append(ssh)
+		var stsh = make_shadow(-1.0 if i == 0 else 1.0, 0.20, 0.78)
+		add_child(stsh)
+		stun_shadows.append(stsh)
 
-		var sp = ColorRect.new()
-		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sp.color = Color.WHITE
-		var smat = ShaderMaterial.new()
-		smat.shader = BAR_SHADER
-		smat.set_shader_parameter("segments", 3.0)
-		smat.set_shader_parameter("mirror", i == 1)
-		smat.set_shader_parameter("col_low", sp_palettes[i][0])
-		smat.set_shader_parameter("col_high", sp_palettes[i][1])
-		smat.set_shader_parameter("col_trail", sp_palettes[i][2])
-		smat.set_shader_parameter("col_frame", sp_palettes[i][3])
-		sp.material = smat
-		add_child(sp)
-		super_bars.append(sp)
+		var st = ColorRect.new()
+		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		st.color = Color.WHITE
+		var stmat = ShaderMaterial.new()
+		stmat.shader = BAR_SHADER
+		stmat.set_shader_parameter("border_w", 0.010)
+		stmat.set_shader_parameter("slant_amt", 0.035)
+		stmat.set_shader_parameter("mirror", i == 1)
+		stmat.set_shader_parameter("col_low", Color("ff7700"))
+		stmat.set_shader_parameter("col_high", Color("ffee22"))
+		stmat.set_shader_parameter("col_trail", Color("ffffff"))
+		stmat.set_shader_parameter("col_frame", Color("ffdd33"))
+		st.material = stmat
+		add_child(st)
+		stun_bars.append(st)
+
+		var seg_bars = []
+		var seg_shadows = []
+		for seg in 3:
+			var ssh = make_shadow(-1.0 if i == 1 else 1.0, 0.22, 0.80)
+			add_child(ssh)
+			seg_shadows.append(ssh)
+
+			var sp = ColorRect.new()
+			sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sp.color = Color.WHITE
+			var smat = ShaderMaterial.new()
+			smat.shader = BAR_SHADER
+			smat.set_shader_parameter("border_w", 0.028)
+			smat.set_shader_parameter("slant_amt", 0.095)
+			smat.set_shader_parameter("mirror", i == 1)
+			smat.set_shader_parameter("col_low", sp_palettes[i][0])
+			smat.set_shader_parameter("col_high", sp_palettes[i][1])
+			smat.set_shader_parameter("col_trail", sp_palettes[i][2])
+			smat.set_shader_parameter("col_frame", sp_palettes[i][3])
+			sp.material = smat
+			add_child(sp)
+			seg_bars.append(sp)
+		super_shadows.append(seg_shadows)
+		super_bars.append(seg_bars)
 
 		var nl = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 		add_child(nl)
 		name_labels.append(nl)
+
+		var stl = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
+		add_child(stl)
+		stun_labels.append(stl)
 
 		var ll = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 		add_child(ll)
@@ -102,6 +164,9 @@ func _ready():
 	banner_label = make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	banner_label.visible = false
 	add_child(banner_label)
+	sub_banner_label = make_label(HORIZONTAL_ALIGNMENT_CENTER)
+	sub_banner_label.visible = false
+	add_child(sub_banner_label)
 
 func make_shadow(slant_dir: float, blur: float, opacity: float) -> ColorRect:
 	var r = ColorRect.new()
@@ -130,10 +195,16 @@ func make_label(align) -> Label:
 	l.add_theme_constant_override("shadow_outline_size", 12)
 	return l
 
-func show_banner(text: String, col: Color = Color("00f5ff")):
+func show_banner(text: String, col: Color = Color("ffdd44"), sub: String = ""):
 	banner_text = text
+	sub_banner_text = sub
 	banner_color = col
 	banner_age = 0.0
+
+func round_title() -> String:
+	if sim and sim.wins[0] == sim.WINS_TO_MATCH - 1 and sim.wins[1] == sim.WINS_TO_MATCH - 1:
+		return "FINAL ROUND"
+	return "ROUND %d" % (sim.round_number if sim else 1)
 
 func reset_visuals():
 	for i in 2:
@@ -145,10 +216,13 @@ func reset_visuals():
 		hp_shake[i] = 0.0
 		super_flash[i] = 0.0
 		super_prev_lv[i] = int(sim.fighters[i].meter / 100.0) if sim else 3
+	last_round_number = sim.round_number if sim else 1
+	last_round_phase = 0
 	if sim and sim.match_rules:
-		show_banner("ROUND %d" % sim.round_number, Color("ffdd44"))
+		show_banner(round_title(), Color("ffdd44"))
 	else:
 		banner_age = 999.0
+		sub_banner_text = ""
 
 func update_hud(delta: float, screen_size: Vector2, unit: float):
 	if sim == null: return
@@ -156,19 +230,44 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 	hud_size = screen_size
 	hud_unit = unit
 
-	# Banner progression (ROUND X -> FIGHT!, or K.O. / TIME OVER)
-	if sim.match_rules and sim.round_over != "" and banner_text != sim.round_over:
-		show_banner(sim.round_over, Color("ff1e2d") if "K.O." in sim.round_over else Color("ffbe42"))
+	# Auto-detect next round transition (Round 2 / Final Round)
+	if sim.match_rules and sim.round_number != last_round_number:
+		reset_visuals()
+
+	# Banner progression (ROUND X / FINAL ROUND -> FIGHT!, and 2-beat end-of-round K.O. -> WINNER / PERFECT!)
+	if sim.match_rules and sim.round_over != "":
+		var phase = 1 if sim.round_over_ticks < 60 else 2
+		if phase != last_round_phase:
+			last_round_phase = phase
+			if phase == 1:
+				var col = Color("ff1e2d") if "K.O." in sim.round_over else Color("ffbe42")
+				show_banner(sim.round_over, col, "PERFECT!" if sim.round_perfect else "")
+			else:
+				if sim.match_winner >= 0:
+					var wname = sim.fighters[sim.match_winner].id.to_upper()
+					var wcol = Color("22ff44") if sim.match_winner == 0 else Color("ff2233")
+					var sub = "PERFECT!   ·   PREMI R · NUOVO MATCH" if sim.round_perfect else "PREMI R · NUOVO MATCH"
+					show_banner("%s WINS!" % wname, wcol, sub)
+				elif sim.round_winner >= 0:
+					var wname = sim.fighters[sim.round_winner].id.to_upper()
+					var wcol = Color("22ff44") if sim.round_winner == 0 else Color("ff2233")
+					show_banner("%s WINS" % wname, wcol, "PERFECT!" if sim.round_perfect else "")
+				else:
+					show_banner("DRAW GAME", Color("ffbe42"))
+	else:
+		last_round_phase = 0
 	if banner_age < 900.0:
 		banner_age += delta
-		if banner_text.begins_with("ROUND") and banner_age >= 0.85:
+		if (banner_text.begins_with("ROUND") or banner_text == "FINAL ROUND") and banner_age >= 0.85:
 			show_banner("FIGHT!", Color("ffdd44"))
 
-	var pad_x = 42.0 * unit
+	var pad_x = 34.0 * unit
 	var top_y = 24.0 * unit
+	var port_s = 64.0 * unit
+	var port_gap = 10.0 * unit
 	var timer_w = 104.0 * unit
 	var bar_h = 26.0 * unit
-	var bar_w = maxf(120.0, (screen_size.x - pad_x * 2.0 - timer_w - 24.0 * unit) * 0.5)
+	var bar_w = maxf(120.0, (screen_size.x - (pad_x + port_s + port_gap) * 2.0 - timer_w - 24.0 * unit) * 0.5)
 	var cx = screen_size.x * 0.5
 
 	# Timer + blurred dark shadow (always shows 99..00 countdown; loops in Training)
@@ -181,7 +280,7 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 	timer_label.size = Vector2(timer_w, 42.0 * unit)
 	timer_label.position = Vector2(cx - timer_w * 0.5, top_y + 1.0 * unit)
 
-	mode_label.text = ("ROUND %d" % sim.round_number) if sim.match_rules else "TRAINING"
+	mode_label.text = ("FINAL" if (sim.match_rules and sim.wins[0] == sim.WINS_TO_MATCH - 1 and sim.wins[1] == sim.WINS_TO_MATCH - 1) else ("ROUND %d" % sim.round_number)) if sim.match_rules else "TRAINING"
 	mode_label.add_theme_font_size_override("font_size", roundi(12.0 * unit))
 	mode_label.add_theme_color_override("font_color", Color.WHITE)
 	mode_label.size = Vector2(timer_w, 16.0 * unit)
@@ -209,7 +308,25 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		hp_shake[i] = move_toward(hp_shake[i], 0.0, delta * 6.0)
 
 		var shake_off = Vector2(sin(time_s * 95.0 + i) * 5.0, cos(time_s * 120.0) * 3.0) * hp_shake[i] * unit
-		var bx = (pad_x if i == 0 else (cx + timer_w * 0.5 + 12.0 * unit))
+
+		# Portrait with blurred dark shadow & live combat reactions
+		var px = pad_x if i == 0 else (screen_size.x - pad_x - port_s)
+		var pr = portrait_rects[i]
+		pr.texture = PORTRAITS.get(f.id, PORTRAITS["KKK"])
+		pr.size = Vector2(port_s, port_s)
+		pr.position = Vector2(px, top_y - 4.0 * unit) + shake_off * 0.8
+		var p_pad = Vector2(14.0, 14.0) * unit
+		portrait_shadows[i].size = pr.size + p_pad * 2.0
+		portrait_shadows[i].position = pr.position - p_pad + Vector2(5.0, 8.0) * unit
+		var is_super_act = sim.charging == i or f.action in sim.RULES[f.id].SUPER_NAMES
+		var pmat = pr.material
+		pmat.set_shader_parameter("time_s", time_s)
+		pmat.set_shader_parameter("flash", hp_flash[i])
+		pmat.set_shader_parameter("super_glow", 1.0 if is_super_act else 0.0)
+		pmat.set_shader_parameter("dizzy", 1.0 if f.action == "Dizzy" else 0.0)
+		pmat.set_shader_parameter("ko", 1.0 if f.hp == 0 else 0.0)
+
+		var bx = ((pad_x + port_s + port_gap) if i == 0 else (cx + timer_w * 0.5 + 12.0 * unit))
 		var hp_rect = hp_bars[i]
 		hp_rect.size = Vector2(bar_w, bar_h)
 		hp_rect.position = Vector2(bx, top_y + 8.0 * unit) + shake_off
@@ -230,7 +347,34 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		nl.size = Vector2(180.0 * unit, 22.0 * unit)
 		nl.position = Vector2(bx if i == 0 else (bx + bar_w - 180.0 * unit), top_y - 16.0 * unit)
 
-		# Super meter (0..300)
+		# Stun / Dizzy bar under HP bar (clear of the 2 round diamonds near center)
+		var stun_w = maxf(80.0, bar_w - 64.0 * unit)
+		var stun_h = 9.0 * unit
+		var st_x = bx if i == 0 else (bx + bar_w - stun_w)
+		var st_y = top_y + 40.0 * unit
+		var st_rect = stun_bars[i]
+		st_rect.size = Vector2(stun_w, stun_h)
+		st_rect.position = Vector2(st_x, st_y) + shake_off * 0.5
+		var st_pad = Vector2(14.0, 10.0) * unit
+		stun_shadows[i].size = st_rect.size + st_pad * 2.0
+		stun_shadows[i].position = st_rect.position - st_pad + Vector2(4.0, 6.0) * unit
+		var dizzy = f.action == "Dizzy"
+		var st_fill = (float(f.dizzy_ticks) / float(sim.DIZZY_TICKS)) if dizzy else clampf(f.stun_meter / sim.MAX_STUN, 0.0, 1.0)
+		var stmat = st_rect.material
+		stmat.set_shader_parameter("fill", st_fill)
+		stmat.set_shader_parameter("trail", st_fill)
+		stmat.set_shader_parameter("time_s", time_s)
+		stmat.set_shader_parameter("danger", 1.0 if (dizzy or st_fill >= 0.75) else 0.0)
+		stmat.set_shader_parameter("flash", hp_flash[i] * 0.6)
+		stmat.set_shader_parameter("ready_glow", 1.0 if dizzy else 0.0)
+
+		var stl = stun_labels[i]
+		stl.text = "DIZZY!" if dizzy else "STUN"
+		stl.add_theme_font_size_override("font_size", roundi((13.0 if dizzy else 10.0) * unit))
+		stl.size = Vector2(90.0 * unit, 16.0 * unit)
+		stl.position = Vector2(st_x if i == 0 else (st_x + stun_w - 90.0 * unit), st_y + 11.0 * unit)
+
+		# Super meter (3 distinct blocks with real gap)
 		var lv = int(f.meter / 100.0)
 		if lv > super_prev_lv[i]:
 			super_flash[i] = 1.0
@@ -238,19 +382,25 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		super_flash[i] = move_toward(super_flash[i], 0.0, delta * 4.0)
 
 		var sx = pad_x if i == 0 else (screen_size.x - pad_x - sp_w)
-		var sp_rect = super_bars[i]
-		sp_rect.size = Vector2(sp_w, sp_h)
-		sp_rect.position = Vector2(sx, sp_y)
-		var sp_pad = Vector2(18.0, 14.0) * unit
-		super_shadows[i].size = sp_rect.size + sp_pad * 2.0
-		super_shadows[i].position = sp_rect.position - sp_pad + Vector2(5.0, 8.0) * unit
-		var smat = sp_rect.material
-		smat.set_shader_parameter("fill", clampf(f.meter / sim.MAX_METER, 0.0, 1.0))
-		smat.set_shader_parameter("trail", clampf(f.meter / sim.MAX_METER, 0.0, 1.0))
-		smat.set_shader_parameter("time_s", time_s)
-		smat.set_shader_parameter("danger", 0.0)
-		smat.set_shader_parameter("flash", super_flash[i])
-		smat.set_shader_parameter("ready_glow", 1.0 if lv >= 1 else 0.0)
+		var gap = 8.0 * unit
+		var block_w = (sp_w - gap * 2.0) / 3.0
+		var sp_pad = Vector2(12.0, 12.0) * unit
+		for seg in 3:
+			var slot = seg if i == 0 else (2 - seg)
+			var bx_seg = sx + slot * (block_w + gap)
+			var seg_fill = clampf((f.meter - seg * 100.0) / 100.0, 0.0, 1.0)
+			var sp_rect = super_bars[i][seg]
+			sp_rect.size = Vector2(block_w, sp_h)
+			sp_rect.position = Vector2(bx_seg, sp_y)
+			super_shadows[i][seg].size = sp_rect.size + sp_pad * 2.0
+			super_shadows[i][seg].position = sp_rect.position - sp_pad + Vector2(4.0, 7.0) * unit
+			var smat = sp_rect.material
+			smat.set_shader_parameter("fill", seg_fill)
+			smat.set_shader_parameter("trail", seg_fill)
+			smat.set_shader_parameter("time_s", time_s)
+			smat.set_shader_parameter("danger", 0.0)
+			smat.set_shader_parameter("flash", super_flash[i] if seg == lv - 1 else 0.0)
+			smat.set_shader_parameter("ready_glow", 1.0 if seg_fill >= 0.999 else 0.0)
 
 		var ll = lv_labels[i]
 		ll.text = "MAX · LV3" if lv >= 3 else ("SUPER · LV%d" % lv if lv > 0 else "SUPER")
@@ -258,22 +408,31 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		ll.size = Vector2(160.0 * unit, 20.0 * unit)
 		ll.position = Vector2(sx if i == 0 else (sx + sp_w - 160.0 * unit), sp_y - 20.0 * unit)
 
-	# Center 2.5D Neon Banner
+	# Center 2.5D Neon Banner + Subtitle (PERFECT! / PREMI R · NUOVO MATCH)
 	var banner_dur = 1.8 if (sim.match_rules and sim.round_over != "") else 0.85
 	var show_b = banner_age < banner_dur or (sim.match_rules and sim.round_over != "")
 	banner_label.visible = show_b
+	sub_banner_label.visible = show_b and sub_banner_text != ""
 	if show_b:
 		var p = clampf(banner_age / 0.16, 0.0, 1.0)
 		var fade = 1.0 if (sim.match_rules and sim.round_over != "") else (1.0 - smoothstep(0.62, 0.85, banner_age))
 		var sc = lerpf(1.75, 1.0, 1.0 - pow(1.0 - p, 3.0))
+		var by = screen_size.y * 0.36
 		banner_label.text = banner_text
-		banner_label.add_theme_font_size_override("font_size", roundi(68.0 * unit))
+		banner_label.add_theme_font_size_override("font_size", roundi(64.0 * unit))
 		banner_label.add_theme_color_override("font_color", Color.WHITE)
 		banner_label.modulate.a = fade
-		banner_label.size = Vector2(screen_size.x, 90.0 * unit)
+		banner_label.size = Vector2(screen_size.x, 76.0 * unit)
 		banner_label.pivot_offset = banner_label.size * 0.5
 		banner_label.scale = Vector2(sc, sc)
-		banner_label.position = Vector2(0, screen_size.y * 0.36 - 45.0 * unit)
+		banner_label.position = Vector2(0, by - (52.0 if sub_banner_label.visible else 34.0) * unit)
+		if sub_banner_label.visible:
+			sub_banner_label.text = sub_banner_text
+			sub_banner_label.add_theme_font_size_override("font_size", roundi(20.0 * unit))
+			sub_banner_label.add_theme_color_override("font_color", Color.WHITE)
+			sub_banner_label.modulate.a = fade
+			sub_banner_label.size = Vector2(screen_size.x, 28.0 * unit)
+			sub_banner_label.position = Vector2(0, by + 22.0 * unit)
 
 	queue_redraw()
 
@@ -305,6 +464,7 @@ func _draw():
 
 	# Round win neon diamonds under each HP bar + soft multi-pass blurred dark shadow
 	for i in 2:
+		draw_drive(i,unit)
 		var base_x = (cx - tw * 0.5 - 24.0 * unit) if i == 0 else (cx + tw * 0.5 + 24.0 * unit)
 		var dir = -1.0 if i == 0 else 1.0
 		var col = Color("22ff44") if i == 0 else Color("ff2233")
@@ -327,6 +487,25 @@ func _draw():
 	if banner_label.visible:
 		var a = banner_label.modulate.a
 		var by = hud_size.y * 0.36
-		draw_rect(Rect2(0, by - 36.0 * unit, hud_size.x, 72.0 * unit), Color(0.02, 0.03, 0.08, 0.68 * a))
-		draw_line(Vector2(0, by - 36.0 * unit), Vector2(hud_size.x, by - 36.0 * unit), Color(banner_color.r, banner_color.g, banner_color.b, 0.9 * a), 2.5 * unit, true)
-		draw_line(Vector2(0, by + 36.0 * unit), Vector2(hud_size.x, by + 36.0 * unit), Color(banner_color.r, banner_color.g, banner_color.b, 0.9 * a), 2.5 * unit, true)
+		var half_h = (62.0 if sub_banner_label.visible else 44.0) * unit
+		draw_rect(Rect2(0, by - half_h, hud_size.x, half_h * 2.0), Color(0.02, 0.02, 0.06, 0.72 * a))
+		draw_line(Vector2(0, by - half_h), Vector2(hud_size.x, by - half_h), Color(banner_color.r, banner_color.g, banner_color.b, 0.92 * a), 2.5 * unit, true)
+		draw_line(Vector2(0, by + half_h), Vector2(hud_size.x, by + half_h), Color(banner_color.r, banner_color.g, banner_color.b, 0.92 * a), 2.5 * unit, true)
+# The drive meter spends one of six cells. Stun above it stays independent.
+func draw_drive(i,unit):
+	var bar = stun_bars[i]
+	var dir = 1 if i==0 else -1
+	var start = bar.position+Vector2(0 if i==0 else bar.size.x,19.*unit)
+	var width = (bar.size.x-112.*unit)/6.
+	if width<4.: return
+	var ink = Color("57f7d1") if sim.fighters[i].drive>=100 else Color("ff7558")
+	for j in 6:
+		var p = start+Vector2(dir*(94.*unit+j*width),0)
+		var fill = clampf(sim.fighters[i].drive*.01-j,0.,1.)
+		draw_line(p,p+Vector2(dir*(width-2.*unit),0),Color("111520"),10.*unit)
+		if fill>0.:
+			var end = p+Vector2(dir*(width-3.*unit)*fill,0)
+			draw_line(p,end,Color(ink,.3),9.*unit)
+			draw_line(p,end,ink,5.*unit)
+	var x = 45. if i==0 else -89.
+	draw_string(ThemeDB.fallback_font,start+Vector2(x,4)*unit,"DRIVE",HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(9,roundi(10*unit)),ink)

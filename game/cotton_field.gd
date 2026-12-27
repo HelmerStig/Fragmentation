@@ -42,6 +42,7 @@ const DEMO_SIZE = Vector2i(960,540)
 var native_resolution = true
 var focus_pass
 var fighters
+var hud_demo_index = 0
 var shortcuts = Label.new()
 
 func _ready():
@@ -277,7 +278,7 @@ func update_shortcuts():
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
 	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
 	var rules_lbl = "Match" if fighters.sim.match_rules else "Training"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Indietro para · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 impatti %s · F7 editor · F8/F9/F10 demo (%s) · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Drive LB / Q / L · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 %s · F7 ed · F8/9/10 demo (%s) · F11/Ctrl+1-5 annunci · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -355,14 +356,17 @@ func _unhandled_input(event):
 		fighters.hud_enabled = not fighters.hud_enabled
 		fighters.hud.visible = fighters.hud_enabled and not fighters.cinema.visible
 		get_window().set_meta("stage_hud",fighters.hud_enabled)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
+		trigger_hud_demo(hud_demo_index)
+		hud_demo_index = (hud_demo_index + 1) % 5
+	elif event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:
+		trigger_hud_demo(event.keycode - KEY_1)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F2:
 		fighters.sim.match_rules = not fighters.sim.match_rules
-		fighters.sim.wins = [0,0]
-		fighters.sim.round_number = 1
 		fighters.intro.stop()
 		fighters.motion_audio.reset()
 		fighters.sparks.clear()
-		fighters.sim.reset()
+		fighters.sim.reset_match()
 		fighters.hud.reset_visuals()
 		update_shortcuts()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F5:
@@ -405,12 +409,42 @@ func _unhandled_input(event):
 			fighters.cpu_jump=false
 			fighters.motion_audio.reset()
 			fighters.sparks.clear()
-			fighters.sim.reset()
+			fighters.sim.reset_match()
 			fighters.hud.reset_visuals()
 			update_shortcuts()
 		drift=0.
 		follow_x=0.
 		zoom_target=8.6
+
+func trigger_hud_demo(kind: int):
+	if not fighters: return
+	fighters.intro.stop()
+	fighters.motion_audio.reset()
+	fighters.sparks.clear()
+	fighters.sim.match_rules = true
+	fighters.sim.reset_match()
+	fighters.hud_enabled = true
+	fighters.hud.visible = true
+	fighters.hud.reset_visuals()
+	# 0: Start (ROUND 1 -> FIGHT!), 1: K.O., 2: Perfect K.O., 3: Double K.O., 4: Time Over
+	if kind == 1:
+		fighters.sim.fighters[0].hp = 64
+		fighters.sim.fighters[1].hp = 0
+		fighters.sim.step(0, 0)
+	elif kind == 2:
+		fighters.sim.fighters[0].hp = 100
+		fighters.sim.fighters[1].hp = 0
+		fighters.sim.step(0, 0)
+	elif kind == 3:
+		fighters.sim.fighters[0].hp = 0
+		fighters.sim.fighters[1].hp = 0
+		fighters.sim.step(0, 0)
+	elif kind == 4:
+		fighters.sim.fighters[0].hp = 72
+		fighters.sim.fighters[1].hp = 45
+		fighters.sim.round_ticks = 1
+		fighters.sim.step(0, 0)
+	update_shortcuts()
 
 func set_mute(value):
 	muted=value

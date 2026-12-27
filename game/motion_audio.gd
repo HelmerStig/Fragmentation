@@ -56,6 +56,10 @@ func update(sim):
 				play_cue(sim.charging,row)
 		return
 	if not muted:
+		for i in 2:
+			if "drive-"+sim.fighters[i].id in sim.events:
+				play_cue(i,[0,"fire-ignite" if i==0 else "chain-tension",.72,.76])
+				play_cue(i,[0,"whoosh-punch-heavy",.63,.65])
 		if "throw-break" in sim.events:
 			play_cue(0,[0,"block-low",.72,1.12])
 		if "throw-grip" in sim.events:
@@ -69,6 +73,13 @@ func update(sim):
 			play_cue(0,[0,"fire-ignite",.32,1.26])
 		for hit in sim.impacts:
 			var target = hit.target
+			if hit.get("armored",false):
+				play_cue(target,[0,"block-low",.8,.76])
+				continue
+			if hit.get("special","")=="DriveImpact":
+				play_cue(target,[0,"punch-heavy",.96,.79,0.,enhanced])
+				play_cue(target,[0,"ground-impact",.62,1.08])
+				continue
 			if hit.get("headbutt",false):
 				play_cue(target,[0,"punch-heavy",.96,.81,0.,enhanced])
 				play_cue(target,[0,"voice-kkk-hurt",.67,.96])

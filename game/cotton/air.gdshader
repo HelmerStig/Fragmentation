@@ -5,6 +5,8 @@ uniform sampler2D screen : hint_screen_texture,filter_linear;
 uniform bool night;
 uniform vec4 charge;
 uniform vec4 finish;
+uniform vec4 drive_hit;
+uniform float drive_dir;
 // Shot weight, signed fire/steel palette, impact envelope, finisher.
 uniform vec4 cinema;
 uniform vec4 destruction;
@@ -56,6 +58,24 @@ void fragment(){
 	vec2 p=charge.xy+(SCREEN_UV-charge.xy)/(1.+charge.z);
 	p=vec2(.5,.53)+(p-vec2(.5,.53))/(1.+finish.x)+finish.yz;
 	vec2 offset=vec2(0.);
+	vec2 impact_ray=vec2(0.);
+	float impact_wave=0.;
+	float kick=0.;
+	if(drive_hit.w!=0.){
+		float t=drive_hit.z;
+		float power=abs(drive_hit.w);
+		kick=power*exp(-.17*t)*(1.-smoothstep(12.,20.,t));
+		float zoom=.088*power*(1.-smoothstep(1.,19.,t));
+		vec2 pivot=clamp(drive_hit.xy,vec2(.31),vec2(.69));
+		vec2 recoil=vec2(-drive_dir*cos(2.48*t)*.018,sin(2.07*t+.55)*.012);
+		p=pivot+(p-pivot)/(1.+zoom)+recoil*kick;
+		impact_ray=p-drive_hit.xy;
+		vec2 d=impact_ray*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE;
+		float impact_radius=length(d);
+		float front=.055+.68*(1.-exp(-.106*t));
+		impact_wave=exp(-abs(impact_radius-front)*38.)*(1.-smoothstep(1.,21.,t));
+		p-=impact_ray*impact_wave*.073;
+	}
 	float light_pool=0.;
 	if(flame.z>0.){
 		float unit=min(1./(SCREEN_PIXEL_SIZE.x*1280.),1./(SCREEN_PIXEL_SIZE.y*720.));
@@ -186,6 +206,24 @@ void fragment(){
 	if(ground_pulse.w!=0.){
 		float unit=min(1./(SCREEN_PIXEL_SIZE.x*1280.),1./(SCREEN_PIXEL_SIZE.y*720.));
 		col+=ground_light((p-.5)/SCREEN_PIXEL_SIZE/unit,col)*(1.-clamp(col,0.,1.));
+	}
+	if(drive_hit.w!=0.){
+		float t=drive_hit.z;
+		vec2 d=impact_ray*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE;
+		float impact_radius=length(d);
+		vec2 axis=d/max(.001,impact_radius);
+		vec3 hue=drive_hit.w>0.?vec3(1.,.112,.014):vec3(.035,.48,1.);
+		float fade=1.-smoothstep(0.,24.,t);
+		float grain=noise2(axis*43.+floor(impact_radius*12.)*.12);
+		float brush=noise2(axis*14.+impact_radius*2.-t*.15);
+		float streak=smoothstep(.57,.84,grain)*smoothstep(.06,.32,impact_radius)*fade;
+		vec2 split=impact_ray*(.025*kick+.019*impact_wave);
+		col.r=mix(col.r,texture(screen,clamp(p+split,vec2(.001),vec2(.999))).r,.65);
+		col.b=mix(col.b,texture(screen,clamp(p-split,vec2(.001),vec2(.999))).b,.65);
+		float ink=smoothstep(.32,.68,brush+.25*grain)*impact_wave;
+		col*=1.-min(.72,.42*kick*smoothstep(.12,.6,impact_radius)+ink*.62);
+		col+=hue*(streak*1.35+impact_wave*(.22+grain)+exp(-impact_radius*6.)*kick);
+		col+=vec3(1.,.93,.79)*(exp(-impact_radius*26.)*kick*2.+ink*ink*.81+streak*streak*.34);
 	}
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);

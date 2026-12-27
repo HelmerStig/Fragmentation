@@ -1,21 +1,22 @@
 extends Node2D
 
 const Fight = preload("res://fight.gd")
-const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Z,KEY_X,KEY_V,KEY_1,KEY_2,KEY_3],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K,KEY_U,KEY_O,KEY_P,KEY_7,KEY_8,KEY_9]]
+const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Z,KEY_X,KEY_V,KEY_1,KEY_2,KEY_3,KEY_Q],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_K,KEY_U,KEY_O,KEY_P,KEY_7,KEY_8,KEY_9,KEY_L]]
 const PAD = {
 	JOY_BUTTON_DPAD_LEFT: Fight.LEFT, JOY_BUTTON_DPAD_RIGHT: Fight.RIGHT,
 	JOY_BUTTON_DPAD_UP: Fight.JUMP, JOY_BUTTON_DPAD_DOWN: Fight.DOWN,
-	JOY_BUTTON_LEFT_SHOULDER: Fight.JUMP,
+	JOY_BUTTON_LEFT_SHOULDER: Fight.DRIVE,
 	JOY_BUTTON_X: Fight.PUNCH, JOY_BUTTON_Y: Fight.MEDIUM, JOY_BUTTON_RIGHT_SHOULDER: Fight.HEAVY,
 	JOY_BUTTON_A: Fight.LIGHT_KICK, JOY_BUTTON_B: Fight.MEDIUM_KICK
 }
-const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK]
+const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK,Fight.DRIVE]
 var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
 var effects = preload("res://special_fx.gd").new()
 var stage
 var sprites = []
+var throw_arm = preload("res://throw_arm.gd").new()
 var projections = []
 var overlays = []
 var intro = preload("res://intro.gd").new()
@@ -28,10 +29,15 @@ var cpu_jump = false
 
 var charge_fx = preload("res://super_charge.gd").new()
 var cinema = preload("res://cinema.gd").new()
+var drive_age := 24
+var drive_point := Vector2.ZERO
+var drive_power := 0.0
+var drive_dir := 1.0
 var hud = preload("res://hud.gd").new()
 var hud_enabled = true
 
 func _ready():
+	add_child(throw_arm)
 	add_child(charge_fx)
 	hud.sim = sim
 	hud_enabled = get_window().get_meta("stage_hud",true)
@@ -71,7 +77,7 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
-		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
+		for move in ["Intro","Idle","Crouch","WalkForward","Dizzy","DriveImpact"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
 	for path in [sim.throws.FRONT_SHEET,sim.throws.COLLAR_SHEET,sim.throws.BACK_SHEET,sim.throws.SKULL,sim.throws.SWING]:
@@ -141,6 +147,7 @@ func toggle_cpu_jump():
 	cpu_jump = not cpu_jump
 
 func _physics_process(_delta):
+	drive_age = mini(24, drive_age + 1)
 	if intro.actor>=0:
 		intro.step()
 		return
@@ -170,7 +177,17 @@ func _physics_process(_delta):
 		apply_controls(p1,p2)
 	motion_audio.update(sim)
 	effects.record_super_impacts(sim.impacts)
+	record_drive_hit()
 	sparks.advance(sim.impacts,sim.dust_events)
+
+func record_drive_hit():
+	for hit in sim.impacts:
+		if hit.get("special","") != "DriveImpact" or hit.get("armored",false): continue
+		drive_age = 0
+		drive_point = hit.point - Vector2(640,0)
+		drive_dir = hit.dir
+		drive_power = 1.28 if hit.counter or hit.break_guard else 1.0
+		if sim.fighters[1-hit.target].id == "Slave": drive_power *= -1.
 
 func fire_light(mat,point):
 	var total = Vector3.ZERO
@@ -216,10 +233,17 @@ func project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y,facing):
 		node.transform = Transform3D(Basis(x,y,Vector3.UP),point-y*((100.+offset)/512.))
 
 func _process(_delta):
+	throw_arm.hide()
 	var size = get_viewport_rect().size
 	var unit = minf(size.x/1280.,size.y/720.)
 	var center = Vector2(size.x*.5-stage.follow_x*unit,size.y*.85)
 	sparks.position = center
+	if drive_age < 24:
+		var focus = (center + drive_point * unit) / size
+		stage.air.material.set_shader_parameter("drive_hit",Vector4(focus.x,focus.y,drive_age,drive_power))
+		stage.air.material.set_shader_parameter("drive_dir",drive_dir)
+	else:
+		stage.air.material.set_shader_parameter("drive_hit",Vector4.ZERO)
 	sparks.scale = Vector2.ONE*unit
 	effects.position = center
 	effects.scale = sparks.scale
@@ -249,8 +273,9 @@ func _process(_delta):
 				frame = sim.throws.pose(sim,i)
 		if sim.throws.owner>=0:
 			frame = sim.throws.pose(sim,i)
-			if sim.throws.swing() and sim.throws.time<=24:
-				sprite.z_index = -2 if i==0 else -3
+			if i!=sim.throws.owner: sprite.z_index = -3
+			if sim.throws.swing() and sim.throws.time<=24 and i==1:
+				sprite.z_index = -4
 		# The reaching arm is painted into Slave's sheet. Pass it behind the hood
 		# only during the hook, without changing priority for the follow-up.
 		if effects.close_hook(f,frame.frame): sprite.z_index = -4
@@ -304,6 +329,8 @@ func _process(_delta):
 		project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y,facing)
 		if stage.night: fire_light(sprite.material,point)
 		sprite.material.set_shader_parameter("flame",flame)
+		if i==sim.throws.owner:
+			throw_arm.apply(sprite,sim.throws,int(frame.frame)-1)
 		if f.id=="Slave": effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)
 	cinema.update_shot(self,size,unit)
