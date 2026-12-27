@@ -27,11 +27,11 @@ const paired = (() => {
     }
   }
   function draw(ctx,card,sample,target,mode){
-    const {c,im}=card,{rows,hit}=data(c);
+    const {c,im}=card,{rows,hit,surge:trail}=data(c);
     const t=sample.frame-1,[a,b]=rows[t],di=c.move==='DriveImpact',dt=t-hit;
     const surge=c.move==='Surge',block=c.move.endsWith('Deflect'),perfect=c.move==='PerfectDeflect';
     const flash=perfect&&target&&dt>=0?Math.max(0,1-Math.max(0,dt-8)/17):0;
-    ctx.save();ctx.translate(768,610);ctx.scale(1.05,1.05);ctx.translate(-640,0);
+    ctx.save();ctx.translate(b?768:384,610);ctx.scale(1.05,1.05);ctx.translate(-640,0);
     if(flash){
       ctx.fillStyle='rgba(6,23,54,'+.38*flash+')';ctx.fillRect(-200,-640,1700,800);
       ctx.translate(640,-220);ctx.scale(1+.15*flash,1+.15*flash);ctx.translate(-640,220);
@@ -49,16 +49,47 @@ const paired = (() => {
       ctx.drawImage(img,col*size,row*size,size,size,-384,-384,768,768);
       ctx.restore();
     }
+    if(c.move==='Overload'){
+      const end=data(c).recovery,active=t>=hit&&t<end;
+      const level=active?dt/(end-hit):t>=end?1:Math.min(.1,-dt/600);
+      ctx.fillStyle='#100b1f80';ctx.beginPath();ctx.ellipse(640,0,133,14,0,0,Math.PI*2);ctx.fill();
+      if(active)ctx.filter='grayscale(54%)';
+      sprite(a);ctx.filter='none';
+      if(active)for(let j=0;j<35;j++){
+        const u=(dt*(.008+.002*(j%4))+j*.618)%1;
+        const x=640+(j%2?1:-1)*(52+104*u+22*Math.sin(j+u*5)),y=-26-j*79%260-105*u;
+        ctx.globalAlpha=Math.sin(u*Math.PI)*(.6+.4*Math.cos(j+u*8));
+        ctx.fillStyle='#ff330037';ctx.beginPath();ctx.arc(x,y,6+j%5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#ffae3c';ctx.beginPath();ctx.arc(x,y,1.5+j%3,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      const ink=active?'hsl('+(26+14*Math.sin(dt/6))+' 100% 65%)':'#57f7d1';
+      ctx.textAlign='center';ctx.font='900 30px sans-serif';ctx.fillStyle=ink;
+      ctx.fillText(active?'OVERLOAD   '+((end-t)/60).toFixed(1)+' s':t>=end?'FRACTURE READY':'FRACTURE',640,-509);
+      for(let j=0;j<6;j++){
+        ctx.fillStyle='#111520';ctx.fillRect(400+80*j,-487,74,10);
+        ctx.fillStyle=ink;ctx.fillRect(400+80*j,-487,74*Math.min(1,Math.max(0,level*6-j)),10);
+      }
+      ctx.font='600 21px sans-serif';ctx.fillStyle='#fff';
+      ctx.fillText(active?'Shatter, Surge e Deflect bloccati':t>=end?'Abilità ripristinate':'Deflect mantenuto',640,69);
+      if(active)ctx.fillText('Guardia +4 frame  ·  Danno in parata 20% su Special e Super',640,100);
+      ctx.restore();return;
+    }
     for(const p of target?[a,b]:[a]){
       ctx.fillStyle='#120b1b66';ctx.beginPath();ctx.ellipse(p[3],0,123,15,0,0,Math.PI*2);ctx.fill();
     }
-    if(surge&&a[0]==='DashForward'){
+    const [energy,tick]=trail?.[t]||[0,0];
+    if(energy){
       ctx.save();ctx.globalCompositeOperation='lighter';
       for(let j=3;j>=1;j--){
-        const past=rows[t-2*j]?.[0];
-        if(past?.[0]!=='DashForward')continue;
-        ctx.globalAlpha=.52-.115*j;ctx.filter='sepia(1) hue-rotate(95deg) saturate(5)';
+        const index=trail.findIndex(([power,at])=>power>0&&at===tick-2*j);
+        if(index<0)continue;
+        const past=rows[index][0];
+        ctx.save();
+        if(a[0]!=='DashForward')ctx.translate(Math.min(0,a[3]-past[3]-18*j),0);
+        ctx.globalAlpha=energy*(.52-.115*j);ctx.filter='sepia(1) hue-rotate(95deg) saturate(5)';
         sprite(past);
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -69,11 +100,17 @@ const paired = (() => {
       sprite(a);sprite(b,true);if(a[6].length)sprite(a,false,true);
     }else{sprite(b,true);sprite(a)}
     ctx.filter='none';
-    if(surge&&a[0]==='DashForward'){
+    if(energy){
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=.32*energy;
+      ctx.filter='sepia(1) hue-rotate(95deg) saturate(5)';
+      ctx.shadowColor='#12ff79';ctx.shadowBlur=14*energy;
+      sprite(a);
+      ctx.restore();
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#22ff91';
       for(let j=0;j<44;j++){
-        const u=(j*.618+(t-8)*.055)%1;
-        ctx.globalAlpha=(1-u)*.86;
+        const u=(j*.618+(tick-9)*.055)%1;
+        ctx.globalAlpha=energy*(1-u)*.86;
         ctx.fillRect(a[3]+56-410*u,-12-j*113%349-u*u*36,12+j%9*8,2+j%3);
       }
       ctx.restore();

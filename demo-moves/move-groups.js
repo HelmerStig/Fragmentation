@@ -1,6 +1,6 @@
 // One classification for character galleries and side-by-side comparisons.
 function moveGroup(c){
-  if(c.paired)return ['DriveImpact','Surge','Deflect','PerfectDeflect'].includes(c.move)?'Fracture':'Prese';
+  if(c.paired)return ['DriveImpact','Surge','Deflect','PerfectDeflect','Overload'].includes(c.move)?'Fracture':'Prese';
   if(c.level)return 'Super';
   if(specialWidths[c.move])return 'Special';
   if(/Punch$/.test(c.move))return 'Pugni';

@@ -205,11 +205,12 @@ func record_rush_frames():
 	for i in 2:
 		var f = sim.fighters[i]
 		var history = rush_frames[i]
-		if not f.rush or sim.round_over!="":
+		if Fight.Drive.surge_energy(sim,f)<=0. or sim.round_over!="":
 			history.clear()
-		elif not history or history.back().age!=f.age:
-			var r = sim.boxes.pose(sim.clip(f),f.age).region
-			history.append({"age":f.age,"x":f.x,"rect":Rect2(r[0],r[1],r[2],r[3])})
+		elif not history or history.back().tick!=sim.tick:
+			var clip = sim.clip(f)
+			var r = sim.boxes.pose(clip,f.age).region
+			history.append({"tick":sim.tick,"x":f.x,"rect":Rect2(r[0],r[1],r[2],r[3]),"texture":clip.texture})
 			if history.size()>7: history.pop_front()
 
 func record_drive_hit():
@@ -363,8 +364,9 @@ func _process(_delta):
 		if cut<768: src.size.x = cut
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
 		var history = rush_frames[i]
-		var energy = 1.-smoothstep(11.,18.,f.age) if f.rush and history and sim.round_over=="" else 0.
+		var energy = Fight.Drive.surge_energy(sim,f) if history and sim.round_over=="" else 0.
 		sprite.material.set_shader_parameter("rush",energy)
+		sprite.material.set_shader_parameter("exhausted",f.overload)
 		var wake = Vector4((foot.x/size.x),(foot.y-186.*unit)/size.y,energy,f.direction)
 		stage.air.material.set_shader_parameter("rush_a" if i==0 else "rush_b",wake)
 		for j in 3:
@@ -373,11 +375,13 @@ func _process(_delta):
 			ghost.visible = energy>0. and index>=0
 			if ghost.visible:
 				var past = history[index]
-				ghost.texture = sprite.texture
+				ghost.texture = sheets[past.texture]
 				ghost.region_rect = Rect2(past.rect.position*2./3.,past.rect.size*2./3.)
 				ghost.scale = sprite.scale
 				ghost.flip_h = sprite.flip_h
-				ghost.position = sprite.position+Vector2((past.x-f.x)*unit,0)
+				var dx = past.x-f.x
+				if f.surge_phase>=0.: dx = -f.direction*maxf(absf(dx),18.*(j+1))
+				ghost.position = sprite.position+Vector2(dx*unit,0)
 				ghost.modulate.a = energy*(.58-.15*j)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
 		sprite.material.set_shader_parameter("facing",float(facing))

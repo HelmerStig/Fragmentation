@@ -39,7 +39,7 @@ func _init():
 		defender.drive=24
 		defender.drive_delay=10
 		for t in 5: step(i,F.PARRY,0)
-		assert(defender.drive==0 and defender.action=="Idle")
+		assert(defender.overload and defender.drive==2 and defender.action=="Idle")
 		sim.reset()
 		sim.shots.append({"owner":1-i,"age":-1,"burst":-1,"dir":sim.fighters[1-i].face,"speed":1.,"x":sim.fighters[1-i].x})
 		step(i,F.PARRY,0)

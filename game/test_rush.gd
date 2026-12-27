@@ -43,9 +43,15 @@ func _init():
 			if mode in ["low","high","hit"]:
 				step(i,F.DOWN|F.HEAVY_KICK if mode=="low" else F.PUNCH)
 				assert(not f.rush and f.action==("CrouchingHeavyKick" if mode=="low" else "StandingLightPunch"))
+				assert(F.Drive.surge_energy(sim,f)==1.)
 				if combo:
-					for t in 10: step(i,0)
+					for t in 10:
+						step(i,0)
+						if sim.impacts: assert(F.Drive.surge_energy(sim,f)==1.)
 					assert(f.display_hits==2)
+				else:
+					for t in 60: step(i,0)
+					assert(F.Drive.surge_energy(sim,f)==0.)
 			else:
 				for t in F.Drive.RUSH_TICKS-1: step(i,0)
 				assert(not f.rush and absi(f.x-start)==F.Drive.RUSH_DISTANCE)
@@ -63,5 +69,16 @@ func _init():
 		for command in [forward,0,forward|F.DASH]: step(i,command)
 		for t in F.Drive.RUSH_TICKS: step(i,0)
 		assert(rival.x==rival_start and absi(sim.fighters[i].x-rival.x)==148)
+		sim.reset()
+		sim.fighters[1-i].x=sim.fighters[i].x+sim.fighters[i].face*180
+		for command in [forward,0,forward|F.DASH,0,F.PUNCH]: step(i,command)
+		for t in 12:
+			if sim.impacts: break
+			step(i,0)
+		assert(sim.impacts and F.Drive.surge_energy(sim,sim.fighters[i])==1.)
+		step(i,F.PUNCH)
+		while sim.freeze: step(i,0)
+		step(i,0)
+		assert(sim.fighters[i].lights==2 and F.Drive.surge_energy(sim,sim.fighters[i])==0.)
 	print("OK Drive Rush both sides")
 	quit()

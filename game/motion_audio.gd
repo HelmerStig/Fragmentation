@@ -94,6 +94,11 @@ func update(sim):
 			if "rush-"+sim.fighters[i].id in sim.events:
 				play_cue(i,[0,"vortex-wind",.43,1.65])
 				play_cue(i,[0,"whoosh-punch-heavy",.76,1.3])
+			if "overload-"+sim.fighters[i].id in sim.events:
+				play_cue(i,[0,"chain-drop",.68,.64])
+				play_cue(i,[0,"vortex-wind",.47,.72])
+			if "restored-"+sim.fighters[i].id in sim.events:
+				play_cue(i,[0,"chain-link",.38,1.48])
 		if "throw-break" in sim.events:
 			play_cue(0,[0,"block-low",.72,1.12])
 		if "throw-grip" in sim.events:

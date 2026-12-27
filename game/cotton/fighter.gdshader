@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform bool night;
 uniform float rush;
+uniform bool exhausted;
 uniform float facing = 1.0;
 uniform bool grounded = false;
 uniform float frame_y = 0.;
@@ -72,5 +73,6 @@ void fragment() {
 		float edge=1.-texture(TEXTURE,UV+trail).a;
 		COLOR.rgb+=rush*vec3(.07,1.,.45)*(.12+edge*.94);
 	}
+	if(exhausted) COLOR.rgb=mix(COLOR.rgb,vec3(dot(COLOR.rgb,vec3(.299,.587,.114))),.54);
 	if(silhouette) COLOR.rgb=vec3(.99,.88,.68);
 }

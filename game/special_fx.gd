@@ -395,8 +395,9 @@ func tempest(f):
 func _draw():
 	for fighter in sim.fighters:
 		if fighter.action=="DriveImpact": draw_drive(fighter)
-		if fighter.rush and sim.round_over=="": draw_rush(fighter)
+		if sim.Drive.surge_energy(sim,fighter)>0. and sim.round_over=="": draw_rush(fighter)
 		if fighter.action=="Parry": draw_deflect(fighter)
+		if fighter.overload and sim.round_over=="": draw_overload(fighter)
 		if fighter.action=="Dizzy": draw_birds(fighter)
 	for f in sim.fighters:
 		if f.action=="JudgmentDay": judgment(f)
@@ -474,6 +475,16 @@ func ground_burst(f,age,travel):
 			var chip = Vector2(3.+2.*sin(seed),0).rotated(seed+t*.28)
 			draw_line(pos-chip,pos+chip,Color(.24,.12,.055,fade),4.,true)
 			draw_line(pos-chip-Vector2.UP,pos+chip*.35,Color(.79,.48,.21,fade),1.4,true)
+func draw_overload(f):
+	var origin = Vector2(f.x-640,-f.y)
+	for j in 35:
+		var u = fposmod(f.drive*(.008+.002*(j%4))+j*.618,1.)
+		var dx = (1 if j%2 else -1)*(52.+104.*u+22.*sin(j+u*5.))
+		var p = origin+Vector2(dx,-26.-j*79%260-105.*u)
+		var alpha = sin(u*PI)*(.6+.4*cos(j+u*8.))
+		draw_circle(p,6.+j%5,Color(1.,.18,.03,.19*alpha))
+		draw_circle(p,1.5+j%3,Color(1.,.65,.21,alpha))
+
 func draw_deflect(f):
 	var t = sim.tick-f.parry_start
 	draw_set_transform(Vector2(f.x-640,-197),0,Vector2(f.face,1))
@@ -490,9 +501,10 @@ func draw_deflect(f):
 
 func draw_rush(f):
 	draw_set_transform(Vector2(f.x-640,0),0,Vector2(f.direction,1))
-	var strength = 1.-smoothstep(11.,18.,f.age)
+	var strength = sim.Drive.surge_energy(sim,f)
+	var phase = f.age+maxf(0.,f.surge_phase)
 	for j in 38:
-		var t = fposmod(j*.618+f.age*.066,1.)
+		var t = fposmod(j*.618+phase*.066,1.)
 		var pos = Vector2(70.-t*395.,-15.-fposmod(j*113.,349.)-t*t*36.)
 		var length_px = (28.+j%8*15.)*strength
 		var alpha = (1.-t)*strength

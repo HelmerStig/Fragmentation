@@ -141,8 +141,9 @@ func reset():
 		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "stun_meter":0., "stun_cooldown":0, "dizzy_ticks":0, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
-			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,
+			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,"overload":false,
 			"rush":false,"rush_tap":-100,"rush_ready":-100,"rush_buffer":false,
+			"surge_phase":-1.,
 			"parry_start":-100,"perfect":false,"riposte":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
 			"forward_tick":-100,"uppercut_queued":false,"throw_tick":-1,"throw_back":false,
@@ -172,6 +173,7 @@ func change(f, action):
 	f.perfect = false
 	f.riposte = 0
 	f.rush = false
+	f.surge_phase = -1.
 	if action not in WALK+["Idle","DashForward"] or f.action in NORMALS:
 		f.rush_tap = -100
 		f.rush_ready = -100
@@ -190,6 +192,8 @@ func change(f, action):
 	f.age = fposmod((1.0-phase)*clip(f).duration_ticks,clip(f).duration_ticks) if reverse else 0
 
 func begin_normal(f,pressed,low=false):
+	# A repeated light can restart the same action without calling change().
+	f.surge_phase = -1.
 	f.cancel_until = -1
 	f.pending = 0
 	f.lights = 1 if pressed & (PUNCH|LIGHT_KICK) else 0
@@ -594,6 +598,11 @@ func score_hit(hit):
 	hit.damage = 0
 	var is_super = attacker.action in rules.SUPER_NAMES
 	if hit.blocked:
+		if victim.overload:
+			var move = hit.get("special","")
+			if move in SPECIALS[attacker.id] or move=="Uppercut" or move in rules.SUPER_NAMES:
+				hit.damage = maxi(1,roundi(rules.DAMAGE[hit.strength]*.2))
+				victim.hp = maxi(0,victim.hp-hit.damage)
 		if not is_super:
 			attacker.meter = minf(MAX_METER,attacker.meter+[6.,9.,12.][hit.strength])
 			victim.meter = minf(MAX_METER,victim.meter+[4.,6.,8.][hit.strength])
@@ -733,6 +742,7 @@ func resolve_normals():
 			victim.stun = hit.next_hit+2
 			victim.push = hit.dir*1.5
 			if hit.special in LEVEL_THREE: victim.push = 0.
+		if hit.blocked and victim.overload: victim.stun += Drive.EXTRA_BLOCK
 		if hit.get("grab",false):
 			victim.stun = 32
 			victim.push = 0.
@@ -948,6 +958,8 @@ func step(a, b):
 	if not training_mode and (fighters[0].hp == 0 or fighters[1].hp == 0):
 		return
 	tick += 1
+	for f in fighters:
+		Drive.recover(self,f)
 	if throws.owner>=0:
 		throws.step(self,[a,b])
 		advance_shots(false)
@@ -984,6 +996,9 @@ func step(a, b):
 				target.juggles = 0
 				if not match_rules: target.hp = 100
 		resolve_normals()
+		# Account for energy returned by a successful last-frame Deflect.
+		for f in fighters:
+			if f.drive==0 and not f.overload: Drive.exhaust(self,f)
 		if impacts.is_empty(): throws.contact(self)
 		round_ticks = maxi(0,round_ticks-1)
 		if match_rules:

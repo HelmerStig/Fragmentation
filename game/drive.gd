@@ -2,6 +2,25 @@ extends RefCounted
 
 const COST = 100
 const MAXIMUM = 600
+const EXTRA_BLOCK = 4
+
+static func exhaust(sim,f):
+	f.overload = true
+	f.drive_delay = 0
+	f.rush_buffer = false
+	f.rush_ready = -100
+	f.rush_tap = -100
+	if f.action=="Parry": sim.change(f,"Idle")
+	sim.events.append("overload-"+f.id)
+
+static func recover(sim,f):
+	if not f.overload:
+		if f.drive==0: exhaust(sim,f)
+		return
+	f.drive = mini(MAXIMUM,f.drive+1)
+	if f.drive==MAXIMUM:
+		f.overload = false
+		sim.events.append("restored-"+f.id)
 const START = 26
 const END = 30
 const RUSH_TICKS = 23
@@ -37,10 +56,10 @@ static func parry(sim,f,buttons):
 			f.previous = buttons
 			return true
 		f.perfect = false
-		if not held or f.drive<PARRY_DRAIN:
+		if not held:
 			sim.change(f,"Idle")
 			return false
-		f.drive -= PARRY_DRAIN
+		f.drive = maxi(0,f.drive-PARRY_DRAIN)
 	else:
 		if not held or (f.previous & sim.PARRY)==sim.PARRY or f.drive<PARRY_START or f.throw_tick>=0: return false
 		var early = f.action in ["StandingMediumPunch","StandingMediumKick","CrouchingMediumPunch","CrouchingMediumKick"] and f.age<2 and not f.connected
@@ -58,6 +77,7 @@ static func parry(sim,f,buttons):
 	return true
 
 static func read_rush(sim,f,buttons):
+	if f.overload: return
 	var pressed = buttons & ~f.previous
 	var forward = sim.RIGHT if f.face==1 else sim.LEFT
 	var back = sim.LEFT if f.face==1 else sim.RIGHT
@@ -72,11 +92,19 @@ static func read_rush(sim,f,buttons):
 	if sim.tick<=f.rush_ready and ((pressed & sim.DASH) or (pressed & forward and buttons & sim.DASH)):
 		f.rush_buffer = true
 
+static func surge_energy(sim,f):
+	if f.rush: return 1.-.44*smoothstep(12.,18.,f.age)
+	if f.surge_phase<0.: return 0.
+	var impact = sim.clip(f).impact_tick
+	return 1.-smoothstep(impact+1.,impact+8.,f.age)
+
 static func rush_step(sim,f,buttons):
 	var attacks = buttons & ~f.previous & sim.ATTACK_MASK
 	f.previous = buttons
 	if attacks:
+		var phase = f.age
 		sim.begin_normal(f,attacks,bool(buttons & sim.DOWN))
+		f.surge_phase = phase
 		return
 	var end = sim.clip(f).duration_ticks-1.
 	var t = roundi(f.age*RUSH_TICKS/end)
@@ -91,9 +119,17 @@ static func rush_step(sim,f,buttons):
 	if t+1>=RUSH_TICKS: sim.change(f,"Idle")
 
 static func advance(sim,f,buttons):
-	if f.drive_delay>0: f.drive_delay-=1
-	elif f.action not in ["DriveImpact","Parry"]: f.drive=mini(MAXIMUM,f.drive+1)
-	if parry(sim,f,buttons): return true
+	var waiting = f.drive_delay>0
+	if waiting: f.drive_delay-=1
+	var handled = handle_input(sim,f,buttons)
+	# Spend before passive regeneration, including an exact last segment.
+	if not f.overload and not waiting and not handled:
+		f.drive=mini(MAXIMUM,f.drive+1)
+	return handled
+
+static func handle_input(sim,f,buttons):
+	if not f.overload:
+		if parry(sim,f,buttons): return true
 	if f.rush:
 		rush_step(sim,f,buttons)
 		return true
@@ -104,6 +140,10 @@ static func advance(sim,f,buttons):
 		f.x+=roundi(f.face*glide*184.)
 		if f.age>=sim.clip(f).duration_ticks: sim.change(f,"Idle")
 		return true
+	if f.overload:
+		# Ignore a denied Deflect instead of interpreting it as a medium kick.
+		if (buttons & sim.PARRY)==sim.PARRY: f.previous |= sim.PARRY
+		return false
 	var cancel=f.action in sim.NORMALS and f.action not in sim.AIR_NORMALS and f.connected and sim.tick<=f.cancel_until
 	if cancel or f.action in sim.WALK+["Idle","DashForward"]:
 		read_rush(sim,f,buttons)

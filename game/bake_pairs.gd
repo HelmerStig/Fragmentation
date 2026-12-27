@@ -10,19 +10,26 @@ func _init():
 	sprite.region_rect=Rect2(0,0,512,512)
 	for actor in 2:
 		var throws = ["FrontThrow","BackThrow"] if actor==0 else ["SkullCrusher","IronSwing"]
-		for move in throws+["DriveImpact","Surge","Deflect","PerfectDeflect"]:
+		for move in throws+["DriveImpact","Surge","Deflect","PerfectDeflect","Overload"]:
 			sim.reset()
 			var f=sim.fighters[actor]
 			var v=sim.fighters[1-actor]
 			var di=move=="DriveImpact"
+			var overload=move=="Overload"
+			if overload:
+				f.drive=60
+				f.drive_delay=120
+				f.x=640
+				v.x=1100
 			var surge=move=="Surge"
 			var parry=move.ends_with("Deflect")
 			var perfect=move=="PerfectDeflect"
 			var back=move in ["IronSwing","BackThrow"]
 			f.face=1
 			v.face=-1
-			f.x=640 if back else (374 if di else 460)
-			v.x=f.x+(370 if di else 172)
+			if not overload:
+				f.x=640 if back else (374 if di else 460)
+				v.x=f.x+(370 if di else 172)
 			if surge:
 				f.x=196
 				v.x=988
@@ -31,13 +38,16 @@ func _init():
 				v.x=716
 			var key=f.id+"/"+move
 			var rows=[]
+			var surge_fx=[]
 			var hit=-1
 			var counter=-1
-			for tick in (134 if di else (96 if perfect else 70)):
+			var recovery=-1
+			for tick in (Fight.Drive.MAXIMUM+85 if overload else (134 if di else (96 if perfect else 70))):
 				var atk=Fight.DRIVE if di else Fight.PUNCH|Fight.LIGHT_KICK
 				if back: atk|=Fight.LEFT
 				if tick>0: atk=0
 				var guard=Fight.DOWN|Fight.RIGHT if di else 0
+				if overload: atk=Fight.PARRY if tick>=10 and tick<36 else 0
 				if surge:
 					atk = Fight.RIGHT if tick==5 else 0
 					if tick==8: atk=Fight.RIGHT|Fight.DASH
@@ -47,12 +57,16 @@ func _init():
 					atk=Fight.PARRY if tick>=(25 if perfect else 7) and tick<38 else 0
 					if perfect and tick==39: atk=Fight.PUNCH
 				sim.step(atk if actor==0 else guard,guard if actor==0 else atk)
+				if overload:
+					if "overload-"+f.id in sim.events: hit=tick
+					if "restored-"+f.id in sim.events: recovery=tick
+				if surge: surge_fx.append([snappedf(Fight.Drive.surge_energy(sim,f),.001),sim.tick])
 				var row=[]
 				if sim.impacts.size():
 					if parry and hit>=0: counter=tick
 					else: hit=tick
 					if parry and counter<0: assert(sim.impacts[0].get("parried",false) and sim.impacts[0].perfect==perfect)
-				for fighter in [f,v]:
+				for fighter in ([f] if overload else [f,v]):
 					var i=actor if fighter==f else 1-actor
 					var clip=sim.clip(fighter)
 					var frame=sim.boxes.pose(clip,fighter.age)
@@ -74,6 +88,10 @@ func _init():
 			print(key," ",hit," ",counter," ",v.action)
 			assert(hit>=0 and (not perfect or counter>=0))
 			data[key]={"rows":rows,"hit":hit}
+			if overload:
+				assert(recovery-hit==Fight.Drive.MAXIMUM)
+				data[key].recovery=recovery
+			if surge: data[key].surge=surge_fx
 			if counter>=0: data[key].counter=counter
 	FileAccess.open(ProjectSettings.globalize_path("res://../demo-moves/paired-data.js"),FileAccess.WRITE).store_string("const pairedData="+JSON.stringify(data)+";\n")
 	arm.free()

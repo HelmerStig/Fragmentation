@@ -300,6 +300,9 @@ func push_callout(side: int, text: String, col: Color, dur: float = 1.05):
 func record_combat(s):
 	if s == null: return
 	for ev in s.events:
+		if ev.begins_with("overload-") or ev.begins_with("restored-"):
+			var empty = ev.begins_with("overload-")
+			push_callout(0 if ev.ends_with(s.fighters[0].id) else 1,"OVERLOAD" if empty else "FRACTURE READY",Color("ff713d" if empty else "57f7d1"),1.15)
 		if ev == "throw-break":
 			push_callout(0, "THROW BREAK!", Color("ffdd33"), 1.0)
 			push_callout(1, "THROW BREAK!", Color("ffdd33"), 1.0)
@@ -625,6 +628,8 @@ func draw_drive(i,unit):
 	var width = (bar.size.x-129.*unit)/6.
 	if width<4.: return
 	var ink = Color("57f7d1") if sim.fighters[i].drive>=100 else Color("ff7558")
+	var empty = sim.fighters[i].overload
+	if empty: ink = Color("ff5026").lerp(Color("ffdf8a"),.5+.5*sin(time_s*10.))
 	for j in 6:
 		var p = start+Vector2(dir*(111.*unit+j*width),0)
 		var fill = clampf(sim.fighters[i].drive*.01-j,0.,1.)
@@ -634,7 +639,7 @@ func draw_drive(i,unit):
 			draw_line(p,end,Color(ink,.3),9.*unit)
 			draw_line(p,end,ink,5.*unit)
 	var x = 45. if i==0 else -104.
-	draw_string(ThemeDB.fallback_font,start+Vector2(x,4)*unit,"FRACTURE",HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,roundi(10*unit)),ink)
+	draw_string(ThemeDB.fallback_font,start+Vector2(x,4)*unit,"OVERLOAD" if empty else "FRACTURE",HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,roundi(10*unit)),ink)
 
 func draw_combo_and_callouts(i: int, unit: float):
 	var f = sim.fighters[i]

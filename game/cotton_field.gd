@@ -42,6 +42,7 @@ const DEMO_SIZE = Vector2i(960,540)
 var native_resolution = true
 var focus_pass
 var fighters
+var pause_menu
 var hud_demo_index = 0
 var shortcuts = Label.new()
 
@@ -227,6 +228,9 @@ func _ready():
 		shortcuts.add_theme_stylebox_override("normal",panel)
 		shortcuts.visible=get_window().get_meta("stage_help",true)
 		add_child(shortcuts)
+		pause_menu = preload("res://pause_menu.gd").new()
+		pause_menu.stage = self
+		add_child(pause_menu)
 		update_shortcuts()
 	else:
 		shortcuts.free()
@@ -278,7 +282,7 @@ func update_shortcuts():
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
 	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
 	var rules_lbl = "Match" if fighters.sim.match_rules else "Training"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Shatter LB/Q/L · Surge >>+LT/E/K · Deflect Y+B/X+2/O+8 · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 %s · F7 ed · F8/9/10 demo (%s) · F11/Ctrl+1-5 annunci · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Shatter LB/Q/L · Surge >>+LT/E/K · Deflect Y+B/X+2/O+8 · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nEsc/Start pausa · I intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 %s · F7 ed · F8/9/10 demo (%s) · F11/Ctrl+1-5 annunci · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -333,6 +337,10 @@ func pan(metres):
 	drift=clampf(drift-metres*100,-620,620)
 
 func _unhandled_input(event):
+	if pause_menu and pause_menu.open:
+		if pause_menu.handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
 	if fighters and event.is_pressed() and not event.is_echo():
 		if fighters.sim.match_winner>=0:
 			var swap = (event is InputEventKey and event.keycode==KEY_F4) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_Y)
@@ -349,8 +357,12 @@ func _unhandled_input(event):
 			fighters.sparks.clear()
 			fighters.intro.start()
 			return
-		if (event is InputEventKey and event.keycode==KEY_SPACE) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START):
+		if fighters.intro.actor>=0 and ((event is InputEventKey and event.keycode==KEY_SPACE) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START)):
 			fighters.intro.stop()
+			return
+		if pause_menu and ((event is InputEventKey and event.keycode==KEY_ESCAPE) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START)):
+			pause_menu.toggle()
+			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		dragging=event.pressed
@@ -481,6 +493,7 @@ func set_crt(value):
 var stage_time = 0.
 
 func _process(delta):
+	if pause_menu and pause_menu.open: return
 	if preview and fighters and fighters.sim.charge>0: return
 	stage_time += delta
 	RenderingServer.global_shader_parameter_set("stage_time",stage_time)

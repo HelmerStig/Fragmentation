@@ -35,6 +35,9 @@ const vortexSfx={
 function specialCues(c,leadMs){
   if(c?.paired){
     const at=frame=>track=>track.frames[frame+1-track.cfg.start]?.at_tick*1000/60;
+    if(c.move==='Overload')return [
+      ['impact','chain-drop',.68,.64,'air',false],['impact','vortex-wind',.47,.72,'air',false],
+      [at(pairedData[c.name+'/Overload'].recovery),'chain-link',.38,1.48,'air',false]];
     if(c.move==='Surge')return [
       [at(8),'dash-air',.78,1,'air'],[at(8),'vortex-wind',.43,1.65,'air'],
       [at(8),'whoosh-punch-heavy',.76,1.3,'air'],[at(28),'whoosh-punch-light',.6,1,'air'],
