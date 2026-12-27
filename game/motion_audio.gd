@@ -59,15 +59,21 @@ func update(sim):
 		if "throw-break" in sim.events:
 			play_cue(0,[0,"block-low",.72,1.12])
 		if "throw-grip" in sim.events:
-			play_cue(sim.throws.owner,[0,"chain-tension" if sim.throws.owner else "block-low",.64,.92])
+			play_cue(sim.throws.owner,[0,"chain-tension" if sim.throws.swing() else "block-low",.64,.92])
 		if "throw-lift" in sim.events:
-			var sound = "chain-whip" if sim.throws.owner else ("whoosh-punch-heavy" if sim.throws.back else "voice-slave-gasp")
+			if sim.throws.collar(): play_cue(1,[0,"chain-link",.38,.88])
+			var sound = "chain-whip" if sim.throws.swing() else ("voice-slave-gasp" if sim.throws.collar() else "whoosh-punch-heavy")
 			play_cue(1 if sim.throws.collar() else sim.throws.owner,[0,sound,.76,.95])
 		if "throw-release" in sim.events:
 			play_cue(0,[0,"whoosh-punch-heavy",.82,.83])
 			play_cue(0,[0,"fire-ignite",.32,1.26])
 		for hit in sim.impacts:
 			var target = hit.target
+			if hit.get("headbutt",false):
+				play_cue(target,[0,"punch-heavy",.96,.81,0.,enhanced])
+				play_cue(target,[0,"voice-kkk-hurt",.67,.96])
+				play_cue(1,[0,"chain-link",.38,1.08])
+				continue
 			if hit.get("special","")=="Throw":
 				play_cue(target,[0,"fall-heavy",.85,.88])
 				if not target: play_cue(target,[0,"chain-drop",.55,.91])

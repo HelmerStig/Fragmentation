@@ -44,6 +44,12 @@ func update_veil(view,screen_size,scale_unit):
 	for ghost in trails: ghost.hide()
 	var air = view.stage.air.material
 	air.set_shader_parameter("finish",Vector4.ZERO)
+	if sim.throws.headbutt():
+		var phase = sim.throws.time-sim.throws.HEAD_HIT
+		var elapsed = sim.throws.HEAD_STOP-sim.freeze
+		var shock = float(sim.freeze)/sim.throws.HEAD_STOP if phase==0 else 0.
+		var zoom = .065*smoothstep(-7.,0.,phase)*(1.-smoothstep(0.,6.,phase))
+		air.set_shader_parameter("finish",Vector4(zoom,.009*shock*cos(elapsed*2.7),.006*shock*sin(elapsed*2.),.15*shock))
 	veil.modulate = Color.WHITE
 	for sprite in view.sprites: sprite.material.set_shader_parameter("silhouette",false)
 	var super_idx = -1

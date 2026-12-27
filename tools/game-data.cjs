@@ -8,6 +8,11 @@ fs.mkdirSync(root,{recursive:true});
 fs.writeFileSync(root+'/moves.json',JSON.stringify(data));
 const {lines}=require('./special-audio.cjs');
 const atlas=new Set();
+atlas.add('KKK/Trimmed/FrontThrow.png');
+atlas.add('KKK/Trimmed/BackThrow.png');
+atlas.add('Slave/Trimmed/GrabbedByNeck.png');
+atlas.add('Slave/Trimmed/SkullCrusher.png');
+atlas.add('Slave/Trimmed/IronSwing.png');
 atlas.add('Slave/Trimmed/IronBarrage.png');
 atlas.add('KKK/Trimmed/JudgmentDay.png');
 for(const m of data.moves){

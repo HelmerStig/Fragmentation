@@ -893,8 +893,8 @@ func step(a, b):
 				if not match_rules: target.hp = 100
 		resolve_normals()
 		if impacts.is_empty(): throws.contact(self)
+		round_ticks = maxi(0,round_ticks-1)
 		if match_rules:
-			round_ticks = maxi(0,round_ticks-1)
 			if fighters[0].hp==0 or fighters[1].hp==0:
 				round_over = "DOUBLE K.O." if (fighters[0].hp==0 and fighters[1].hp==0) else "K.O."
 				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[1].hp==0 else 1)
@@ -903,6 +903,8 @@ func step(a, b):
 				round_over = "TIME OVER"
 				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[0].hp>fighters[1].hp else 1)
 				if round_winner>=0: wins[round_winner] += 1
+		elif round_ticks==0:
+			round_ticks = ROUND_SECONDS*60
 		return
 	# Collect both contacts before applying damage so simultaneous punches trade.
 	var contacts = []

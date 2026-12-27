@@ -74,6 +74,8 @@ func _ready():
 		for move in ["Intro","Idle","Crouch","WalkForward"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
+	for path in [sim.throws.FRONT_SHEET,sim.throws.COLLAR_SHEET,sim.throws.BACK_SHEET,sim.throws.SKULL,sim.throws.SWING]:
+		sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
 	sparks.night = stage.night
 	effects.z_index = -1
@@ -184,7 +186,7 @@ func fire_light(mat,point):
 	mat.set_shader_parameter("side",side/maxf(weight,.001))
 	mat.set_shader_parameter("key",total*minf(.52,1.25/peak))
 
-func project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y):
+func project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y,facing):
 	var direction = Vector3(.68,0,.73)*1.05
 	if stage.night:
 		var nearest = INF
@@ -199,7 +201,7 @@ func project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y):
 	var uv = sprite.region_rect
 	var region = Vector4(uv.position.x/atlas.x,uv.position.y/atlas.y,uv.size.x/atlas.x,uv.size.y/atlas.y)
 	var width = pixel*512*1.11
-	var x = Vector3.RIGHT*width*f.face*uv.size.aspect()
+	var x = Vector3.RIGHT*width*facing*uv.size.aspect()
 	for j in 2:
 		var node = projections[i][j]
 		node.visible = j==0 or f.y==0
@@ -242,12 +244,13 @@ func _process(_delta):
 		sprite.z_index = -2 if i==sim.last_striker else -3
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)
-		if sim.throws.owner<0 and f.throw_tick>=15 and f.throw_landed and (i==1 or f.throw_back):
-			frame = sim.throws.pose(sim,i)
+		if sim.throws.owner<0 and f.throw_tick>=0:
+			if i==0 or f.throw_landed:
+				frame = sim.throws.pose(sim,i)
 		if sim.throws.owner>=0:
 			frame = sim.throws.pose(sim,i)
-			if sim.throws.back and sim.throws.time>=12 and sim.throws.time<=24:
-				sprite.z_index = -2 if i==sim.throws.owner else -3
+			if sim.throws.swing() and sim.throws.time<=24:
+				sprite.z_index = -2 if i==0 else -3
 		# The reaching arm is painted into Slave's sheet. Pass it behind the hood
 		# only during the hook, without changing priority for the follow-up.
 		if effects.close_hook(f,frame.frame): sprite.z_index = -4
@@ -273,7 +276,12 @@ func _process(_delta):
 		sprite.material.set_shader_parameter("frame_y",frame_y)
 		var offset = frame_y+(prone*33. if f.id=="Slave" else 0.)
 		sprite.position = foot-Vector2(0,f.y+(156.-offset)*1.11)*unit
-		sprite.scale = Vector2(f.face,1)*unit*1.11
+		# The back throw sheet includes the pivot. Mirror only for the starting side.
+		var facing = f.face
+		if frame.get("texture","") in [sim.throws.BACK_SHEET,sim.throws.SWING]:
+			if sim.throws.owner>=0: facing = sim.throws.direction
+			elif f.throw_landed: facing = -f.face
+		sprite.scale = Vector2(facing,1)*unit*1.11
 		var path = frame.get("texture",clip.texture)
 		# The native cinematic layer draws the dedicated angles and close-ups.
 		if not sheets.has(path) and f.action in Fight.LEVEL_THREE:
@@ -286,14 +294,14 @@ func _process(_delta):
 		if cut<768: src.size.x = cut
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
-		sprite.material.set_shader_parameter("facing",float(f.face))
+		sprite.material.set_shader_parameter("facing",float(facing))
 		sprite.material.set_shader_parameter("grounded",f.y==0)
 		var camera = stage.camera
 		var ray = camera.project_ray_normal(foot)
 		var point = camera.position-ray*(camera.position.y/ray.y)
 		var depth = -camera.to_local(point).z
 		var pixel = 2.*depth*tan(deg_to_rad(camera.fov*.5))*unit/size.y
-		project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y)
+		project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y,facing)
 		if stage.night: fire_light(sprite.material,point)
 		sprite.material.set_shader_parameter("flame",flame)
 		if f.id=="Slave": effects.update_chain(f,sprite.material)

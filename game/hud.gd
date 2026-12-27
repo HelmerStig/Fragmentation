@@ -1,11 +1,15 @@
 extends Node2D
 
 const BAR_SHADER = preload("res://cotton/neon_bar.gdshader")
+const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
 
 var sim
 var font: SystemFont
 var hp_bars = []
+var hp_shadows = []
 var super_bars = []
+var super_shadows = []
+var timer_shadow = ColorRect.new()
 var name_labels = []
 var lv_labels = []
 var timer_label = Label.new()
@@ -34,14 +38,18 @@ func _ready():
 	font.oversampling = 2.0
 
 	var hp_palettes = [
-		[Color("00aaff"), Color("38ffd0"), Color("fff0a8"), Color("48f5ff")],
-		[Color("ff8c1a"), Color("ff2e7a"), Color("fff0a8"), Color("ff7ad9")]
+		[Color("009922"), Color("22ff44"), Color("ffe600"), Color("33ff55")],
+		[Color("990011"), Color("ff1e2d"), Color("ffe600"), Color("ff2e3b")]
 	]
 	var sp_palettes = [
-		[Color("7a2bff"), Color("00f5ff"), Color("ffffff"), Color("55f2ff")],
-		[Color("c41cff"), Color("ffcf4d"), Color("ffffff"), Color("ff78f0")]
+		[Color("007722"), Color("66ff33"), Color("ffffff"), Color("33ff55")],
+		[Color("880011"), Color("ff3b1f"), Color("ffffff"), Color("ff2e3b")]
 	]
 	for i in 2:
+		var hsh = make_shadow(-1.0 if i == 0 else 1.0, 0.18, 0.80)
+		add_child(hsh)
+		hp_shadows.append(hsh)
+
 		var hp = ColorRect.new()
 		hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hp.color = Color.WHITE
@@ -56,6 +64,10 @@ func _ready():
 		hp.material = hmat
 		add_child(hp)
 		hp_bars.append(hp)
+
+		var ssh = make_shadow(-1.0 if i == 1 else 1.0, 0.20, 0.80)
+		add_child(ssh)
+		super_shadows.append(ssh)
 
 		var sp = ColorRect.new()
 		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,31 +84,50 @@ func _ready():
 		add_child(sp)
 		super_bars.append(sp)
 
-		var nl = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT, hp_palettes[i][3])
+		var nl = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 		add_child(nl)
 		name_labels.append(nl)
 
-		var ll = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT, sp_palettes[i][3])
+		var ll = make_label(HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 		add_child(ll)
 		lv_labels.append(ll)
 
-	timer_label = make_label(HORIZONTAL_ALIGNMENT_CENTER, Color("e8fcff"))
+	timer_shadow = make_shadow(0.0, 0.22, 0.82)
+	timer_shadow.z_index = -1
+	add_child(timer_shadow)
+	timer_label = make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	add_child(timer_label)
-	mode_label = make_label(HORIZONTAL_ALIGNMENT_CENTER, Color("7ce8ff"))
+	mode_label = make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	add_child(mode_label)
-	banner_label = make_label(HORIZONTAL_ALIGNMENT_CENTER, Color("ffffff"))
+	banner_label = make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	banner_label.visible = false
 	add_child(banner_label)
 
-func make_label(align, col: Color) -> Label:
+func make_shadow(slant_dir: float, blur: float, opacity: float) -> ColorRect:
+	var r = ColorRect.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.color = Color.WHITE
+	var m = ShaderMaterial.new()
+	m.shader = SHADOW_SHADER
+	m.set_shader_parameter("slant_dir", slant_dir)
+	m.set_shader_parameter("blur", blur)
+	m.set_shader_parameter("opacity", opacity)
+	r.material = m
+	return r
+
+func make_label(align) -> Label:
 	var l = Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.horizontal_alignment = align
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", font)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color("070914"))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", 4)
+	l.add_theme_constant_override("shadow_offset_y", 5)
+	l.add_theme_constant_override("shadow_outline_size", 12)
 	return l
 
 func show_banner(text: String, col: Color = Color("00f5ff")):
@@ -115,7 +146,7 @@ func reset_visuals():
 		super_flash[i] = 0.0
 		super_prev_lv[i] = int(sim.fighters[i].meter / 100.0) if sim else 3
 	if sim and sim.match_rules:
-		show_banner("ROUND %d" % sim.round_number, Color("38f5ff"))
+		show_banner("ROUND %d" % sim.round_number, Color("ffdd44"))
 	else:
 		banner_age = 999.0
 
@@ -127,11 +158,11 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 
 	# Banner progression (ROUND X -> FIGHT!, or K.O. / TIME OVER)
 	if sim.match_rules and sim.round_over != "" and banner_text != sim.round_over:
-		show_banner(sim.round_over, Color("ff325a") if "K.O." in sim.round_over else Color("ffbe42"))
+		show_banner(sim.round_over, Color("ff1e2d") if "K.O." in sim.round_over else Color("ffbe42"))
 	if banner_age < 900.0:
 		banner_age += delta
 		if banner_text.begins_with("ROUND") and banner_age >= 0.85:
-			show_banner("FIGHT!", Color("ffea5c"))
+			show_banner("FIGHT!", Color("ffdd44"))
 
 	var pad_x = 42.0 * unit
 	var top_y = 24.0 * unit
@@ -140,20 +171,21 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 	var bar_w = maxf(120.0, (screen_size.x - pad_x * 2.0 - timer_w - 24.0 * unit) * 0.5)
 	var cx = screen_size.x * 0.5
 
-	# Timer
-	var secs = ceili(sim.round_ticks / 60.0) if sim.match_rules else 99
-	var low_time = sim.match_rules and secs <= 10
-	timer_label.text = ("%02d" % secs) if sim.match_rules else "∞"
-	timer_label.add_theme_font_size_override("font_size", roundi(42.0 * unit))
-	timer_label.add_theme_color_override("font_color", Color("ff3b5c") if low_time else Color("ecfcff"))
-	timer_label.size = Vector2(timer_w, 46.0 * unit)
-	timer_label.position = Vector2(cx - timer_w * 0.5, top_y - 4.0 * unit)
+	# Timer + blurred dark shadow (always shows 99..00 countdown; loops in Training)
+	var secs = ceili(sim.round_ticks / 60.0)
+	timer_shadow.size = Vector2(timer_w * 1.45, 92.0 * unit)
+	timer_shadow.position = Vector2(cx - timer_shadow.size.x * 0.5 + 5.0 * unit, top_y - 14.0 * unit + 8.0 * unit)
+	timer_label.text = "%02d" % secs
+	timer_label.add_theme_font_size_override("font_size", roundi(36.0 * unit))
+	timer_label.add_theme_color_override("font_color", Color.WHITE)
+	timer_label.size = Vector2(timer_w, 42.0 * unit)
+	timer_label.position = Vector2(cx - timer_w * 0.5, top_y + 1.0 * unit)
 
 	mode_label.text = ("ROUND %d" % sim.round_number) if sim.match_rules else "TRAINING"
 	mode_label.add_theme_font_size_override("font_size", roundi(12.0 * unit))
-	mode_label.add_theme_color_override("font_color", Color("ff6b9d") if low_time else Color("66e8ff"))
-	mode_label.size = Vector2(timer_w, 18.0 * unit)
-	mode_label.position = Vector2(cx - timer_w * 0.5, top_y + 40.0 * unit)
+	mode_label.add_theme_color_override("font_color", Color.WHITE)
+	mode_label.size = Vector2(timer_w, 16.0 * unit)
+	mode_label.position = Vector2(cx - timer_w * 0.5, top_y + 34.0 * unit)
 
 	# Bottom Super bars (keep clear of the 52px bottom help bar)
 	var sp_y = screen_size.y - 90.0 * unit
@@ -181,6 +213,9 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		var hp_rect = hp_bars[i]
 		hp_rect.size = Vector2(bar_w, bar_h)
 		hp_rect.position = Vector2(bx, top_y + 8.0 * unit) + shake_off
+		var pad_sh = Vector2(22.0, 18.0) * unit
+		hp_shadows[i].size = hp_rect.size + pad_sh * 2.0
+		hp_shadows[i].position = hp_rect.position - pad_sh + Vector2(6.0, 9.0) * unit
 		var hmat = hp_rect.material
 		hmat.set_shader_parameter("fill", clampf(f.hp / 100.0, 0.0, 1.0))
 		hmat.set_shader_parameter("trail", clampf(hp_trail[i] / 100.0, 0.0, 1.0))
@@ -206,6 +241,9 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		var sp_rect = super_bars[i]
 		sp_rect.size = Vector2(sp_w, sp_h)
 		sp_rect.position = Vector2(sx, sp_y)
+		var sp_pad = Vector2(18.0, 14.0) * unit
+		super_shadows[i].size = sp_rect.size + sp_pad * 2.0
+		super_shadows[i].position = sp_rect.position - sp_pad + Vector2(5.0, 8.0) * unit
 		var smat = sp_rect.material
 		smat.set_shader_parameter("fill", clampf(f.meter / sim.MAX_METER, 0.0, 1.0))
 		smat.set_shader_parameter("trail", clampf(f.meter / sim.MAX_METER, 0.0, 1.0))
@@ -230,7 +268,7 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		var sc = lerpf(1.75, 1.0, 1.0 - pow(1.0 - p, 3.0))
 		banner_label.text = banner_text
 		banner_label.add_theme_font_size_override("font_size", roundi(68.0 * unit))
-		banner_label.add_theme_color_override("font_color", banner_color)
+		banner_label.add_theme_color_override("font_color", Color.WHITE)
 		banner_label.modulate.a = fade
 		banner_label.size = Vector2(screen_size.x, 90.0 * unit)
 		banner_label.pivot_offset = banner_label.size * 0.5
@@ -245,10 +283,10 @@ func _draw():
 	var cx = hud_size.x * 0.5
 	var top_y = 24.0 * unit
 	var tw = 104.0 * unit
-	var secs = ceili(sim.round_ticks / 60.0) if sim.match_rules else 99
-	var low_time = sim.match_rules and secs <= 10
-	var pulse = 0.78 + 0.22 * sin(time_s * (14.0 if low_time else 4.5))
-	var frame_col = Color(1.0, 0.24, 0.38, pulse) if low_time else Color(0.28, 0.92, 1.0, pulse)
+	var secs = ceili(sim.round_ticks / 60.0)
+	var low_time = secs <= 10
+	var pulse = 0.85 + 0.15 * sin(time_s * (14.0 if low_time else 4.5))
+	var frame_col = Color(1.0, 0.08, 0.14, pulse) if low_time else Color(1.0, 0.82, 0.24, pulse)
 
 	# Chamfered dark-glass neon timer pod
 	var pod = PackedVector2Array([
@@ -259,24 +297,28 @@ func _draw():
 		Vector2(cx - tw * 0.40, top_y + 58.0 * unit),
 		Vector2(cx - tw * 0.52, top_y + 18.0 * unit)
 	])
-	draw_colored_polygon(pod, Color(0.03, 0.04, 0.10, 0.86))
+	draw_colored_polygon(pod, Color(0.02, 0.03, 0.08, 0.90))
 	var outline = pod.duplicate()
 	outline.append(pod[0])
 	draw_polyline(outline, Color(frame_col.r, frame_col.g, frame_col.b, 0.28), 7.0 * unit, true)
 	draw_polyline(outline, frame_col, 2.2 * unit, true)
 
-	# Round win neon diamonds under each HP bar
-	var pad_x = 42.0 * unit
+	# Round win neon diamonds under each HP bar + soft multi-pass blurred dark shadow
 	for i in 2:
 		var base_x = (cx - tw * 0.5 - 24.0 * unit) if i == 0 else (cx + tw * 0.5 + 24.0 * unit)
 		var dir = -1.0 if i == 0 else 1.0
-		var col = Color("38f5ff") if i == 0 else Color("ff62b8")
+		var col = Color("22ff44") if i == 0 else Color("ff2233")
 		for r in 2:
 			var dp = Vector2(base_x + dir * (r * 22.0 * unit), top_y + 46.0 * unit)
 			var s = 6.5 * unit
+			for k in 4:
+				var ks = s + (4.2 - k * 1.15) * unit
+				var sp_c = dp + Vector2(3.5, 4.5) * unit
+				var d_sh = PackedVector2Array([sp_c + Vector2(0, -ks), sp_c + Vector2(ks, 0), sp_c + Vector2(0, ks), sp_c + Vector2(-ks, 0)])
+				draw_colored_polygon(d_sh, Color(0.0, 0.0, 0.0, 0.14 + k * 0.04))
 			var dia = PackedVector2Array([dp + Vector2(0, -s), dp + Vector2(s, 0), dp + Vector2(0, s), dp + Vector2(-s, 0)])
 			var won = sim.wins[i] > r
-			draw_colored_polygon(dia, col if won else Color(0.06, 0.08, 0.16, 0.8))
+			draw_colored_polygon(dia, col if won else Color(0.05, 0.07, 0.14, 0.88))
 			var d_out = dia.duplicate()
 			d_out.append(dia[0])
 			draw_polyline(d_out, col if won else Color(col.r, col.g, col.b, 0.45), 1.8 * unit, true)

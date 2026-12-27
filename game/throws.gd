@@ -5,6 +5,17 @@ const TECH = 7
 const RANGE = 208
 const SLAM = 29
 const RELEASE = 18
+const HEAD_HIT = 16
+const HEAD_STOP = 9
+const SKULL = "Slave/Trimmed/SkullCrusher.png"
+const SWING = "Slave/Trimmed/IronSwing.png"
+const FRONT_SHEET = "KKK/Trimmed/FrontThrow.png"
+const BACK_SHEET = "KKK/Trimmed/BackThrow.png"
+const BACK_FRAMES = [8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,28,29,30,31,32,33,34,35,36,37,38]
+const COLLAR_SHEET = "Slave/Trimmed/GrabbedByNeck.png"
+# AutoSprite source poses, from closing the grip to opening the hands.
+const GRIP_FRAMES = [9,11,13,15,17,19,24,27,29,30,31,32,33,34,35,37,39,41,42,43,44,45,46,47,48]
+const STRUGGLE_FRAMES = [3,4,5,5,6,6,7,8,10,12,15,19,23,28,33,39,45,47]
 var owner = -1
 var time = 0
 var origin = 0
@@ -14,6 +25,15 @@ var back = false
 
 func collar():
 	return owner==0 and not back
+
+func shoulder():
+	return owner==0 and back
+
+func headbutt():
+	return owner==1 and not back
+
+func swing():
+	return owner==1 and back
 
 func chord(sim,f,input):
 	var mask = sim.PUNCH|sim.LIGHT_KICK
@@ -94,36 +114,61 @@ func step(sim,inputs):
 		escape(sim)
 		return
 	var edge = 128-sim.stage_extension
-	var rise = smoothstep(TECH,19.,time)
-	var fall = smoothstep(19.,SLAM,time)
-	var turn = smoothstep(11.,26.,time) if back else 0.
+	var turn = smoothstep(12.,23.,time) if swing() else smoothstep(11.,26.,time)
 	var dir = -direction if back else direction
-	var distance = 320 if back else (295 if owner==1 else 385)
+	var distance = 320 if back else 385
 	var final_x = clampi(origin+dir*distance,edge,1280-edge)
 	var shift = maxi(0,164-(final_x-origin)*dir)
 	f.x = origin-dir*roundi(shift*smoothstep(9.,SLAM,time))
-	f.face = -direction if turn>=.5 else direction
+	f.face = -direction if back and turn>=.5 else direction
 	v.face = -f.face
-	if collar():
+	if headbutt():
+		var pull = smoothstep(0.,HEAD_HIT,time)
+		var release = smoothstep(HEAD_HIT,HEAD_HIT+6,time)
+		v.x = clampi(roundi(lerpf(target,f.x+direction*(151.+54.*release),pull)),edge,1280-edge)
+		f.age = 6.
+		v.age = minf(8.,time*.65)
+		if time==HEAD_HIT-3: sim.events.append("throw-lift")
+		if time==HEAD_HIT:
+			impact(sim,Vector2(f.x+dir*111,-246),dir,true)
+			sim.freeze = HEAD_STOP
+		if time>=HEAD_HIT+6:
+			sim.change(v,"HeavyKnockback")
+			v.push = dir*13.
+			v.landed = false
+			recover(f)
+		return
+	if shoulder():
+		# Close the gap before turning, then roll the body across the shoulders.
+		var tuck = smoothstep(0.,10.,time)
+		var load_body = smoothstep(10.,18.,time)
+		var release = clampf((time-18.)/(SLAM-18.),0.,1.)
+		var carry = lerpf(target,f.x+direction*105.,tuck)-direction*105.*load_body
+		v.x = roundi(lerpf(carry,final_x,release*(1.4-.4*release)))
+		v.y = roundi((68.*smoothstep(10.,17.,time)+156.*release)*(1.-release))
+		if time>=11: v.face = direction
+	elif collar():
 		# Follow the hands as they draw the collar inward, then raise the body.
-		var lift = smoothstep(TECH,15.,time)
-		var grip = lerpf(target,f.x+direction*143.,smoothstep(0.,5.,time))-direction*47.*lift
+		var pull = smoothstep(2.,6.,time)
+		var lift = smoothstep(10.,16.,time)
+		var reach = 128.-53.*pull+23.*smoothstep(6.,11.,time)
+		var grip = lerpf(target,f.x+direction*reach,smoothstep(0.,3.,time))
 		var flight = clampf((time-RELEASE)/float(SLAM-RELEASE),0.,1.)
 		v.x = roundi(lerpf(grip,final_x,flight*(1.55-.55*flight)))
-		v.y = roundi((98.*lift+156.*flight)*(1.-flight))
+		v.y = roundi((90.*lift+160.*flight)*(1.-flight))
 		if time==RELEASE: sim.events.append("throw-release")
 	else:
-		var hold = lerpf(target,origin+direction*162.,smoothstep(0.,8.,time))
-		v.x = roundi(lerpf(hold,final_x,turn if back else smoothstep(15.,SLAM,time)))
-		v.y = roundi((218. if back else 155.)*rise*(1.-fall))
+		var hold = lerpf(target,f.x+direction*196.,smoothstep(0.,8.,time))
+		var end = clampi(f.x+dir*204,edge,1280-edge)
+		v.x = roundi(lerpf(lerpf(hold,end,turn),final_x,smoothstep(22.,SLAM,time)))
+		v.y = roundi(102.*smoothstep(10.,17.,time)*(1.-smoothstep(21.,SLAM,time)))
+		if time>=12: v.face = direction
 	v.x = clampi(v.x,edge,1280-edge)
 	f.age = minf(10.,4.+time*.6)
 	v.age = minf(9.,time*.8)
-	if time==TECH+1: sim.events.append("throw-lift")
+	if time==(16 if shoulder() else TECH+1): sim.events.append("throw-lift")
 	if time<SLAM: return
-	var hit = {"target":1-owner,"point":Vector2(v.x,-48),"strength":2,"dir":dir,"blocked":false,"kick":false,"crouched":false,"anti_air":false,"air_hit":false,"special":"Throw"}
-	sim.impacts.append(hit)
-	sim.score_hit(hit)
+	impact(sim,Vector2(v.x,-48),dir,false)
 	sim.change(v,"AirHurt")
 	var clip = sim.clip(v)
 	v.age = clip.frames[(32 if v.id=="Slave" else 30)-int(clip.start)].at_tick
@@ -134,6 +179,14 @@ func step(sim,inputs):
 	v.push = dir*(10. if back else 6.)
 	sim.dust_events.append({"x":v.x,"dir":dir,"power":2})
 	sim.freeze = 7
+	recover(f)
+
+func impact(sim,point,dir,head):
+	var hit = {"target":1-owner,"point":point,"strength":2,"dir":dir,"blocked":false,"kick":false,"crouched":false,"anti_air":false,"air_hit":false,"special":"Throw","headbutt":head}
+	sim.impacts.append(hit)
+	sim.score_hit(hit)
+
+func recover(f):
 	f.throw_tick = 15
 	f.throw_landed = true
 	f.age = 12
@@ -141,34 +194,46 @@ func step(sim,inputs):
 
 func pose(sim,i):
 	var f = sim.fighters[i]
+	if i==0 and owner<0 and f.throw_back:
+		if f.throw_landed:
+			return sheet_frame(38+f.throw_tick-15,BACK_SHEET)
+		return sheet_frame(clampi(8-absi(6-f.throw_tick),2,8),BACK_SHEET)
+	if shoulder():
+		if i==0: return sheet_frame(BACK_FRAMES[time],BACK_SHEET)
+		if time<11: return sim.boxes.pose(sim.clip(f),f.age)
+		var air = sim.clips[f.id+"/AirHurt"]
+		var index = roundi(lerpf(0.,10.,(time-11.)/7.)) if time<=18 else roundi(lerpf(10.,31.,(time-18.)/(SLAM-18.)))
+		return visual(air,index)
+	if i==0 and owner<0 and not f.throw_back:
+		if f.throw_landed:
+			return sheet_frame(48) if f.throw_tick<18 else sim.boxes.pose(sim.clip(f),f.age)
+		return sheet_frame([3,4,5,6,7,9,10,11,11,10,9,8,7,6,5,4][mini(15,f.throw_tick)])
 	if collar():
 		if i==0:
-			# Two open hands under the chin, a held lift, then follow-through.
-			var index = 22+mini(2,time/2)+roundi(3.*smoothstep(TECH,15.,time))
-			if time>=RELEASE: index = 27+roundi(24.*smoothstep(RELEASE,SLAM,time))
-			return visual(sim.clips["KKK/Hellfire"],index)
+			return sheet_frame(GRIP_FRAMES[mini(time,GRIP_FRAMES.size()-1)])
 		if time<RELEASE:
-			return visual(sim.clips[f.id+"/HurtHigh"],mini(17,time+1))
+			return sheet_frame(STRUGGLE_FRAMES[time],COLLAR_SHEET)
 		return visual(sim.clips[f.id+"/AirHurt"],roundi(30.*(time-RELEASE)/(SLAM-RELEASE)))
 	if owner<0:
-		var recovery = sim.clips[f.id+("/GroundBreaker" if i==1 and not f.throw_back else "/StandingHeavyPunch")]
-		var phase = lerpf(.43 if i==1 and not f.throw_back else .63,1.,(f.throw_tick-15.)/11.)
-		return visual(recovery,roundi(phase*(recovery.frames.size()-1)))
-	if i!=owner:
-		if time<10: return sim.boxes.pose(sim.clip(f),f.age)
-		var air = sim.clips[f.id+"/AirHurt"]
-		var frame = roundi(lerpf(1.,32. if i==1 else 30.,(time-10.)/(SLAM-10.)))
-		return visual(air,frame-1)
-	if time<=TECH: return sim.boxes.pose(sim.clip(f),f.age)
-	var move = "StandingHeavyPunch"
-	var progress = (time-TECH)/float(SLAM-TECH)
-	if i==1 and not back:
-		move = "GroundBreaker"
-		progress *= .43
-	else:
-		progress *= .63
-	var clip = sim.clips[f.id+"/"+move]
-	return visual(clip,roundi(progress*(clip.frames.size()-1)))
+		var sheet = SWING if f.throw_back else SKULL
+		if not f.throw_landed:
+			return sheet_frame(clampi(9-absi(7-f.throw_tick),2,9),sheet)
+		if f.throw_tick>=20: return sim.boxes.pose(sim.clip(f),16.+(f.throw_tick-20))
+		return sheet_frame(mini(48,(43 if f.throw_back else 40)+2*(f.throw_tick-15)),sheet)
+	if headbutt():
+		if i==1:
+			var frames = [7,8,9,10,11,12,13,14,16,18,20,22,23,24,25,26,30,31,32,34,36,38]
+			return sheet_frame(frames[time],SKULL)
+		if time<=HEAD_HIT: return sim.boxes.pose(sim.clip(f),f.age)
+		return visual(sim.clips["KKK/HurtHigh"],(time-HEAD_HIT)*2)
+	if i==1:
+		var frames = [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41]
+		return sheet_frame(frames[time],SWING)
+	if time<12: return sim.boxes.pose(sim.clip(f),f.age)
+	return visual(sim.clips["KKK/AirHurt"],roundi(29.*(time-12.)/(SLAM-12.)))
+
+func sheet_frame(index,sheet=FRONT_SHEET):
+	return {"frame":index+1,"region":[index%7*768,index/7*768,768,768],"texture":sheet}
 
 func visual(clip,index):
 	var frame = clip.frames[index].duplicate()

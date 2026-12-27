@@ -92,10 +92,10 @@ func record_super_impacts(contacts):
 
 func update_chain(f,material):
 	chain.visible = f.action in ["ChainHook","ChainUppercut"]
-	if sim.throws.owner==1:
+	if sim.throws.swing():
 		chain.material.set_shader_parameter("night",material.get_shader_parameter("night"))
 	for layer in hook_layers:
-		layer.visible = (chain.visible and f.grab and f.age<44) or (sim.throws.owner==1 and sim.throws.time<16)
+		layer.visible = (chain.visible and f.grab and f.age<44) or (sim.throws.swing() and sim.throws.time<25)
 		if layer.visible: layer.queue_redraw()
 	chain.modulate.a = 0. if hook_layers[0].visible else 1.
 	if not chain.visible: return
@@ -111,12 +111,12 @@ func update_chain(f,material):
 func draw_hook(layer,rear):
 	var f = sim.fighters[1]
 	var v = sim.fighters[0]
-	if sim.throws.owner==1:
+	if sim.throws.swing():
 		var t = sim.throws.time
-		var close = smoothstep(0.,5.,t)*(1.-smoothstep(10.,16.,t))
-		var pivot = Vector2(v.x-640,-v.y-176.-50.*smoothstep(9.,13.,t))
-		var width = Vector2(f.face*64,-6)
-		var hand = Vector2(f.x-640+f.face*128,-219-115*smoothstep(7.,15.,t))
+		var close = smoothstep(0.,5.,t)*(1.-smoothstep(21.,25.,t))
+		var pivot = Vector2(v.x-640,-v.y-184.)
+		var width = Vector2(sim.throws.direction*63,-6).rotated(sim.throws.direction*1.25*smoothstep(12.,19.,t))
+		var hand = Vector2(f.x-640+sim.throws.direction*151*(1.-2.*smoothstep(13.,20.,t)),-247)
 		var steel = Color(.85,.78,.82) if chain.material.get_shader_parameter("night") else Color(.98,.91,.85)
 		if rear:
 			ChainLinks.strand(layer,iron,hand,pivot-width,12.,steel,.6,true,false,.74)

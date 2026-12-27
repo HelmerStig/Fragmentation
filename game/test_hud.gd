@@ -14,11 +14,14 @@ func run():
 	var sim = view.sim
 	var hud = view.hud
 
-	# 1. Default Training mode: HUD visible under prepared, timer shows ∞, meter full (300).
+	# 1. Default Training mode: HUD visible under prepared, countdown 99..00 loops at 00, meter full (300).
 	assert(hud.visible and not sim.match_rules)
 	assert(is_equal_approx(sim.fighters[0].meter, 300.0))
 	view._process(1./60.)
-	assert(hud.timer_label.text == "∞" and hud.mode_label.text == "TRAINING")
+	assert(hud.timer_label.text == "99" and hud.mode_label.text == "TRAINING")
+	sim.round_ticks = 1
+	sim.step(0, 0)
+	assert(sim.round_ticks == Fight.ROUND_SECONDS * 60, "Training timer should loop back to 99 at 00")
 
 	# 2. F1 toggles HUD visibility.
 	var key = InputEventKey.new()
