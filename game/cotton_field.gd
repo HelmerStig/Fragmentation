@@ -278,7 +278,7 @@ func update_shortcuts():
 	var jump_lbl = "ON" if fighters.cpu_jump else "OFF"
 	var impact_label = "Nuovi" if fighters.motion_audio.enhanced else "Base"
 	var rules_lbl = "Match" if fighters.sim.match_rules else "Training"
-	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Drive LB / Q / L · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 %s · F7 ed · F8/9/10 demo (%s) · F11/Ctrl+1-5 annunci · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
+	shortcuts.text="%s  WASD · E scatto · Z/X/V pugni · Z+1 presa · Z+X S1 · 1+2 S2 / V+3 S3 · 1/2/3 calci   |   Shatter LB/Q/L · Surge >>+LT/E/K · Deflect Y+B/X+2/O+8 · F4 scambia   |   %s  Frecce · K scatto · U/O/P pugni · U+7 presa · U+O S1 · 7+8 S2 / P+9 S3 · 7/8/9 calci\nI intro · Tab stage · C CRT · F fuoco · M audio · F1 HUD · F2 %s · F3 %s · F5 box · F6 %s · F7 ed · F8/9/10 demo (%s) · F11/Ctrl+1-5 annunci · R reset · H" % [names[0],names[1],rules_lbl,mode,impact_label,jump_lbl]
 	shortcuts.add_theme_font_size_override("font_size",clampi(int(size.x/94),10,15))
 	shortcuts.size=Vector2(size.x,52)
 	shortcuts.position=Vector2(0,size.y-52)
@@ -464,6 +464,9 @@ func set_mute(value):
 		fighters.intro.muted=muted
 		fighters.motion_audio.muted=muted
 		if muted:
+			fighters.hud.title_hit.stop()
+			fighters.hud.announcer_player.stop()
+			fighters.hud.announcer_queue.clear()
 			fighters.motion_audio.reset()
 			for player in fighters.intro.players: player.stop()
 

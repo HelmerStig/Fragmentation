@@ -13,6 +13,7 @@ const LIGHT_KICK = 512
 const MEDIUM_KICK = 1024
 const HEAVY_KICK = 2048
 const DRIVE = 4096
+const PARRY = MEDIUM|MEDIUM_KICK
 const Drive = preload("res://drive.gd")
 const ATTACK_MASK = PUNCH|MEDIUM|HEAVY|LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
 const PUNCHES = ["StandingLightPunch","StandingMediumPunch","StandingHeavyPunch"]
@@ -72,7 +73,11 @@ const MAX_STUN = 100.0
 const DIZZY_TICKS = 150
 const ROUND_SECONDS = 99
 const WINS_TO_MATCH = 2
-const ROUND_OVER_TICKS = 150
+const ROUND_OVER_TICKS = 260
+const PERFECT_OVER_TICKS = 320
+
+func round_over_limit() -> int:
+	return PERFECT_OVER_TICKS if round_perfect else ROUND_OVER_TICKS
 var charge = 0
 var charging = -1
 var match_rules = false
@@ -110,6 +115,8 @@ func _init(offset_from_center=232):
 	assert(data.schema == "fragmentation.moves.v1" and data.ticks_per_second == 60)
 	for m in data.moves:
 		clips[m.character + "/" + m.move] = m
+	for id in ["KKK","Slave"]:
+		clips[id+"/Parry"] = clips[id+"/Block"]
 	reset()
 
 func reset():
@@ -135,6 +142,8 @@ func reset():
 			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "stun_meter":0., "stun_cooldown":0, "dizzy_ticks":0, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,
+			"rush":false,"rush_tap":-100,"rush_ready":-100,"rush_buffer":false,
+			"parry_start":-100,"perfect":false,"riposte":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
 			"forward_tick":-100,"uppercut_queued":false,"throw_tick":-1,"throw_back":false,
 			"cancel_until":-1,"pending":0,"pending_until":-1,"pending_low":false,"pending_motion":0,
@@ -160,6 +169,13 @@ func clip(f):
 func change(f, action):
 	if f.action == action:
 		return
+	f.perfect = false
+	f.riposte = 0
+	f.rush = false
+	if action not in WALK+["Idle","DashForward"] or f.action in NORMALS:
+		f.rush_tap = -100
+		f.rush_ready = -100
+		f.rush_buffer = false
 	f.throw_tick = -1
 	f.super_contact = false
 	f.super_finish = false
@@ -640,10 +656,13 @@ func resolve_normals():
 	resolve_specials()
 	resolve_supers()
 	Drive.contacts(self)
+	for hit in impacts:
+		Drive.intercept(self,hit)
 	# A simultaneous trade has no unique winner. Preserve the existing order.
 	if impacts.size()==1 and not impacts[0].blocked:
 		last_striker = 1-impacts[0].target
 	for hit in impacts:
+		if hit.get("parried",false): continue
 		if hit.get("armored",false):
 			freeze=maxi(freeze,4)
 			continue
@@ -727,6 +746,7 @@ func resolve_normals():
 
 func try_super(i,input):
 	var f = fighters[i]
+	if f.action=="Parry": return false
 	if throws.owner>=0 or f.throw_tick>=0: return false
 	var chord = SUPER_TWO if (input & SUPER_TWO)==SUPER_TWO else SUPER_ONE
 	if (input & SUPER_THREE)==SUPER_THREE: chord = SUPER_THREE
@@ -896,7 +916,7 @@ func step(a, b):
 	if match_rules and round_over!="":
 		round_over_ticks += 1
 		Finale.step(self)
-		if match_winner<0 and round_over_ticks>=ROUND_OVER_TICKS:
+		if match_winner<0 and round_over_ticks>=round_over_limit():
 			next_round()
 		return
 	if charge>0:
@@ -908,12 +928,19 @@ func step(a, b):
 	if freeze>0:
 		for i in 2:
 			var f = fighters[i]
+			if f.action=="Parry" and f.perfect:
+				var keys = a if i==0 else b
+				var attack = keys & ~f.previous & ATTACK_MASK
+				if attack and (keys & PARRY)!=PARRY:
+					f.riposte = attack | (keys & DOWN)
+				f.previous = keys
 			if f.action=="ChainHook" and f.grab:
 				var input = a if i==0 else b
 				if input & ~f.previous & PUNCH_MASK: f.uppercut_queued = true
 				f.previous = input
 			if f.action in NORMALS and f.action not in AIR_NORMALS:
 				var input = a if i==0 else b
+				Drive.read_rush(self,f,input)
 				buffer_normal(f,input,input & ~f.previous,int(bool(input & RIGHT))-int(bool(input & LEFT)))
 				f.previous = input
 		freeze -= 1
@@ -1015,6 +1042,7 @@ func special_contact(i,move,point,dir):
 	var guard = v.action=="CrouchBlock" or (v.action=="Crouch" and (v.previous & back)!=0)
 	if not low: guard = guard or v.action=="Block" or (v.action=="WalkBackward" and (v.previous & back)!=0)
 	var grab = move=="ChainHook"
+	if v.action=="Parry" and not grab: guard = true
 	var launch = move in ["IronCyclone","Hellfire","Uppercut"]
 	impacts.append({"target":1-i,"point":point,"dir":dir,"strength":1 if grab else 2,
 		"kick":move in ["GroundBreaker","PhantomKick","IronCyclone"],"low":low,"blocked":guard,

@@ -7,6 +7,9 @@ uniform vec4 charge;
 uniform vec4 finish;
 uniform vec4 ko;
 uniform vec4 drive_hit;
+uniform vec4 rush_a;
+uniform vec4 rush_b;
+uniform vec3 deflect = vec3(0.,0.,25.);
 uniform float drive_dir;
 // Shot weight, signed fire/steel palette, impact envelope, finisher.
 uniform vec4 cinema;
@@ -59,6 +62,25 @@ void fragment(){
 	vec2 p=charge.xy+(SCREEN_UV-charge.xy)/(1.+charge.z);
 	p=vec2(.5,.53)+(p-vec2(.5,.53))/(1.+finish.x)+finish.yz;
 	vec2 offset=vec2(0.);
+	float deflect_power=1.-smoothstep(8.,25.,deflect.z);
+	float ripple=0.;
+	if(deflect_power>0.){
+		vec2 center=clamp(deflect.xy,vec2(.24),vec2(.76));
+		p=center+(p-center)/(1.+deflect_power*(.115+.056*exp(-deflect.z*.32)));
+		vec2 ray=p-deflect.xy;
+		float radius=length(ray*vec2(SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x,1.));
+		ripple=exp(-abs(radius-.04-.035*deflect.z)*44.)*deflect_power;
+		p-=ray*.085*ripple;
+	}
+	for(int i=0;i<2;i++){
+		vec4 wake=i==0?rush_a:rush_b;
+		if(wake.z>0.){
+			vec2 local=(p-wake.xy)*vec2(SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x*wake.w,1.);
+			float field=1.-smoothstep(.05,.4,length((local+vec2(.31,0.))*vec2(.86,1.3)));
+			field*=smoothstep(.06,.32,-local.x);
+			offset.x+=.005*wake.w*wake.z*field*sin(local.y*98.+fire_time*44.+local.x*8.);
+		}
+	}
 	if(ko.w>0.){
 		vec2 pivot=clamp(ko.xy,vec2(.26),vec2(.74));
 		float zoom=ko.w*(.08+.15*smoothstep(0.,10.,ko.z));
@@ -239,6 +261,12 @@ void fragment(){
 		col=mix(col,(texture(screen,p-shift).rgb+texture(screen,p-shift*.5).rgb)*.5,.58*edge);
 		col*=1.-edge*.63*ko.w;
 		col+=vec3(1.,.51,.19)*shock*(1.-edge)*.43;
+	}
+	if(deflect_power>0.){
+		float gray=dot(col,vec3(.299,.587,.114));
+		vec3 steel=vec3(.47,.68,.91)*gray;
+		col=mix(col,steel,deflect_power*.86*(1.-smoothstep(.12,.48,col.b-col.r)));
+		col+=vec3(.09,.54,1.)*ripple;
 	}
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);

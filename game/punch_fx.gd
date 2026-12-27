@@ -83,6 +83,15 @@ func _draw():
 		var t = b.age/16.
 		var size = .75+.25*h.strength+(0.15 if h.get("anti_air",false) else 0.)
 		draw_set_transform(h.point-Vector2(640,0),0,Vector2(h.dir,1)*size)
+		if h.get("parried",false):
+			var progress = b.age/21.
+			var radius = (215. if h.perfect else 107.)*(1.-pow(1.-progress,3.))+10.
+			draw_arc(Vector2.ZERO,radius*.68,0,TAU,60,Color(.15,.55,1.,1.-progress),7.*(1.-progress),true)
+			for j in (38 if h.perfect else 18):
+				var ray = Vector2.from_angle(2.4*j)*radius*(.6+.5*sin(j*13.))
+				draw_line(ray*progress,ray,Color(.06,.46,1.,1.-progress),6.,true)
+				draw_line(ray*progress,ray*.89,Color(.7,.98,1.,1.-progress),2.,true)
+			continue
 		if not h.blocked:
 			strike(b.age,h.strength,h.get("anti_air",false))
 			continue

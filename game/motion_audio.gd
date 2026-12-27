@@ -91,6 +91,9 @@ func update(sim):
 			if "drive-"+sim.fighters[i].id in sim.events:
 				play_cue(i,[0,"fire-ignite" if i==0 else "chain-tension",.72,.76])
 				play_cue(i,[0,"whoosh-punch-heavy",.63,.65])
+			if "rush-"+sim.fighters[i].id in sim.events:
+				play_cue(i,[0,"vortex-wind",.43,1.65])
+				play_cue(i,[0,"whoosh-punch-heavy",.76,1.3])
 		if "throw-break" in sim.events:
 			play_cue(0,[0,"block-low",.72,1.12])
 		if "throw-grip" in sim.events:
@@ -104,6 +107,11 @@ func update(sim):
 			play_cue(0,[0,"fire-ignite",.32,1.26])
 		for hit in sim.impacts:
 			var target = hit.target
+			if hit.get("parried",false):
+				play_cue(target,[0,"block-low",.77,.68 if hit.perfect else .95])
+				play_cue(target,[0,"chain-link",.85 if hit.perfect else .42,.62 if hit.perfect else .88])
+				if hit.perfect: play_cue(target,[0,"ground-impact",.6,.79])
+				continue
 			if hit.get("armored",false):
 				play_cue(target,[0,"block-low",.8,.76])
 				continue

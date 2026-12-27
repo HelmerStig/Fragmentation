@@ -66,7 +66,10 @@ func run():
 		sim.step(0, 0)
 	view._process(1./60.)
 	assert(hud.banner_label.text == "KKK WINS" and hud.sub_banner_label.text == "PERFECT!")
-	for t in 95:
+	for t in 120:
+		sim.step(0, 0)
+	assert(sim.round_number == 1 and sim.round_over == "K.O.", "Perfect K.O. should not cut off announcer early")
+	for t in 150:
 		sim.step(0, 0)
 	assert(sim.round_number == 2 and sim.round_over == "" and sim.fighters[1].hp == 100, "Expected auto-advance to Round 2")
 	view._process(1./60.)

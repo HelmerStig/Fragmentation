@@ -4,7 +4,7 @@ const POSES = ["Victory01","Victory02","Victory03","TimeOver"]
 
 static func step(sim):
 	var t = sim.round_over_ticks
-	if t >= sim.ROUND_OVER_TICKS: return
+	if t >= sim.round_over_limit(): return
 	var timeout = sim.round_over == "TIME OVER"
 	var delay = 1 if timeout else (32 if sim.cinematic_ko else 18)
 	if t == 1:

@@ -27,7 +27,7 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
 Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
-Object.assign(names,{DriveImpact:'Drive Impact',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
+Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
 const victoryLabels={
   KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
   Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}
@@ -736,7 +736,7 @@ function addSuperButton(card){
 }
 function render(){
   combatAudio.select('');
-  const requested=location.hash.slice(1);
+  const requested=location.hash.slice(1).replace(/(^|\/)Shatter$/, '$1DriveImpact');
   const roster=unique('name'), moves=unique('move');
   const single=clips.find(c=>timing.key(c)===requested);
   const pages={moves:'Per mossa',specials:'Special',supers:'Super',stages:'Stage 3D'};
@@ -750,7 +750,7 @@ function render(){
   const level=single?.level||clips.find(c=>c.move===route)?.level;
   if(level)$('#label').textContent='Super · LV'+level;
   function link(id,text){
-    return '<a href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
+    return '<a href="#'+id.replace(/DriveImpact$/, 'Shatter')+'" '+(route===id?'aria-current="page"':'')+'>'+text+'</a>';
   }
   const sections=$('#sections');
   sections.replaceChildren();
@@ -841,7 +841,7 @@ function render(){
     const desc=home?count+(count===1?' mossa':' mosse'):track.frames.length+' frame · '+track.cfg.fps+' fps base · Modifica';
     const box=document.createElement('article');
     box.className='animation-card';
-    box.innerHTML='<a class="stage" href="#'+target+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
+    box.innerHTML='<a class="stage" href="#'+target.replace(/DriveImpact$/, 'Shatter')+'" aria-label="Apri '+text+'"><canvas></canvas><span class="stage-crt" aria-hidden="true"></span></a><h2>'+link(target,text)+'</h2><small>'+desc+'</small>';
     $('#gallery').append(box);
     const canvas=box.querySelector('canvas');
     const height=c.cells[0][3];

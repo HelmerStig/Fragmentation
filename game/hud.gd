@@ -17,15 +17,25 @@ const ANNOUNCER_CLIPS = {
 	"K.O.": "res://generated/announcer-ko.wav",
 	"PERFECT!": "res://generated/announcer-perfect.wav",
 	"DOUBLE K.O.": "res://generated/announcer-double-ko.wav",
-	"TIME OVER": "res://generated/announcer-time-over.wav"
+	"TIME OVER": "res://generated/announcer-time-over.wav",
+	"KKK WINS": "res://generated/announcer-kkk-wins.wav",
+	"KKK WINS!": "res://generated/announcer-kkk-wins.wav",
+	"SLAVE WINS": "res://generated/announcer-slave-wins.wav",
+	"SLAVE WINS!": "res://generated/announcer-slave-wins.wav",
+	"DRAW GAME": "res://generated/announcer-draw-game.wav"
 }
 
 var sim
 var font: SystemFont
 var announcer_player: AudioStreamPlayer
+var title_hit = AudioStreamPlayer.new()
+var title_hit_pending = false
+const ROUND_HIT = preload("res://generated/block-low.wav")
+const FIGHT_HIT = preload("res://generated/kick-heavy.wav")
+const RESULT_HIT = preload("res://generated/punch-heavy.wav")
 var announcer_streams = {}
-var announcer_next = ""
-var announcer_next_wait = 0.0
+var announcer_queue: Array[String] = []
+var announcer_gap = 0.0
 var portrait_rects = []
 var portrait_shadows = []
 var hp_bars = []
@@ -68,6 +78,7 @@ func _ready():
 	announcer_player = AudioStreamPlayer.new()
 	announcer_player.volume_db = 2.0
 	add_child(announcer_player)
+	add_child(title_hit)
 	for key in ANNOUNCER_CLIPS:
 		var p = ANNOUNCER_CLIPS[key]
 		if ResourceLoader.exists(p):
@@ -226,16 +237,20 @@ func show_banner(text: String, col: Color = Color("ffdd44"), sub: String = ""):
 	sub_banner_text = sub
 	banner_color = col
 	banner_age = 0.0
+	title_hit_pending = true
 	if announcer_streams.has(text):
-		announcer_next = ""
-		announcer_next_wait = 0.0
-		play_announcer(text)
-		if text == "K.O." and "PERFECT!" in sub:
-			announcer_next = "PERFECT!"
-			announcer_next_wait = 1.15
+		var is_followup = text.ends_with("WINS") or text.ends_with("WINS!") or text == "DRAW GAME"
+		if is_followup and (announcer_player.playing or announcer_queue.size() > 0):
+			announcer_queue.append(text)
+		else:
+			announcer_queue.clear()
+			announcer_gap = 0.0
+			play_announcer(text)
+			if text == "K.O." and "PERFECT!" in sub:
+				announcer_queue.append("PERFECT!")
 
 func play_announcer(key: String):
-	if announcer_player == null: return
+	if announcer_player == null or get_window().get_meta("stage_muted", false): return
 	if announcer_streams.has(key):
 		announcer_player.stream = announcer_streams[key]
 		announcer_player.play()
@@ -246,6 +261,8 @@ func round_title() -> String:
 	return "ROUND %d" % (sim.round_number if sim else 1)
 
 func reset_visuals():
+	title_hit_pending = false
+	title_hit.stop()
 	for i in 2:
 		var hp_val = float(sim.fighters[i].hp) if sim else 100.0
 		hp_trail[i] = hp_val
@@ -295,12 +312,12 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 					show_banner("DRAW GAME", Color("ffbe42"))
 	else:
 		last_round_phase = 0
-	if announcer_next != "":
-		announcer_next_wait -= delta
-		if announcer_next_wait <= 0.0:
-			var queued = announcer_next
-			announcer_next = ""
-			play_announcer(queued)
+	if announcer_queue.size() > 0 and announcer_player != null and not announcer_player.playing:
+		announcer_gap -= delta
+		if announcer_gap <= 0.0:
+			var next_clip = announcer_queue.pop_front()
+			play_announcer(next_clip)
+			announcer_gap = 0.08
 	if banner_age < 900.0:
 		banner_age += delta
 		var round_wait = 1.50 if banner_text == "FINAL ROUND" else 1.20
@@ -458,30 +475,26 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 	var is_round_call = banner_text.begins_with("ROUND") or banner_text == "FINAL ROUND"
 	var banner_dur = 1.8 if (sim.match_rules and sim.round_over != "") else (1.50 if banner_text == "FINAL ROUND" else (1.20 if is_round_call else 0.95))
 	var show_b = banner_age < banner_dur or (sim.match_rules and sim.round_over != "")
+	if show_b and title_hit_pending:
+		var elapsed = banner_age if sim.round_over=="" else ResultTitle.phase_age(sim)
+		var landing = ResultTitle.ROUND_TIME if is_round_call else ResultTitle.SLAM_TIME
+		if elapsed>=landing:
+			title_hit_pending = false
+			if not get_window().get_meta("stage_muted",false) and elapsed<landing+.15:
+				var heavy = banner_text=="FIGHT!" or "K.O." in banner_text
+				title_hit.stream = ROUND_HIT if is_round_call else (FIGHT_HIT if heavy else RESULT_HIT)
+				title_hit.volume_db = -6. if heavy else -10.
+				title_hit.pitch_scale = .81 if heavy else .93
+				title_hit.play()
 	banner_label.visible = show_b
 	sub_banner_label.visible = show_b and sub_banner_text != ""
 	if show_b:
-		var p = clampf(banner_age / 0.16, 0.0, 1.0)
-		var fade = 1.0 if (sim.match_rules and sim.round_over != "") else (1.0 - smoothstep(banner_dur - 0.22, banner_dur, banner_age))
-		var sc = lerpf(1.75, 1.0, 1.0 - pow(1.0 - p, 3.0))
-		var by = screen_size.y * (0.205 if sim.round_over!="" else 0.36)
+		# ResultTitle draws the lettering. Keep the labels for HUD state and tests.
 		banner_label.text = banner_text
-		banner_label.add_theme_font_size_override("font_size", roundi(64.0 * unit))
-		banner_label.add_theme_color_override("font_color", Color.WHITE)
-		banner_label.modulate.a = fade
-		banner_label.self_modulate.a = 0. if sim.round_over!="" else 1.
-		sub_banner_label.self_modulate.a = banner_label.self_modulate.a
-		banner_label.size = Vector2(screen_size.x, 76.0 * unit)
-		banner_label.pivot_offset = banner_label.size * 0.5
-		banner_label.scale = Vector2(sc, sc)
-		banner_label.position = Vector2(0, by - (52.0 if sub_banner_label.visible else 34.0) * unit)
-		if sub_banner_label.visible:
-			sub_banner_label.text = sub_banner_text
-			sub_banner_label.add_theme_font_size_override("font_size", roundi(20.0 * unit))
-			sub_banner_label.add_theme_color_override("font_color", Color.WHITE)
-			sub_banner_label.modulate.a = fade
-			sub_banner_label.size = Vector2(screen_size.x, 28.0 * unit)
-			sub_banner_label.position = Vector2(0, by + 22.0 * unit)
+		sub_banner_label.text = sub_banner_text
+		banner_label.self_modulate.a = 0.
+		sub_banner_label.self_modulate.a = 0.
+		banner_label.modulate.a = 1. if sim.round_over!="" else 1.-smoothstep(banner_dur-.22,banner_dur,banner_age)
 
 	queue_redraw()
 
@@ -532,16 +545,10 @@ func _draw():
 			d_out.append(dia[0])
 			draw_polyline(d_out, col if won else Color(col.r, col.g, col.b, 0.45), 1.8 * unit, true)
 
-	# Neon horizontal laser bars behind active center banner
-	if banner_label.visible and sim.round_over!="":
-		ResultTitle.paint(self)
-	elif banner_label.visible:
-		var a = banner_label.modulate.a
-		var by = hud_size.y * (0.205 if sim.round_over!="" else 0.36)
-		var half_h = (62.0 if sub_banner_label.visible else 44.0) * unit
-		draw_rect(Rect2(0, by - half_h, hud_size.x, half_h * 2.0), Color(0.02, 0.02, 0.06, 0.72 * a))
-		draw_line(Vector2(0, by - half_h), Vector2(hud_size.x, by - half_h), Color(banner_color.r, banner_color.g, banner_color.b, 0.92 * a), 2.5 * unit, true)
-		draw_line(Vector2(0, by + half_h), Vector2(hud_size.x, by + half_h), Color(banner_color.r, banner_color.g, banner_color.b, 0.92 * a), 2.5 * unit, true)
+	if banner_label.visible:
+		if sim.round_over=="": ResultTitle.opening(self)
+		else: ResultTitle.paint(self)
+
 # The drive meter spends one of six cells. Stun above it stays independent.
 func draw_drive(i,unit):
 	var bar = stun_bars[i]

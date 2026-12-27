@@ -1,0 +1,67 @@
+extends SceneTree
+const F = preload("res://fight.gd")
+var sim = F.new(460)
+
+func step(side,input):
+	sim.step(input if side==0 else 0,input if side==1 else 0)
+
+func _init():
+	sim.training_mode = true
+	for i in 2:
+		var forward = F.RIGHT if i==0 else F.LEFT
+		for mode in ["rush","dash","early","late","impact","empty","low","high","hit","poor","miss"]:
+			sim.reset()
+			var f = sim.fighters[i]
+			var v = sim.fighters[1-i]
+			var combo = mode in ["hit","poor"]
+			if mode=="empty": f.drive=0
+			if mode=="poor": f.drive=200
+			if combo or mode=="miss":
+				if combo: v.x=f.x+f.face*148
+				step(i,F.MEDIUM)
+				for t in 9:
+					if sim.impacts: break
+					step(i,0)
+				assert(f.connected==combo)
+			step(i,forward)
+			step(i,F.DASH if mode=="early" else 0)
+			if mode=="impact":
+				step(i,forward|F.DRIVE)
+				assert(f.action=="DriveImpact" and not f.rush)
+				continue
+			step(i,forward if mode in ["dash","late"] else forward|F.DASH)
+			if mode=="late": step(i,F.DASH)
+			while sim.freeze>0: step(i,0)
+			if combo: step(i,0)
+			if mode in ["empty","poor","dash","miss"]:
+				assert(not f.rush and f.action!="DriveImpact",mode)
+				if mode=="dash":assert(f.action=="DashForward")
+				continue
+			assert(f.rush and f.drive==(300 if combo else 500),mode)
+			var start = f.x
+			step(i,0)
+			if mode in ["low","high","hit"]:
+				step(i,F.DOWN|F.HEAVY_KICK if mode=="low" else F.PUNCH)
+				assert(not f.rush and f.action==("CrouchingHeavyKick" if mode=="low" else "StandingLightPunch"))
+				if combo:
+					for t in 10: step(i,0)
+					assert(f.display_hits==2)
+			else:
+				for t in F.Drive.RUSH_TICKS-1: step(i,0)
+				assert(not f.rush and absi(f.x-start)==F.Drive.RUSH_DISTANCE)
+		sim.reset()
+		step(i,forward|F.DASH)
+		assert(sim.fighters[i].action=="DashForward" and not sim.fighters[i].rush)
+		assert(sim.fighters[i].drive==600)
+		var start_x = sim.fighters[i].x
+		for t in 19: step(i,0)
+		assert(absi(sim.fighters[i].x-start_x)*3==F.Drive.RUSH_DISTANCE)
+		sim.reset()
+		var rival = sim.fighters[1-i]
+		rival.x = sim.fighters[i].x+sim.fighters[i].face*512
+		var rival_start = rival.x
+		for command in [forward,0,forward|F.DASH]: step(i,command)
+		for t in F.Drive.RUSH_TICKS: step(i,0)
+		assert(rival.x==rival_start and absi(sim.fighters[i].x-rival.x)==148)
+	print("OK Drive Rush both sides")
+	quit()

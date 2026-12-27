@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform bool night;
+uniform float rush;
 uniform float facing = 1.0;
 uniform bool grounded = false;
 uniform float frame_y = 0.;
@@ -65,6 +66,11 @@ void fragment() {
 		float shadow = contact*.72*(1.0-COLOR.a)*(1.0-smoothstep(412.0,418.0,row));
 		COLOR.rgb = (COLOR.rgb*COLOR.a+vec3(.03,.02,.02)*shadow)/max(.0001,COLOR.a+shadow);
 		COLOR.a += shadow;
+	}
+	if(rush>0.){
+		vec2 trail=vec2(TEXTURE_PIXEL_SIZE.x*8.*facing,0.);
+		float edge=1.-texture(TEXTURE,UV+trail).a;
+		COLOR.rgb+=rush*vec3(.07,1.,.45)*(.12+edge*.94);
 	}
 	if(silhouette) COLOR.rgb=vec3(.99,.88,.68);
 }

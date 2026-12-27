@@ -13,6 +13,8 @@ const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUN
 var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
+var rush_frames = [[],[]]
+var rush_echoes = []
 var effects = preload("res://special_fx.gd").new()
 var stage
 var sprites = []
@@ -30,6 +32,8 @@ var cpu_jump = false
 var charge_fx = preload("res://super_charge.gd").new()
 var cinema = preload("res://cinema.gd").new()
 var drive_age := 24
+var deflect_age := 25
+var deflect_point := Vector2.ZERO
 var drive_point := Vector2.ZERO
 var drive_power := 0.0
 var drive_dir := 1.0
@@ -64,6 +68,17 @@ func _ready():
 		sprite.material.set_shader_parameter("night",stage.night)
 		add_child(sprite)
 		sprites.append(sprite)
+		var echoes = []
+		for j in 3:
+			var echo = Sprite2D.new()
+			echo.region_enabled = true
+			echo.z_index = -5-j
+			echo.material = ShaderMaterial.new()
+			echo.material.shader = preload("res://cotton/rush_echo.gdshader")
+			echo.hide()
+			add_child(echo)
+			echoes.append(echo)
+		rush_echoes.append(echoes)
 		var overlay = preload("res://hurtbox_bands.gd").new()
 		overlay.z_as_relative = false
 		overlay.visible = get_window().get_meta("stage_hurtboxes",false)
@@ -151,6 +166,7 @@ func toggle_cpu_jump():
 
 func _physics_process(_delta):
 	drive_age = mini(24, drive_age + 1)
+	deflect_age = mini(25, deflect_age + 1)
 	if intro.actor>=0:
 		intro.step()
 		return
@@ -179,12 +195,29 @@ func _physics_process(_delta):
 			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
 		apply_controls(p1,p2)
 	motion_audio.update(sim)
+	record_rush_frames()
 	effects.record_super_impacts(sim.impacts)
 	record_drive_hit()
 	sparks.advance(sim.impacts,sim.dust_events)
 
+func record_rush_frames():
+	for i in 2:
+		var f = sim.fighters[i]
+		var history = rush_frames[i]
+		if not f.rush or sim.round_over!="":
+			history.clear()
+		elif not history or history.back().age!=f.age:
+			var r = sim.boxes.pose(sim.clip(f),f.age).region
+			history.append({"age":f.age,"x":f.x,"rect":Rect2(r[0],r[1],r[2],r[3])})
+			if history.size()>7: history.pop_front()
+
 func record_drive_hit():
 	for hit in sim.impacts:
+		if hit.get("parried",false):
+			if hit.perfect:
+				deflect_age = 0
+				deflect_point = hit.point-Vector2(640,0)
+			continue
 		if hit.get("special","") != "DriveImpact" or hit.get("armored",false): continue
 		drive_age = 0
 		drive_point = hit.point - Vector2(640,0)
@@ -241,6 +274,8 @@ func _process(_delta):
 	var unit = minf(size.x/1280.,size.y/720.)
 	var center = Vector2(size.x*.5-stage.follow_x*unit,size.y*.85)
 	sparks.position = center
+	var focus_deflect = (center+deflect_point*unit)/size
+	stage.air.material.set_shader_parameter("deflect",Vector3(focus_deflect.x,focus_deflect.y,deflect_age) if deflect_age<25 and sim.tick>0 else Vector3(0,0,25))
 	if drive_age < 24:
 		var focus = (center + drive_point * unit) / size
 		stage.air.material.set_shader_parameter("drive_hit",Vector4(focus.x,focus.y,drive_age,drive_power))
@@ -321,6 +356,23 @@ func _process(_delta):
 		sprite.offset.x = (cut-768.)/3.
 		if cut<768: src.size.x = cut
 		sprite.region_rect = Rect2(src.position*2./3.,src.size*2./3.)
+		var history = rush_frames[i]
+		var energy = 1.-smoothstep(11.,18.,f.age) if f.rush and history and sim.round_over=="" else 0.
+		sprite.material.set_shader_parameter("rush",energy)
+		var wake = Vector4((foot.x/size.x),(foot.y-186.*unit)/size.y,energy,f.direction)
+		stage.air.material.set_shader_parameter("rush_a" if i==0 else "rush_b",wake)
+		for j in 3:
+			var ghost = rush_echoes[i][j]
+			var index = history.size()-3-2*j
+			ghost.visible = energy>0. and index>=0
+			if ghost.visible:
+				var past = history[index]
+				ghost.texture = sprite.texture
+				ghost.region_rect = Rect2(past.rect.position*2./3.,past.rect.size*2./3.)
+				ghost.scale = sprite.scale
+				ghost.flip_h = sprite.flip_h
+				ghost.position = sprite.position+Vector2((past.x-f.x)*unit,0)
+				ghost.modulate.a = energy*(.58-.15*j)
 		if overlays[i].visible: overlays[i].update_pose(sprite,sim.boxes,clip,frame)
 		sprite.material.set_shader_parameter("facing",float(facing))
 		sprite.material.set_shader_parameter("grounded",f.y==0)
