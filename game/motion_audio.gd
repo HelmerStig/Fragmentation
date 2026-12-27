@@ -14,8 +14,18 @@ var previous = ["",""]
 var ages = [-1.,-1.]
 var footstep = [0,2]
 var muted = false
+var announcer = AudioStreamPlayer.new()
+var announced_round = 0
+var fight_called = false
+
+func announce(key):
+	var path = "res://announcer/"+key+".wav"
+	if muted or not ResourceLoader.exists(path): return
+	announcer.stream = load(path)
+	announcer.play()
 
 func _ready():
+	add_child(announcer)
 	enhanced = get_window().get_meta("impact_v2",true)
 	variation.randomize()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"motion-audio.json"))
@@ -41,6 +51,8 @@ func _ready():
 		dialogue.append(voice)
 
 func reset():
+	announcer.stop()
+	announced_round = 0
 	for voice in dialogue: voice.stop()
 	for pool in pools:
 		for player in pool: player.stop()
@@ -48,6 +60,25 @@ func reset():
 	ages.fill(-1.)
 
 func update(sim):
+	if sim.match_rules:
+		if sim.round_over=="":
+			if announced_round!=sim.round_number:
+				announced_round=sim.round_number
+				fight_called=false
+				announce("final-round" if sim.wins.min()==sim.WINS_TO_MATCH-1 else "round-"+str(sim.round_number))
+			elif not fight_called and sim.round_ticks<=sim.ROUND_SECONDS*60-51:
+				fight_called=true
+				announce("fight")
+		elif sim.round_over_ticks==0:
+			if sim.round_over=="TIME OVER":
+				announce("time-over")
+			else:
+				if not muted:
+					play_cue(0,[0,"fall-heavy",.94,.62])
+					play_cue(1,[0,"whoosh-punch-heavy",.64,.52])
+				announce("double-ko" if sim.round_winner<0 else ("perfect-ko" if sim.round_perfect else "ko"))
+		elif sim.round_over_ticks==60:
+			announce("draw" if sim.round_winner<0 else sim.fighters[sim.round_winner].id.to_lower()+"-wins")
 	if sim.charge>0:
 		if sim.charge==sim.CHARGE and not muted:
 			var actor = sim.fighters[sim.charging]

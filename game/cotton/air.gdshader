@@ -5,6 +5,7 @@ uniform sampler2D screen : hint_screen_texture,filter_linear;
 uniform bool night;
 uniform vec4 charge;
 uniform vec4 finish;
+uniform vec4 ko;
 uniform vec4 drive_hit;
 uniform float drive_dir;
 // Shot weight, signed fire/steel palette, impact envelope, finisher.
@@ -58,6 +59,11 @@ void fragment(){
 	vec2 p=charge.xy+(SCREEN_UV-charge.xy)/(1.+charge.z);
 	p=vec2(.5,.53)+(p-vec2(.5,.53))/(1.+finish.x)+finish.yz;
 	vec2 offset=vec2(0.);
+	if(ko.w>0.){
+		vec2 pivot=clamp(ko.xy,vec2(.26),vec2(.74));
+		float zoom=ko.w*(.08+.15*smoothstep(0.,10.,ko.z));
+		p=pivot+(p-pivot)/(1.+zoom);
+	}
 	vec2 impact_ray=vec2(0.);
 	float impact_wave=0.;
 	float kick=0.;
@@ -224,6 +230,15 @@ void fragment(){
 		col*=1.-min(.72,.42*kick*smoothstep(.12,.6,impact_radius)+ink*.62);
 		col+=hue*(streak*1.35+impact_wave*(.22+grain)+exp(-impact_radius*6.)*kick);
 		col+=vec3(1.,.93,.79)*(exp(-impact_radius*26.)*kick*2.+ink*ink*.81+streak*streak*.34);
+	}
+	if(ko.w>0.){
+		vec2 ray=p-ko.xy;
+		float edge=smoothstep(.08,.58,length(ray*vec2(1.42,1.)));
+		float shock=exp(-ko.z*.18)*ko.w;
+		vec2 shift=ray*.093*shock*edge;
+		col=mix(col,(texture(screen,p-shift).rgb+texture(screen,p-shift*.5).rgb)*.5,.58*edge);
+		col*=1.-edge*.63*ko.w;
+		col+=vec3(1.,.51,.19)*shock*(1.-edge)*.43;
 	}
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);

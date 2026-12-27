@@ -77,6 +77,9 @@ func _ready():
 			mat.render_priority = 2 if contact else 1
 			pair.append(stage.place(stage.billboard,mat))
 		projections.append(pair)
+		for move in Fight.Finale.POSES:
+			var atlas = sim.clips[f.id+"/"+move].texture
+			sheets[atlas] = load("res://generated/"+atlas)
 		for move in ["Intro","Idle","Crouch","WalkForward","Dizzy","DriveImpact"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
@@ -334,5 +337,15 @@ func _process(_delta):
 		if f.id=="Slave": effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)
 	cinema.update_shot(self,size,unit)
+	var ko = Vector4.ZERO
+	if sim.match_rules and "K.O." in sim.round_over and sim.round_over_ticks<51:
+		var t = sim.round_over_ticks
+		var focus = Vector2.ZERO
+		for f in sim.fighters:
+			focus += Vector2(f.x-640,-210-f.y)*.5
+		focus = (center+focus*unit)/size
+		var weight = (1.-smoothstep(12.,51.,t))*(1.3 if sim.cinematic_ko else 1.)
+		ko = Vector4(focus.x,focus.y,t,weight)
+	stage.air.material.set_shader_parameter("ko",ko)
 	hud.visible = hud_enabled and not cinema.visible
 	if hud.visible: hud.update_hud(_delta,size,unit)

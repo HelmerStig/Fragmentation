@@ -83,6 +83,8 @@ var round_winner = -1
 var round_perfect = false
 var round_over_ticks = 0
 var match_winner = -1
+const Finale = preload("res://round_finale.gd")
+var cinematic_ko = false
 var wins = [0,0]
 var impacts = []
 var dust_events = []
@@ -111,6 +113,7 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	cinematic_ko = false
 	throws.owner = -1
 	charge = 0
 	charging = -1
@@ -892,6 +895,7 @@ func step(a, b):
 	dust_events.clear()
 	if match_rules and round_over!="":
 		round_over_ticks += 1
+		Finale.step(self)
 		if match_winner<0 and round_over_ticks>=ROUND_OVER_TICKS:
 			next_round()
 		return
@@ -956,7 +960,12 @@ func step(a, b):
 		if impacts.is_empty(): throws.contact(self)
 		round_ticks = maxi(0,round_ticks-1)
 		if match_rules:
+			# Let a confirmed cinematic reach its last impact even at zero HP.
+			for actor in fighters:
+				if actor.action in LEVEL_THREE and actor.super_contact and not actor.super_finish: return
 			if fighters[0].hp==0 or fighters[1].hp==0:
+				for actor in fighters:
+					if actor.action in LEVEL_THREE and actor.get("super_finish",false): cinematic_ko = true
 				round_over = "DOUBLE K.O." if (fighters[0].hp==0 and fighters[1].hp==0) else "K.O."
 				round_winner = -1 if fighters[0].hp==fighters[1].hp else (0 if fighters[1].hp==0 else 1)
 				round_perfect = round_winner>=0 and fighters[round_winner].hp==100

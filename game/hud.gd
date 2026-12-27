@@ -1,4 +1,6 @@
 extends Node2D
+const ResultTitle = preload("res://result_title.gd")
+var result_font = SystemFont.new()
 
 const BAR_SHADER = preload("res://cotton/neon_bar.gdshader")
 const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
@@ -7,9 +9,23 @@ const PORTRAITS = {
 	"KKK": preload("res://generated/portrait-kkk.png"),
 	"Slave": preload("res://generated/portrait-slave.png")
 }
+const ANNOUNCER_CLIPS = {
+	"ROUND 1": "res://generated/announcer-round-1.wav",
+	"ROUND 2": "res://generated/announcer-round-2.wav",
+	"FINAL ROUND": "res://generated/announcer-final-round.wav",
+	"FIGHT!": "res://generated/announcer-fight.wav",
+	"K.O.": "res://generated/announcer-ko.wav",
+	"PERFECT!": "res://generated/announcer-perfect.wav",
+	"DOUBLE K.O.": "res://generated/announcer-double-ko.wav",
+	"TIME OVER": "res://generated/announcer-time-over.wav"
+}
 
 var sim
 var font: SystemFont
+var announcer_player: AudioStreamPlayer
+var announcer_streams = {}
+var announcer_next = ""
+var announcer_next_wait = 0.0
 var portrait_rects = []
 var portrait_shadows = []
 var hp_bars = []
@@ -45,7 +61,17 @@ var hud_unit = 1.0
 var time_s = 0.0
 
 func _ready():
+	result_font.font_names = PackedStringArray(["Arial Black","Bahnschrift","Arial"])
+	result_font.font_weight = 900
+	result_font.oversampling = 2.
 	z_index = 5
+	announcer_player = AudioStreamPlayer.new()
+	announcer_player.volume_db = 2.0
+	add_child(announcer_player)
+	for key in ANNOUNCER_CLIPS:
+		var p = ANNOUNCER_CLIPS[key]
+		if ResourceLoader.exists(p):
+			announcer_streams[key] = load(p)
 	font = SystemFont.new()
 	font.font_names = PackedStringArray(["Bahnschrift", "Impact", "Segoe UI"])
 	font.font_weight = 800
@@ -200,6 +226,19 @@ func show_banner(text: String, col: Color = Color("ffdd44"), sub: String = ""):
 	sub_banner_text = sub
 	banner_color = col
 	banner_age = 0.0
+	if announcer_streams.has(text):
+		announcer_next = ""
+		announcer_next_wait = 0.0
+		play_announcer(text)
+		if text == "K.O." and "PERFECT!" in sub:
+			announcer_next = "PERFECT!"
+			announcer_next_wait = 1.15
+
+func play_announcer(key: String):
+	if announcer_player == null: return
+	if announcer_streams.has(key):
+		announcer_player.stream = announcer_streams[key]
+		announcer_player.play()
 
 func round_title() -> String:
 	if sim and sim.wins[0] == sim.WINS_TO_MATCH - 1 and sim.wins[1] == sim.WINS_TO_MATCH - 1:
@@ -246,7 +285,7 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 				if sim.match_winner >= 0:
 					var wname = sim.fighters[sim.match_winner].id.to_upper()
 					var wcol = Color("22ff44") if sim.match_winner == 0 else Color("ff2233")
-					var sub = "PERFECT!   ·   PREMI R · NUOVO MATCH" if sim.round_perfect else "PREMI R · NUOVO MATCH"
+					var sub = ("PERFECT!   " if sim.round_perfect else "") + "R / START   NUOVO MATCH     F4 / Y   SCAMBIA"
 					show_banner("%s WINS!" % wname, wcol, sub)
 				elif sim.round_winner >= 0:
 					var wname = sim.fighters[sim.round_winner].id.to_upper()
@@ -256,9 +295,16 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 					show_banner("DRAW GAME", Color("ffbe42"))
 	else:
 		last_round_phase = 0
+	if announcer_next != "":
+		announcer_next_wait -= delta
+		if announcer_next_wait <= 0.0:
+			var queued = announcer_next
+			announcer_next = ""
+			play_announcer(queued)
 	if banner_age < 900.0:
 		banner_age += delta
-		if (banner_text.begins_with("ROUND") or banner_text == "FINAL ROUND") and banner_age >= 0.85:
+		var round_wait = 1.50 if banner_text == "FINAL ROUND" else 1.20
+		if (banner_text.begins_with("ROUND") or banner_text == "FINAL ROUND") and banner_age >= round_wait:
 			show_banner("FIGHT!", Color("ffdd44"))
 
 	var pad_x = 34.0 * unit
@@ -409,19 +455,22 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		ll.position = Vector2(sx if i == 0 else (sx + sp_w - 160.0 * unit), sp_y - 20.0 * unit)
 
 	# Center 2.5D Neon Banner + Subtitle (PERFECT! / PREMI R · NUOVO MATCH)
-	var banner_dur = 1.8 if (sim.match_rules and sim.round_over != "") else 0.85
+	var is_round_call = banner_text.begins_with("ROUND") or banner_text == "FINAL ROUND"
+	var banner_dur = 1.8 if (sim.match_rules and sim.round_over != "") else (1.50 if banner_text == "FINAL ROUND" else (1.20 if is_round_call else 0.95))
 	var show_b = banner_age < banner_dur or (sim.match_rules and sim.round_over != "")
 	banner_label.visible = show_b
 	sub_banner_label.visible = show_b and sub_banner_text != ""
 	if show_b:
 		var p = clampf(banner_age / 0.16, 0.0, 1.0)
-		var fade = 1.0 if (sim.match_rules and sim.round_over != "") else (1.0 - smoothstep(0.62, 0.85, banner_age))
+		var fade = 1.0 if (sim.match_rules and sim.round_over != "") else (1.0 - smoothstep(banner_dur - 0.22, banner_dur, banner_age))
 		var sc = lerpf(1.75, 1.0, 1.0 - pow(1.0 - p, 3.0))
-		var by = screen_size.y * 0.36
+		var by = screen_size.y * (0.205 if sim.round_over!="" else 0.36)
 		banner_label.text = banner_text
 		banner_label.add_theme_font_size_override("font_size", roundi(64.0 * unit))
 		banner_label.add_theme_color_override("font_color", Color.WHITE)
 		banner_label.modulate.a = fade
+		banner_label.self_modulate.a = 0. if sim.round_over!="" else 1.
+		sub_banner_label.self_modulate.a = banner_label.self_modulate.a
 		banner_label.size = Vector2(screen_size.x, 76.0 * unit)
 		banner_label.pivot_offset = banner_label.size * 0.5
 		banner_label.scale = Vector2(sc, sc)
@@ -484,9 +533,11 @@ func _draw():
 			draw_polyline(d_out, col if won else Color(col.r, col.g, col.b, 0.45), 1.8 * unit, true)
 
 	# Neon horizontal laser bars behind active center banner
-	if banner_label.visible:
+	if banner_label.visible and sim.round_over!="":
+		ResultTitle.paint(self)
+	elif banner_label.visible:
 		var a = banner_label.modulate.a
-		var by = hud_size.y * 0.36
+		var by = hud_size.y * (0.205 if sim.round_over!="" else 0.36)
 		var half_h = (62.0 if sub_banner_label.visible else 44.0) * unit
 		draw_rect(Rect2(0, by - half_h, hud_size.x, half_h * 2.0), Color(0.02, 0.02, 0.06, 0.72 * a))
 		draw_line(Vector2(0, by - half_h), Vector2(hud_size.x, by - half_h), Color(banner_color.r, banner_color.g, banner_color.b, 0.92 * a), 2.5 * unit, true)

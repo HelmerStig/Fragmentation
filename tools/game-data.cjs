@@ -17,6 +17,7 @@ atlas.add('Slave/Trimmed/IronSwing.png');
 atlas.add('Slave/Trimmed/IronBarrage.png');
 atlas.add('KKK/Trimmed/JudgmentDay.png');
 for(const m of data.moves){
+ if(/^(Victory0[123]|TimeOver)$/.test(m.move))atlas.add(m.texture);
  if(lines[m.move]||['CrouchBlock','HurtCrouched','SweepKnockdown','AirHurt','HeavyKnockback','Grounded','WakeUp','Dizzy'].includes(m.move)||/^(?:Crouching|Jumping)(Light|Medium|Heavy)(Punch|Kick)$/.test(m.move))atlas.add(m.texture);
  if(!['Intro','Idle','WalkForward','WalkBackward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward','Block','HurtHigh','HurtMedium','HurtLow','StandingLightPunch','StandingMediumPunch','StandingHeavyPunch','StandingLightKick','StandingMediumKick','StandingHeavyKick'].includes(m.move))continue;
  atlas.add(m.texture);

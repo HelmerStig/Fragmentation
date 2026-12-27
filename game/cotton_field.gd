@@ -334,6 +334,16 @@ func pan(metres):
 
 func _unhandled_input(event):
 	if fighters and event.is_pressed() and not event.is_echo():
+		if fighters.sim.match_winner>=0:
+			var swap = (event is InputEventKey and event.keycode==KEY_F4) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_Y)
+			if swap or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START):
+				fighters.motion_audio.reset()
+				fighters.sparks.clear()
+				fighters.sim.reset_match()
+				if swap: fighters.swap_controls()
+				fighters.hud.reset_visuals()
+				update_shortcuts()
+				return
 		if event is InputEventKey and event.keycode==KEY_I:
 			fighters.motion_audio.reset()
 			fighters.sparks.clear()
