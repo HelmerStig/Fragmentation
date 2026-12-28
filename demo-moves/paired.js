@@ -28,10 +28,19 @@ const paired = (() => {
   }
   function draw(ctx,card,sample,target,mode){
     const {c,im}=card,{rows,hit,surge:trail}=data(c);
-    const t=sample.frame-1,[a,b]=rows[t],di=c.move==='DriveImpact',dt=t-hit;
+    const wall=c.move==='WallCrush';
+    const t=sample.frame-1,[a,b]=rows[t],di=c.move==='DriveImpact'||wall,dt=t-hit;
+    const wallAge=t-data(c).crash;
     const surge=c.move==='Surge',block=c.move.endsWith('Deflect'),perfect=c.move==='PerfectDeflect';
     const flash=perfect&&target&&dt>=0?Math.max(0,1-Math.max(0,dt-8)/17):0;
     ctx.save();ctx.translate(b?768:384,610);ctx.scale(1.05,1.05);ctx.translate(-640,0);
+    if(wall){
+      ctx.translate(-260,0);
+      if(target&&wallAge>=0&&wallAge<14){
+        const shake=18*(1-wallAge/14)**2;
+        ctx.translate(Math.cos(wallAge*2.56)*shake,Math.sin(wallAge*2.1)*shake*.6);
+      }
+    }
     if(flash){
       ctx.fillStyle='rgba(6,23,54,'+.38*flash+')';ctx.fillRect(-200,-640,1700,800);
       ctx.translate(640,-220);ctx.scale(1+.15*flash,1+.15*flash);ctx.translate(-640,220);
@@ -159,6 +168,27 @@ const paired = (() => {
           const angle=j*2.39996+.17*Math.sin(j*91);
           const r=10+350*(1-(1-u)**3)*(.62+.42*Math.sin(j*43.2));
           ember(b[3]-49+Math.cos(angle)*r,-227+Math.sin(angle)*r+u*u*(52+j%93)-38*u,2+j%6,1-u*u);
+        }
+      }
+      ctx.restore();
+    }
+    if(wall&&target&&wallAge>=0&&wallAge<37){
+      ctx.save();ctx.translate(1244,-258);
+      for(let j=0;j<80;j++){
+        const age=wallAge-j%5;
+        if(age<0)continue;
+        const x=-(2+j*6.37%12)*age;
+        const y=116*Math.sin(j*7.2)+(11*Math.sin(j*3.77)-2)*age+.45*age*age;
+        if(y>258)continue;
+        ctx.globalAlpha=Math.max(0,1-age/(22+j%12));
+        if(j%4===0){
+          const haze=ctx.createRadialGradient(x,y,0,x,y,40+age*3);
+          haze.addColorStop(0,'#ffcb8c99');haze.addColorStop(1,'#ffcb8c00');
+          ctx.fillStyle=haze;ctx.fillRect(x-150,y-150,300,300);
+        }else{
+          ctx.fillStyle=j%3?'#ffdc9b':'#6d4031';
+          ctx.save();ctx.translate(x,y);ctx.rotate(j+age*.24);
+          ctx.fillRect(-3,-2,5+j%6,4+j%4);ctx.restore();
         }
       }
       ctx.restore();

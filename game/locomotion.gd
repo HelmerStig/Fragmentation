@@ -276,6 +276,12 @@ func _process(_delta):
 	var unit = minf(size.x/1280.,size.y/720.)
 	var center = Vector2(size.x*.5-stage.follow_x*unit,size.y*.85)
 	sparks.position = center
+	var shock = Vector2.ZERO
+	if sim.wall_burst and sim.round_over=="":
+		var age = sim.tick-sim.wall_burst.tick
+		var power = (1.-smoothstep(0.,14.,age))*(1.35 if sim.wall_burst.boost else 1.)
+		shock = Vector2(sim.wall_burst.dir*cos(age*2.56),sin(age*2.1+.4))*power
+	stage.air.material.set_shader_parameter("wall_shock",shock)
 	var focus_deflect = (center+deflect_point*unit)/size
 	stage.air.material.set_shader_parameter("deflect",Vector3(focus_deflect.x,focus_deflect.y,deflect_age) if deflect_age<25 and sim.tick>0 else Vector3(0,0,25))
 	if drive_age < 24:

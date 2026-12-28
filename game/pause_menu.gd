@@ -1,240 +1,233 @@
 extends CanvasLayer
+## Neon arcade 3-panel Pause Menu (center options + P1/P2 side move & combo guides),
+## modeled after wedoo-fighters-godot's match_overlay_menu.gd with Fragmentation's
+## Green (P1) / Red (P2) / Gold (Center) neon palette and white text.
 
-const Fight = preload("res://fight.gd")
-
-const TAB_PAUSE = 0
-const TAB_KKK = 1
-const TAB_SLAVE = 2
-
-const PAUSE_ACTIONS = [
-	{"id": "resume", "label": "RIPRENDI", "hint": "Torna subito al combattimento"},
-	{"id": "moves", "label": "ELENCO MOSSE", "hint": "Mosse complete, comandi gamepad e anteprima animata"},
-	{"id": "restart", "label": "RIAVVIA MATCH", "hint": "Azzera round, barre e posizioni"},
-	{"id": "mode", "label": "MODALITA", "hint": "Alterna tra Training (barre piene) e Match Best-of-3"},
-	{"id": "swap", "label": "SCAMBIA P1 / P2", "hint": "Passa il controllo tra KKK e Slave"},
-	{"id": "mute", "label": "AUDIO", "hint": "Attiva o disattiva musica, effetti e cronista"}
-]
-
-const MOVES = {
-	"KKK": [
-		{"cat": "SPECIAL", "name": "Purification", "clip": "Purification", "pad": ["↓↘→", "X", "/", "Y", "/", "RB"], "key": "S D + Z / X / V", "tag": "PROIETTILE", "desc": "Lancia una sfera di fuoco che attraversa l'arena. La velocita scala con la forza del pugno (X lento, RB veloce)."},
-		{"cat": "SPECIAL", "name": "Hellfire", "clip": "Hellfire", "pad": ["↓↙←", "X", "/", "Y", "/", "RB"], "key": "S A + Z / X / V", "tag": "ANTI-AIR · LAUNCH", "desc": "Colonna di fiamme ravvicinata che lancia in aria l'avversario. Ottima come anti-air o chiusura di combo."},
-		{"cat": "SPECIAL", "name": "Spectral March", "clip": "SpectralMarch", "pad": ["↓↘→", "A", "/", "B", "/", "RT"], "key": "S D + 1 / 2 / 3", "tag": "TELETRASPORTO", "desc": "Svanisce nel fumo attraversando l'avversario con invulnerabilita temporanea. Premi un calcio per eseguire Phantom Kick."},
-		{"cat": "SPECIAL", "name": "Phantom Kick", "clip": "PhantomKick", "pad": ["A", "/", "B", "/", "RT"], "key": "1 / 2 / 3 (in March)", "tag": "FOLLOW-UP · KNOCKBACK", "desc": "Calcio a sorpresa in uscita da Spectral March. Proietta indietro l'avversario con forte knockback."},
-		{"cat": "SUPER ARTS", "name": "Inferno · LV1", "clip": "Inferno", "pad": ["X", "+", "Y"], "key": "Z + X (1 barra)", "tag": "SUPER LV1", "desc": "Concentra una sfera infuocata e scatena una colonna di fuoco ad alto danno. Cancellabile da Special."},
-		{"cat": "SUPER ARTS", "name": "Judgment Day · LV2", "clip": "JudgmentDay", "pad": ["A", "+", "B"], "key": "1 + 2 (2 barre)", "tag": "SUPER LV2", "desc": "Tempesta di colonne infuocate che travolge l'arena con danno maggiorato (+35%)."},
-		{"cat": "SUPER ARTS", "name": "Burning Cross · LV3", "clip": "Inferno", "pad": ["RB", "+", "RT"], "key": "V + 3 (3 barre)", "tag": "SUPER CINEMATICA", "desc": "Super definitiva cinematica da 4 colpi ad altissimo danno. Richiede barra Super piena (LV3)."},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Shatter", "clip": "DriveImpact", "pad": ["LB"], "key": "Q (1 cella)", "tag": "ARMOR · GUARD BREAK", "desc": "Colpo corazzato che assorbe fino a 2 attacchi. Se colpisce in guardia infligge GUARD BREAK!"},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Deflect", "clip": "Block", "pad": ["Y", "+", "B"], "key": "X + 2", "tag": "PARRY", "desc": "Devia gli attacchi recuperando barra Fracture. Con tempismo perfetto attiva PERFECT DEFLECT!"},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Surge", "clip": "DashForward", "pad": ["→", "→", "+", "LT"], "key": "D D + E (1/3 celle)", "tag": "ESTENSIONE COMBO", "desc": "Scatto rapido con scia per chiudere le distanze o cancellare una normale estendendo la combo."},
-		{"cat": "FRACTURE & PRESE", "name": "Front / Back Throw", "clip": "StandingHeavyPunch", "pad": ["X", "+", "A"], "key": "Z + 1 (← per Back)", "tag": "PRESA", "desc": "Presa ravvicinata imparabile. L'avversario puo spezzarla premendo X + A al momento del contatto (THROW BREAK!)."},
-		{"cat": "NORMALI CHIAVE", "name": "Crouching Heavy Punch", "clip": "CrouchingHeavyPunch", "pad": ["↓", "+", "RB"], "key": "S + V", "tag": "ANTI-AIR", "desc": "Montante accovacciato con priorita sulla parte alta: ideale per fermare gli attacchi in salto."},
-		{"cat": "NORMALI CHIAVE", "name": "Crouching Heavy Kick", "clip": "CrouchingHeavyKick", "pad": ["↓", "+", "RT"], "key": "S + 3", "tag": "LOW · SWEEP", "desc": "Spazzata bassa che manda a terra l'avversario (Knockdown). Va parata accovacciati."},
-		{"cat": "NORMALI CHIAVE", "name": "Standing Normals", "clip": "StandingMediumPunch", "pad": ["X", "Y", "RB", "A", "B", "RT"], "key": "Z X V / 1 2 3", "tag": "CATENE BASE", "desc": "Pugni (X/Y/RB) e Calci (A/B/RT) in piedi, accovacciati (↓) o in salto. I colpi leggeri concatenano in medi e pesanti."}
-	],
-	"Slave": [
-		{"cat": "SPECIAL", "name": "Chain Hook", "clip": "ChainHook", "pad": ["↓↘→", "X", "/", "Y", "/", "RB"], "key": "S D + Z / X / V", "tag": "AGGANCIAMENTO", "desc": "Lancia la catena pesante a lunga distanza, agganciando e trascinando l'avversario verso di se."},
-		{"cat": "SPECIAL", "name": "Chain Uppercut", "clip": "ChainUppercut", "pad": ["→", "+", "X", "/", "Y", "/", "RB"], "key": "D + Pugno (su Hook)", "tag": "FOLLOW-UP · LAUNCH", "desc": "Montante di catena eseguibile dopo l'aggancio di Chain Hook. Lancia in aria per juggle e Super."},
-		{"cat": "SPECIAL", "name": "Iron Cyclone", "clip": "IronCyclone", "pad": ["↓↙←", "X", "/", "Y", "/", "RB"], "key": "S A + Z / X / V", "tag": "VORTICE · LAUNCH", "desc": "Rotazione di catene ad alto impatto che respinge e lancia l'avversario vicino."},
-		{"cat": "SPECIAL", "name": "Ground Breaker", "clip": "GroundBreaker", "pad": ["↓↘→", "A", "/", "B", "/", "RT"], "key": "S D + 1 / 2 / 3", "tag": "LOW · ONDA D'URTO", "desc": "Schianto a terra con entrambe le braccia. Colpisce basso e costringe alla guardia accovacciata."},
-		{"cat": "SUPER ARTS", "name": "Iron Barrage · LV1", "clip": "IronBarrage", "pad": ["X", "+", "Y"], "key": "Z + X (1 barra)", "tag": "SUPER LV1", "desc": "Raffica velocissima di frustate di catena in avanti. Ottima in cancel da Chain Uppercut o Iron Cyclone."},
-		{"cat": "SUPER ARTS", "name": "Tempest · LV2", "clip": "Tempest", "pad": ["A", "+", "B"], "key": "1 + 2 (2 barre)", "tag": "SUPER LV2", "desc": "Ciclone potenziato di catene con multi-hit e lancio finale ad alto danno (+35%)."},
-		{"cat": "SUPER ARTS", "name": "Unchained · LV3", "clip": "IronBarrage", "pad": ["RB", "+", "RT"], "key": "V + 3 (3 barre)", "tag": "SUPER CINEMATICA", "desc": "Super definitiva cinematica da 10 colpi devastanti. Richiede barra Super piena (LV3)."},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Shatter", "clip": "DriveImpact", "pad": ["LB"], "key": "Q (1 cella)", "tag": "ARMOR · GUARD BREAK", "desc": "Colpo corazzato che assorbe fino a 2 attacchi. Se colpisce in guardia infligge GUARD BREAK!"},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Deflect", "clip": "Block", "pad": ["Y", "+", "B"], "key": "X + 2", "tag": "PARRY", "desc": "Devia gli attacchi recuperando barra Fracture. Con tempismo perfetto attiva PERFECT DEFLECT!"},
-		{"cat": "FRACTURE & PRESE", "name": "Fracture Surge", "clip": "DashForward", "pad": ["→", "→", "+", "LT"], "key": "D D + E (1/3 celle)", "tag": "ESTENSIONE COMBO", "desc": "Scatto rapido con scia per chiudere le distanze o cancellare una normale estendendo la combo."},
-		{"cat": "FRACTURE & PRESE", "name": "Skull Crusher / Iron Swing", "clip": "StandingHeavyPunch", "pad": ["X", "+", "A"], "key": "Z + 1 (← per Back)", "tag": "PRESA", "desc": "Presa ravvicinata (testata frontale o lancio rotante all'indietro). Spezzabile con X + A."},
-		{"cat": "NORMALI CHIAVE", "name": "Crouching Heavy Punch", "clip": "CrouchingHeavyPunch", "pad": ["↓", "+", "RB"], "key": "S + V", "tag": "ANTI-AIR", "desc": "Frustata di catena verso l'alto: intercetta in modo affidabile gli avversari in salto."},
-		{"cat": "NORMALI CHIAVE", "name": "Crouching Heavy Kick", "clip": "CrouchingHeavyKick", "pad": ["↓", "+", "RT"], "key": "S + 3", "tag": "LOW · SWEEP", "desc": "Spazzata bassa che provoca Knockdown. Va parata accovacciati."},
-		{"cat": "NORMALI CHIAVE", "name": "Standing Normals", "clip": "StandingMediumPunch", "pad": ["X", "Y", "RB", "A", "B", "RT"], "key": "Z X V / 1 2 3", "tag": "CATENE BASE", "desc": "Pugni (X/Y/RB) e Calci (A/B/RT) in piedi, accovacciati (↓) o in salto. I colpi leggeri concatenano in medi e pesanti."}
-	]
+const VIRTUAL_SIZE := Vector2(1920.0, 1200.0)
+const PORTRAITS := {
+	"KKK": preload("res://generated/portrait-kkk.png"),
+	"Slave": preload("res://generated/portrait-slave.png")
 }
 
-const PAD_COLORS = {
-	"X": Color("3399ff"),
-	"Y": Color("ffcc22"),
-	"A": Color("22dd55"),
-	"B": Color("ff3344"),
-	"LB": Color("ffaa22"),
-	"RB": Color("ffaa22"),
-	"LT": Color("bbbbcc"),
-	"RT": Color("ff6633")
+const COLOR_P1 := Color("#22ff44")
+const COLOR_P2 := Color("#ff2233")
+const COLOR_CENTER := Color("#ffdd33")
+const COLOR_SUPER := Color("#ffbe42")
+const COLOR_TITLE := Color("#ffffff")
+const COLOR_HINT_A := Color("#22ff44")
+const COLOR_HINT_B := Color("#ff3344")
+
+const BUTTONS := {
+	"A": Color("#22dd55"),
+	"B": Color("#ff3344"),
+	"X": Color("#4da6ff"),
+	"Y": Color("#ffda47")
+}
+const MIRROR := {"←": "→", "→": "←", "↙": "↘", "↘": "↙", "↗": "↖", "↖": "↗"}
+
+const PAUSE_OPTIONS := [
+	{"id": "resume", "label": "RIPRENDI"},
+	{"id": "restart", "label": "RIAVVIA MATCH"},
+	{"id": "mode", "label": "MODALITA"},
+	{"id": "swap", "label": "SCAMBIA P1 / P2"},
+	{"id": "mute", "label": "AUDIO"}
+]
+
+const FIGHTER_GUIDES := {
+	"KKK": {
+		"special": [
+			{"name": "Purification", "tokens": ["↓", "↘", "→", "+", "X/Y/RB"], "meta": "PROIETTILE", "meter": 0},
+			{"name": "Hellfire", "tokens": ["↓", "↙", "←", "+", "X/Y/RB"], "meta": "ANTI-AIR", "meter": 0},
+			{"name": "Spectral March", "tokens": ["↓", "↘", "→", "+", "A/B/RT"], "meta": "TELETRASPORTO", "meter": 0},
+			{"name": "Phantom Kick", "tokens": ["A/B/RT"], "meta": "IN MARCH", "meter": 0}
+		],
+		"super": [
+			{"name": "Inferno", "tokens": ["X", "+", "Y"], "meta": "1 BARRA", "meter": 100},
+			{"name": "Judgment Day", "tokens": ["A", "+", "B"], "meta": "2 BARRE", "meter": 200},
+			{"name": "Burning Cross", "tokens": ["RB", "+", "RT"], "meta": "3 BARRE", "meter": 300}
+		],
+		"combo": [
+			{"name": "Catena Base", "tokens": ["X", "SEP", "Y", "SEP", "RB"], "meta": "3 HITS", "meter": 0},
+			{"name": "Fiamma Rapida", "tokens": ["Y", "SEP", "↓", "↘", "→", "+", "RB"], "meta": "CANCEL", "meter": 0},
+			{"name": "Rogo Infernale", "tokens": ["↓", "↙", "←", "+", "RB", "SEP", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100},
+			{"name": "Anti-Air Punish", "tokens": ["↓", "+", "RB", "SEP", "↓", "↙", "←", "+", "Y"], "meta": "JUGGLE", "meter": 0},
+			{"name": "Fracture Shatter", "tokens": ["LB"], "meta": "ARMOR · 1 CELLA", "meter": 0},
+			{"name": "Fracture Surge", "tokens": ["→", "→", "+", "LT"], "meta": "1 / 3 CELLE", "meter": 0},
+			{"name": "Fracture Deflect", "tokens": ["Y", "+", "B"], "meta": "PARRY", "meter": 0},
+			{"name": "Front / Back Throw", "tokens": ["X", "+", "A"], "meta": "← PER BACK", "meter": 0}
+		]
+	},
+	"Slave": {
+		"special": [
+			{"name": "Chain Hook", "tokens": ["↓", "↘", "→", "+", "X/Y/RB"], "meta": "AGGANCIAMENTO", "meter": 0},
+			{"name": "Chain Uppercut", "tokens": ["→", "+", "X/Y/RB"], "meta": "SU HOOK", "meter": 0},
+			{"name": "Iron Cyclone", "tokens": ["↓", "↙", "←", "+", "X/Y/RB"], "meta": "LAUNCH", "meter": 0},
+			{"name": "Ground Breaker", "tokens": ["↓", "↘", "→", "+", "A/B/RT"], "meta": "LOW", "meter": 0}
+		],
+		"super": [
+			{"name": "Iron Barrage", "tokens": ["X", "+", "Y"], "meta": "1 BARRA", "meter": 100},
+			{"name": "Tempest", "tokens": ["A", "+", "B"], "meta": "2 BARRE", "meter": 200},
+			{"name": "Unchained", "tokens": ["RB", "+", "RT"], "meta": "3 BARRE", "meter": 300}
+		],
+		"combo": [
+			{"name": "Catena Base", "tokens": ["X", "SEP", "Y", "SEP", "RB"], "meta": "3 HITS", "meter": 0},
+			{"name": "Gancio & Montante", "tokens": ["↓", "↘", "→", "+", "Y", "SEP", "→", "+", "RB"], "meta": "LAUNCH", "meter": 0},
+			{"name": "Raffica di Ferro", "tokens": ["↓", "↙", "←", "+", "RB", "SEP", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100},
+			{"name": "Spazzata Bassa", "tokens": ["↓", "+", "RT"], "meta": "KNOCKDOWN", "meter": 0},
+			{"name": "Fracture Shatter", "tokens": ["LB"], "meta": "ARMOR · 1 CELLA", "meter": 0},
+			{"name": "Fracture Surge", "tokens": ["→", "→", "+", "LT"], "meta": "1 / 3 CELLE", "meter": 0},
+			{"name": "Fracture Deflect", "tokens": ["Y", "+", "B"], "meta": "PARRY", "meter": 0},
+			{"name": "Skull Crusher / Swing", "tokens": ["X", "+", "A"], "meta": "← PER BACK", "meter": 0}
+		]
+	}
 }
 
 var stage
 var open := false
-var tab := TAB_PAUSE
-var pause_idx := 0
-var move_idx := [0, 0]
-var scroll_off := [0, 0]
-var preview_age := 0.0
-var preview_accum := 0.0
-var preview_tick := 0
-var preview_key := ""
-var preview_sim
-var preview_stage: Node2D
-var preview_fx
-var preview_sparks
-var preview_sprites = []
-var preview_echoes = []
-var preview_rush_frames = []
+var show_combos := false
+var selected_idx := 0
+var hovered_idx := -1
+var fade_alpha := 0.0
 var stick_cooldown := 0.0
-var font: SystemFont
-var canvas: Control
-var preview_clip: Control
-var preview_sprite: Sprite2D
+var guides: Array[Dictionary] = []
 
-func _ready():
-	layer = 20
+var _canvas: Control
+var _font_semibold: SystemFont
+var _font_extrabold: SystemFont
+
+func _ready() -> void:
+	layer = 30
 	visible = false
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Bahnschrift", "Impact", "Segoe UI"])
-	font.font_weight = 800
-	font.oversampling = 2.0
 
-	canvas = Control.new()
-	canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
-	canvas.mouse_filter = Control.MOUSE_FILTER_STOP
-	canvas.draw.connect(_draw_menu)
-	canvas.gui_input.connect(_on_gui_input)
-	add_child(canvas)
+	_font_semibold = SystemFont.new()
+	_font_semibold.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Arial"])
+	_font_semibold.font_weight = 600
+	_font_semibold.oversampling = 2.0
 
-	preview_clip = Control.new()
-	preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview_clip.clip_contents = true
-	preview_clip.visible = false
-	add_child(preview_clip)
+	_font_extrabold = SystemFont.new()
+	_font_extrabold.font_names = PackedStringArray(["Bahnschrift", "Impact", "Segoe UI"])
+	_font_extrabold.font_weight = 800
+	_font_extrabold.oversampling = 2.0
 
-	preview_stage = Node2D.new()
-	preview_clip.add_child(preview_stage)
+	_canvas = Control.new()
+	_canvas.name = "PauseOverlayCanvas"
+	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	_canvas.draw.connect(_on_canvas_draw)
+	_canvas.gui_input.connect(_on_gui_input)
+	add_child(_canvas)
 
-	preview_sprite = Sprite2D.new()
-	preview_sprite.visible = false
-	preview_stage.add_child(preview_sprite)
-
-func toggle(start_tab := -1):
+func toggle() -> void:
 	if open:
 		close_menu()
 	else:
-		open_menu(start_tab)
+		open_menu()
 
-func open_menu(start_tab := -1):
+func open_menu() -> void:
+	guides.clear()
+	show_combos = false
+	selected_idx = 0
+	hovered_idx = -1
+	fade_alpha = 0.0
+	if stage and stage.fighters:
+		var sim = stage.fighters.sim
+		for i in 2:
+			var f = sim.fighters[i]
+			var fid: String = f.id
+			var gdata: Dictionary = FIGHTER_GUIDES.get(fid, FIGHTER_GUIDES["KKK"])
+			guides.append({
+				"id": fid,
+				"name": fid,
+				"portrait": PORTRAITS.get(fid, PORTRAITS["KKK"]),
+				"facing": f.face,
+				"special": gdata["special"],
+				"super": gdata["super"],
+				"combo": gdata["combo"]
+			})
+		stage.fighters.set_physics_process(false)
 	open = true
 	visible = true
-	if start_tab >= 0:
-		tab = start_tab
-	else:
-		tab = TAB_PAUSE
-	pause_idx = 0
-	preview_age = 0.0
-	preview_key = ""
-	ensure_preview_sim()
-	if stage and stage.fighters:
-		stage.fighters.set_physics_process(false)
-	canvas.queue_redraw()
+	_canvas.queue_redraw()
 
-func ensure_preview_sim():
-	if preview_sim != null: return
-	preview_sim = Fight.new(256)
-	preview_fx = preload("res://special_fx.gd").new()
-	preview_fx.sim = preview_sim
-	preview_fx.z_index = 1
-	preview_stage.add_child(preview_fx)
-	preview_sparks = preload("res://punch_fx.gd").new()
-	preview_sparks.z_index = 2
-	preview_stage.add_child(preview_sparks)
-	var fighter_shader = preload("res://cotton/fighter.gdshader")
-	for i in 2:
-		var sp = Sprite2D.new()
-		sp.region_enabled = true
-		sp.z_index = 0 if i == 0 else -1
-		var mat = ShaderMaterial.new()
-		mat.shader = fighter_shader
-		mat.set_shader_parameter("night", false)
-		mat.set_shader_parameter("side", -0.85)
-		mat.set_shader_parameter("key", Vector3(0.92, 0.74, 0.48))
-		sp.material = mat
-		preview_stage.add_child(sp)
-		preview_sprites.append(sp)
-	preview_sprite = preview_sprites[0]
-	var echo_shader = preload("res://cotton/rush_echo.gdshader")
-	for j in 3:
-		var ec = Sprite2D.new()
-		ec.region_enabled = true
-		ec.z_index = -3 - j
-		var emat = ShaderMaterial.new()
-		emat.shader = echo_shader
-		ec.material = emat
-		ec.visible = false
-		preview_stage.add_child(ec)
-		preview_echoes.append(ec)
-
-func close_menu():
+func close_menu() -> void:
+	guides.clear()
 	open = false
 	visible = false
-	preview_clip.visible = false
+	hovered_idx = -1
+	fade_alpha = 0.0
 	if stage and stage.fighters:
 		stage.fighters.set_physics_process(true)
 
-func current_fighter_id() -> String:
-	return "KKK" if tab == TAB_KKK else "Slave"
-
-func current_moves() -> Array:
-	return MOVES[current_fighter_id()]
-
-func _process(delta):
-	if not open: return
+func _process(delta: float) -> void:
+	if not open:
+		return
+	fade_alpha = minf(1.0, fade_alpha + delta / 0.16)
 	stick_cooldown = maxf(0.0, stick_cooldown - delta)
 	if stick_cooldown <= 0.0:
 		var pads = Input.get_connected_joypads()
 		if pads.size() > 0:
 			var sy = Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_Y)
+			var sx = Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_X)
 			if absf(sy) > 0.65:
-				move_selection(1 if sy > 0.0 else -1)
+				selected_idx = posmod(selected_idx + (1 if sy > 0.0 else -1), PAUSE_OPTIONS.size())
 				stick_cooldown = 0.18
-	if tab != TAB_PAUSE:
-		preview_accum += delta
-		var steps = 0
-		while preview_accum >= 1.0 / 60.0 and steps < 3:
-			preview_accum -= 1.0 / 60.0
-			step_preview_sim()
-			steps += 1
-	update_preview_sprite()
-	canvas.queue_redraw()
+			elif absf(sx) > 0.65:
+				show_combos = not show_combos
+				stick_cooldown = 0.22
+	_canvas.queue_redraw()
 
-func move_selection(delta_idx: int):
-	if tab == TAB_PAUSE:
-		pause_idx = posmod(pause_idx + delta_idx, PAUSE_ACTIONS.size())
-	else:
-		var slot = 0 if tab == TAB_KKK else 1
-		var list = current_moves()
-		move_idx[slot] = clampi(move_idx[slot] + delta_idx, 0, list.size() - 1)
-		preview_age = 0.0
-		var vis = 8
-		if move_idx[slot] < scroll_off[slot]:
-			scroll_off[slot] = move_idx[slot]
-		elif move_idx[slot] >= scroll_off[slot] + vis:
-			scroll_off[slot] = move_idx[slot] - vis + 1
-	canvas.queue_redraw()
+func _view_transform() -> Dictionary:
+	var view := _canvas.size
+	var zoom := minf(view.x / VIRTUAL_SIZE.x, view.y / VIRTUAL_SIZE.y)
+	var origin := (view - VIRTUAL_SIZE * zoom) * 0.5
+	return {"zoom": zoom, "origin": origin}
 
-func switch_tab(delta_tab: int):
-	tab = posmod(tab + delta_tab, 3)
-	preview_age = 0.0
-	canvas.queue_redraw()
+func _to_virtual(screen_pos: Vector2) -> Vector2:
+	var vt := _view_transform()
+	return (screen_pos - vt.origin) / maxf(0.0001, vt.zoom)
 
-func activate_current():
-	if tab != TAB_PAUSE:
-		preview_key = ""
-		return
-	var act = PAUSE_ACTIONS[pause_idx].id
-	if act == "resume":
+func _chamfer_polygon(rect: Rect2, cut_x: float, cut_y: float) -> PackedVector2Array:
+	var x0 := rect.position.x
+	var y0 := rect.position.y
+	var x1 := rect.end.x
+	var y1 := rect.end.y
+	return PackedVector2Array([
+		Vector2(x0 + cut_x, y0), Vector2(x1 - cut_x, y0),
+		Vector2(x1, y0 + cut_y), Vector2(x1, y1 - cut_y),
+		Vector2(x1 - cut_x, y1), Vector2(x0 + cut_x, y1),
+		Vector2(x0, y1 - cut_y), Vector2(x0, y0 + cut_y)
+	])
+
+func _box_rect() -> Rect2:
+	var w := 640.0
+	var rows_h := float(PAUSE_OPTIONS.size()) * 78.0
+	var h := 238.0 + rows_h
+	return Rect2((VIRTUAL_SIZE.x - w) * 0.5, (VIRTUAL_SIZE.y - h) * 0.5, w, h)
+
+func _option_rect(index: int) -> Rect2:
+	var box := _box_rect()
+	var top := box.position.y + 160.0
+	return Rect2(box.position.x + 54.0, top + float(index) * 78.0, box.size.x - 108.0, 62.0)
+
+func _guide_rect(index: int) -> Rect2:
+	return Rect2(40.0 if index == 0 else 1312.0, 124.0, 568.0, 952.0)
+
+func _option_label(index: int) -> String:
+	var opt: Dictionary = PAUSE_OPTIONS[index]
+	var id: String = opt["id"]
+	if id == "mode" and stage and stage.fighters:
+		return "MODALITA: %s" % ("MATCH" if stage.fighters.sim.match_rules else "TRAINING")
+	if id == "swap" and stage and stage.fighters:
+		return "SCAMBIA P1/P2 (P1: %s)" % ("SLAVE" if stage.fighters.swapped else "KKK")
+	if id == "mute" and stage:
+		return "AUDIO: %s" % ("MUTO" if stage.muted else "ATTIVO")
+	return opt["label"]
+
+func _execute_option(index: int) -> void:
+	var id: String = PAUSE_OPTIONS[index]["id"]
+	if id == "resume":
 		close_menu()
-	elif act == "moves":
-		var p1_slave = stage and stage.fighters and stage.fighters.swapped
-		tab = TAB_SLAVE if p1_slave else TAB_KKK
-		preview_age = 0.0
-		canvas.queue_redraw()
-	elif act == "restart":
+	elif id == "restart":
 		if stage and stage.fighters:
 			stage.fighters.intro.stop()
 			stage.fighters.demo_mode = ""
@@ -245,7 +238,7 @@ func activate_current():
 			stage.fighters.hud.reset_visuals()
 			stage.update_shortcuts()
 		close_menu()
-	elif act == "mode":
+	elif id == "mode":
 		if stage and stage.fighters:
 			stage.fighters.sim.match_rules = not stage.fighters.sim.match_rules
 			stage.fighters.intro.stop()
@@ -254,524 +247,262 @@ func activate_current():
 			stage.fighters.sim.reset_match()
 			stage.fighters.hud.reset_visuals()
 			stage.update_shortcuts()
-		canvas.queue_redraw()
-	elif act == "swap":
+		_canvas.queue_redraw()
+	elif id == "swap":
 		if stage and stage.fighters:
 			stage.fighters.swap_controls()
 			stage.update_shortcuts()
-		canvas.queue_redraw()
-	elif act == "mute":
+		_canvas.queue_redraw()
+	elif id == "mute":
 		if stage:
 			stage.set_mute(not stage.muted)
-		canvas.queue_redraw()
+		_canvas.queue_redraw()
 
-func handle_input(event) -> bool:
-	if not open: return false
+func handle_input(event: InputEvent) -> bool:
+	if not open:
+		return false
 	if not event.is_pressed() or event.is_echo():
 		return true
+
+	var direction := 0
+	var accept := false
+	var back := false
+	var change_page := false
+
 	if event is InputEventKey:
 		match event.keycode:
-			KEY_ESCAPE, KEY_BACKSPACE:
-				if tab != TAB_PAUSE:
-					tab = TAB_PAUSE
-					canvas.queue_redraw()
-				else:
-					close_menu()
-			KEY_UP, KEY_W:
-				move_selection(-1)
-			KEY_DOWN, KEY_S:
-				move_selection(1)
-			KEY_LEFT, KEY_A, KEY_Q:
-				switch_tab(-1)
-			KEY_RIGHT, KEY_D, KEY_E, KEY_TAB:
-				switch_tab(1)
-			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-				activate_current()
-		return true
-	if event is InputEventJoypadButton:
+			KEY_UP, KEY_W: direction = -1
+			KEY_DOWN, KEY_S: direction = 1
+			KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D, KEY_Q, KEY_E, KEY_TAB: change_page = true
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: accept = true
+			KEY_ESCAPE, KEY_BACKSPACE: back = true
+	elif event is InputEventJoypadButton:
 		match event.button_index:
-			JOY_BUTTON_START:
-				close_menu()
-			JOY_BUTTON_B:
-				if tab != TAB_PAUSE:
-					tab = TAB_PAUSE
-					canvas.queue_redraw()
-				else:
-					close_menu()
-			JOY_BUTTON_A:
-				activate_current()
-			JOY_BUTTON_DPAD_UP:
-				move_selection(-1)
-			JOY_BUTTON_DPAD_DOWN:
-				move_selection(1)
-			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_LEFT_SHOULDER:
-				switch_tab(-1)
-			JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_RIGHT_SHOULDER:
-				switch_tab(1)
+			JOY_BUTTON_DPAD_UP: direction = -1
+			JOY_BUTTON_DPAD_DOWN: direction = 1
+			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER: change_page = true
+			JOY_BUTTON_A: accept = true
+			JOY_BUTTON_B, JOY_BUTTON_START: back = true
+
+	if change_page:
+		show_combos = not show_combos
+		_canvas.queue_redraw()
 		return true
-	return false
+	if back:
+		close_menu()
+		return true
+	if direction != 0:
+		selected_idx = posmod(selected_idx + direction, PAUSE_OPTIONS.size())
+		_canvas.queue_redraw()
+		return true
+	if accept:
+		_execute_option(selected_idx)
+		return true
+	return true
 
-func _on_gui_input(event):
-	if not open: return
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and tab != TAB_PAUSE:
-			move_selection(-1)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and tab != TAB_PAUSE:
-			move_selection(1)
-		elif event.button_index == MOUSE_BUTTON_LEFT:
-			handle_click(event.position)
-
-func handle_click(pos: Vector2):
-	var sz = canvas.get_viewport_rect().size
-	var u = minf(sz.x / 1280.0, sz.y / 720.0)
-	var pw = 1040.0 * u
-	var ph = 590.0 * u
-	var px = (sz.x - pw) * 0.5
-	var py = (sz.y - ph) * 0.5
-	# Top tab bar click
-	var tab_y = py + 58.0 * u
-	var tab_h = 38.0 * u
-	if pos.y >= tab_y and pos.y <= tab_y + tab_h:
-		var tab_w = 200.0 * u
-		for t in 3:
-			var tx = px + 26.0 * u + t * (tab_w + 12.0 * u)
-			if pos.x >= tx and pos.x <= tx + tab_w:
-				tab = t
-				preview_age = 0.0
-				canvas.queue_redraw()
-				return
-	if tab == TAB_PAUSE:
-		var list_y = py + 128.0 * u
-		var row_h = 62.0 * u
-		for i in PAUSE_ACTIONS.size():
-			var ry = list_y + i * row_h
-			if pos.x >= px + 36.0 * u and pos.x <= px + pw - 36.0 * u and pos.y >= ry and pos.y <= ry + row_h - 8.0 * u:
-				pause_idx = i
-				activate_current()
-				return
-	else:
-		var slot = 0 if tab == TAB_KKK else 1
-		var list = current_moves()
-		var list_y = py + 124.0 * u
-		var row_h = 50.0 * u
-		var list_w = 530.0 * u
-		for row in 8:
-			var idx = scroll_off[slot] + row
-			if idx >= list.size(): break
-			var ry = list_y + row * row_h
-			if pos.x >= px + 26.0 * u and pos.x <= px + 26.0 * u + list_w and pos.y >= ry and pos.y <= ry + row_h - 6.0 * u:
-				move_idx[slot] = idx
-				preview_age = 0.0
-				canvas.queue_redraw()
-				return
-
-func reset_preview_for_move(fid: String, mv: Dictionary):
-	ensure_preview_sim()
-	preview_sim.match_rules = false
-	preview_sim.reset()
-	preview_sparks.clear()
-	preview_fx.shockwaves.clear()
-	preview_fx.barrage_slashes.clear()
-	preview_fx.embers.clear()
-	preview_fx.last_tick = -1
-	preview_rush_frames.clear()
-	preview_tick = 0
-	preview_age = 0.0
-	preview_accum = 0.0
-
-	var ai = 0 if fid == "KKK" else 1
-	var di = 1 - ai
-	var atk = preview_sim.fighters[ai]
-	var def = preview_sim.fighters[di]
-	var clip_name = mv.clip
-	var close_moves = ["Hellfire", "IronCyclone", "DriveImpact", "Block", "CrouchingHeavyPunch", "CrouchingHeavyKick", "StandingMediumPunch", "StandingHeavyPunch"]
-	var dist = 148 if clip_name in close_moves else (290 if clip_name in ["Purification", "ChainHook", "ChainUppercut"] else 235)
-	if mv.name.find("Throw") >= 0 or mv.name.find("Skull Crusher") >= 0:
-		dist = 138
-	atk.x = 640 - dist / 2
-	def.x = 640 + dist / 2
-	atk.face = 1
-	def.face = -1
-	atk.meter = 300.0
-	atk.drive = Fight.Drive.MAXIMUM
-	def.drive = Fight.Drive.MAXIMUM
-	preview_sprite = preview_sprites[ai]
-
-func preview_inputs(fid: String, mv: Dictionary, t: int) -> Array:
-	var ai = 0 if fid == "KKK" else 1
-	var di = 1 - ai
-	var a = 0
-	var d = 0
-	var clip_name = mv.clip
-	if mv.name.find("Throw") >= 0 or mv.name.find("Skull Crusher") >= 0:
-		if t == 2: a = Fight.PUNCH | Fight.LIGHT_KICK
-	elif clip_name == "Block":
-		# Opponent throws a heavy punch; fighter performs Perfect Deflect!
-		if t == 1: d = Fight.HEAVY
-		if t >= 12 and t <= 28: a = Fight.PARRY
-	elif clip_name == "DriveImpact":
-		if t == 2: a = Fight.DRIVE
-	elif clip_name == "DashForward":
-		if t == 1 or t == 4: a = Fight.RIGHT
-		if t == 4 or t == 5: a |= Fight.DASH
-	elif clip_name == "CrouchingHeavyPunch":
-		if t == 1: d = Fight.JUMP
-		if t >= 8 and t <= 24: a = Fight.DOWN
-		if t == 12: a |= Fight.HEAVY
-	elif clip_name == "CrouchingHeavyKick":
-		if t >= 2 and t <= 12: a = Fight.DOWN
-		if t == 3: a |= Fight.HEAVY_KICK
-	elif clip_name == "StandingMediumPunch":
-		if t == 2: a = Fight.PUNCH
-		elif t == 11: a = Fight.MEDIUM
-		elif t == 22: a = Fight.HEAVY
-	elif clip_name == "Purification":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.MEDIUM
-	elif clip_name == "Hellfire":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.LEFT
-		elif t == 3: a = Fight.LEFT | Fight.HEAVY
-	elif clip_name == "SpectralMarch":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.MEDIUM_KICK
-	elif clip_name == "PhantomKick":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.MEDIUM_KICK
-		elif t == 18: a = Fight.HEAVY_KICK
-	elif clip_name == "ChainHook":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.MEDIUM
-	elif clip_name == "ChainUppercut":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.MEDIUM
-		elif t >= 26 and t <= 36: a = Fight.RIGHT | Fight.HEAVY
-	elif clip_name == "IronCyclone":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.LEFT
-		elif t == 3: a = Fight.LEFT | Fight.HEAVY
-	elif clip_name == "GroundBreaker":
-		if t == 1: a = Fight.DOWN
-		elif t == 2: a = Fight.DOWN | Fight.RIGHT
-		elif t == 3: a = Fight.RIGHT | Fight.HEAVY_KICK
-	elif clip_name == "Inferno" or clip_name == "IronBarrage":
-		if t == 2: a = Fight.SUPER_ONE
-	elif clip_name == "JudgmentDay" or clip_name == "Tempest":
-		if t == 2: a = Fight.SUPER_TWO
-	return [a, d] if ai == 0 else [d, a]
-
-func step_preview_sim():
-	if not open or tab == TAB_PAUSE or stage == null or stage.fighters == null: return
-	var fid = current_fighter_id()
-	var slot = 0 if tab == TAB_KKK else 1
-	var mv = current_moves()[move_idx[slot]]
-	var key = fid + "/" + mv.name
-	if key != preview_key:
-		preview_key = key
-		reset_preview_for_move(fid, mv)
-	var ins = preview_inputs(fid, mv, preview_tick)
-	preview_sim.step(ins[0], ins[1])
-	# Skip long super freeze/charge delay so preview plays snappily
-	if preview_sim.charge > 6:
-		preview_sim.charge = 6
-	preview_fx.record_super_impacts(preview_sim.impacts)
-	preview_sparks.advance(preview_sim.impacts, preview_sim.dust_events)
-	var ai = 0 if fid == "KKK" else 1
-	var atk = preview_sim.fighters[ai]
-	if atk.rush:
-		var r = preview_sim.boxes.pose(preview_sim.clip(atk), atk.age).region
-		preview_rush_frames.append({"age": atk.age, "x": atk.x, "texture": preview_sim.clip(atk).texture, "rect": Rect2(r[0], r[1], r[2], r[3])})
-		if preview_rush_frames.size() > 7: preview_rush_frames.pop_front()
-	else:
-		preview_rush_frames.clear()
-	preview_tick += 1
-	var max_ticks = 135 if mv.cat == "SUPER ARTS" else 100
-	if preview_tick >= max_ticks:
-		reset_preview_for_move(fid, mv)
-
-func update_preview_sprite():
-	if not open or tab == TAB_PAUSE or stage == null or stage.fighters == null:
-		preview_clip.visible = false
+func _on_gui_input(event: InputEvent) -> void:
+	if not open:
 		return
-	var fid = current_fighter_id()
-	var slot = 0 if tab == TAB_KKK else 1
-	var mv = current_moves()[move_idx[slot]]
-	var key = fid + "/" + mv.name
-	if key != preview_key:
-		preview_key = key
-		reset_preview_for_move(fid, mv)
-		for _k in 4:
-			step_preview_sim()
+	if event is InputEventMouseMotion:
+		var pt := _to_virtual(event.position)
+		hovered_idx = -1
+		for i in PAUSE_OPTIONS.size():
+			if _option_rect(i).has_point(pt):
+				hovered_idx = i
+				selected_idx = i
+				_canvas.queue_redraw()
+				break
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var pt := _to_virtual(event.position)
+		for i in guides.size():
+			if _guide_rect(i).has_point(pt):
+				show_combos = not show_combos
+				_canvas.queue_redraw()
+				return
+		for i in PAUSE_OPTIONS.size():
+			if _option_rect(i).has_point(pt):
+				selected_idx = i
+				_execute_option(i)
+				return
 
-	var sz = canvas.get_viewport_rect().size
-	var u = minf(sz.x / 1280.0, sz.y / 720.0)
-	var pw = 1040.0 * u
-	var ph = 590.0 * u
-	var px = (sz.x - pw) * 0.5
-	var py = (sz.y - ph) * 0.5
-	var box_x = px + 578.0 * u
-	var box_y = py + 124.0 * u
-	var box_w = pw - 604.0 * u
-	var box_h = 248.0 * u
+func _draw_text_shadow(font: Font, pos: Vector2, text: String, px: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	_canvas.draw_string_outline(font, pos + Vector2(3.0, 4.0), text, align, width, px, maxi(4, roundi(px * 0.28)), Color(0.0, 0.0, 0.0, 0.65 * col.a))
+	_canvas.draw_string_outline(font, pos, text, align, width, px, maxi(2, roundi(px * 0.14)), Color(0.0, 0.0, 0.0, 0.92 * col.a))
+	_canvas.draw_string(font, pos, text, align, width, px, col)
 
-	preview_clip.position = Vector2(box_x + 8.0 * u, box_y + 4.0 * u)
-	preview_clip.size = Vector2(box_w - 16.0 * u, box_h - 8.0 * u)
-	preview_clip.visible = true
+func _guide_text(label: String, x: float, y: float, width: float, px: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	var font := _font_extrabold if px >= 21 else _font_semibold
+	var needed := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if needed > width:
+		px = maxi(12, floori(px * width / needed))
+	_draw_text_shadow(font, Vector2(x, y), label, px, Color(color, fade_alpha), align, width)
 
-	var sc = (box_h * 0.86) / 380.0
-	preview_stage.position = Vector2(preview_clip.size.x * 0.5, preview_clip.size.y - 22.0 * u)
-	preview_stage.scale = Vector2(sc, sc)
-
-	var flame = preview_fx.update_fire()
-	var ai = 0 if fid == "KKK" else 1
-	for i in 2:
-		var f = preview_sim.fighters[i]
-		var sp = preview_sprites[i]
-		var clip = preview_sim.clip(f)
-		var frame = preview_sim.boxes.pose(clip, f.age)
-		if preview_sim.throws.owner < 0 and f.throw_tick >= 0:
-			if i == 0 or f.throw_landed:
-				frame = preview_sim.throws.pose(preview_sim, i)
-		if preview_sim.throws.owner >= 0:
-			frame = preview_sim.throws.pose(preview_sim, i)
-		var path = frame.get("texture", clip.texture)
-		if not stage.fighters.sheets.has(path):
-			path = clip.texture
-		if not stage.fighters.sheets.has(path):
-			sp.visible = false
-			continue
-		var r = frame.region
-		var src = Rect2(r[0], r[1], r[2], r[3])
-		var frame_y = frame.get("offset_y", 0.0) * (2.0 / 3.0)
-		var prone = 0.0
-		match f.action:
-			"SweepKnockdown": prone = smoothstep(21.0, 33.0, frame.frame)
-			"AirHurt": prone = smoothstep(22.0, 32.0, frame.frame) if f.y == 0 else 0.0
-			"HeavyKnockback": prone = smoothstep(28.0, 40.0, frame.frame)
-			"Grounded": prone = 1.0
-		var off_y = frame_y + (prone * 33.0 if f.id == "Slave" else 0.0)
-		var facing = f.face
-		if frame.get("texture", "") in [preview_sim.throws.BACK_SHEET, preview_sim.throws.SWING]:
-			if preview_sim.throws.owner >= 0: facing = preview_sim.throws.direction
-			elif f.throw_landed: facing = -f.face
-		sp.texture = stage.fighters.sheets[path]
-		var cut = preview_fx.hook_cut(f, frame.frame)
-		sp.offset.x = (cut - 768.0) / 3.0
-		if cut < 768: src.size.x = cut
-		sp.region_rect = Rect2(src.position * (2.0 / 3.0), src.size * (2.0 / 3.0))
-		sp.position = Vector2(f.x - 640.0, -(f.y + (156.0 - off_y) * 1.11))
-		sp.scale = Vector2(facing, 1.0) * 1.11
-		sp.z_index = 0 if i == ai else -1
-		var alpha_def = 0.72 if i != ai else 1.0
-		sp.modulate = Color(1.0, 1.0, 1.0, (1.0 - 0.91 * f.veil) * alpha_def)
-		sp.material.set_shader_parameter("frame_y", frame_y)
-		sp.material.set_shader_parameter("facing", float(facing))
-		sp.material.set_shader_parameter("grounded", f.y == 0)
-		sp.material.set_shader_parameter("flame", flame)
-		var energy = Fight.Drive.surge_energy(preview_sim, f) if i == ai and preview_rush_frames.size() > 0 else 0.0
-		sp.material.set_shader_parameter("rush", energy)
-		sp.visible = true
-
-	var atk = preview_sim.fighters[ai]
-	var e_energy = Fight.Drive.surge_energy(preview_sim, atk) if preview_rush_frames.size() > 0 else 0.0
-	for j in 3:
-		var ec = preview_echoes[j]
-		var idx = preview_rush_frames.size() - 3 - 2 * j
-		ec.visible = e_energy > 0.0 and idx >= 0
-		if ec.visible:
-			var past = preview_rush_frames[idx]
-			ec.texture = stage.fighters.sheets[past.texture]
-			ec.region_rect = Rect2(past.rect.position * (2.0 / 3.0), past.rect.size * (2.0 / 3.0))
-			ec.scale = preview_sprites[ai].scale
-			var dx = past.x - atk.x
-			ec.position = preview_sprites[ai].position + Vector2(dx, 0.0)
-			ec.modulate.a = e_energy * (0.58 - 0.15 * j)
-
-	preview_fx.update_chain(preview_sim.fighters[1], preview_sprites[1].material)
-	preview_fx.queue_redraw()
-
-func draw_neon_rect(rect: Rect2, col: Color, fill_alpha: float = 0.88, slant: float = 10.0):
-	var x = rect.position.x
-	var y = rect.position.y
-	var w = rect.size.x
-	var h = rect.size.y
-	var poly = PackedVector2Array([
-		Vector2(x + slant, y),
-		Vector2(x + w, y),
-		Vector2(x + w - slant, y + h),
-		Vector2(x, y + h)
-	])
-	canvas.draw_colored_polygon(poly, Color(0.03, 0.04, 0.08, fill_alpha))
-	var out = poly.duplicate()
-	out.append(poly[0])
-	canvas.draw_polyline(out, Color(col.r, col.g, col.b, 0.30), 6.0, true)
-	canvas.draw_polyline(out, Color(col.r, col.g, col.b, 0.95), 2.0, true)
-
-func draw_white_text(pos: Vector2, text: String, px: int, alpha: float = 1.0):
-	canvas.draw_string_outline(font, pos + Vector2(2.0, 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(2, roundi(px * 0.30)), Color(0.0, 0.0, 0.0, 0.65 * alpha))
-	canvas.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(2, roundi(px * 0.14)), Color(0.0, 0.0, 0.0, 0.95 * alpha))
-	canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1.0, 1.0, 1.0, alpha))
-
-func draw_pad_tokens(start: Vector2, tokens: Array, u: float):
-	var cx = start.x
-	var cy = start.y
-	var px = maxi(10, roundi(14.0 * u))
-	for tok in tokens:
-		var tw = font.get_string_size(tok, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		if PAD_COLORS.has(tok):
-			var bw = maxf(24.0 * u, tw + 14.0 * u)
-			var bh = 22.0 * u
-			var col: Color = PAD_COLORS[tok]
-			var r = Rect2(cx, cy - bh * 0.72, bw, bh)
-			canvas.draw_rect(r, Color(col.r * 0.25, col.g * 0.25, col.b * 0.25, 0.92), true)
-			canvas.draw_rect(r, col, false, 2.0)
-			draw_white_text(Vector2(cx + (bw - tw) * 0.5, cy), tok, px)
-			cx += bw + 6.0 * u
+func _guide_commands(tokens: Array, x: float, y: float, facing: int, compact: bool) -> float:
+	var widths: Array[float] = []
+	var total := 0.0
+	for token in tokens:
+		var w := 20.0 if token in ["+", "SEP"] else maxf(34.0, _font_extrabold.get_string_size(token, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 16.0)
+		widths.append(w)
+		total += w + 5.0
+	var scale_factor := minf(1.0, 514.0 / total) if compact and total > 0.0 else 1.0
+	for i in tokens.size():
+		var key: String = tokens[i]
+		if facing < 0:
+			key = MIRROR.get(key, key)
+		var width := widths[i] * scale_factor
+		var bcol: Color = BUTTONS.get(key, Color.WHITE)
+		if key in ["+", "SEP"]:
+			if key == "SEP": key = "›"
 		else:
-			draw_white_text(Vector2(cx, cy), tok, px, 0.92)
-			cx += tw + 6.0 * u
+			var style := StyleBoxFlat.new()
+			style.set_corner_radius_all(17 if BUTTONS.has(key) else 5)
+			style.set_border_width_all(2)
+			style.border_color = Color(bcol, fade_alpha * (0.95 if BUTTONS.has(key) else 0.45))
+			style.bg_color = Color(0.08, 0.09, 0.15, fade_alpha * 0.96)
+			_canvas.draw_style_box(style, Rect2(x, y, width, 34.0))
+		_guide_text(key, x, y + 24.0, width, roundi(19.0 * scale_factor), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		x += width + 5.0 * scale_factor
+	return x
 
-func draw_wrapped(pos: Vector2, max_w: float, text: String, px: int, line_h: float):
-	var words = text.split(" ")
-	var line = ""
-	var y = pos.y
-	for w in words:
-		var cand = w if line == "" else (line + " " + w)
-		if font.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > max_w and line != "":
-			draw_white_text(Vector2(pos.x, y), line, px, 0.92)
-			y += line_h
-			line = w
-		else:
-			line = cand
-	if line != "":
-		draw_white_text(Vector2(pos.x, y), line, px, 0.92)
+func _draw_hint_badge(pos: Vector2, letter: String, col: Color, text: String, a: float) -> void:
+	var r := 13.0
+	var center := Vector2(pos.x + r, pos.y - 6.0)
+	_canvas.draw_circle(center + Vector2(2.0, 3.0), r + 2.0, Color(0.0, 0.0, 0.0, 0.55 * a))
+	_canvas.draw_circle(center, r, Color(col, a))
+	var l_sz := _font_extrabold.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+	_canvas.draw_string(_font_extrabold, Vector2(center.x - l_sz.x * 0.5, center.y + 5.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#09070f", a))
+	_draw_text_shadow(_font_semibold, Vector2(pos.x + r * 2.0 + 8.0, center.y + 5.5), text, 17, Color(1.0, 1.0, 1.0, 0.90 * a))
 
-func _draw_menu():
-	if not open: return
-	var sz = canvas.get_viewport_rect().size
-	var u = minf(sz.x / 1280.0, sz.y / 720.0)
-	# Dark blurred backdrop
-	canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.01, 0.015, 0.03, 0.80), true)
+func _draw_guide(index: int, guide: Dictionary) -> void:
+	var panel := _guide_rect(index)
+	var accent := COLOR_P1 if index == 0 else COLOR_P2
+	var x := panel.position.x + 26.0
+	var top := panel.position.y
+	var a := fade_alpha
 
-	var pw = 1040.0 * u
-	var ph = 590.0 * u
-	var px = (sz.x - pw) * 0.5
-	var py = (sz.y - ph) * 0.5
-	var accent = Color("ffdd33") if tab == TAB_PAUSE else (Color("22ff44") if tab == TAB_KKK else Color("ff2233"))
-
-	# Outer soft dark shadow
+	# Soft blurred dark drop shadow behind panel
 	for k in 4:
-		var pad = (16.0 - k * 3.5) * u
-		canvas.draw_rect(Rect2(px - pad + 6.0 * u, py - pad + 10.0 * u, pw + pad * 2.0, ph + pad * 2.0), Color(0.0, 0.0, 0.0, 0.14 + k * 0.05), true)
-	draw_neon_rect(Rect2(px, py, pw, ph), accent, 0.94, 14.0 * u)
+		var pad := 16.0 - k * 3.5
+		_canvas.draw_colored_polygon(_chamfer_polygon(panel.grow(pad), 18.0 + pad * 0.35, 18.0 + pad * 0.35), Color(0.0, 0.0, 0.0, (0.12 + k * 0.05) * a))
 
-	# Header
-	draw_white_text(Vector2(px + 30.0 * u, py + 40.0 * u), "FRAGMENTATION  ·  MENU DI PAUSA", maxi(16, roundi(24.0 * u)))
-	var status_str = ""
+	_canvas.draw_colored_polygon(_chamfer_polygon(panel, 18.0, 18.0), Color(accent, 0.88 * a))
+	_canvas.draw_colored_polygon(_chamfer_polygon(panel.grow(-3.0), 16.0, 16.0), Color(0.03, 0.04, 0.08, 0.96 * a))
+	_canvas.draw_colored_polygon(_chamfer_polygon(Rect2(x - 16.0, top + 10.0, 548.0, 102.0), 10.0, 10.0), Color(accent, 0.16 * a))
+
+	var portrait: Texture2D = guide.portrait
+	if portrait:
+		var side := minf(portrait.get_width(), portrait.get_height())
+		var source := Rect2((portrait.get_width() - side) * 0.5, 0.0, side, side)
+		var pr := Rect2(x, top + 16.0, 90.0, 90.0)
+		_canvas.draw_rect(pr.grow(2.0), Color(accent, 0.85 * a), false, 2.0)
+		_canvas.draw_texture_rect_region(portrait, pr, source, Color(Color.WHITE, a))
+
+	_guide_text("P%d   /   GUIDA MOSSE" % (index + 1), x + 108.0, top + 46.0, 400.0, 18, Color.WHITE)
+	_guide_text(str(guide.name).to_upper(), x + 108.0, top + 89.0, 400.0, 34, COLOR_TITLE)
+
+	var y := top + 128.0
+	var sections := ["combo"] if show_combos else ["special", "super"]
+	for section in sections:
+		var tint := COLOR_SUPER if section == "super" else accent
+		var heading: String = "COMBO & SISTEMA" if section == "combo" else section.to_upper()
+		_guide_text(heading, x, y + 22.0, 220.0, 20, Color.WHITE)
+		_canvas.draw_rect(Rect2(x + (198.0 if section == "combo" else 112.0), y + 14.0, 515.0 - (198.0 if section == "combo" else 112.0), 2.0), Color(tint, 0.55 * a))
+		y += 34.0
+		for item in guide[section]:
+			var tag := str(item.meta)
+			var label_width := 340.0 if not tag.is_empty() else 515.0
+			_guide_text(item.name, x, y + 22.0, label_width, 21, COLOR_TITLE)
+			if not tag.is_empty():
+				_guide_text(tag, x + label_width, y + 22.0, 515.0 - label_width, 15, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+			_guide_commands(item.tokens, x, y + 32.0, guide.facing, true)
+			y += 84.0 if show_combos else 92.0
+			_canvas.draw_rect(Rect2(x, y - 8.0, 515.0, 1.0), Color(Color.WHITE, 0.12 * a))
+
+	if not show_combos:
+		_guide_text("Pugni  X / Y / RB      Calci  A / B / RT", x, top + 860.0, 515.0, 18, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_canvas.draw_rect(Rect2(x, top + 885.0, 515.0, 1.5), Color(accent, 0.55 * a))
+	_guide_text("←    MOSTRA MOSSE    →" if show_combos else "←    MOSTRA COMBO    →", x, top + 926.0, 515.0, 21, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _on_canvas_draw() -> void:
+	if not open:
+		return
+	var view := _canvas.size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+
+	var a := fade_alpha
+	# Dark atmospheric scrim over frozen arena
+	_canvas.draw_rect(Rect2(Vector2.ZERO, view), Color(0.015, 0.02, 0.045, 0.72 * a))
+
+	var vt := _view_transform()
+	_canvas.draw_set_transform(vt.origin, 0.0, Vector2.ONE * vt.zoom)
+
+	var box := _box_rect()
+	var cut := 20.0
+	# Soft dark drop shadow + outer neon glow
+	for k in 4:
+		var pad := 18.0 - k * 4.0
+		_canvas.draw_colored_polygon(_chamfer_polygon(box.grow(pad), cut + pad * 0.4, cut + pad * 0.4), Color(0.0, 0.0, 0.0, (0.14 + k * 0.05) * a))
+	for pair in [[14.0, 0.12], [6.0, 0.22]]:
+		_canvas.draw_colored_polygon(_chamfer_polygon(box.grow(pair[0]), cut + pair[0] * 0.4, cut + pair[0] * 0.4), Color(COLOR_CENTER, pair[1] * a))
+
+	# Chamfered border + dark body
+	_canvas.draw_colored_polygon(_chamfer_polygon(box, cut, cut), Color(COLOR_CENTER, 0.90 * a))
+	var inner := box.grow(-3.0)
+	_canvas.draw_colored_polygon(_chamfer_polygon(inner, cut - 2.0, cut - 2.0), Color(0.03, 0.04, 0.08, 0.95 * a))
+
+	# Center title
+	var cx := VIRTUAL_SIZE.x * 0.5
+	var t_px := 54
+	var t_w := _font_extrabold.get_string_size("PAUSA", HORIZONTAL_ALIGNMENT_LEFT, -1, t_px).x
+	_canvas.draw_string_outline(_font_extrabold, Vector2(cx - t_w * 0.5, box.position.y + 84.0), "PAUSA", HORIZONTAL_ALIGNMENT_LEFT, -1, t_px, 12, Color(COLOR_CENTER, 0.35 * a))
+	_draw_text_shadow(_font_extrabold, Vector2(cx - t_w * 0.5, box.position.y + 84.0), "PAUSA", t_px, Color(COLOR_TITLE, a))
+
+	# Subtitle (score & mode)
+	var sub := "TRAINING"
 	if stage and stage.fighters:
-		var mode_s = "MATCH" if stage.fighters.sim.match_rules else "TRAINING"
-		var p1_s = "SLAVE" if stage.fighters.swapped else "KKK"
-		status_str = "P1: %s  ·  %s" % [p1_s, mode_s]
-	var st_px = maxi(11, roundi(14.0 * u))
-	var st_w = font.get_string_size(status_str, HORIZONTAL_ALIGNMENT_LEFT, -1, st_px).x
-	draw_white_text(Vector2(px + pw - 34.0 * u - st_w, py + 38.0 * u), status_str, st_px, 0.85)
+		var s = stage.fighters.sim
+		if s.match_rules:
+			sub = "KKK  %d - %d  SLAVE" % [s.wins[0], s.wins[1]]
+		else:
+			sub = "TRAINING  ·  P1: %s" % ("SLAVE" if stage.fighters.swapped else "KKK")
+	var sub_sz := _font_semibold.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
+	_draw_text_shadow(_font_semibold, Vector2(cx - sub_sz.x * 0.5, box.position.y + 124.0), sub, 20, Color(1.0, 1.0, 1.0, 0.90 * a))
 
-	# Top tabs
-	var tab_names = ["PAUSA", "MOSSE · KKK", "MOSSE · SLAVE"]
-	var tab_cols = [Color("ffdd33"), Color("22ff44"), Color("ff2233")]
-	var tab_y = py + 58.0 * u
-	var tab_h = 38.0 * u
-	var tab_w = 200.0 * u
-	for t in 3:
-		var tx = px + 26.0 * u + t * (tab_w + 12.0 * u)
-		var sel = (t == tab)
-		var col = tab_cols[t] if sel else Color(0.35, 0.38, 0.48, 0.55)
-		draw_neon_rect(Rect2(tx, tab_y, tab_w, tab_h), col, 0.92 if sel else 0.65, 8.0 * u)
-		var t_px = maxi(12, roundi(16.0 * u))
-		var tw = font.get_string_size(tab_names[t], HORIZONTAL_ALIGNMENT_LEFT, -1, t_px).x
-		draw_white_text(Vector2(tx + (tab_w - tw) * 0.5, tab_y + 25.0 * u), tab_names[t], t_px, 1.0 if sel else 0.72)
+	# Accent divider
+	_canvas.draw_rect(Rect2(box.position.x + 54.0, box.position.y + 138.0, box.size.x - 108.0, 2.0), Color(COLOR_CENTER, 0.45 * a))
 
-	if tab == TAB_PAUSE:
-		draw_pause_tab(px, py, pw, ph, u)
-	else:
-		draw_moves_tab(px, py, pw, ph, u)
+	# Menu option rows
+	for i in PAUSE_OPTIONS.size():
+		var r := _option_rect(i)
+		var is_sel := (i == selected_idx)
+		var is_hov := (i == hovered_idx)
+		var st := StyleBoxFlat.new()
+		st.set_corner_radius_all(6)
+		st.set_border_width_all(2 if is_sel else 1)
+		if is_sel:
+			st.bg_color = Color(COLOR_CENTER, 0.24 * a)
+			st.border_color = Color(COLOR_CENTER, 0.96 * a)
+			st.shadow_color = Color(COLOR_CENTER, 0.35 * a)
+			st.shadow_size = 12
+		else:
+			st.bg_color = Color(0.06, 0.08, 0.14, (0.92 if is_hov else 0.78) * a)
+			st.border_color = Color(1.0, 1.0, 1.0, (0.38 if is_hov else 0.16) * a)
+		_canvas.draw_style_box(st, r)
 
-	# Bottom navigation legend
-	var foot = "LB / RB (← →) Schede   ·   ↑ ↓ Naviga   ·   A / Invio Conferma   ·   B / Esc / Start Chiudi"
-	var f_px = maxi(10, roundi(13.0 * u))
-	var fw = font.get_string_size(foot, HORIZONTAL_ALIGNMENT_LEFT, -1, f_px).x
-	draw_white_text(Vector2(px + (pw - fw) * 0.5, py + ph - 18.0 * u), foot, f_px, 0.82)
+		var lbl := _option_label(i)
+		var lbl_sz := _font_extrabold.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+		_draw_text_shadow(_font_extrabold, Vector2(r.position.x + (r.size.x - lbl_sz.x) * 0.5, r.position.y + r.size.y * 0.5 + 8.0), lbl, 22, Color(1.0, 1.0, 1.0, (1.0 if is_sel or is_hov else 0.84) * a))
 
-func draw_pause_tab(px: float, py: float, pw: float, _ph: float, u: float):
-	var list_y = py + 128.0 * u
-	var row_h = 62.0 * u
-	for i in PAUSE_ACTIONS.size():
-		var item = PAUSE_ACTIONS[i]
-		var sel = (i == pause_idx)
-		var ry = list_y + i * row_h
-		var r = Rect2(px + 36.0 * u, ry, pw - 72.0 * u, row_h - 10.0 * u)
-		var col = Color("ffdd33") if sel else Color(0.28, 0.32, 0.42, 0.50)
-		draw_neon_rect(r, col, 0.90 if sel else 0.55, 10.0 * u)
+	# Footer hints inside center modal
+	var hint_y := box.end.y - 26.0
+	var hint_x := box.position.x + 54.0
+	_draw_hint_badge(Vector2(hint_x, hint_y), "A", COLOR_HINT_A, "Conferma", a)
+	_draw_hint_badge(Vector2(hint_x + 178.0, hint_y), "B", COLOR_HINT_B, "Riprendi", a)
+	_draw_text_shadow(_font_semibold, Vector2(hint_x + 345.0, hint_y - 0.5), "← → Combo / Mosse", 17, Color(1.0, 1.0, 1.0, 0.85 * a))
 
-		var label = item.label
-		if item.id == "mode" and stage and stage.fighters:
-			label = "MODALITA:  %s" % ("MATCH (BEST OF 3)" if stage.fighters.sim.match_rules else "TRAINING")
-		elif item.id == "swap" and stage and stage.fighters:
-			label = "SCAMBIA P1 / P2  (P1: %s)" % ("SLAVE" if stage.fighters.swapped else "KKK")
-		elif item.id == "mute" and stage:
-			label = "AUDIO:  %s" % ("DISATTIVATO" if stage.muted else "ATTIVO")
+	# Side P1 (left, Green) and P2 (right, Red) Move & Combo Guides
+	for i in guides.size():
+		_draw_guide(i, guides[i])
 
-		draw_white_text(Vector2(r.position.x + 24.0 * u, ry + 26.0 * u), label, maxi(14, roundi(20.0 * u)), 1.0 if sel else 0.82)
-		draw_white_text(Vector2(r.position.x + 24.0 * u, ry + 44.0 * u), item.hint, maxi(10, roundi(13.0 * u)), 0.78 if sel else 0.55)
-
-func draw_moves_tab(px: float, py: float, pw: float, ph: float, u: float):
-	var slot = 0 if tab == TAB_KKK else 1
-	var list = current_moves()
-	var accent = Color("22ff44") if tab == TAB_KKK else Color("ff2233")
-	var list_x = px + 26.0 * u
-	var list_y = py + 124.0 * u
-	var list_w = 530.0 * u
-	var row_h = 50.0 * u
-	var vis = 8
-
-	for row in vis:
-		var idx = scroll_off[slot] + row
-		if idx >= list.size(): break
-		var mv = list[idx]
-		var sel = (idx == move_idx[slot])
-		var ry = list_y + row * row_h
-		var r = Rect2(list_x, ry, list_w, row_h - 6.0 * u)
-		var col = accent if sel else Color(0.25, 0.28, 0.38, 0.45)
-		draw_neon_rect(r, col, 0.90 if sel else 0.55, 8.0 * u)
-
-		draw_white_text(Vector2(list_x + 16.0 * u, ry + 20.0 * u), mv.name, maxi(12, roundi(16.0 * u)), 1.0 if sel else 0.84)
-		draw_white_text(Vector2(list_x + 16.0 * u, ry + 36.0 * u), mv.cat + "  ·  " + mv.tag, maxi(9, roundi(11.0 * u)), 0.72)
-		draw_pad_tokens(Vector2(list_x + 275.0 * u, ry + 28.0 * u), mv.pad, u)
-
-	# Scroll indicator
-	var ind = "%d / %d" % [move_idx[slot] + 1, list.size()]
-	draw_white_text(Vector2(list_x + 12.0 * u, py + ph - 44.0 * u), ind, maxi(10, roundi(13.0 * u)), 0.75)
-
-	# Right panel: Animated Sprite Preview + Detailed Explanation
-	var box_x = px + 578.0 * u
-	var box_y = py + 124.0 * u
-	var box_w = pw - 604.0 * u
-	var box_h = 248.0 * u
-	draw_neon_rect(Rect2(box_x, box_y, box_w, box_h), accent, 0.86, 10.0 * u)
-	# Subtle ground line inside preview box
-	canvas.draw_line(Vector2(box_x + 18.0 * u, box_y + box_h - 22.0 * u), Vector2(box_x + box_w - 18.0 * u, box_y + box_h - 22.0 * u), Color(accent.r, accent.g, accent.b, 0.55), 2.0)
-	draw_white_text(Vector2(box_x + 16.0 * u, box_y + 24.0 * u), "ANTEPRIMA LIVE", maxi(10, roundi(12.0 * u)), 0.75)
-
-	var sel_mv = list[move_idx[slot]]
-	var info_y = box_y + box_h + 14.0 * u
-	var info_h = ph - (info_y - py) - 44.0 * u
-	draw_neon_rect(Rect2(box_x, info_y, box_w, info_h), Color("ffdd33"), 0.86, 10.0 * u)
-	draw_white_text(Vector2(box_x + 18.0 * u, info_y + 28.0 * u), sel_mv.name.to_upper(), maxi(14, roundi(19.0 * u)))
-	draw_pad_tokens(Vector2(box_x + 18.0 * u, info_y + 58.0 * u), sel_mv.pad, u)
-	draw_white_text(Vector2(box_x + 18.0 * u, info_y + 82.0 * u), "Tastiera P1:  " + sel_mv.key, maxi(10, roundi(13.0 * u)), 0.82)
-	draw_wrapped(Vector2(box_x + 18.0 * u, info_y + 108.0 * u), box_w - 36.0 * u, sel_mv.desc, maxi(11, roundi(14.0 * u)), 19.0 * u)
+	_canvas.draw_set_transform(Vector2.ZERO)

@@ -28,7 +28,7 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
 Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
 Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
-Object.assign(names,{Surge:'Surge',Deflect:'Deflect',PerfectDeflect:'Perfect Deflect',Overload:'Overload'});
+Object.assign(names,{Surge:'Surge',Deflect:'Deflect',PerfectDeflect:'Perfect Deflect',Overload:'Overload',WallCrush:'Wall Crush'});
 const victoryLabels={
   KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
   Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}

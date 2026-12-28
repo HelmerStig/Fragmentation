@@ -100,6 +100,7 @@ const JUMP_HEIGHT = 280
 const DASHES = ["DashForward","DashBackward"]
 var training_mode = false
 var stage_extension = 0
+var wall_burst = {}
 const WALK = ["WalkForward", "WalkBackward"]
 var fighters = []
 var clips = {}
@@ -120,6 +121,7 @@ func _init(offset_from_center=232):
 	reset()
 
 func reset():
+	wall_burst = {}
 	cinematic_ko = false
 	throws.owner = -1
 	charge = 0
@@ -144,6 +146,7 @@ func reset():
 			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,"overload":false,
 			"rush":false,"rush_tap":-100,"rush_ready":-100,"rush_buffer":false,
 			"surge_phase":-1.,
+			"wall_hold":0,
 			"parry_start":-100,"perfect":false,"riposte":0,
 			"down_tick":-100,"motion":0,"motion_tick":-100,"veil":0.,"grab":false,"origin":0,
 			"forward_tick":-100,"uppercut_queued":false,"throw_tick":-1,"throw_back":false,
@@ -171,6 +174,7 @@ func change(f, action):
 	if f.action == action:
 		return
 	f.perfect = false
+	f.wall_hold = 0
 	f.riposte = 0
 	f.rush = false
 	f.surge_phase = -1.
@@ -406,6 +410,9 @@ func locomotion(f, buttons, pressed, dx):
 		return
 	if f.action=="AirHurt":
 		if f.carrier>=0: return
+		if f.wall_hold>0:
+			Drive.wall_step(self,f)
+			return
 		var land_frame = 27 if f.id=="Slave" else 25
 		var c = clip(f)
 		var land_tick = c.frames[clampi(land_frame-c.start,0,c.frames.size()-1)].at_tick
@@ -696,6 +703,8 @@ func resolve_normals():
 			freeze = roundi(freeze/SUPER_SPEED)
 		victim.push = hit.dir*([3.,4.,5.][power] if hit.blocked else [5.,7.,9.][power])
 		if hit.air_hit or hit.get("launch",false):
+			# A juggle can restart AirHurt without changing the action name.
+			victim.wall_hold = 0
 			victim.y = maxi(1,victim.y)
 			change(victim,"AirHurt")
 			victim.age = 0

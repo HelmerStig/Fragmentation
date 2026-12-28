@@ -7,6 +7,7 @@ uniform vec4 charge;
 uniform vec4 finish;
 uniform vec4 ko;
 uniform vec4 drive_hit;
+uniform vec2 wall_shock;
 uniform vec4 rush_a;
 uniform vec4 rush_b;
 uniform vec3 deflect = vec3(0.,0.,25.);
@@ -62,6 +63,9 @@ void fragment(){
 	vec2 p=charge.xy+(SCREEN_UV-charge.xy)/(1.+charge.z);
 	p=vec2(.5,.53)+(p-vec2(.5,.53))/(1.+finish.x)+finish.yz;
 	vec2 offset=vec2(0.);
+	if(dot(wall_shock,wall_shock)>0.){
+		p=.5+(p-.5)/(1.+.054*length(wall_shock))+wall_shock*vec2(.019,.011);
+	}
 	float deflect_power=1.-smoothstep(8.,25.,deflect.z);
 	float ripple=0.;
 	if(deflect_power>0.){

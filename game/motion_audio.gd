@@ -87,6 +87,11 @@ func update(sim):
 				play_cue(sim.charging,row)
 		return
 	if not muted:
+		if "wall-crush" in sim.events:
+			var side = 0 if sim.wall_burst.target==sim.fighters[0].id else 1
+			play_cue(side,[0,"ground-impact",.88,.75 if sim.wall_burst.boost else .92])
+			play_cue(side,[0,"fall-heavy",.74,.81])
+			if sim.wall_burst.boost: play_cue(side,[0,"chain-drop",.56,.74])
 		for i in 2:
 			if "drive-"+sim.fighters[i].id in sim.events:
 				play_cue(i,[0,"fire-ignite" if i==0 else "chain-tension",.72,.76])

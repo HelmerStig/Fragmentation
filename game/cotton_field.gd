@@ -514,6 +514,12 @@ func _process(delta):
 		var tracking = sim.fighters[0].action=="JudgmentDay" or sim.fighters[1].action=="Tempest"
 		follow_x = lerpf(follow_x,target,1.-exp(-delta*(18. if tracking else 10.)))
 		follow_x = clampf(follow_x,maxf(a,b)-1152.,minf(a,b)-128.)
+		# Give the airborne silhouette room without moving the collision boundary.
+		for v in sim.fighters:
+			if v.wall_hold<=0: continue
+			var extra = 88.*smoothstep(0.,6.,sim.tick-v.wall_start)
+			if v.wall_dir>0: follow_x=maxf(follow_x,v.x-1152.+extra)
+			else: follow_x=minf(follow_x,v.x-128.-extra)
 		var size = prepared.get_visible_rect().size
 		var ray = camera.project_ray_normal(size*Vector2(.5,.85))
 		var depth = -camera.to_local(camera.position-ray*camera.position.y/ray.y).z

@@ -35,6 +35,12 @@ const vortexSfx={
 function specialCues(c,leadMs){
   if(c?.paired){
     const at=frame=>track=>track.frames[frame+1-track.cfg.start]?.at_tick*1000/60;
+    if(c.move==='WallCrush'){
+      const {crash,landing}=pairedData[c.name+'/WallCrush'];
+      return [[at(0),c.name==='KKK'?'fire-ignite':'chain-tension',.72,.84,'air'],
+        ['impact','punch-heavy',.92,.84,'air',true],[at(crash),'ground-crash',.88,.92,'air',true],
+        [at(crash),'fall-heavy',.74,.81,'air',true],[at(landing),'fall-heavy',.8,.93,'air',true]];
+    }
     if(c.move==='Overload')return [
       ['impact','chain-drop',.68,.64,'air',false],['impact','vortex-wind',.47,.72,'air',false],
       [at(pairedData[c.name+'/Overload'].recovery),'chain-link',.38,1.48,'air',false]];

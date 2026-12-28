@@ -10,11 +10,12 @@ func _init():
 	sprite.region_rect=Rect2(0,0,512,512)
 	for actor in 2:
 		var throws = ["FrontThrow","BackThrow"] if actor==0 else ["SkullCrusher","IronSwing"]
-		for move in throws+["DriveImpact","Surge","Deflect","PerfectDeflect","Overload"]:
+		for move in throws+["DriveImpact","Surge","Deflect","PerfectDeflect","Overload","WallCrush"]:
 			sim.reset()
 			var f=sim.fighters[actor]
 			var v=sim.fighters[1-actor]
-			var di=move=="DriveImpact"
+			var wall=move=="WallCrush"
+			var di=move=="DriveImpact" or wall
 			var overload=move=="Overload"
 			if overload:
 				f.drive=60
@@ -36,13 +37,18 @@ func _init():
 			if parry:
 				f.x=556
 				v.x=716
+			if wall:
+				v.x=1092
+				f.x=v.x-338
 			var key=f.id+"/"+move
 			var rows=[]
 			var surge_fx=[]
 			var hit=-1
 			var counter=-1
 			var recovery=-1
-			for tick in (Fight.Drive.MAXIMUM+85 if overload else (134 if di else (96 if perfect else 70))):
+			var crash=-1
+			var landing=-1
+			for tick in (210 if wall else (Fight.Drive.MAXIMUM+85 if overload else (134 if di else (96 if perfect else 70)))):
 				var atk=Fight.DRIVE if di else Fight.PUNCH|Fight.LIGHT_KICK
 				if back: atk|=Fight.LEFT
 				if tick>0: atk=0
@@ -57,6 +63,9 @@ func _init():
 					atk=Fight.PARRY if tick>=(25 if perfect else 7) and tick<38 else 0
 					if perfect and tick==39: atk=Fight.PUNCH
 				sim.step(atk if actor==0 else guard,guard if actor==0 else atk)
+				if wall:
+					if "wall-crush" in sim.events: crash=tick
+					if landing<0 and v.landed: landing=tick
 				if overload:
 					if "overload-"+f.id in sim.events: hit=tick
 					if "restored-"+f.id in sim.events: recovery=tick
@@ -88,6 +97,10 @@ func _init():
 			print(key," ",hit," ",counter," ",v.action)
 			assert(hit>=0 and (not perfect or counter>=0))
 			data[key]={"rows":rows,"hit":hit}
+			if wall:
+				assert(crash>hit and landing>crash and v.action=="Dizzy")
+				data[key].crash=crash
+				data[key].landing=landing
 			if overload:
 				assert(recovery-hit==Fight.Drive.MAXIMUM)
 				data[key].recovery=recovery

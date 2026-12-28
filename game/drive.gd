@@ -3,6 +3,10 @@ extends RefCounted
 const COST = 100
 const MAXIMUM = 600
 const EXTRA_BLOCK = 4
+const WALL_RANGE = 150
+const WALL_FLIGHT = 6
+const WALL_HOLD = 42
+const WALL_BONUS = 18
 
 static func exhaust(sim,f):
 	f.overload = true
@@ -196,12 +200,46 @@ static func contacts(sim):
 		hit.blocked=true
 		hit.damage=0
 
+static func wall_step(sim,v):
+	var elapsed = sim.tick-v.wall_start
+	v.age = minf(6.,elapsed)
+	if elapsed<=WALL_FLIGHT:
+		var u = float(elapsed)/WALL_FLIGHT
+		v.x = roundi(lerpf(v.wall_from,v.wall_edge,u))
+		v.y = roundi(86.*u*(2.-u))
+		if elapsed==WALL_FLIGHT:
+			sim.wall_burst = {"tick":sim.tick,"x":v.x,"dir":v.wall_dir,"boost":v.wall_boost,"target":v.id}
+			sim.events.append("wall-crush")
+			sim.dust_events.append({"x":v.x,"power":2,"dir":-v.wall_dir})
+		return
+	v.wall_hold-=1
+	if v.wall_hold==0:
+		v.push = -v.wall_dir*4.
+		v.vy = 1.
+
 static func crush(sim,hit,v):
 	if hit.get("special","")!="DriveImpact": return false
 	v.stun_meter=sim.MAX_STUN
 	v.dizzy_ticks=sim.DIZZY_TICKS
 	# Keep the airborne fall. WakeUp consumes the pending Dizzy.
 	if hit.air_hit: return false
+	var edge = 1152+sim.stage_extension if hit.dir>0 else 128-sim.stage_extension
+	if absf(edge-v.x)<=WALL_RANGE and v.hp>0:
+		sim.change(v,"AirHurt")
+		v.wall_from = v.x
+		v.wall_edge = edge
+		v.wall_start = sim.tick
+		v.wall_dir = hit.dir
+		v.wall_boost = v.overload
+		v.wall_hold = WALL_HOLD+(WALL_BONUS if v.overload else 0)
+		v.landed = false
+		v.tap = 0
+		v.air_buffer = 0
+		v.vy = 0.
+		v.push = 0.
+		v.y = 1
+		sim.freeze = 11
+		return true
 	v.stun=12
 	v.push=hit.dir*7.
 	v.tap=0

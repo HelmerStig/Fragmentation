@@ -393,6 +393,8 @@ func tempest(f):
 		ground_burst(f,age,sim.SLAM_TRAVEL)
 
 func _draw():
+	if sim.wall_burst and sim.round_over=="":
+		draw_wall_burst(sim.wall_burst,sim.tick-sim.wall_burst.tick)
 	for fighter in sim.fighters:
 		if fighter.action=="DriveImpact": draw_drive(fighter)
 		if sim.Drive.surge_energy(sim,fighter)>0. and sim.round_over=="": draw_rush(fighter)
@@ -475,6 +477,33 @@ func ground_burst(f,age,travel):
 			var chip = Vector2(3.+2.*sin(seed),0).rotated(seed+t*.28)
 			draw_line(pos-chip,pos+chip,Color(.24,.12,.055,fade),4.,true)
 			draw_line(pos-chip-Vector2.UP,pos+chip*.35,Color(.79,.48,.21,fade),1.4,true)
+func draw_wall_burst(w,t):
+	if t>=37: return
+	draw_set_transform(Vector2(w.x-640+w.dir*92,-258),0,Vector2(-w.dir,1))
+	var strength = 1.32 if w.boost else 1.
+	var glow = Color("ff7735" if w.boost else "ffdb92")
+	var flash = 1.-smoothstep(0.,11.,t)
+	draw_texture_rect(dust_sprite,Rect2(-106,-260,212,520),false,Color(glow,.96*flash))
+	for j in (112 if w.boost else 80):
+		var age = t-j%5
+		if age<0: continue
+		var fade = 1.-smoothstep(5.,22.+j%12,age)
+		var velocity = Vector2(2.+fposmod(j*6.37,12.),sin(j*3.77)*11.-2.)*strength
+		var pos = Vector2(0.,sin(j*7.2)*116.)+velocity*age+Vector2.DOWN*age*age*.45
+		if pos.y>258.:continue
+		if j%4==0:
+			var radius = Vector2(1.,.72)*(31.+age*2.7)
+			draw_texture_rect(dust_sprite,Rect2(pos-radius,2.*radius),false,Color(.91,.67,.46,.39*fade))
+		elif j%3==0:
+			var axis = Vector2.from_angle(j+age*.24)*(3.+j%6)
+			var side = axis.orthogonal()*.64
+			draw_colored_polygon(PackedVector2Array([pos+axis,pos-axis+side,pos-side]),Color(.25,.15,.12,fade))
+			draw_line(pos+axis,pos-side,Color(glow,.8*fade),1.5,true)
+		else:
+			draw_circle(pos,2.+j%3,Color(glow,fade))
+			draw_circle(pos,7.,Color(glow,.19*fade))
+	draw_set_transform(Vector2.ZERO)
+
 func draw_overload(f):
 	var origin = Vector2(f.x-640,-f.y)
 	for j in 35:

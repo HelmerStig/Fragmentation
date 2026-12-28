@@ -300,6 +300,9 @@ func push_callout(side: int, text: String, col: Color, dur: float = 1.05):
 func record_combat(s):
 	if s == null: return
 	for ev in s.events:
+		if ev=="wall-crush":
+			var attacker = 1 if s.wall_burst.target==s.fighters[0].id else 0
+			push_callout(attacker,"WALL CRUSH!",Color("ff7824" if s.wall_burst.boost else "ffe486"),1.15)
 		if ev.begins_with("overload-") or ev.begins_with("restored-"):
 			var empty = ev.begins_with("overload-")
 			push_callout(0 if ev.ends_with(s.fighters[0].id) else 1,"OVERLOAD" if empty else "FRACTURE READY",Color("ff713d" if empty else "57f7d1"),1.15)
@@ -309,7 +312,7 @@ func record_combat(s):
 		elif ev.begins_with("rush-"):
 			var id = ev.substr(5)
 			var side = 0 if s.fighters[0].id == id else 1
-			push_callout(side, "FRACTURE RUSH!", Color("22ff44") if side == 0 else Color("ff2233"), 0.95)
+			push_callout(side, "SURGE!", Color("22ff44") if side == 0 else Color("ff2233"), 0.95)
 	for hit in s.impacts:
 		var def = hit.target
 		var atk = 1 - def
@@ -325,7 +328,7 @@ func record_combat(s):
 			if hit.get("break_guard", false):
 				push_callout(atk, "GUARD BREAK!", Color("ffaa22"), 1.2)
 			else:
-				push_callout(atk, "FRACTURE IMPACT!", Color("ffdd33"), 1.1)
+				push_callout(atk, "SHATTER!", Color("ffdd33"), 1.1)
 			continue
 		if sp == "Throw":
 			push_callout(atk, "THROW!", Color("22ff44") if atk == 0 else Color("ff2233"), 0.95)
