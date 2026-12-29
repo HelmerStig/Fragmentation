@@ -11,7 +11,25 @@ static func pulse(age,landing):
 	return smoothstep(-.075,0.,dt)*(1.-smoothstep(0.,.32,dt))
 
 static func lettering(h, text, y, px, fade, neon, flash):
-	var font = h.result_font
+	draw_letters(h,h.result_font,text,y,px,fade,neon,flash)
+
+static func make_font():
+	var font=SystemFont.new()
+	font.font_names=PackedStringArray(["Arial Black","Bahnschrift","Arial"])
+	font.font_weight=900
+	font.oversampling=2.
+	return font
+
+static func fixed_title(canvas,font,text,center,px,neon,glow=false):
+	canvas.draw_set_transform_matrix(title_basis(center,1.))
+	if glow:
+		var origin=Vector2(-font.get_string_size(text,0,-1,px).x*.5,px*.35)
+		for radius in [14,9,5]:
+			canvas.draw_string_outline(font,origin,text,0,-1,px,radius,Color(neon,1.7/radius))
+	draw_letters(canvas,font,text,0,px,1.,neon,.35)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+static func draw_letters(h,font,text,y,px,fade,neon,flash):
 	var width = font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 	var origin = Vector2(-width*.5,y+px*.35)
 	var depth = maxi(2,roundi(px*.063))
@@ -31,10 +49,13 @@ static func lettering(h, text, y, px, fade, neon, flash):
 	h.draw_string(font,origin,text,0,-1,px,Color(Color.WHITE,fade))
 
 static func set_title_transform(h,center,scale):
+	h.draw_set_transform_matrix(title_basis(center,h.hud_unit*scale))
+
+static func title_basis(center,scale):
 	var basis = Transform2D(Vector2(1,-.035),Vector2(-.15,1),Vector2.ZERO)
-	basis = basis.scaled(Vector2.ONE*h.hud_unit*scale)
+	basis = basis.scaled(Vector2.ONE*scale)
 	basis.origin = center
-	h.draw_set_transform_matrix(basis)
+	return basis
 
 static func opening(h):
 	var fight = h.banner_text=="FIGHT!"

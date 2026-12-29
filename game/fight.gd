@@ -1072,6 +1072,13 @@ func step_combat(a,b):
 	var left = fighters[0] if fighters[0].x < fighters[1].x else fighters[1]
 	var right = fighters[1] if left == fighters[0] else fighters[0]
 	var edge = 128-stage_extension
+	# A wall must not absorb the separation from a grounded strike. Transfer
+	# the blocked part to the attacker, preserving the spacing at mid-screen.
+	for i in 2:
+		var victim = fighters[i]
+		var attacker = fighters[1-i]
+		if victim.action in REACTIONS and attacker.action in NORMALS and attacker.y==0:
+			attacker.x -= victim.x-clampi(victim.x,edge,1280-edge)
 	for f in fighters:
 		f.x = clampi(f.x,edge,1280-edge)
 	if stage_extension>0 and right.x-left.x>1024:
@@ -1214,6 +1221,9 @@ func resolve_specials():
 			f.grab_x = v.x
 	advance_shots(true)
 
+static func shot_x(shot):
+	return shot.x+shot.dir*FX_UNIT*(325+606*shot.age*shot.speed/35.28)
+
 func advance_shots(can_hit):
 	for shot in shots.duplicate():
 		if shot.burst>=0:
@@ -1222,8 +1232,9 @@ func advance_shots(can_hit):
 			continue
 		var v = fighters[1-shot.owner]
 		shot.age+=1
-		var x = shot.x+shot.dir*FX_UNIT*(325+606*shot.age*shot.speed/35.28)
+		var x = shot_x(shot)
 		var gap = (v.x-x)*shot.dir
-		if can_hit and gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<285 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
+		# A forward jump can clear the flame near its apex (280 units).
+		if can_hit and gap<96 and (gap> -96 or shot.age==0 and gap> -240) and v.y<260 and special_contact(shot.owner,"Purification",Vector2(v.x,-268),shot.dir):
 			shot.burst = 0
 		elif x< -stage_extension or x>1280+stage_extension: shots.erase(shot)

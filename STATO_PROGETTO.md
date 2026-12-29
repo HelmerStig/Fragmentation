@@ -34,7 +34,11 @@ Il voto parte da 80 punti. Ogni round perso costa 10 punti e ogni 4 danni subiti
 
 Ogni personaggio è disponibile una sola volta. Prima della conferma cambiare personaggio scambia le due assegnazioni. Dopo la prima conferma il secondo giocatore può confermare il combattente rimasto oppure annullare con Esc o B. La regola vale anche per la CPU. Le conferme usano le voci di intro disponibili. La schermata VS usa la chiamata Fight dell'annunciatore. Le anteprime delle arene usano le immagini del loader con uno zoom animato.
 
-I livelli CPU modificano tempi di risposta, difesa, sequenze di attacco e uso delle Super. Il bilanciamento va provato su entrambi i lati.
+La [CPU](game/cpu_controller.gd) reagisce alle azioni visibili e ai proiettili. KKK alterna Purification e ingressi con Spectral March e Phantom Kick. Slave usa Chain Hook per avvicinare il rivale e può proseguire con Chain Uppercut. Entrambi tentano prese contro una guardia prolungata.
+
+Il tempo di reazione di base scende da 19 a 4 fotogrammi sui cinque livelli. Dal livello 2 la CPU può proseguire una combo dopo un colpo a segno. Dal 3 usa le Super quando la barra e la mossa lo consentono. Dal 4 può usare Deflect e Surge.
+
+Il [test CPU](game/test_cpu.gd) simula venti incontri con semi fissi, su entrambi i lati e con due configurazioni dell’arena. Controlla la conclusione degli incontri, i danni, le combo, le speciali e le Super. Prove mirate verificano parata alta, reazione ai proiettili, scelta tra catena e Ground Breaker e riserva di energia per Shatter.
 
 ### Audio degli stage e dei menu
 
@@ -77,6 +81,8 @@ Le prove automatiche non coprono una sessione reale con due persone, il bilancia
 
 ## Lavoro residuo in ordine consigliato
 
+- [x] Rivista la CPU per proiettili, Ground Breaker e Shatter. Dopo le correzioni a Purification e alla pressione al muro il [confronto](BILANCIAMENTO.md) su 1.000 incontri mostra il vantaggio maggiore di Slave al livello 2, con il 65% di vittorie.
+
 ### 1. Chiudere il percorso dei due giocatori
 
 - [x] Aggiungere il menu principale con Versus, Allenamento e Debug. Verificato con [test_menu.gd](game/test_menu.gd) anche il ritorno al menu, il prologo, la guida e la CPU su entrambi i lati.
@@ -87,8 +93,12 @@ Le prove automatiche non coprono una sessione reale con due persone, il bilancia
 ### 2. Stabilizzare il combattimento
 
 - [x] Correggere e rieseguire il test dell’editor collisioni.
-- [ ] Per ciascun personaggio provare normali, prese, special e tutte le Super da entrambi i lati, al centro e in angolo. Registrare colpo riuscito, parato e a vuoto dove applicabile. Verificare consumo di energia, recupero, collisioni e KO durante la cinematica.
-- [ ] Provare più incontri invertendo i giocatori. Annotare danni delle combo, possibilità di uscire dalla pressione in angolo, costo e recupero delle barre. Correggere eventuali sequenze infinite o blocchi dei comandi e aggiungere un test per ciascun difetto riproducibile.
+- [x] [Verifica delle mosse](game/test_move_matrix.gd) superata in 880 scenari, 452 per KKK e 428 per Slave. Copre i due lati, centro e angolo, 18 normali per combattente, prese avanti e indietro, speciali a tre intensità, Super con controllo del costo e KO cinematografici di livello 3. Le combo da quattro colpi infliggono 27 danni per KKK e 24 per Slave in tutte e quattro le posizioni.
+  - Il test distingue bersaglio fermo, guardia e attacco a vuoto. Le prese superano la guardia. Spectral March da sola non colpisce. Inferno e Tempest raggiungono il bersaglio a 1.024 unità, quindi alla distanza massima si verifica il contatto. La guardia cambia verso quando Inferno passa dietro l’avversario.
+  - Purification poteva colpire anche all’apice del salto. La soglia verticale è scesa da 285 a 260 unità rispetto alle 280 del salto. Un salto in avanti sincronizzato supera la fiamma, mentre anticiparlo o ritardarlo di 16 tick nella prova causa un impatto.
+  - Dalla radice del progetto eseguire `godot --headless --path game --script res://test_move_matrix.gd`. Il [registro CSV](game/.godot/move_matrix.csv) locale viene rigenerato a ogni esecuzione. La durata include il comando, le pause e l’attesa del recupero di entrambi o del KO.
+- [x] [Pressione e recupero](game/test_pressure.gd) verificati in 360 scenari. Corretti il ciclo di pugni medi al muro e la perdita di Deflect sul primo tick utile dopo colpo, guardia o rialzata. Le 880 prove delle mosse e i test delle combo sono passati anche dopo la correzione.
+- [ ] Provare con due giocatori le uscite dall’angolo, alternando prese e colpi. Verificare anche la gestione delle barre in sovraccarico e il vantaggio di Slave ai livelli 2 e 3 con semi diversi.
 - [ ] Rigenerare gli asset in una copia pulita e confrontare pivot, piedi, collisioni e correzioni manuali prima e dopo. Aggiornare README e comandi di gioco.
 
 ### 3. Preparare una versione distribuibile

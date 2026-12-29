@@ -30,6 +30,8 @@ var clips = {}
 var mixer
 var canvas
 var font
+const ResultTitle=preload("res://result_title.gd")
+var neon_font=ResultTitle.make_font()
 var sound = AudioStreamPlayer.new()
 var sticks = {}
 
@@ -187,7 +189,7 @@ func fighter_label(i):
 	var plate=PackedVector2Array([Vector2(x-60,580),Vector2(x+70,580),Vector2(x+60,623),Vector2(x-70,623)])
 	canvas.draw_colored_polygon(plate,Color("080919ef"))
 	canvas.draw_line(plate[2],plate[3],tint,3.)
-	text(x,610,id.to_upper(),24,tint)
+	ResultTitle.fixed_title(canvas,neon_font,id.to_upper(),Vector2(x,601),24,tint,true)
 	text(x,564,tag,22,Color.WHITE)
 
 func draw():
@@ -218,13 +220,14 @@ func draw():
 		text(640,409,"VS",137,GOLD)
 		text(640,658,"GET READY",26)
 		return
-	text(640,77,"CHARACTER SELECT",28,GOLD,940)
+	ResultTitle.fixed_title(canvas,neon_font,"CHARACTER SELECT",Vector2(640,67),28,Color("ff158e"))
 	for i in 2:
 		var x=489+158*i
 		var rect=Rect2(x,255,144,156)
-		panel(rect,COLORS[picks.find(i)] if picks.has(i) else Color("665580"))
+		var tint=COLORS[picks.find(i)] if picks.has(i) else Color("665580")
+		panel(rect,tint)
 		canvas.draw_texture_rect(PORTRAITS[i],rect.grow(-5),false)
-		text(x+72,398,IDS[i].to_upper(),19)
+		ResultTitle.fixed_title(canvas,neon_font,IDS[i].to_upper(),Vector2(x+72,390),19,tint,true)
 	for side in 2:
 		var x=561+158*picks[side]
 		var y=240+202*side

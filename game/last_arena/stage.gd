@@ -12,7 +12,6 @@ var deck=ShaderMaterial.new()
 var actors=[]
 var beams=[]
 var boxes=[]
-var rings=[]
 var clock=0.
 var selection
 
@@ -34,11 +33,11 @@ func bar(a,b,width,color):
 func block(p,size,color):
 	boxes.append([Transform3D(Basis.from_scale(size),p),color])
 
-func batch(shape,items,lit):
+func batch(shape,items):
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.vertex_color_is_srgb=true
-	if not lit: mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	var group=MultiMeshInstance3D.new()
 	var parts=MultiMesh.new()
 	parts.transform_format=MultiMesh.TRANSFORM_3D
@@ -62,12 +61,6 @@ func truss(origin,along,across,count):
 		bar(p,p+across+along,.075,STEEL)
 		bar(p+across,p+along,.075,BLACK)
 		bar(p,p+across,.054,BLACK)
-
-func chain(start,step,count):
-	var rot=Basis(Vector3.BACK,atan2(-step.x,step.y))
-	for j in count:
-		var basis=rot*Basis(Vector3.UP,.27 if j%2==0 else 1.28)*Basis(Vector3.RIGHT,PI*.5)
-		rings.append([Transform3D(basis.scaled_local(Vector3(1.,1.,1.55)),start+step*j),Color("665266")])
 
 func _ready():
 	add_child(camera)
@@ -99,8 +92,6 @@ func _ready():
 		var tint=NEON[i]
 		truss(Vector3(side*8.01,-1,-2.7),Vector3.UP*.91,Vector3.RIGHT*side*.56,9)
 		truss(Vector3(side*4.76,-1,-6),Vector3.UP*1.04,Vector3.RIGHT*side*.53,8)
-		chain(Vector3(side*7.36,5.8,-1.7),Vector3(-side*.087,-.19,0),17)
-		chain(Vector3(side*1.1,5.6,-4.8),Vector3(side*.035,-.19,0),7)
 		for j in 6:
 			var p=Vector3(side*(4.4+j*.48),4.97,-2.7)
 			block(p,Vector3(.42,.34,.3),BLACK)
@@ -130,12 +121,21 @@ func _ready():
 		block(Vector3(0,y,-4.74),Vector3(3.3,.04,.04),RUST)
 		for s in [-1,1]:
 			block(Vector3(s*1.38,y,-4.69),Vector3(.54,.048,.03),GOLD)
-	var signboard=Label3D.new()
-	signboard.text="V I C E B O U N D"
-	signboard.font=selection.font
-	signboard.font_size=34
-	signboard.pixel_size=.008
-	signboard.modulate=GOLD
+	# Render the match lettering once, keeping the sign anchored to the truss.
+	var surface=SubViewport.new()
+	surface.size=Vector2i(640,160)
+	surface.transparent_bg=true
+	surface.disable_3d=true
+	surface.render_target_update_mode=SubViewport.UPDATE_ONCE
+	add_child(surface)
+	var ink=Node2D.new()
+	ink.draw.connect(func():
+		selection.ResultTitle.fixed_title(ink,selection.neon_font,"VICEBOUND",Vector2(320,80),76,Color("00dfff"))
+	)
+	surface.add_child(ink)
+	var signboard=Sprite3D.new()
+	signboard.texture=surface.get_texture()
+	signboard.pixel_size=.0048
 	signboard.position=Vector3(0,3.98,-4.71)
 	add_child(signboard)
 	var tube=CapsuleMesh.new()
@@ -143,14 +143,8 @@ func _ready():
 	tube.height=.365
 	tube.radial_segments=16
 	tube.rings=4
-	batch(tube,lamps,false)
-	batch(BoxMesh.new(),boxes,false)
-	var link=TorusMesh.new()
-	link.inner_radius=.066
-	link.outer_radius=.112
-	link.rings=14
-	link.ring_segments=6
-	batch(link,rings,true)
+	batch(tube,lamps)
+	batch(BoxMesh.new(),boxes)
 	_process(0.)
 
 func _process(delta):

@@ -154,51 +154,10 @@ func swap_controls():
 func apply_controls(p1,p2):
 	sim.step(p2 if swapped else p1,p1 if swapped else p2)
 
-var cpu_delay = 0
-var cpu_hold = 0
-var cpu_sequence = []
+var cpu=preload("res://cpu_controller.gd").new()
 
 func cpu_input(slot):
-	var index = 1-slot if swapped else slot
-	var fighter = sim.fighters[index]
-	var opponent = sim.fighters[1-index]
-	var distance = absf(opponent.x-fighter.x)
-	var forward = Fight.RIGHT if opponent.x>fighter.x else Fight.LEFT
-	var back = Fight.LEFT if forward==Fight.RIGHT else Fight.RIGHT
-	if sim.tick==0 or sim.round_over!="":
-		cpu_delay=0
-		cpu_sequence.clear()
-		cpu_hold=0
-		if sim.round_over!="": return 0
-	if not cpu_sequence.is_empty(): return cpu_sequence.pop_front()
-	if cpu_delay>0:
-		cpu_delay-=1
-		return cpu_hold
-	var level=get_node("/root/ToolsMenu").difficulty
-	cpu_delay=randi_range(16-level*3,26-level*4)
-	cpu_hold=0
-	if level>=2 and fighter.action=="Idle" and distance>215 and distance<570 and randf()<.07*level:
-		var attack = Fight.MEDIUM if fighter.id=="KKK" or distance<360 else Fight.HEAVY_KICK
-		cpu_sequence=[forward|Fight.DOWN,forward|attack,0]
-		return Fight.DOWN
-	if level>=3 and fighter.action=="ChainHook" and fighter.grab: return Fight.PUNCH
-	if distance>165:
-		cpu_hold=forward
-		if distance>320 and randf()<0.18: return forward | Fight.JUMP
-	elif opponent.action in Fight.NORMALS and randf()<.1+.15*level:
-		cpu_hold=back | (Fight.DOWN if opponent.action in Fight.CROUCH_KICKS else 0)
-	elif fighter.meter>=100 and randf()<.06*level:
-		var chord=Fight.SUPER_ONE
-		if level>=4 and fighter.meter>=300: chord=Fight.SUPER_THREE
-		elif level>=3 and fighter.meter>=200: chord=Fight.SUPER_TWO
-		cpu_sequence=Fight.super_sequence(fighter.face,chord)
-		return cpu_sequence.pop_front()
-	elif level>=3 and distance<150 and randf()<.11*level:
-		cpu_sequence=[0,0,0,Fight.MEDIUM,0,0,0,0,0,Fight.HEAVY]
-		return Fight.PUNCH
-	else:
-		return [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.MEDIUM_KICK,Fight.DOWN | Fight.HEAVY_KICK,forward | Fight.LIGHT_KICK].pick_random()
-	return cpu_hold
+	return cpu.buttons(sim,1-slot if swapped else slot,get_node("/root/ToolsMenu").difficulty)
 
 func start_demo(mode):
 	intro.stop()

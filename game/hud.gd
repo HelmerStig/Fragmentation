@@ -1,6 +1,6 @@
 extends Node2D
 const ResultTitle = preload("res://result_title.gd")
-var result_font = SystemFont.new()
+var result_font = ResultTitle.make_font()
 
 const BAR_SHADER = preload("res://cotton/neon_bar.gdshader")
 const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
@@ -74,9 +74,6 @@ var hud_unit = 1.0
 var time_s = 0.0
 
 func _ready():
-	result_font.font_names = PackedStringArray(["Arial Black","Bahnschrift","Arial"])
-	result_font.font_weight = 900
-	result_font.oversampling = 2.
 	z_index = 5
 	announcer_player = AudioStreamPlayer.new()
 	announcer_player.volume_db = 2.0

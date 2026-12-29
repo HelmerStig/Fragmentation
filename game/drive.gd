@@ -69,7 +69,12 @@ static func parry(sim,f,buttons):
 	else:
 		if not held or deflect_held(sim,f.previous) or f.drive<PARRY_START or f.throw_tick>=0: return false
 		var early = f.action in ["StandingMediumPunch","StandingMediumKick","CrouchingMediumPunch","CrouchingMediumKick"] and f.age<2 and not f.connected
-		if not early and f.action not in sim.WALK+["Idle","Crouch"]: return false
+		# Drive runs before locomotion releases hitstun and wake-up this tick.
+		var recovering=f.dizzy_ticks==0 and ((f.action in sim.REACTIONS and f.stun==1) or (f.action=="WakeUp" and f.age+1>=sim.clip(f).duration_ticks))
+		if not early and not recovering and f.action not in sim.WALK+["Idle","Crouch"]: return false
+		if recovering and f.action in sim.REACTIONS:
+			f.x+=f.push
+			f.y=maxi(0,f.y-24)
 		sim.change(f,"Parry")
 		f.parry_start = sim.tick
 		f.drive -= PARRY_START
