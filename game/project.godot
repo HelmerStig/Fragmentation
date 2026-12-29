@@ -2,7 +2,9 @@ config_version=5
 
 [application]
 config/name="Fragmentation"
-run/main_scene="res://cotton_field.tscn"
+run/main_scene="res://boot.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.031,0.039,0.067,1)
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

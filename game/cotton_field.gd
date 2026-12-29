@@ -214,6 +214,11 @@ func _ready():
 	if fighters:
 		fighters.charge_fx.refresh.hide()
 		prepared.add_child(fighters.charge_fx.refresh)
+	if preview:
+		pause_menu = preload("res://pause_menu.gd").new()
+		pause_menu.stage = self
+		prepared.add_child(pause_menu)
+	air.z_index = 20
 	prepared.add_child(air)
 	setup_crt()
 	if preview:
@@ -228,9 +233,6 @@ func _ready():
 		shortcuts.add_theme_stylebox_override("normal",panel)
 		shortcuts.visible=get_window().get_meta("stage_help",true)
 		add_child(shortcuts)
-		pause_menu = preload("res://pause_menu.gd").new()
-		pause_menu.stage = self
-		add_child(pause_menu)
 		update_shortcuts()
 	else:
 		shortcuts.free()

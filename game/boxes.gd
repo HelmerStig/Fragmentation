@@ -286,7 +286,8 @@ func _process(delta):
 	if i!=frame: step_to(i,false)
 
 func leave():
-	get_tree().change_scene_to_file(get_tree().root.get_meta("stage_path","res://cotton_field.tscn"))
+	var menu = get_node("/root/ToolsMenu")
+	menu.open_scene(get_tree().root.get_meta("stage_path",menu.NIGHT))
 
 func close_editor():
 	if dirty: dialog.popup_centered()

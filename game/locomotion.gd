@@ -165,6 +165,8 @@ func toggle_cpu_jump():
 	cpu_jump = not cpu_jump
 
 func _physics_process(_delta):
+	var transitions = get_node_or_null("/root/ToolsMenu")
+	if transitions and transitions.loading: return
 	drive_age = mini(24, drive_age + 1)
 	deflect_age = mini(25, deflect_age + 1)
 	if intro.actor>=0:
