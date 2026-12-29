@@ -13,6 +13,7 @@ var lineup = ["KKK","Slave"]
 var difficulty = 3
 var return_row = -1
 var return_select = {}
+var pads=preload("res://local_pads.gd").new()
 
 func reopen_versus(stage,arena_only):
 	var ids=stage.fighters.sim.lineup.duplicate()
@@ -28,7 +29,12 @@ func go_home():
 	get_tree().change_scene_to_file("res://boot.tscn")
 
 func _ready():
+	Input.joy_connection_changed.connect(_pad_changed)
+	for device in Input.get_connected_joypads(): _pad_changed(device,true)
 	add_child(overlay)
+
+func _pad_changed(device,connected):
+	pads.connection(device,connected,Input.get_joy_guid(device) if connected else "")
 
 func collect_assets(folder,paths):
 	for filename in ResourceLoader.list_directory(folder):

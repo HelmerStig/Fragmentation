@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lywisefxa0u8"
-path="res://.godot/imported/Crouch.png-62fa5a9f0f914b09699c80e395b3dda9.ctex"
+path.bptc="res://.godot/imported/Crouch.png-62fa5a9f0f914b09699c80e395b3dda9.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/Slave/Trimmed/Crouch.png"
-dest_files=["res://.godot/imported/Crouch.png-62fa5a9f0f914b09699c80e395b3dda9.ctex"]
+dest_files=["res://.godot/imported/Crouch.png-62fa5a9f0f914b09699c80e395b3dda9.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

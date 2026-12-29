@@ -54,6 +54,8 @@ func _ready():
 		if menu.mode=="versus": sim.lineup=menu.lineup.duplicate()
 		sim.match_rules = true
 		sim.reset_match()
+		if DisplayServer.get_name()!="headless":
+			hud.ResultTitle.warm_match_font(hud.result_font)
 	sim.stage_extension = 840
 	for f in sim.fighters:
 		var label = Label.new()
@@ -138,14 +140,19 @@ func buttons(i,pad):
 		if stick.y<-.65: mask |= Fight.JUMP
 	return mask
 
+func player_slot(index):
+	return 1-index if swapped else index
+
+func player_buttons(slot):
+	var menu=get_node("/root/ToolsMenu")
+	return buttons(slot,menu.pads.for_player(slot,menu.cpu_slot))
+
 func swap_controls():
 	swapped = not swapped
 	get_window().set_meta("swap_controls",swapped)
-	var pads = Input.get_connected_joypads()
 	for i in 2:
 		var f = sim.fighters[i]
-		var slot = 1-i if swapped else i
-		f.previous = buttons(slot,pads[slot] if pads.size()>slot else -1)
+		f.previous = player_buttons(player_slot(i))
 		f.raw = f.previous
 		f.first_key=0
 		f.qcf=0
@@ -186,9 +193,8 @@ func _physics_process(_delta):
 	if intro.actor>=0:
 		intro.step()
 		return
-	var pads = Input.get_connected_joypads()
-	var p1 = buttons(0,pads[0] if pads.size()>0 else -1)
-	var p2 = buttons(1,pads[1] if pads.size()>1 else -1)
+	var p1 = player_buttons(0)
+	var p2 = player_buttons(1)
 	if demo_mode!="":
 		var d1 = 0
 		var d2 = 0
@@ -208,13 +214,15 @@ func _physics_process(_delta):
 	else:
 		if transitions and transitions.cpu_slot==0:
 			p1=cpu_input(0)
-			if pads.size()==1: p2=buttons(1,pads[0])
 		elif transitions and transitions.cpu_slot==1:
 			p2=cpu_input(1)
 		if cpu_jump:
 			var def = sim.fighters[0 if swapped else 1]
 			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
 		apply_controls(p1,p2)
+	record_combat_frame()
+
+func record_combat_frame():
 	motion_audio.update(sim)
 	hud.record_combat(sim)
 	record_rush_frames()

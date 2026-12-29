@@ -1,6 +1,7 @@
 extends Node2D
 const ResultTitle = preload("res://result_title.gd")
-var result_font = ResultTitle.make_font()
+# Large captions already render at up to 204 px. Avoid doubling each outline atlas.
+var result_font = ResultTitle.make_font(1.)
 
 const BAR_SHADER = preload("res://cotton/neon_bar.gdshader")
 const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
@@ -234,6 +235,8 @@ func make_label(align) -> Label:
 
 func player_tag(index):
 	var slot=1-index if get_window().get_meta("swap_controls",false) else index
+	var menu=get_node_or_null("/root/ToolsMenu")
+	if menu and menu.cpu_slot==slot: return "CPU"
 	return "P"+str(slot+1)
 
 func show_banner(text: String, col: Color = Color("ffdd44"), sub: String = ""):
@@ -476,7 +479,7 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		hmat.set_shader_parameter("ready_glow", 0.0)
 
 		var nl = name_labels[i]
-		nl.text = f.id.to_upper()+("  "+player_tag(i) if sim.fighters[0].id==sim.fighters[1].id else "")
+		nl.text = f.id.to_upper()+"  "+player_tag(i)
 		nl.add_theme_font_size_override("font_size", roundi(17.0 * unit))
 		nl.size = Vector2(180.0 * unit, 22.0 * unit)
 		nl.position = Vector2(bx if i == 0 else (bx + bar_w - 180.0 * unit), top_y - 16.0 * unit)

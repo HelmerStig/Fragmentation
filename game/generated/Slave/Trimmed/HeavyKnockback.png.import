@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://laaygpvr2ika"
-path="res://.godot/imported/HeavyKnockback.png-faa1ed6c7460fd20a513f8ec8375140e.ctex"
+path.bptc="res://.godot/imported/HeavyKnockback.png-faa1ed6c7460fd20a513f8ec8375140e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/Slave/Trimmed/HeavyKnockback.png"
-dest_files=["res://.godot/imported/HeavyKnockback.png-faa1ed6c7460fd20a513f8ec8375140e.ctex"]
+dest_files=["res://.godot/imported/HeavyKnockback.png-faa1ed6c7460fd20a513f8ec8375140e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -84,11 +84,12 @@ func confirm(side):
 		since=[0.,0.]
 
 func navigate(e,key):
-	var pads=Input.get_connected_joypads()
+	var pads=canvas.get_node("/root/ToolsMenu").pads.devices
 	var pad=e is InputEventJoypadButton or e is InputEventJoypadMotion
 	var side=1 if key in [KEY_LEFT,KEY_RIGHT,KEY_U,KEY_KP_ENTER] else 0
 	if pad:
-		side=clampi(pads.find(e.device),0,1)
+		side=pads.find(e.device)
+		if side<0: return
 		if e is InputEventJoypadMotion:
 			if e.axis!=JOY_AXIS_LEFT_X: return
 			if absf(e.axis_value)<.35: sticks[e.device]=false
@@ -146,7 +147,7 @@ func navigate(e,key):
 	elif key==KEY_G:
 		if cpu>=0: level=level%5+1
 	else:
-		if pad and (pads.size()==1 or cpu>=0): side=int(locked[0])
+		if pad and (cpu>=0 or pads.has(-1)) and locked[side]: side=1-side
 		if not pad and key in [KEY_ENTER,KEY_SPACE]: side=int(locked[0])
 		if key in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] and not locked[side]:
 			if select_fighter(side,1-picks[side]): mixer.cue("cursor")

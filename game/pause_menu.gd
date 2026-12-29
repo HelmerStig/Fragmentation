@@ -155,7 +155,7 @@ func open_menu() -> void:
 	guides.clear()
 	show_combos = false
 	preview_mode = false
-	preview_side = 1 if (stage and stage.fighters and stage.fighters.swapped) else 0
+	preview_side = _human_side()
 	preview_row = 0
 	preview_key = ""
 	selected_idx = 0
@@ -279,16 +279,17 @@ func _process(delta: float) -> void:
 		return
 	stick_cooldown = maxf(0.0, stick_cooldown - delta)
 	if stick_cooldown <= 0.0:
-		var pads = Input.get_connected_joypads()
-		if pads.size() > 0:
-			var sy = Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_Y)
-			var sx = Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_X)
+		for device in get_node("/root/ToolsMenu").pads.devices:
+			if device<0: continue
+			var sy = Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
+			var sx = Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
 			if absf(sy) > 0.65:
 				_move_vertical(1 if sy > 0.0 else -1)
 				stick_cooldown = 0.18
 			elif absf(sx) > 0.65:
 				_move_horizontal(1 if sx > 0.0 else -1)
 				stick_cooldown = 0.22
+			if stick_cooldown>0: break
 	if preview_mode:
 		preview_accum += delta
 		var steps := 0
@@ -391,13 +392,18 @@ func _option_label(index: int) -> String:
 		return "AUDIO: %s" % ("MUTO" if stage.muted else "ATTIVO")
 	return opt["label"]
 
+func _human_side() -> int:
+	if not stage or not stage.fighters: return 0
+	var player=1 if get_node("/root/ToolsMenu").cpu_slot==0 else 0
+	return 1-player if stage.fighters.swapped else player
+
 func _execute_option(index: int) -> void:
 	var id: String = PAUSE_OPTIONS[index]["id"]
 	if id not in ["resume","restart"]: ui_sound("confirm")
 	if id == "resume":
 		close_menu()
 	elif id == "preview":
-		enter_preview(1 if (stage and stage.fighters and stage.fighters.swapped) else 0, 0)
+		enter_preview(_human_side(), 0)
 	elif id == "restart":
 		if stage and stage.fighters:
 			stage.fighters.intro.stop()
@@ -954,7 +960,7 @@ func _draw_hint_badge(pos: Vector2, letter: String, col: Color, text: String, a:
 
 func _draw_guide(index: int, guide: Dictionary) -> void:
 	var panel := _guide_rect(index)
-	var accent := COLOR_P1 if index == 0 else COLOR_P2
+	var accent := COLOR_P1 if stage.fighters.player_slot(index) == 0 else COLOR_P2
 	var x := panel.position.x + 26.0
 	var top := panel.position.y
 	var a := fade_alpha
@@ -975,7 +981,7 @@ func _draw_guide(index: int, guide: Dictionary) -> void:
 		draw_rect(pr.grow(2.0), Color(accent, 0.85 * a), false, 2.0)
 		draw_texture_rect_region(portrait, pr, source, Color(Color.WHITE, a))
 
-	_guide_text("P%d   /   GUIDA MOSSE" % (index + 1), x + 108.0, top + 46.0, 400.0, 18, Color.WHITE)
+	_guide_text("%s   /   GUIDA MOSSE" % stage.fighters.hud.player_tag(index), x + 108.0, top + 46.0, 400.0, 18, Color.WHITE)
 	_guide_text(str(guide.name).to_upper(), x + 108.0, top + 89.0, 400.0, 34, COLOR_TITLE)
 
 	var y := top + 128.0
@@ -1055,7 +1061,7 @@ func _draw() -> void:
 
 	var box := _box_rect()
 	var cut := 20.0
-	var center_accent := (COLOR_P1 if preview_side == 0 else COLOR_P2) if preview_mode else COLOR_CENTER
+	var center_accent := (COLOR_P1 if stage.fighters.player_slot(preview_side) == 0 else COLOR_P2) if preview_mode else COLOR_CENTER
 
 	for k in 4:
 		var pad := 18.0 - k * 4.0

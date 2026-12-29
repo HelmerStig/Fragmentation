@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7xm7cf6d6p2l"
-path="res://.godot/imported/Grounded.png-8e7e6d968084e0d50f11331a0bcb195e.ctex"
+path.bptc="res://.godot/imported/Grounded.png-8e7e6d968084e0d50f11331a0bcb195e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/Slave/Trimmed/Grounded.png"
-dest_files=["res://.godot/imported/Grounded.png-8e7e6d968084e0d50f11331a0bcb195e.ctex"]
+dest_files=["res://.godot/imported/Grounded.png-8e7e6d968084e0d50f11331a0bcb195e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

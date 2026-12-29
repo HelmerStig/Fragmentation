@@ -40,7 +40,7 @@ func _process(delta):
 	if not visible:
 		if not sim.match_rules or sim.match_winner<0 or sim.round_over_ticks<DELAY or stage.pause_menu.open: return
 		winner=sim.match_winner
-		slot=1-winner if stage.fighters.swapped else winner
+		slot=stage.fighters.player_slot(winner)
 		accent=BLUE if slot==0 else PINK
 		grade=rank_for(winner)
 		shortcuts_were_visible=stage.shortcuts.visible

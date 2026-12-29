@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://su8q3dqjjpe1"
-path="res://.godot/imported/CrouchingLightKick.png-6fe8e5d98b846acc15c4fa35d9a16897.ctex"
+path.bptc="res://.godot/imported/CrouchingLightKick.png-6fe8e5d98b846acc15c4fa35d9a16897.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/Slave/Trimmed/CrouchingLightKick.png"
-dest_files=["res://.godot/imported/CrouchingLightKick.png-6fe8e5d98b846acc15c4fa35d9a16897.ctex"]
+dest_files=["res://.godot/imported/CrouchingLightKick.png-6fe8e5d98b846acc15c4fa35d9a16897.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

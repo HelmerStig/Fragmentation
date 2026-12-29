@@ -2,6 +2,7 @@ extends RefCounted
 
 const SLAM_TIME = .16
 const ROUND_TIME = .32
+const GLOW_SPREADS = [.235,.18,.135,.095,.065,.044]
 
 static func phase_age(sim):
 	return (sim.round_over_ticks - (0 if sim.round_over_ticks<60 else 60))/60.
@@ -13,12 +14,26 @@ static func pulse(age,landing):
 static func lettering(h, text, y, px, fade, neon, flash):
 	draw_letters(h,h.result_font,text,y,px,fade,neon,flash)
 
-static func make_font():
+static func make_font(oversampling=2.):
 	var font=SystemFont.new()
 	font.font_names=PackedStringArray(["Arial Black","Bahnschrift","Arial"])
 	font.font_weight=900
-	font.oversampling=2.
+	font.oversampling=oversampling
 	return font
+
+static func title_size(font,text,limit,width):
+	return floori(minf(limit,width*100./font.get_string_size(text,0,-1,100).x))
+
+static func warm_match_font(font):
+	# Populate the outline atlases during loading, before the first KO.
+	var item=RenderingServer.canvas_item_create()
+	for spec in [["K.O.",204,735],["FIGHT!",182,760],["ROUND 1",131,760],
+			["KKK WINS!",94,625],["SLAVE WINS!",94,625]]:
+		var px=title_size(font,spec[0],spec[1],spec[2])
+		font.draw_string(item,Vector2.ZERO,spec[0],0,-1,px)
+		for spread in GLOW_SPREADS+[.024,.035,.012]:
+			font.draw_string_outline(item,Vector2.ZERO,spec[0],0,-1,px,maxi(1,roundi(px*spread)))
+	RenderingServer.free_rid(item)
 
 static func fixed_title(canvas,font,text,center,px,neon,glow=false):
 	canvas.draw_set_transform_matrix(title_basis(center,1.))
@@ -35,7 +50,7 @@ static func draw_letters(h,font,text,y,px,fade,neon,flash):
 	var depth = maxi(2,roundi(px*.063))
 	# Pulse the light, keeping outline sizes stable for the font cache.
 	var back = origin+Vector2(-depth*.32,depth*.7)
-	for spread in [.235,.18,.135,.095,.065,.044]:
+	for spread in GLOW_SPREADS:
 		var intensity = pow(1.-spread/.26,2.)
 		var opacity = (.035+.38*intensity)*fade*(1.+.84*flash)
 		h.draw_string_outline(font,back,text,0,-1,px,maxi(1,roundi(px*spread)),Color(neon,opacity))
@@ -66,8 +81,7 @@ static func opening(h):
 	var scale = 1.+.62*slam-.055*sin(enter*PI) if fight else 1.-.19*slam+.025*sin(enter*PI)
 	var center = h.hud_size*Vector2(.5,.30)
 	center.y += h.hud_unit*((0. if fight else 36.*slam)-18.*(1.-fade))
-	var width = h.result_font.get_string_size(h.banner_text,0,-1,100).x
-	var px = floori(minf(182. if fight else 131.,76000./width))
+	var px = title_size(h.result_font,h.banner_text,182 if fight else 131,760)
 	set_title_transform(h,center,scale)
 	var neon = Color("ff158e") if fight else Color("00dfff")
 	if h.banner_text=="FINAL ROUND": neon = Color("a547ff")
@@ -93,8 +107,7 @@ static func paint(h):
 	var center = size*Vector2(.5,lerpf(.405,.213,settle))
 	if not first: center.x += sign_x*size.x*.62*slam
 	var scale = (1.+.62*slam-.055*sin(enter*PI)) * (1.-.33*settle if first else 1.)
-	var width = h.result_font.get_string_size(title,0,-1,100).x
-	var px = floori(minf(204. if first else 94.,(73500. if first else 62500.)/width))
+	var px = title_size(h.result_font,title,204 if first else 94,735 if first else 625)
 	set_title_transform(h,center,scale)
 	var tag = "PERFECT" if perfect else ""
 	if sim.cinematic_ko and first: tag = (tag+" SUPER").strip_edges()

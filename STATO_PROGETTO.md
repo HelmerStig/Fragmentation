@@ -32,6 +32,10 @@ Il voto parte da 80 punti. Ogni round perso costa 10 punti e ogni 4 danni subiti
 | Arena | ← / → e Invio | Sinistra / destra e A |
 | Annulla | Esc | B |
 
+In Versus locale, con un solo pad collegato all’avvio, il pad controlla P1 e il secondo giocatore può usare le frecce e i tasti U/O/P, 7/8/9, K e L. Con la CPU attiva il pad singolo controlla il giocatore umano. Entrambi i set di tasti restano disponibili per la partita con tastiera condivisa.
+
+Con due pad, scollegarne uno lascia l'altro al suo giocatore. La [gestione dei dispositivi](game/local_pads.gd) conserva le assegnazioni tra selezione, incontro e rivincita. Se si scollegano entrambi, il gioco prova a riconoscerli dal modello. Due pad dello stesso modello possono risultare indistinguibili e vengono riassegnati in ordine di riconnessione.
+
 Ogni personaggio è disponibile una sola volta. Prima della conferma cambiare personaggio scambia le due assegnazioni. Dopo la prima conferma il secondo giocatore può confermare il combattente rimasto oppure annullare con Esc o B. La regola vale anche per la CPU. Le conferme usano le voci di intro disponibili. La schermata VS usa la chiamata Fight dell'annunciatore. Le anteprime delle arene usano le immagini del loader con uno zoom animato.
 
 La [CPU](game/cpu_controller.gd) reagisce alle azioni visibili e ai proiettili. KKK alterna Purification e ingressi con Spectral March e Phantom Kick. Slave usa Chain Hook per avvicinare il rivale e può proseguire con Chain Uppercut. Entrambi tentano prese contro una guardia prolungata.
@@ -88,7 +92,8 @@ Le prove automatiche non coprono una sessione reale con due persone, il bilancia
 - [x] Aggiungere il menu principale con Versus, Allenamento e Debug. Verificato con [test_menu.gd](game/test_menu.gd) anche il ritorno al menu, il prologo, la guida e la CPU su entrambi i lati.
 - [x] Selezione esclusiva di KKK e Slave, scelta arena e schermata VS. Le prove tecniche sugli incontri a specchio rimangono nel simulatore, fuori dal menu.
 - [x] Aggiungere il ritorno alla scelta dei combattenti e dell'arena. Il [test di vittoria](game/test_victory.gd) verifica i quattro percorsi, le statistiche su due round, l'avvio del tema e l'azzeramento dei dati alla rivincita.
-- [ ] Verificare che nomi, icone, guida e vincitore corrispondano al giocatore corretto dopo lo scambio. Provare due pad, tastiera condivisa e tastiera più pad, inclusa la riconnessione.
+- [x] [Test del multiplayer locale](game/test_local_multiplayer.gd) superato in modalità headless e con il driver Windows. Godot ha rilevato un controller XInput. Eventi simulati hanno verificato tastiera condivisa, tastiera e pad, due pad, stick e grilletto, riconnessioni con ID cambiato, CPU sui due lati, selezione, comandi dopo lo scambio, nomi, ritratti, guida, vincitore e rivincita.
+- [ ] Prova fisica con due persone. Scollegare prima P1 e poi P2 durante un round, verificare che il pad rimasto controlli sempre lo stesso personaggio, ricollegare e riprovare dopo lo scambio. Verificare anche la pressione simultanea di più tasti sulla tastiera reale.
 
 ### 2. Stabilizzare il combattimento
 

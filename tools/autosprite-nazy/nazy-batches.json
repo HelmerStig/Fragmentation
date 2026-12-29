@@ -1,0 +1,471 @@
+{
+  "characterId": "cmy8lgq3n001rt1m1gqzmi1zc",
+  "characterName": "Nazy",
+  "referenceNotes": {
+    "extractedFrom": {
+      "KKK": { "characterId": "cmxw5p7lw00mgmwwludjladpm", "sheetsOnAccount": 68, "canonicalTrimmed": 56 },
+      "Slave": { "characterId": "cmxx6hl7s003ngnv1b4ln7g8s", "sheetsOnAccount": 61, "canonicalTrimmed": 58 }
+    },
+    "autospriteWebRecipe": {
+      "model": "Dynamic RGB (Fast)",
+      "resolution": "768x768",
+      "fps": 24,
+      "standardFrames": 56,
+      "compactFrames": 49,
+      "bgremover": "default"
+    },
+    "apiEndpoint": "POST https://www.autosprite.io/api/v1/characters/cmy8lgq3n001rt1m1gqzmi1zc/spritesheets",
+    "apiNote": "AutoSprite API accepts max 10 animations per POST batch and frameSize up to 512 via API (or 768 via Web Dynamic RGB Fast). Runtime Godot atlases in tools/atlases.py use 512px cells."
+  },
+  "defaults": {
+    "videoTier": "turbo",
+    "durationSec": 2,
+    "frameSize": 768,
+    "withSound": false,
+    "removeBg": "default"
+  },
+  "batches": [
+    {
+      "batchId": "01-locomotion-and-stance",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "Idle",
+          "loop": true,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact character design: obese barrel-bellied commander in tight grey-green buttoned tunic, peaked visor cap, red armband, dark riding breeches, shiny black jackboots, black leather gloves, gripping leather riding crop in right hand and left fist raised. Pompous breathing idle loop in place: round belly heaving rhythmically, impatiently tapping riding crop against right thigh, smug scowl. Crisp 90s arcade pixel art, static camera, feet planted on ground line, no background, seamless loop."
+        },
+        {
+          "kind": "custom",
+          "name": "WalkForward",
+          "loop": true,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, black jackboots, black gloves, and leather riding crop in right hand. Arrogant heavy marching walk cycle in place: chest puffed out, stiff pompous swagger, heavy jackboots stomping rhythmically while round belly sways with each step, left fist cocked and riding crop poised. Crisp 90s arcade pixel art, static camera, feet on consistent ground line, no background, seamless loop."
+        },
+        {
+          "kind": "custom",
+          "name": "Crouch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Drops from standing stance into a wide, heavy defensive crouch: knees bent wide under his huge round belly, tunic straining, left gloved forearm raised in low guard and right hand holding riding crop low and ready, holding steady crouched pose. Crisp 90s arcade pixel art, static camera, feet anchored on ground line, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Jump",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Heavy vertical jump arc in place: deep straining knee bend windup, laboriously launches upward tucking his heavy boots beneath his round belly while one hand steadies his visor cap, descends heavily and lands with knees absorbing his massive weight, belly jiggling on landing. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpForward",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Aggressive forward-leaning jump arc in place: heavy crouch takeoff, lunges into the air leaning his barrel chest and round belly forward with riding crop cocked back menacingly, descends and lands heavily on his jackboots returning to stance. Crisp 90s arcade pixel art, static camera, entire figure inside frame, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpBackward",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Defensive backward jump arc in place: pushes off front boot, hops backward leaning torso back while gripping his visor cap so it stays on, round belly leading, lands heavily on jackboots and regains pompous fighting stance. Crisp 90s arcade pixel art, static camera, entire figure inside frame, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "DashForward",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Explosive short bull-rush dash forward in place: lowers shoulder and huge barrel belly like a battering ram, furious scowl, bursts forward with two thunderous jackboot strides, tunic tails flaring, then brakes sharply back into stance. Crisp 90s arcade pixel art, static camera, feet on ground line, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "DashBackward",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Flustered quick backdash retreat in place: startled scowl, kicks off front boot to hop backward swiftly while left glove holds his visor cap down and right hand keeps riding crop defensively in front, lands heavily with belly bounce and recovers stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Block",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Standing high guard: plants jackboots wide, braces both black-gloved forearms and riding crop diagonally in front of his face and chest, absorbs heavy impact shock sliding slightly in place with tunic and belly shuddering, holds firm guard then returns to stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchBlock",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Low crouching guard: hunkers down low behind crossed black-gloved forearms and riding crop shielding his head and huge round gut, absorbs impact recoil with boots bracing against ground, holds tight low guard then settles. Crisp 90s arcade pixel art, static camera, feet anchored on ground line, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "02-standing-and-crouching-normals",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "StandingLightPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Fast arrogant light attack: sharp wrist-flick snapping the tip of his leather riding crop straight forward at chest height with dismissive contempt, crisp impact extension, quick snap back to fighting stance. Crisp 90s arcade pixel art, static camera, feet on ground line, no external VFX, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "StandingMediumPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Standing medium strike: twists his bulky shoulders and whips a vicious horizontal backhand riding-crop slash across head-and-chest level followed by torso follow-through, belly rotating with the weight, then recovers to stance. Crisp 90s arcade pixel art, static camera, no external VFX, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "StandingHeavyPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Crushing standing heavy punch: winds back his massive bulk with furious snarl and drives a thunderous lunging left black-gloved haymaker hook forward, throwing his entire barrel belly weight behind the fist, tunic straining, heavy recovery back to stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "StandingLightKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Quick standing light kick: snappy low front shin-punt with his shiny black jackboot toe, arrogant minimal torso lean, fast retraction back to wide planted stance. Crisp 90s arcade pixel art, static camera, grounded pivot foot, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "StandingMediumKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Heavy military front thrust kick: lifts knee and drives the flat sole of his heavy black jackboot straight forward at stomach height while leaning his round belly back for counterbalance, solid impact hold, plants boot back down. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "StandingHeavyKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Brutal exaggerated goose-step axe kick: straining red-faced effort to swing his straight right leg high up and slam the heavy jackboot heel straight down in a crushing arc, massive belly jolt on stomp landing, heavy recovery to stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchingLightPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. From wide crouch, executes a fast snappy low poke forward using his left black-gloved fist while keeping riding crop tucked, crisp short reach and immediate recovery in crouch. Crisp 90s arcade pixel art, static camera, feet anchored on ground line, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchingMediumPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. From deep wide squat, whips a sharp sweeping horizontal riding-crop lash forward at waist-to-knee height with aggressive shoulder torque, full extension, then pulls back into crouched guard. Crisp 90s arcade pixel art, static camera, feet on ground line, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchingHeavyPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Anti-air crouching uppercut lash: coils low in a deep squat, then surges upward driving a high vertical riding-crop sky-slash high above his visor cap to swat airborne foes, full upward arm extension without leaving ground, heavy settle back down. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchingLightKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. From low squat, snaps a quick short ankle-level boot tap forward along the ground with front jackboot, immediately retracting into crouch. Crisp 90s arcade pixel art, static camera, feet on ground line, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "03-low-kicks-air-normals-and-throws",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "CrouchingMediumKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. From low crouch, extends his heavy black jackboot straight out along the floor in a long reaching shin-thrust kick while bracing with one gloved hand, holds extension briefly, retracts smoothly into crouch. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CrouchingHeavyKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Heavy knockdown low sweep: drops low and swings his heavy jackboot in a wide forceful ground-skimming sweep arc, massive belly inertia nearly tipping him before he plants a gloved hand and hauls his bulk back up. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingLightPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Mid-air jumping light attack: airborne with boots tucked under round belly, snaps a quick downward-angled jab with his left black-gloved fist, clean silhouette, holds brief impact pose then tucks back in air. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingMediumPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Mid-air jumping medium attack: airborne, whips a sharp diagonal downward slash with his leather riding crop across the front arc, crisp extended crop silhouette, then recovers mid-air pose. Crisp 90s arcade pixel art, static camera, entire figure inside frame, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingHeavyPunch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Mid-air jumping heavy smash: raises both black-gloved hands overhead in mid-air and swings a crushing downward double-fist hammer blow reinforced by his falling bodyweight, ferocious expression, strong downward impact pose. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingLightKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Mid-air jumping light kick: airborne compact knee-thrust and short downward boot point in front of his round belly, fast and readable air poke silhouette, retracts cleanly in mid-air. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingMediumKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Mid-air jumping medium kick: extends right black jackboot diagonally downward at 45 degrees in a classic arcade flying kick while holding riding crop back for balance, strong held kick pose, then tucks. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JumpingHeavyKick",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Massive mid-air heavy boot press: throws his entire obese bulk forward in mid-air driving both heavy black jackboots downward-forward in a crushing double-stomp dropkick, visor cap held tight, maximum weight and impact silhouette. Crisp 90s arcade pixel art, static camera, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "04-specials-and-supers",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "CropLash",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Signature Special 1 (projectile lash): draws riding crop high behind his head with arrogant sneer, steps heavy front boot forward and snaps a ferocious full-arm forward whip crack, holding dramatic extended point before recovering. Pure character only, no projectile VFX, crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "BellyBlitz",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Signature Special 2 (launcher barge): inhales inflating his massive round belly and chest, explodes forward-upward in a violent belly-barge impact followed immediately by a rising upward riding-crop hook, heavy stomp recovery. Pure character only, crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "JackbootStomp",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Signature Special 3 (low tremor stomp): raises right knee absurdly high in theatrical authoritarian stomp windup, then slams his heavy black jackboot into the floor with all his bodyweight, round belly and tunic violently jolting on impact, recovers stance. Pure character only, no ground VFX, crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "CommandLunge",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Signature Special 4a (advancing command dash): points riding crop imperiously forward barking a command, then charges ahead low and fast with heavy thudding strides, tunic flaring and left fist cocked for follow-up, skids to poised stop. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "ExecutionCrop",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Signature Special 4b (follow-up finisher): leaps forward out of a lunge raising the riding crop high with both hands and slams a savage full-weight diagonal crop strike downward, ferocious red-faced roar, heavy recovery back to stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "BlitzBarrage",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Super Art LV1: furious red-faced tantrum combo in place — unleashes three rapid alternating riding-crop slashes and a heavy left gloved gut-hook, culminating in an explosive full-body overhand crop smash, panting recovery. Pure character only, no external VFX, crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "IronMarch",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and leather riding crop. Super Art LV2: dramatic command pose raising crop skyward, executes two thunderous alternating goose-step jackboot stomps and finishes with a monumental upward two-handed riding-crop skyward slash, chest heaving afterwards. Pure character only, no external VFX, crisp 90s arcade pixel art, static camera, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "05-fracture-throws-and-lv3-clips",
+      "frameCount": 49,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "DriveImpact",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Armored Fracture Shatter strike: braces wide absorbing force with arms crossed over chest, then explodes forward into a colossal armored shoulder-and-belly tackle followed by a wide horizontal riding-crop blow, heavy recovery. Pure character only, crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "FrontThrow",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Solo attacker front-throw choreography (no second character): lunges left black glove forward grabbing an unseen collar, lifts slightly, delivers two sharp humiliating riding-crop smacks, and blasts them away with a heavy front jackboot kick. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "BackThrow",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Solo attacker back-throw choreography (no second character): grabs unseen foe with left glove, pivots his massive belly 180 degrees dragging them behind him, and boots them violently backward with his heavy black jackboot before turning back. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Guard360",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view. Keep exact obese commander design with peaked cap, grey-green tunic, red armband, dark breeches, black jackboots, black gloves, and riding crop. Smooth 360-degree full-body turntable rotation in defensive guard stance on spot, consistent proportions, lighting, tunic buttons, cap, and round belly from all angles, returning cleanly to right-facing guard. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "FinalOrderOpener",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. LV3 Super opener: coldly adjusts the black visor of his peaked cap with left glove, fixes an authoritarian glare, then lunges forward snapping an imperious point-strike with his riding crop to trigger the cinematic super. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "FinalOrderClimax",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. LV3 Super climax and smug finish: delivers one final gargantuan full-body riding-crop and fist strike, then abruptly stops, straightens his strained tunic over his round belly, tucks crop under arm, and smirks winded. Crisp 90s arcade pixel art, static camera, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "06-hurt-knockdown-and-reactions",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "HurtHigh",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Standing high hit reaction: head and double chin snap backward sharply from a face punch, peaked cap knocked slightly askew, shocked grimace, staggers half a step in place then grabs cap brim and recovers fighting stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "HurtMedium",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Gut-punch hit reaction: massive round belly caves inward and ripples violently from a heavy stomach blow, eyes bulging and cheeks puffing as wind is knocked out of him, doubles over briefly clutching gut then wheezes back to stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "HurtLow",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Low shin-hit reaction: front jackboot buckles backward from a low kick, winces in pain jerking knee up and nearly losing balance under his heavy belly weight before planting boot back into stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "HurtCrouched",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Crouching hit reaction: while squatting low, recoils backward from impact with head snapping back, cap tilting, and round belly jolting, braces with boots on ground and settles back into crouched pose. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "AirHurt",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Struck mid-air reaction and fall: knocked backward airborne in flailing arc with limbs spread, visor cap barely clinging on and huge belly arched, crashes flat onto his back on the ground line with heavy bounce and lies supine. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "SweepKnockdown",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Legs swept out from under him: both black jackboots fly up forward, heavy obese body tips over and slams flat onto his back on the ground line with a massive belly bounce, ending lying supine on the floor. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "HeavyKnockback",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Violent heavy knockback: blown off his feet backward from a devastating strike, tumbles heavily onto the ground line slamming onto his back with massive weight bounce and skidding to rest supine on the floor. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Grounded",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Lying flat on his back on the ground line after knockdown: huge round belly sticking up prominently, groaning weakly and twitching gloved hand while still gripping riding crop, cap tilted over brow. Crisp 90s arcade pixel art, static camera, aligned flat to ground line, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "WakeUp",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Laborious wake-up from lying supine on ground line: rolls heavily onto one side, plants gloved hand and jackboot, grunts hauling his massive round belly back up to his feet, straightens visor cap angrily into fighting stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Dizzy",
+          "loop": true,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Stunned dizzy loop in place: peaked visor cap crooked sideways over one eye, wobbling unsteadily in circles on wobbly knees, clutching his heaving belly with one glove while riding crop droops loosely, dazed expression. Crisp 90s arcade pixel art, static camera, seamless loop, no background."
+        }
+      ]
+    },
+    {
+      "batchId": "07-ko-intro-timeover-and-victories",
+      "frameCount": 56,
+      "animations": [
+        {
+          "kind": "custom",
+          "name": "KO",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Dramatic arcade knockout collapse: staggers backward clutching chest in disbelief, eyes rolling back, crashes heavily onto his back on the ground line with a huge belly thud, cap sliding over his eyes, motionless defeated pose. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Intro",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Pre-fight intro: stands with pompous authority adjusting his tight belt buckle under his huge belly and straightening his visor cap, slaps riding crop sharply into his left black-gloved palm, and snaps into fighting stance. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "TimeOver",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Time-over loss tantrum: throws a furious red-faced childish fit stomping his black jackboot twice and shaking his riding crop in frustration, then runs out of breath wheezing heavily with hands on knees. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Victory01",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Victory pose 1: tucks riding crop smugly under right arm, tugs down his tight buttoned tunic over his round belly, puffs chest out and raises chin arrogantly high with a pompous sneer, holds pose. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Victory02",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Victory pose 2: points riding crop mockingly down toward defeated opponent and bursts into a booming arrogant belly-laugh, huge gut jiggling up and down while left hand rests on hip, holds triumphant smirk. Crisp 90s arcade pixel art, static camera, no background."
+        },
+        {
+          "kind": "custom",
+          "name": "Victory03",
+          "loop": false,
+          "rawPrompt": true,
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Victory pose 3: lifts visor cap briefly to wipe sweat from his brow with black glove, settles cap back on, taps riding crop sharply twice against his shiny black jackboot, and folds arms proudly over his belly. Crisp 90s arcade pixel art, static camera, no background."
+        }
+      ]
+    }
+  ]
+}
+

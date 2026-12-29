@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyt7tsp2tevrl"
-path="res://.godot/imported/CrouchBlock.png-485e24ed68ac470e4b228564232a3156.ctex"
+path.bptc="res://.godot/imported/CrouchBlock.png-485e24ed68ac470e4b228564232a3156.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/KKK/Trimmed/CrouchBlock.png"
-dest_files=["res://.godot/imported/CrouchBlock.png-485e24ed68ac470e4b228564232a3156.ctex"]
+dest_files=["res://.godot/imported/CrouchBlock.png-485e24ed68ac470e4b228564232a3156.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

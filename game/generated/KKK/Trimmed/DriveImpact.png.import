@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkut1ww5rm4j8"
-path="res://.godot/imported/DriveImpact.png-b5832b8c45cd93a17eabe8e73a2dc537.ctex"
+path.bptc="res://.godot/imported/DriveImpact.png-b5832b8c45cd93a17eabe8e73a2dc537.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/KKK/Trimmed/DriveImpact.png"
-dest_files=["res://.godot/imported/DriveImpact.png-b5832b8c45cd93a17eabe8e73a2dc537.ctex"]
+dest_files=["res://.godot/imported/DriveImpact.png-b5832b8c45cd93a17eabe8e73a2dc537.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

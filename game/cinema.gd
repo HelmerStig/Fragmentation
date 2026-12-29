@@ -330,7 +330,7 @@ func barrage():
 		var key = "KKKHurtHigh" if high else "KKKHurtMedium"
 		pose(key+str(8+mini(12,hit_time)),foot,.98,true,.13*hit)
 	else:
-		pose("KKKAirHurt"+str((t-264)/2),foot,.95-.21*launch,true,.31*sin(launch*PI),165.*sin(launch*PI),false)
+		pose("KKKAirHurt"+str(floori((t-264.)*.5)),foot,.95-.21*launch,true,.31*sin(launch*PI),165.*sin(launch*PI),false)
 	var scale_actor = 1.28 if t>=254 else 1.02
 	pose(frame_key,Vector2(440.+45.*hit,632.).lerp(opener,launch),scale_actor)
 	if t>=264:

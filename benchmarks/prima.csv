@@ -1,0 +1,17 @@
+scene,phase,frames,fps,mean_ms,p95_ms,max_ms,over_budget,texture_MiB,static_MiB,draw_calls
+mississippi.tscn,fight_crt,360,160,6.25,13.862,21.312,4,7625,370,311
+mississippi.tscn,fight_clean,360,206,4.86,10.627,14.067,0,7611,380,309
+mississippi.tscn,BurningCross,273,225,4.45,8.152,9.87,0,7611,381,495
+mississippi.tscn,KO_KKK,190,199,5.04,7.27,44.146,3,7684,459,358
+mississippi.tscn,rematch_KKK,90,238,4.21,4.875,24.838,1,7704,481,311
+mississippi.tscn,Unchained,321,301,3.32,5.014,7.472,0,7704,481,376
+mississippi.tscn,KO_Slave,190,219,4.56,6.097,12.338,0,7704,481,371
+mississippi.tscn,rematch_Slave,90,227,4.41,7.298,8.992,0,7704,481,311
+cotton_field.tscn,fight_crt,360,183,5.48,12.884,22.875,7,7629,369,293
+cotton_field.tscn,fight_clean,360,218,4.58,9.711,13.233,0,7618,379,305
+cotton_field.tscn,BurningCross,273,260,3.84,6.57,8.697,0,7618,379,474
+cotton_field.tscn,KO_KKK,190,236,4.24,7.193,35.869,2,7691,458,347
+cotton_field.tscn,rematch_KKK,90,276,3.62,3.963,26.356,1,7711,480,293
+cotton_field.tscn,Unchained,321,351,2.85,5.472,11.632,0,7711,480,389
+cotton_field.tscn,KO_Slave,190,240,4.17,5.797,11.701,0,7711,480,344
+cotton_field.tscn,rematch_Slave,90,254,3.94,5.478,6.335,0,7711,480,288

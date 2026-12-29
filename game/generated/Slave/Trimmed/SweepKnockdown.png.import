@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gvbfdifvhlet"
-path="res://.godot/imported/SweepKnockdown.png-6fa8106d8e8970af451da7ace971592e.ctex"
+path.bptc="res://.godot/imported/SweepKnockdown.png-6fa8106d8e8970af451da7ace971592e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://generated/Slave/Trimmed/SweepKnockdown.png"
-dest_files=["res://.godot/imported/SweepKnockdown.png-6fa8106d8e8970af451da7ace971592e.ctex"]
+dest_files=["res://.godot/imported/SweepKnockdown.png-6fa8106d8e8970af451da7ace971592e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
