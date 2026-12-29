@@ -11,9 +11,17 @@ Il traguardo segue il [README](README.md) e comprende un incontro locale, due co
 1. Avviare `avvia-gioco.cmd` e premere un tasto o un pulsante. Navigare con le frecce o il pad, confermare con Invio o A e tornare indietro con Esc o B.
 2. In **1P VS 2P** scegliere i due combattenti e confermare entrambi. Selezionare l'arena e confermare per avviare la schermata VS. Vince chi conquista due round.
 3. **Story Mode** propone un prologo giocabile con Slave contro KKK. **Guide** apre le anteprime animate. **Allenamento** avvia Training. **Debug** ripristina il percorso originale con Mississippi Night e scorciatoie. **Opzioni** gestisce audio e CRT per la sessione. Il menu di pausa consente di tornare al menu principale.
-4. A incontro concluso, Start sul pad riavvia a ruoli invariati. Y sul pad o F4 riavvia scambiando i ruoli. R effettua un reset da tastiera. Vedi [gestione dello stage](game/cotton_field.gd) e [pausa](game/pause_menu.gd).
+4. Dopo l'annuncio del vincitore scegli **Rematch**, **Character Select**, **Stage Select** o **Main Menu**. Usa su e giù e conferma con Invio o A. R o Start riavvia a ruoli invariati. F4 o Y riavvia scambiando i comandi.
+
+### Schermata di vittoria
+
+La [schermata finale](game/victory_screen.gd) mostra il vincitore, il punteggio dei round, i colpi, i danni effettivi inflitti, la combo più lunga e la vita residua nell'ultimo round. Il tema originale dura sette secondi e suona una volta. La scelta dello stage conserva i personaggi. Entrambe le selezioni mantengono il lato e la difficoltà della CPU e riaprono il percorso Versus.
+
+Il voto parte da 80 punti. Ogni round perso costa 10 punti e ogni 4 danni subiti circa un punto. La combo migliore aggiunge 4 punti per colpo fino a 20. Le soglie sono S da 90, A da 75, B da 60, C da 45 e D sotto 45. Sono valori iniziali da bilanciare.
 
 ### Selezione Versus
+
+**The Last Arena** è la scena 3D dedicata alla scelta dei combattenti e alla schermata VS. I personaggi usano gli atlanti originali su una pedana metallica con riflessi e ombre di contatto. Alla conferma si accendono i cerchi al neon sotto i piedi. La [scena](game/last_arena/stage.gd) lascia spazio alle anteprime di Mississippi Night e Campo di cotone durante la scelta dello stage di combattimento.
 
 | Azione | Tastiera | Pad |
 |---|---|---|
@@ -24,11 +32,13 @@ Il traguardo segue il [README](README.md) e comprende un incontro locale, due co
 | Arena | ← / → e Invio | Sinistra / destra e A |
 | Annulla | Esc | B |
 
-Con lo stesso personaggio su entrambi i lati, il secondo combattente ha una variante azzurra. Le conferme usano le voci di intro disponibili. La schermata VS usa la chiamata Fight dell'annunciatore. Le anteprime delle arene usano le immagini del loader con uno zoom animato.
+Ogni personaggio è disponibile una sola volta. Prima della conferma cambiare personaggio scambia le due assegnazioni. Dopo la prima conferma il secondo giocatore può confermare il combattente rimasto oppure annullare con Esc o B. La regola vale anche per la CPU. Le conferme usano le voci di intro disponibili. La schermata VS usa la chiamata Fight dell'annunciatore. Le anteprime delle arene usano le immagini del loader con uno zoom animato.
 
 I livelli CPU modificano tempi di risposta, difesa, sequenze di attacco e uso delle Super. Il bilanciamento va provato su entrambi i lati.
 
 ### Audio degli stage e dei menu
+
+**vicebound.mp3** accompagna in loop la schermata iniziale, il menu e la selezione di personaggi e arena. La musica si abbassa durante le voci e la schermata VS, poi sfuma al caricamento dello stage. Il volume segue la voce Musica in Opzioni.
 
 Il [gestore audio](game/audio_director.gd) riproduce **kkk-stage.mp3** su Mississippi Night e **slave-stage.mp3** sul Campo di cotone. La musica parte con lo stage, continua tra i round, si abbassa in pausa e nelle Super cinematiche e sfuma a fine incontro. Guide lascia spazio alle anteprime senza avviare la colonna sonora dello stage.
 
@@ -70,8 +80,8 @@ Le prove automatiche non coprono una sessione reale con due persone, il bilancia
 ### 1. Chiudere il percorso dei due giocatori
 
 - [x] Aggiungere il menu principale con Versus, Allenamento e Debug. Verificato con [test_menu.gd](game/test_menu.gd) anche il ritorno al menu, il prologo, la guida e la CPU su entrambi i lati.
-- [x] Selezione indipendente di P1 e P2, incontri a specchio, scelta arena e schermata VS. Il [test degli abbinamenti](game/test_lineups.gd) copre prese frontali e posteriori e le tre Super da entrambi i lati per KKK contro KKK, Slave contro Slave e Slave contro KKK.
-- [ ] Aggiungere il ritorno alla scelta accanto ai comandi di rivincita e scambio già indicati nella [schermata del risultato](game/result_title.gd). Verificare che punteggio, barre, effetti, audio e camera ripartano correttamente dopo ciascuna opzione.
+- [x] Selezione esclusiva di KKK e Slave, scelta arena e schermata VS. Le prove tecniche sugli incontri a specchio rimangono nel simulatore, fuori dal menu.
+- [x] Aggiungere il ritorno alla scelta dei combattenti e dell'arena. Il [test di vittoria](game/test_victory.gd) verifica i quattro percorsi, le statistiche su due round, l'avvio del tema e l'azzeramento dei dati alla rivincita.
 - [ ] Verificare che nomi, icone, guida e vincitore corrispondano al giocatore corretto dopo lo scambio. Provare due pad, tastiera condivisa e tastiera più pad, inclusa la riconnessione.
 
 ### 2. Stabilizzare il combattimento

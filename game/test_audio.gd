@@ -25,6 +25,26 @@ func run():
 	mixer.cue("start")
 	assert(previous==mixer.next_voice)
 	root.set_meta("stage_muted",false)
+	change_scene_to_file("res://boot.tscn")
+	await scene_changed
+	mixer._process(1.)
+	assert(mixer.music.stream==mixer.TITLE and mixer.TITLE.loop)
+	var title_playback=mixer.music.get_stream_playback()
+	assert(title_playback!=null)
+	current_scene.page="main"
+	mixer._process(.1)
+	current_scene.row=current_scene.MAIN.find("1P VS 2P")
+	current_scene.choose()
+	for step in ["select","locked","arena","vs"]:
+		current_scene.versus.step=step
+		mixer._process(.5)
+		assert(mixer.music.get_stream_playback()==title_playback)
+	assert(mixer.envelope<.5)
+	menu.loading=true
+	mixer._process(.6)
+	assert(mixer.music.stream==null)
+	menu.loading=false
+	print("OK title, menu, character select, arena, VS, fade")
 	menu.mode="versus"
 	for scene in [menu.NIGHT,menu.DAY]:
 		change_scene_to_file(scene)

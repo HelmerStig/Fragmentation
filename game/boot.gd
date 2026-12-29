@@ -9,6 +9,7 @@ var page = "title":
 	set(value):
 		page = value
 		effects.show_logo = page=="title"
+		if versus: versus.sync_stage(page=="versus")
 var row = 0
 var home_row = 0
 var versus
@@ -29,6 +30,17 @@ func _ready():
 	effects.show_progress = false
 	effects.canvas.draw.connect(draw_menu)
 	effects.begin("",true,true)
+	if not ToolsMenu.return_select.is_empty():
+		var saved=ToolsMenu.return_select
+		ToolsMenu.return_select={}
+		choose()
+		for i in 2: versus.picks[i]=versus.IDS.find(saved.ids[i])
+		versus.cpu=saved.cpu
+		versus.level=saved.level
+		versus.arena=saved.arena
+		if saved.arena_only:
+			versus.locked=[true,true]
+			versus.step="arena"
 
 func _process(delta):
 	clock += delta
@@ -85,6 +97,7 @@ func choose(direction=0):
 			versus.step="select"
 			versus.locked=[false,false]
 			versus.elapsed=0.
+			versus.sync_stage(true)
 	elif page=="options":
 		if row==4:
 			if not direction: back()

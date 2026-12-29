@@ -42,9 +42,10 @@ void fragment(){
 		float bloom_gain = paused ? .22 : (.96*.82);
 		c=1.-(1.-clamp(c,vec3(0.),vec3(1.)))*(1.-bloom*(bloom_gain/total));
 		c*=1.-.11*smoothstep(.18,.72,length((UV-.5)*vec2(1.05,1.)));
-		c=pow(max(c,vec3(0.)),vec3(1./2.2));
+		// Undo the linear shadow segment from air.gdshader below 25% brightness.
+		c=min(c/.189465,pow(max(c,vec3(0.)),vec3(1./2.2)));
 		if(paused){
-			c=clamp((c-.035)*1.16,vec3(0.),vec3(1.));
+			c=clamp(c*1.04,vec3(0.),vec3(1.));
 		}
 		c=overlay(c,UV,1./TEXTURE_PIXEL_SIZE);
 	}

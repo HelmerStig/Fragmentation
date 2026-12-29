@@ -43,6 +43,7 @@ var native_resolution = true
 var focus_pass
 var fighters
 var pause_menu
+var victory
 var hud_demo_index = 0
 var shortcuts = Label.new()
 
@@ -218,6 +219,9 @@ func _ready():
 		pause_menu = preload("res://pause_menu.gd").new()
 		pause_menu.stage = self
 		prepared.add_child(pause_menu)
+		victory=preload("res://victory_screen.gd").new()
+		victory.stage=self
+		prepared.add_child(victory)
 	air.z_index = 20
 	prepared.add_child(air)
 	setup_crt()
@@ -344,6 +348,10 @@ func pan(metres):
 	drift=clampf(drift-metres*100,-620,620)
 
 func _unhandled_input(event):
+	if victory and victory.visible:
+		victory.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
 	if pause_menu and pause_menu.open:
 		if pause_menu.handle_input(event):
 			get_viewport().set_input_as_handled()

@@ -11,8 +11,10 @@ func press(key):
 
 func capture(name):
 	if "--capture" in OS.get_cmdline_user_args():
+		await process_frame
 		await RenderingServer.frame_post_draw
 		var img=root.get_texture().get_image()
+		if name=="select": img.save_png("res://.godot/last_arena.png")
 		img.resize(640,360)
 		img.save_png("res://.godot/menu_"+name+".png")
 
@@ -35,10 +37,13 @@ func run():
 		boot.row=["story","versus","guide","training"].find(mode)
 		press(KEY_ENTER)
 		if mode=="versus":
+			assert(boot.versus.stage.visible)
+			await capture("select")
 			press(KEY_D)
-			assert(boot.versus.picks==[1,1])
-			await capture("mirror")
+			assert(boot.versus.picks==[1,0])
 			press(KEY_LEFT)
+			assert(boot.versus.picks==[0,1])
+			press(KEY_D)
 			press(KEY_C)
 			press(KEY_C)
 			press(KEY_G)
@@ -46,13 +51,31 @@ func run():
 			assert(boot.versus.cpu==0 and boot.versus.picks==[1,0])
 			await capture("versus")
 			press(KEY_Z)
+			press(KEY_LEFT)
+			assert(boot.versus.picks==[1,0])
+			var click=InputEventMouseButton.new()
+			click.pressed=true
+			click.button_index=MOUSE_BUTTON_LEFT
+			click.position=Vector2(720,330)
+			boot._input(click)
+			assert(boot.versus.locked==[true,false])
+			var pad=InputEventJoypadButton.new()
+			pad.pressed=true
+			pad.button_index=JOY_BUTTON_DPAD_RIGHT
+			boot._input(pad)
+			assert(boot.versus.picks==[1,0])
 			press(KEY_U)
 			assert(boot.versus.step=="locked")
+			boot.versus.advance(.48)
+			await capture("locked")
 			boot.versus.advance(1.2)
 			press(KEY_RIGHT)
 			assert(boot.versus.arena==1)
+			assert(not boot.versus.stage.visible and boot.effects.backdrop.visible)
 			await capture("stage")
 			press(KEY_ENTER)
+			boot.versus.advance(.5)
+			assert(boot.versus.stage.visible and not boot.effects.backdrop.visible)
 			await capture("vs")
 			boot.versus.advance(2.3)
 		elif mode=="story":

@@ -14,6 +14,7 @@ var progress = 0.
 var accent = Color("ff763f")
 var started = 0
 var halo = GradientTexture2D.new()
+var arena_visible = false
 var show_logo = true
 var show_progress = true
 
@@ -90,13 +91,13 @@ func paint():
 	var t = (Time.get_ticks_msec()-started)*.001
 	canvas.material.set_shader_parameter("elapsed",t)
 	canvas.material.set_shader_parameter("logo_visible",show_logo)
-	if not backdrop.visible:
+	if not backdrop.visible and not arena_visible:
 		canvas.draw_rect(Rect2(Vector2.ZERO,size),Color("080a11"))
 	canvas.draw_set_transform(size*.5,0.,Vector2.ONE*unit)
 	var half = size*.5/unit
 	var pulse = .9+.1*sin(t*4.)
-	glow(Vector2(0,-30),Vector2(840,270),.36*pulse)
-	glow(Vector2(0,half.y),Vector2(half.x*1.6,230),.3*pulse)
+	if not arena_visible: glow(Vector2(0,-30),Vector2(840,270),.36*pulse)
+	if not arena_visible: glow(Vector2(0,half.y),Vector2(half.x*1.6,230),.3*pulse)
 	for j in 164:
 		var depth = fposmod(j*.754877,1.)
 		var phase = fposmod(t*(.095+.23*depth)+j*.618034,1.)

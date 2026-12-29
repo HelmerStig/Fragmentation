@@ -1,8 +1,10 @@
 extends Node
 
 const SETTINGS = "user://audio.cfg"
+const TITLE = preload("res://audio/vicebound.mp3")
 const NIGHT = preload("res://audio/kkk-stage.mp3")
 const DAY = preload("res://audio/slave-stage.mp3")
+const VICTORY = preload("res://audio/victory.wav")
 const CUES = {
 	"cursor": [preload("res://audio/cursor.wav"),1.0,-11.],
 	"confirm": [preload("res://audio/accept.wav"),1.0,-7.],
@@ -66,16 +68,32 @@ func cue(key):
 func _process(delta):
 	var stage=get_tree().current_scene
 	var menu=get_node("/root/ToolsMenu")
+	if stage and stage.scene_file_path=="res://boot.tscn":
+		if menu.loading:
+			fade_out(delta,.45)
+		else:
+			var versus=stage.versus if stage.page=="versus" else null
+			var duck=versus and (versus.step=="vs" or versus.sound.playing)
+			play_track(TITLE,.45 if duck else 1.,delta)
+		return
 	if not stage or stage.scene_file_path not in [menu.DAY,menu.NIGHT] or menu.mode=="guide":
 		fade_out(delta,.32)
 		return
 	if menu.loading: return
 	var sim=stage.fighters.sim
 	if sim.match_winner>=0:
+		if stage.victory and stage.victory.visible:
+			play_track(VICTORY,1.,delta)
+			return
 		track_ended=true
 		fade_out(delta,1.8)
 		return
-	var track=NIGHT if stage.night else DAY
+	var target=1.
+	if stage.pause_menu.open: target=.24
+	elif stage.fighters.cinema.visible or sim.charging>=0: target=.36
+	play_track(NIGHT if stage.night else DAY,target,delta)
+
+func play_track(track,target,delta):
 	if music.stream!=track or track_ended:
 		if music.stream!=track and music.playing and envelope>0.:
 			fade_out(delta,.32)
@@ -85,9 +103,6 @@ func _process(delta):
 		envelope=0.
 		music.volume_db=-80.
 		music.play()
-	var target=1.
-	if stage.pause_menu.open: target=.24
-	elif stage.fighters.cinema.visible or sim.charging>=0: target=.36
 	envelope=move_toward(envelope,target,delta*(5. if target<envelope else 1.65))
 	apply_gain()
 

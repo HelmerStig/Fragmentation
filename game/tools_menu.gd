@@ -12,6 +12,14 @@ var cpu_slot = -1
 var lineup = ["KKK","Slave"]
 var difficulty = 3
 var return_row = -1
+var return_select = {}
+
+func reopen_versus(stage,arena_only):
+	var ids=stage.fighters.sim.lineup.duplicate()
+	if stage.fighters.swapped: ids.reverse()
+	return_select={"ids":ids,"cpu":cpu_slot,"level":difficulty,"arena":int(not stage.night),"arena_only":arena_only}
+	mode="versus"
+	go_home()
 
 func go_home():
 	return_row = {"story":0,"versus":1,"guide":2,"training":3,"debug":5}.get(mode,0)
@@ -102,6 +110,7 @@ func _input(event):
 		return
 	if scene.scene_file_path=="res://boot.tscn" or mode=="guide": return
 	if scene.scene_file_path in [DAY,NIGHT]:
+		if scene.victory and scene.victory.visible: return
 		if event.keycode==KEY_TAB:
 			get_viewport().set_input_as_handled()
 			open_scene(DAY if scene.scene_file_path==NIGHT else NIGHT)

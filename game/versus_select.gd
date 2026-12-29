@@ -12,7 +12,19 @@ var since = [0.,0.]
 var cpu = -1
 var level = 3
 var arena = 0
-var step = "select"
+var stage
+var step = "select":
+	set(value):
+		step=value
+		if stage: sync_stage(true)
+
+func sync_stage(active):
+	stage.visible=active and step!="arena"
+	var effects=canvas.get_parent()
+	effects.arena_visible=stage.visible
+	effects.backdrop.visible=not stage.visible
+	if stage.visible: stage._process(0.)
+
 var elapsed = 0.
 var clips = {}
 var mixer
@@ -32,6 +44,10 @@ func setup(host):
 			clip.atlas=load("res://generated/"+clip.texture)
 			clips[clip.character+clip.move]=clip
 
+	stage=preload("res://last_arena/stage.gd").new()
+	stage.selection=self
+	host.add_child(stage)
+
 func play(path):
 	if canvas.get_window().get_meta("stage_muted",false): return
 	sound.stream=load("res://generated/"+path+".wav")
@@ -45,8 +61,17 @@ func advance(delta):
 		elapsed=0.
 	return step=="vs" and elapsed>=2.2
 
+func select_fighter(side,index):
+	if locked[side]: return false
+	var other=1-side
+	if picks[other]==index:
+		if locked[other]: return false
+		picks[other]=picks[side]
+	picks[side]=index
+	return true
+
 func confirm(side):
-	if locked[side]: return
+	if locked[side] or picks[0]==picks[1]: return
 	mixer.cue("lock")
 	locked[side]=true
 	since[side]=elapsed
@@ -79,7 +104,7 @@ func navigate(e,key):
 				side=int(p.x>=640)
 				if absf(p.x-640)<161:
 					side=0 if not locked[0] else 1
-					if not locked[side]: picks[side]=int(p.x>=640)
+					if not select_fighter(side,int(p.x>=640)): return
 				confirm(side)
 				return
 		elif step=="arena" and p.y<530:
@@ -122,8 +147,7 @@ func navigate(e,key):
 		if pad and (pads.size()==1 or cpu>=0): side=int(locked[0])
 		if not pad and key in [KEY_ENTER,KEY_SPACE]: side=int(locked[0])
 		if key in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] and not locked[side]:
-			mixer.cue("cursor")
-			picks[side]=1-picks[side]
+			if select_fighter(side,1-picks[side]): mixer.cue("cursor")
 		if accept: confirm(side)
 
 func text(x,y,value,size,color=Color.WHITE,width=400):
@@ -139,7 +163,7 @@ func panel(rect,color):
 	for n in [12,6,2]:
 		canvas.draw_rect(rect,Color(color,2./n),false,n,true)
 
-func fighter(i):
+func current_pose(i):
 	var id=IDS[picks[i]]
 	var victory=locked[i] and step in ["select","locked"]
 	var clip=clips[id+("Victory01" if victory else "Idle")]
@@ -151,19 +175,24 @@ func fighter(i):
 	var r=frame.region
 	var src=Rect2(r[0],r[1],r[2],r[3])
 	var unit=2./3. # Atlas cells are 512 px, metadata uses 768 px.
-	var x=244+792*i
-	if step=="vs": x+=(2*i-1)*280.*pow(1.-smoothstep(0.,.26,elapsed),2.)
 	var tint=Color("78cfff") if i==1 and picks[0]==picks[1] else Color.WHITE
-	canvas.draw_set_transform(Vector2(x,342),0,Vector2(1-2*i,1))
-	canvas.draw_texture_rect_region(clip.atlas,Rect2(-327,-327,654,654),Rect2(src.position*unit,src.size*unit),tint)
-	canvas.draw_set_transform(Vector2.ZERO)
-	text(x,561,id.to_upper(),47,COLORS[i])
+	return [clip.atlas,Rect2(src.position*unit,src.size*unit),tint]
+
+func fighter_label(i):
+	var id=IDS[picks[i]]
+	var x=244+792*i
 	var who="CPU" if cpu==i else "P"+str(i+1)
-	text(x,154,who+("   /   READY" if locked[i] and step!="vs" else ""),23,COLORS[i])
+	var tint=COLORS[i]
+	var tag=who+("   /   READY" if locked[i] and step!="vs" else "")
+	var plate=PackedVector2Array([Vector2(x-60,580),Vector2(x+70,580),Vector2(x+60,623),Vector2(x-70,623)])
+	canvas.draw_colored_polygon(plate,Color("080919ef"))
+	canvas.draw_line(plate[2],plate[3],tint,3.)
+	text(x,610,id.to_upper(),24,tint)
+	text(x,564,tag,22,Color.WHITE)
 
 func draw():
-	canvas.draw_rect(Rect2(0,0,1280,720),Color("05051a88"))
 	if step=="arena":
+		canvas.draw_rect(Rect2(0,0,1280,720),Color("05051a88"))
 		text(640,96,"STAGE SELECT",52,GOLD,920)
 		for i in 2:
 			var x=54+i*602
@@ -177,11 +206,7 @@ func draw():
 			text(x+285,562,NAMES[i],29,color,570)
 		text(640,666,"←  →    ARENA       INVIO / A    CONFERMA       ESC / B    INDIETRO",19,Color.WHITE,1120)
 		return
-	for i in 2:
-		var x=244+792*i
-		canvas.draw_texture_rect(canvas.get_parent().halo,Rect2(x-335,40,670,610),false,Color(COLORS[i],.41))
-		canvas.draw_line(Vector2(x-186,511),Vector2(x+186,511),COLORS[i],3)
-		fighter(i)
+	for i in 2: fighter_label(i)
 	if step=="vs":
 		text(640,95,NAMES[arena],30,GOLD,850)
 		var pulse=.65+.35*sin(elapsed*6.)
@@ -193,7 +218,7 @@ func draw():
 		text(640,409,"VS",137,GOLD)
 		text(640,658,"GET READY",26)
 		return
-	text(640,85,"CHARACTER SELECT",48,GOLD,940)
+	text(640,77,"CHARACTER SELECT",28,GOLD,940)
 	for i in 2:
 		var x=489+158*i
 		var rect=Rect2(x,255,144,156)

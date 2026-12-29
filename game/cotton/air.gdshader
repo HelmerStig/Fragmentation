@@ -18,6 +18,7 @@ uniform vec4 destruction;
 uniform vec4 ground_pulse;
 uniform float pan;
 uniform bool crt=true;
+uniform bool results=false;
 // Position relative to the fight line, intensity and column height fraction.
 uniform vec4 flame;
 uniform vec4 orb_heat;
@@ -273,10 +274,13 @@ void fragment(){
 		col=mix(col,steel,deflect_power*.86*(1.-smoothstep(.12,.48,col.b-col.r)));
 		col+=vec3(.09,.54,1.)*ripple*smoothstep(.29,.83,noise2((p-deflect.xy)*52.));
 	}
+	if(results) col=textureLod(screen,SCREEN_UV,0.).rgb;
 	if(crt){
 		vec2 pixel=floor(FRAGCOORD.xy);
-		col+=(hash(pixel+floor(stage_time*12.))-.5)*.05;
-		col=pow(clamp((col-3./255.)/(252./255.),vec3(0.),vec3(1.)),vec3(2.2/.96));
+		col+=(hash(pixel+floor(stage_time*12.))-.5)*.05*smoothstep(0.,.12,col);
+		// Keep shadow steps in the 8-bit viewport. Paired with crt.gdshader.
+		col=clamp(col,0.,1.);
+		col=max(col*.189465,pow(col,vec3(2.2)));
 	}
 	COLOR=vec4(col,1.);
 }

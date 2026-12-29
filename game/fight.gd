@@ -92,6 +92,9 @@ var round_winner = -1
 var round_perfect = false
 var round_over_ticks = 0
 var match_winner = -1
+var match_damage = [0,0]
+var match_hits = [0,0]
+var match_best = [0,0]
 const Finale = preload("res://round_finale.gd")
 var cinematic_ko = false
 var wins = [0,0]
@@ -169,6 +172,9 @@ func next_round():
 	for i in 2: fighters[i].meter = saved_meter[i]
 
 func reset_match():
+	match_damage = [0,0]
+	match_hits = [0,0]
+	match_best = [0,0]
 	wins = [0,0]
 	round_number = 1
 	match_winner = -1
@@ -994,6 +1000,21 @@ func resolve_supers():
 					hit.next_hit = ceili((hits[j+1].at_tick-f.age)/(1. if f.action in LEVEL_THREE else SUPER_SPEED))
 
 func step(a, b):
+	if not match_rules or match_winner>=0:
+		step_combat(a,b)
+		return
+	var hp0=fighters[0].hp
+	var hp1=fighters[1].hp
+	step_combat(a,b)
+	match_damage[0]+=maxi(0,hp1-fighters[1].hp)
+	match_damage[1]+=maxi(0,hp0-fighters[0].hp)
+	for hit in impacts:
+		if hit.blocked or hit.get("parried",false) or hit.get("damage",0)<=0: continue
+		var side=1-hit.target
+		match_hits[side]+=1
+		match_best[side]=maxi(match_best[side],fighters[side].hits)
+
+func step_combat(a,b):
 	events.clear()
 	impacts.clear()
 	dust_events.clear()
