@@ -55,8 +55,8 @@ func _init():
 				var guard=Fight.DOWN|Fight.RIGHT if di else 0
 				if overload: atk=Fight.PARRY if tick>=10 and tick<36 else 0
 				if surge:
-					atk = Fight.RIGHT if tick==5 else 0
-					if tick==8: atk=Fight.RIGHT|Fight.DASH
+					atk = Fight.DEFLECT if tick>=4 and tick<=8 else 0
+					if tick in [5,8]: atk |= Fight.RIGHT
 					if tick==28: atk=Fight.PUNCH
 				if parry:
 					guard=Fight.DRIVE if tick==0 else 0

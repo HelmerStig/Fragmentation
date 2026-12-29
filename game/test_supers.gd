@@ -1,4 +1,5 @@
 extends SceneTree
+const Commands=preload("res://command_fixture.gd")
 const Fight = preload("res://fight.gd")
 
 func _init():
@@ -14,7 +15,7 @@ func check_late_hits(sim,i):
 		v.x = f.x+f.face*scenario[0]
 		var contacts = []
 		for n in 275:
-			var command = Fight.SUPER_TWO if n==0 else 0
+			var command = Commands.super_input(sim,i,Fight.SUPER_TWO) if n==0 else 0
 			sim.step(command if i==0 else 0,command if i==1 else 0)
 			for h in sim.impacts:
 				contacts.append(h.super_index)
@@ -39,11 +40,12 @@ func run():
 			check_late_hits(sim,i)
 			sim.reset()
 			for n in 180:
-				var command = Fight.SUPER_ONE if n==0 else 0
+				var command = Commands.super_input(sim,i,Fight.SUPER_ONE) if n==0 else 0
 				sim.step(command if i==0 else 0,command if i==1 else 0)
 				if sim.fighters[i].super_finish: break
 			assert(sim.fighters[i].super_finish)
-			sim.step(Fight.SUPER_TWO if i==0 else 0,Fight.SUPER_TWO if i==1 else 0)
+			var next=Commands.super_input(sim,i,Fight.SUPER_TWO)
+			sim.step(next if i==0 else 0,next if i==1 else 0)
 			assert(sim.fighters[i].action==Fight.LEVEL_TWO[i])
 			for n in 210: sim.step(0,0)
 			assert(sim.fighters[i].display_hits==9)
@@ -68,7 +70,7 @@ func run():
 			var hits = 0
 			var snap = 0
 			for n in 295:
-				var attack = (Fight.SUPER_TWO if lv2 else Fight.SUPER_ONE) if n==0 else 0
+				var attack = Commands.super_input(sim,i,(Fight.SUPER_TWO if lv2 else Fight.SUPER_ONE)) if n==0 else 0
 				var block = Fight.DOWN | (Fight.LEFT if v.face==1 else Fight.RIGHT) if mode=="guard" else 0
 				sim.step(attack if i==0 else block,attack if i==1 else block)
 				if n<Fight.CHARGE: assert(sim.tick==start and sim.charge==Fight.CHARGE-n)

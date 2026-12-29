@@ -11,14 +11,14 @@ func _init():
 		var back=F.LEFT if i==0 else F.RIGHT
 		sim.reset_match()
 		var f=sim.fighters[i]
-		f.drive=100
+		f.drive=122
 		f.drive_delay=30
-		for key in [forward,0,forward|F.DASH]: step(i,key)
+		for key in [forward|F.DEFLECT,F.DEFLECT,forward|F.DEFLECT]: step(i,key)
 		assert(f.overload and f.rush and f.drive==0)
 		assert("overload-"+f.id in sim.events)
 		for t in 400: step(i,0)
 		assert(f.drive==400 and f.overload)
-		for key in [F.PARRY,0,F.DRIVE,0,forward,0,forward|F.DASH]:
+		for key in [F.PARRY,0,F.DRIVE,0,forward|F.DEFLECT,F.DEFLECT,forward|F.DEFLECT]:
 			step(i,key)
 			assert(not f.rush and f.action not in ["Parry","DriveImpact"])
 		for t in 192: step(i,0)

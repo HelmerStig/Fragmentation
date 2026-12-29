@@ -235,6 +235,10 @@ func make_label(align) -> Label:
 	l.add_theme_constant_override("shadow_outline_size", 12)
 	return l
 
+func player_tag(index):
+	var slot=1-index if get_window().get_meta("swap_controls",false) else index
+	return "P"+str(slot+1)
+
 func show_banner(text: String, col: Color = Color("ffdd44"), sub: String = ""):
 	banner_text = text
 	sub_banner_text = sub
@@ -301,7 +305,7 @@ func record_combat(s):
 	if s == null: return
 	for ev in s.events:
 		if ev=="wall-crush":
-			var attacker = 1 if s.wall_burst.target==s.fighters[0].id else 0
+			var attacker = 1-s.wall_burst.slot
 			push_callout(attacker,"WALL CRUSH!",Color("ff7824" if s.wall_burst.boost else "ffe486"),1.15)
 		if ev.begins_with("overload-") or ev.begins_with("restored-"):
 			var empty = ev.begins_with("overload-")
@@ -475,7 +479,7 @@ func update_hud(delta: float, screen_size: Vector2, unit: float):
 		hmat.set_shader_parameter("ready_glow", 0.0)
 
 		var nl = name_labels[i]
-		nl.text = f.id.to_upper()
+		nl.text = f.id.to_upper()+("  "+player_tag(i) if sim.fighters[0].id==sim.fighters[1].id else "")
 		nl.add_theme_font_size_override("font_size", roundi(17.0 * unit))
 		nl.size = Vector2(180.0 * unit, 22.0 * unit)
 		nl.position = Vector2(bx if i == 0 else (bx + bar_w - 180.0 * unit), top_y - 16.0 * unit)

@@ -1,4 +1,5 @@
 extends SceneTree
+const Commands=preload("res://command_fixture.gd")
 const Fight = preload("res://fight.gd")
 func _init():
 	run.call_deferred()
@@ -31,14 +32,14 @@ func run():
 				v.x = 1280-v.x
 			if mode=="cancel":
 				for n in 240:
-					var input = Fight.SUPER_TWO if n==0 else 0
+					var input = Commands.super_input(sim,i,Fight.SUPER_TWO) if n==0 else 0
 					sim.step(input if i==0 else 0,input if i==1 else 0)
 					if f.super_finish: break
 				assert(sim.can_cancel_super(f,3))
 			var hits = 0
 			var snap = 0
 			for n in 530:
-				var attack = Fight.SUPER_THREE if n==0 else 0
+				var attack = Commands.super_input(sim,i,Fight.SUPER_THREE) if n==0 else 0
 				var block = (Fight.LEFT if v.face==1 else Fight.RIGHT)|Fight.DOWN if mode=="block" else 0
 				sim.step(attack if i==0 else block,attack if i==1 else block)
 				if n==0: assert(f.action==Fight.LEVEL_THREE[i])

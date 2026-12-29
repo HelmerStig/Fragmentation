@@ -1,4 +1,5 @@
 extends SceneTree
+const Commands=preload("res://command_fixture.gd")
 
 const Fight = preload("res://fight.gd")
 class Probe extends "res://motion_audio.gd":
@@ -33,7 +34,7 @@ func run():
 			var free_at = 0.
 			var count = 0
 			for n in 500:
-				var command = Fight.SUPER_THREE if n==0 else 0
+				var command = Commands.super_input(sim,i,Fight.SUPER_THREE) if n==0 else 0
 				sim.step(command if i==0 else 0,command if i==1 else 0)
 				var before = played[i].size()
 				audio.update(sim)
@@ -52,7 +53,7 @@ func run():
 		audio.reset()
 		played[i].clear()
 		for n in 40:
-			var command = Fight.SUPER_ONE if n==0 else 0
+			var command = Commands.super_input(sim,i,Fight.SUPER_ONE) if n==0 else 0
 			sim.step(command if i==0 else 0,command if i==1 else 0)
 			audio.update(sim)
 			if n<Fight.CHARGE: assert(played[i].size()==1)

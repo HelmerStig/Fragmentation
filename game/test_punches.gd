@@ -68,7 +68,9 @@ func run():
 				sim.reset()
 				var direction = Fight.RIGHT if (i==0)==forward else Fight.LEFT
 				var input = [0,0]
-				input[i] = direction|Fight.DASH
+				input[i] = direction
+				sim.step(input[0],input[1])
+				sim.step(0,0)
 				sim.step(input[0],input[1])
 				for tick in 8: sim.step(0,0)
 				var x = sim.fighters[i].x

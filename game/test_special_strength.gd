@@ -15,6 +15,7 @@ func _init():
 			var dash = move in ["SpectralMarch","PhantomKick"]
 			var button = [Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK][power] if dash else [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY][power]
 			for input in [Fight.DOWN,Fight.DOWN|dir,dir|button]: sim.step(input,0)
+			while f.first_key: sim.step(button if dash else 0,0)
 			var start = 0
 			var elapsed = 0
 			var shots = 0
@@ -48,6 +49,7 @@ func _init():
 			var dir = Fight.LEFT if family=="ChainHook" else Fight.RIGHT
 			var button = [Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK][power] if family=="GroundBreaker" else [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY][power]
 			for input in [Fight.DOWN,Fight.DOWN|dir,dir|button]: sim.step(0,input)
+			while f.first_key: sim.step(0,0)
 			var move = family
 			assert(f.action==move and f.power==power)
 			var start = 0
@@ -74,6 +76,7 @@ func _init():
 			var slave = sim.fighters[1]
 			if mode=="miss": slave.x+=120
 			for input in [Fight.DOWN,Fight.DOWN|Fight.LEFT,Fight.LEFT|punch]: sim.step(0,input)
+			while slave.first_key: sim.step(0,punch if mode=="held" else 0)
 			var hits = 0
 			var uppercut = false
 			var tapped = false

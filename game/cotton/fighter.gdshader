@@ -20,6 +20,7 @@ void vertex() {
 }
 
 uniform bool silhouette;
+uniform bool alternate = false;
 void fragment() {
 	vec3 ambient = night ? vec3(.34,.38,.50) : vec3(.60,.44,.30);
 	vec3 fill = night ? vec3(.36,.50,.78) : vec3(.64,.50,.38);
@@ -73,6 +74,7 @@ void fragment() {
 		float edge=1.-texture(TEXTURE,UV+trail).a;
 		COLOR.rgb+=rush*vec3(.07,1.,.45)*(.12+edge*.94);
 	}
+	if(alternate) COLOR.rgb=COLOR.bgr*vec3(.55,1.1,1.55)+vec3(.02,.07,.17);
 	if(exhausted) COLOR.rgb=mix(COLOR.rgb,vec3(dot(COLOR.rgb,vec3(.299,.587,.114))),.54);
 	if(silhouette) COLOR.rgb=vec3(.99,.88,.68);
 }

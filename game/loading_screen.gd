@@ -14,6 +14,8 @@ var progress = 0.
 var accent = Color("ff763f")
 var started = 0
 var halo = GradientTexture2D.new()
+var show_logo = true
+var show_progress = true
 
 func _ready():
 	halo.width = 128
@@ -87,6 +89,7 @@ func paint():
 	var unit = minf(size.x/1280.,size.y/720.)
 	var t = (Time.get_ticks_msec()-started)*.001
 	canvas.material.set_shader_parameter("elapsed",t)
+	canvas.material.set_shader_parameter("logo_visible",show_logo)
 	if not backdrop.visible:
 		canvas.draw_rect(Rect2(Vector2.ZERO,size),Color("080a11"))
 	canvas.draw_set_transform(size*.5,0.,Vector2.ONE*unit)
@@ -105,6 +108,9 @@ func paint():
 		glow(pos,Vector2.ONE*radius*7.,alpha*.8)
 		canvas.draw_line(pos,pos+Vector2(-cos(j*18.+phase*7.),2.+depth*depth*10.),Color(accent,alpha*.72),radius,true)
 		canvas.draw_circle(pos,radius,Color(accent.lightened(.55),alpha),true,-1.,true)
+	if not show_logo:
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
 	canvas.draw_set_transform_matrix(Transform2D(Vector2(unit,0),Vector2(-.18*unit,unit),size*.5+Vector2(-8,-38)*unit))
 	for stroke in [24,14,8,4,2]:
 		canvas.draw_string_outline(font,Vector2(-600,0),"VICEBOUND",1,1200,114,stroke,Color(accent,pulse*.68/stroke))
@@ -115,6 +121,9 @@ func paint():
 		canvas.draw_line(Vector2(side*230,0),Vector2(side*350,0),Color(accent,.72),2.)
 	canvas.draw_string_outline(subtitle,Vector2(-490,10),"A WORLD IN FLAMES",1,980,28,4,Color(accent,.14))
 	canvas.draw_string(subtitle,Vector2(-490,10),"A WORLD IN FLAMES",1,980,28,accent.lightened(.25))
+	if not show_progress:
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
 	canvas.draw_string(tagline,Vector2(-490,66),"Hate. Lust. Power. Let it burn.",1,980,23,Color.WHITE)
 	canvas.draw_rect(Rect2(-370,183,740,5),Color("292e3b"))
 	for spread in [12,6,3]:

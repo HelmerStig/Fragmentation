@@ -6,6 +6,8 @@ var pages = {}
 var glow
 var t = 0
 var fire = false
+var mirror_match = false
+var actor_index = 0
 var frame_key = ""
 var flip = 1
 var hit_time = 0
@@ -54,9 +56,11 @@ func update_shot(view,size,unit):
 	var sim = view.sim
 	var f = active(sim)
 	var air = view.stage.air.material
-	var actor = 0 if f!=null and f.id=="KKK" else 1
+	mirror_match = sim.fighters[0].id==sim.fighters[1].id
+	var opener_index = 0 if sim.fighters[0].action=="Unchained" else 1
+	actor_index = sim.fighters.find(f) if f!=null else opener_index
 	t = f.age if f!=null else 0
-	fire = actor==0
+	fire = f!=null and f.id=="KKK"
 	end_hit = 228 if fire else 264
 	var start = 30 if fire else 40
 	var end = 268 if fire else 286
@@ -67,16 +71,16 @@ func update_shot(view,size,unit):
 			for shadow in view.projections[i]: shadow.hide()
 	view.sparks.visible = not cut
 	view.stage.foliage_layer.visible = not cut
-	visible = f!=null or (sim.fighters[1].action=="Unchained" and sim.fighters[1].age>=18 and sim.fighters[1].age<37)
+	visible = f!=null or (sim.fighters[opener_index].action=="Unchained" and sim.fighters[opener_index].age>=18 and sim.fighters[opener_index].age<37)
 	if not visible:
 		air.set_shader_parameter("cinema",Vector4.ZERO)
 		air.set_shader_parameter("ground_pulse",Vector4.ZERO)
 		return
 	if f==null:
-		f = sim.fighters[1]
+		f = sim.fighters[opener_index]
 		t = f.age
 	flip = f.direction
-	var other = sim.fighters[1-actor]
+	var other = sim.fighters[1-actor_index]
 	glow = view.effects.dust_sprite
 	position = size*.5
 	scale = Vector2(unit*flip,unit)
@@ -126,6 +130,13 @@ func reset_transform():
 	draw_set_transform(Vector2(-640,-360))
 
 func pose(key,foot,s=1.,mirror=false,tilt=0.,lift=0.,shadow=true):
+	var victim = key.begins_with("Slave") if fire else key.begins_with("KKK")
+	var shade = self.shade
+	if mirror_match:
+		if victim:
+			key = key.replace("SlaveFrontAirRecoil","KKKAirHurt").replace("KKKUnchainedDrag","SlaveHurtMedium").replace("KKKUnchainedGut","SlaveHurtHigh")
+			key = key.replace("Slave","KKK") if fire else key.replace("KKK","Slave")
+		if victim==(actor_index==0): shade *= Color("78cfff")
 	var a = cells[key]
 	var tex = pages[a[0]]
 	var src = Rect2(a[1],a[2],a[3],a[4])

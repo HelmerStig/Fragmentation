@@ -1,4 +1,5 @@
 extends SceneTree
+const Commands=preload("res://command_fixture.gd")
 
 const Fight = preload("res://fight.gd")
 
@@ -36,7 +37,7 @@ func run():
 	key.keycode = KEY_F2
 	stage._unhandled_input(key)
 	assert(sim.match_rules and is_equal_approx(sim.fighters[0].meter, 0.0))
-	sim.step(Fight.SUPER_ONE, 0)
+	sim.step(Commands.super_input(sim,0,Fight.SUPER_ONE), 0)
 	assert(sim.charging == -1, "Super should require 100 meter in Match mode")
 	var start_ticks = sim.round_ticks
 	sim.fighters[0].x = 560
@@ -52,7 +53,7 @@ func run():
 	for t in 30:
 		sim.step(0, 0)
 	sim.fighters[0].meter = 150.0
-	sim.step(Fight.SUPER_ONE, 0)
+	sim.step(Commands.super_input(sim,0,Fight.SUPER_ONE), 0)
 	assert(sim.charging == 0 and is_equal_approx(sim.fighters[0].meter, 50.0))
 	sim.charge = 0
 	sim.charging = -1

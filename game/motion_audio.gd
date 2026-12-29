@@ -88,7 +88,7 @@ func update(sim):
 		return
 	if not muted:
 		if "wall-crush" in sim.events:
-			var side = 0 if sim.wall_burst.target==sim.fighters[0].id else 1
+			var side = sim.wall_burst.slot
 			play_cue(side,[0,"ground-impact",.88,.75 if sim.wall_burst.boost else .92])
 			play_cue(side,[0,"fall-heavy",.74,.81])
 			if sim.wall_burst.boost: play_cue(side,[0,"chain-drop",.56,.74])

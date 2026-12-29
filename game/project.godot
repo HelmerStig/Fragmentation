@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 ToolsMenu="*res://tools_menu.gd"
+AudioDirector="*res://audio_director.gd"
 
 [display]
 window/size/viewport_width=1280

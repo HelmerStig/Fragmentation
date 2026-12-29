@@ -23,21 +23,22 @@ func _init():
 					if sim.impacts: break
 					step(i,0)
 				assert(f.connected==combo)
-			step(i,forward)
-			step(i,F.DASH if mode=="early" else 0)
+			var hold=0 if mode in ["dash","late","impact"] else (F.PARRY if mode=="early" else F.DEFLECT)
+			step(i,forward|hold)
+			step(i,hold)
 			if mode=="impact":
 				step(i,forward|F.DRIVE)
 				assert(f.action=="DriveImpact" and not f.rush)
 				continue
-			step(i,forward if mode in ["dash","late"] else forward|F.DASH)
-			if mode=="late": step(i,F.DASH)
+			step(i,forward|hold)
+			if mode=="late": step(i,F.DEFLECT)
 			while sim.freeze>0: step(i,0)
 			if combo: step(i,0)
-			if mode in ["empty","poor","dash","miss"]:
+			if mode in ["empty","poor","dash","late","miss"]:
 				assert(not f.rush and f.action!="DriveImpact",mode)
 				if mode=="dash":assert(f.action=="DashForward")
 				continue
-			assert(f.rush and f.drive==(300 if combo else 500),mode)
+			assert(f.rush and f.drive==(300 if combo else 478),mode)
 			var start = f.x
 			step(i,0)
 			if mode in ["low","high","hit"]:
@@ -56,7 +57,7 @@ func _init():
 				for t in F.Drive.RUSH_TICKS-1: step(i,0)
 				assert(not f.rush and absi(f.x-start)==F.Drive.RUSH_DISTANCE)
 		sim.reset()
-		step(i,forward|F.DASH)
+		for key in [forward,0,forward]: step(i,key)
 		assert(sim.fighters[i].action=="DashForward" and not sim.fighters[i].rush)
 		assert(sim.fighters[i].drive==600)
 		var start_x = sim.fighters[i].x
@@ -66,12 +67,12 @@ func _init():
 		var rival = sim.fighters[1-i]
 		rival.x = sim.fighters[i].x+sim.fighters[i].face*512
 		var rival_start = rival.x
-		for command in [forward,0,forward|F.DASH]: step(i,command)
+		for command in [forward|F.DEFLECT,F.DEFLECT,forward|F.DEFLECT]: step(i,command)
 		for t in F.Drive.RUSH_TICKS: step(i,0)
 		assert(rival.x==rival_start and absi(sim.fighters[i].x-rival.x)==148)
 		sim.reset()
 		sim.fighters[1-i].x=sim.fighters[i].x+sim.fighters[i].face*180
-		for command in [forward,0,forward|F.DASH,0,F.PUNCH]: step(i,command)
+		for command in [forward|F.DEFLECT,F.DEFLECT,forward|F.DEFLECT,0,F.PUNCH]: step(i,command)
 		for t in 12:
 			if sim.impacts: break
 			step(i,0)

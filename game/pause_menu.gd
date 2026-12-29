@@ -32,7 +32,8 @@ const PAUSE_OPTIONS := [
 	{"id": "restart", "label": "RIAVVIA MATCH"},
 	{"id": "mode", "label": "MODALITA"},
 	{"id": "swap", "label": "SCAMBIA P1 / P2"},
-	{"id": "mute", "label": "AUDIO"}
+	{"id": "mute", "label": "AUDIO"},
+	{"id": "home", "label": "MENU PRINCIPALE"}
 ]
 
 const FIGHTER_GUIDES := {
@@ -44,19 +45,19 @@ const FIGHTER_GUIDES := {
 			{"name": "Phantom Kick", "clip": "PhantomKick", "tokens": ["A/B/RT"], "meta": "IN MARCH", "meter": 0, "desc": "Calcio a sorpresa in uscita da Spectral March con forte knockback."}
 		],
 		"super": [
-			{"name": "Inferno", "clip": "Inferno", "tokens": ["X", "+", "Y"], "meta": "1 BARRA", "meter": 100, "desc": "Concentra una sfera infuocata e scatena una colonna di fuoco ad alto danno."},
-			{"name": "Judgment Day", "clip": "JudgmentDay", "tokens": ["A", "+", "B"], "meta": "2 BARRE", "meter": 200, "desc": "Tempesta di colonne infuocate su tutta l'arena con danno potenziato (+35%)."},
-			{"name": "Burning Cross", "clip": "BurningCross", "tokens": ["RB", "+", "RT"], "meta": "3 BARRE", "meter": 300, "desc": "Super cinematica definitiva da 4 colpi devastanti (richiede barra Super LV3)."}
+			{"name": "Inferno", "clip": "Inferno", "tokens": ["↓", "↘", "→", "+", "X", "+", "Y"], "meta": "1 BARRA", "meter": 100, "desc": "Concentra una sfera infuocata e scatena una colonna di fuoco ad alto danno."},
+			{"name": "Judgment Day", "clip": "JudgmentDay", "tokens": ["↓", "↘", "→", "+", "A", "+", "B"], "meta": "2 BARRE", "meter": 200, "desc": "Tempesta di colonne infuocate su tutta l'arena con danno potenziato (+35%)."},
+			{"name": "Burning Cross", "clip": "BurningCross", "tokens": ["↓", "↘", "→", "+", "Y", "+", "RB"], "meta": "3 BARRE", "meter": 300, "desc": "Super cinematica definitiva da 4 colpi devastanti (richiede barra Super LV3)."}
 		],
 		"combo": [
 			{"name": "Catena Fiamma", "clip": "Combo_KKK_Purif", "tokens": ["X", "SEP", "Y", "SEP", "RB", "SEP", "↓", "↘", "→", "+", "Y"], "meta": "4 HITS", "meter": 0, "desc": "Catena base X › Y › RB cancellata in Purification per 4 colpi puliti."},
 			{"name": "Bassa Infernale", "clip": "Combo_KKK_LowHell", "tokens": ["↓", "+", "B", "SEP", "↓", "↙", "←", "+", "Y"], "meta": "2 HITS · LAUNCH", "meter": 0, "desc": "Calcio basso accovacciato cancellato in Hellfire per aprire la guardia bassa e lanciare."},
-			{"name": "Fiamma → Inferno", "clip": "Combo_KKK_LV1", "tokens": ["X", "SEP", "Y", "SEP", "RB", "SEP", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100, "desc": "Catena X › Y › RB cancellata direttamente nella Super LV1 Inferno."},
-			{"name": "Hellfire → Judgment", "clip": "Combo_KKK_LV2", "tokens": ["↓", "+", "B", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "A", "+", "B"], "meta": "SUPER LV2", "meter": 200, "desc": "Calcio basso › Hellfire cancellato in Super LV2 Judgment Day."},
-			{"name": "Giudizio Finale", "clip": "Combo_KKK_LV3", "tokens": ["↓", "+", "B", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "RB", "+", "RT"], "meta": "SUPER LV3", "meter": 300, "desc": "Calcio basso › Hellfire cancellato nella Super cinematica LV3 Burning Cross."},
-			{"name": "Fracture Shatter", "clip": "DriveImpact", "tokens": ["LB"], "meta": "ARMOR · 1 CELLA", "meter": 0, "desc": "Colpo corazzato (assorbe 2 colpi). Su guardia infligge GUARD BREAK!"},
-			{"name": "Fracture Surge", "clip": "DashForward", "tokens": ["→", "→", "+", "LT"], "meta": "1 / 3 CELLE", "meter": 0, "desc": "Scatto rapido con scia per chiudere le distanze o estendere le combo."},
-			{"name": "Deflect / Throw", "clip": "Block", "tokens": ["Y", "+", "B", "SEP", "X", "+", "A"], "meta": "PARRY · PRESA", "meter": 0, "desc": "Y+B devia i colpi (Perfect Deflect); X+A esegue la presa ravvicinata."}
+			{"name": "Fiamma → Inferno", "clip": "Combo_KKK_LV1", "tokens": ["X", "SEP", "Y", "SEP", "RB", "SEP", "↓", "↘", "→", "+", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100, "desc": "Catena X › Y › RB cancellata direttamente nella Super LV1 Inferno."},
+			{"name": "Hellfire → Judgment", "clip": "Combo_KKK_LV2", "tokens": ["↓", "+", "B", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "↓", "↘", "→", "+", "A", "+", "B"], "meta": "SUPER LV2", "meter": 200, "desc": "Calcio basso › Hellfire cancellato in Super LV2 Judgment Day."},
+			{"name": "Giudizio Finale", "clip": "Combo_KKK_LV3", "tokens": ["↓", "+", "B", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "↓", "↘", "→", "+", "Y", "+", "RB"], "meta": "SUPER LV3", "meter": 300, "desc": "Calcio basso › Hellfire cancellato nella Super cinematica LV3 Burning Cross."},
+			{"name": "Fracture Shatter", "clip": "DriveImpact", "tokens": ["LB", "o", "RB", "+", "RT"], "meta": "ARMOR · 1 CELLA", "meter": 0, "desc": "Colpo corazzato (assorbe 2 colpi). Su guardia infligge GUARD BREAK!"},
+			{"name": "Fracture Surge", "clip": "DashForward", "tokens": ["LT", "o", "Y", "+", "B", "SEP", "→", "→"], "meta": "1 / 3 CELLE", "meter": 0, "desc": "Tieni LT o Y+B e premi avanti due volte. Senza Deflect esegui uno scatto normale."},
+			{"name": "Deflect / Throw", "clip": "Block", "tokens": ["LT", "o", "Y", "+", "B", "SEP", "X", "+", "A"], "meta": "PARRY · PRESA", "meter": 0, "desc": "LT o Y+B per Deflect. Premi appena prima del colpo per Perfect Deflect. X+A per la presa."}
 		]
 	},
 	"Slave": {
@@ -67,19 +68,19 @@ const FIGHTER_GUIDES := {
 			{"name": "Ground Breaker", "clip": "GroundBreaker", "tokens": ["↓", "↘", "→", "+", "A/B/RT"], "meta": "LOW", "meter": 0, "desc": "Schianto a terra con onda d'urto: colpisce basso, va parato accovacciati."}
 		],
 		"super": [
-			{"name": "Iron Barrage", "clip": "IronBarrage", "tokens": ["X", "+", "Y"], "meta": "1 BARRA", "meter": 100, "desc": "Raffica velocissima di frustate di catena in avanti con onde d'urto."},
-			{"name": "Tempest", "clip": "Tempest", "tokens": ["A", "+", "B"], "meta": "2 BARRE", "meter": 200, "desc": "Ciclone potenziato di catene con multi-hit e lancio finale (+35% danno)."},
-			{"name": "Unchained", "clip": "Unchained", "tokens": ["RB", "+", "RT"], "meta": "3 BARRE", "meter": 300, "desc": "Super cinematica definitiva da 10 colpi devastanti (richiede barra Super LV3)."}
+			{"name": "Iron Barrage", "clip": "IronBarrage", "tokens": ["↓", "↘", "→", "+", "X", "+", "Y"], "meta": "1 BARRA", "meter": 100, "desc": "Raffica velocissima di frustate di catena in avanti con onde d'urto."},
+			{"name": "Tempest", "clip": "Tempest", "tokens": ["↓", "↘", "→", "+", "A", "+", "B"], "meta": "2 BARRE", "meter": 200, "desc": "Ciclone potenziato di catene con multi-hit e lancio finale (+35% danno)."},
+			{"name": "Unchained", "clip": "Unchained", "tokens": ["↓", "↘", "→", "+", "Y", "+", "RB"], "meta": "3 BARRE", "meter": 300, "desc": "Super cinematica definitiva da 10 colpi devastanti (richiede barra Super LV3)."}
 		],
 		"combo": [
 			{"name": "Gancio & Montante", "clip": "Combo_Slave_Hook", "tokens": ["X", "SEP", "Y", "SEP", "↓", "↘", "→", "+", "RB", "SEP", "X"], "meta": "4 HITS", "meter": 0, "desc": "Catena X › Y cancellata in Chain Hook + Chain Uppercut per 4 colpi."},
 			{"name": "Ciclone Basso", "clip": "Combo_Slave_LowCyc", "tokens": ["↓", "+", "Y", "SEP", "↓", "↙", "←", "+", "Y"], "meta": "2 HITS · LAUNCH", "meter": 0, "desc": "Pugno medio accovacciato cancellato in Iron Cyclone con lancio finale."},
-			{"name": "Catena → Barrage", "clip": "Combo_Slave_LV1", "tokens": ["X", "SEP", "Y", "SEP", "RB", "SEP", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100, "desc": "Catena X › Y › RB cancellata direttamente nella Super LV1 Iron Barrage."},
-			{"name": "Ciclone → Tempest", "clip": "Combo_Slave_LV2", "tokens": ["↓", "+", "Y", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "A", "+", "B"], "meta": "SUPER LV2", "meter": 200, "desc": "Pugno medio basso › Iron Cyclone cancellato in Super LV2 Tempest."},
-			{"name": "Catene Spezzate", "clip": "Combo_Slave_LV3", "tokens": ["↓", "+", "Y", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "RB", "+", "RT"], "meta": "SUPER LV3", "meter": 300, "desc": "Pugno medio basso › Iron Cyclone cancellato nella Super cinematica LV3 Unchained."},
-			{"name": "Fracture Shatter", "clip": "DriveImpact", "tokens": ["LB"], "meta": "ARMOR · 1 CELLA", "meter": 0, "desc": "Colpo corazzato (assorbe 2 colpi). Su guardia infligge GUARD BREAK!"},
-			{"name": "Fracture Surge", "clip": "DashForward", "tokens": ["→", "→", "+", "LT"], "meta": "1 / 3 CELLE", "meter": 0, "desc": "Scatto rapido con scia per chiudere le distanze o estendere le combo."},
-			{"name": "Deflect / Throw", "clip": "Throw", "tokens": ["Y", "+", "B", "SEP", "X", "+", "A"], "meta": "PARRY · PRESA", "meter": 0, "desc": "Y+B devia i colpi (Perfect Deflect); X+A esegue Skull Crusher / Iron Swing."}
+			{"name": "Catena → Barrage", "clip": "Combo_Slave_LV1", "tokens": ["X", "SEP", "Y", "SEP", "RB", "SEP", "↓", "↘", "→", "+", "X", "+", "Y"], "meta": "SUPER LV1", "meter": 100, "desc": "Catena X › Y › RB cancellata direttamente nella Super LV1 Iron Barrage."},
+			{"name": "Ciclone → Tempest", "clip": "Combo_Slave_LV2", "tokens": ["↓", "+", "Y", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "↓", "↘", "→", "+", "A", "+", "B"], "meta": "SUPER LV2", "meter": 200, "desc": "Pugno medio basso › Iron Cyclone cancellato in Super LV2 Tempest."},
+			{"name": "Catene Spezzate", "clip": "Combo_Slave_LV3", "tokens": ["↓", "+", "Y", "SEP", "↓", "↙", "←", "+", "Y", "SEP", "↓", "↘", "→", "+", "Y", "+", "RB"], "meta": "SUPER LV3", "meter": 300, "desc": "Pugno medio basso › Iron Cyclone cancellato nella Super cinematica LV3 Unchained."},
+			{"name": "Fracture Shatter", "clip": "DriveImpact", "tokens": ["LB", "o", "RB", "+", "RT"], "meta": "ARMOR · 1 CELLA", "meter": 0, "desc": "Colpo corazzato (assorbe 2 colpi). Su guardia infligge GUARD BREAK!"},
+			{"name": "Fracture Surge", "clip": "DashForward", "tokens": ["LT", "o", "Y", "+", "B", "SEP", "→", "→"], "meta": "1 / 3 CELLE", "meter": 0, "desc": "Tieni LT o Y+B e premi avanti due volte. Senza Deflect esegui uno scatto normale."},
+			{"name": "Deflect / Throw", "clip": "Throw", "tokens": ["LT", "o", "Y", "+", "B", "SEP", "X", "+", "A"], "meta": "PARRY · PRESA", "meter": 0, "desc": "LT o Y+B per Deflect. Premi appena prima del colpo per Perfect Deflect. X+A per la presa."}
 		]
 	}
 }
@@ -95,6 +96,7 @@ var hovered_idx := -1
 var fade_alpha := 0.0
 var stick_cooldown := 0.0
 var guides: Array[Dictionary] = []
+var tutorial := false
 
 var _font_semibold: SystemFont
 var _font_extrabold: SystemFont
@@ -144,7 +146,12 @@ func toggle() -> void:
 	else:
 		open_menu()
 
+func ui_sound(key):
+	get_node("/root/AudioDirector").cue(key)
+
 func open_menu() -> void:
+	if get_node("/root/ToolsMenu").mode!="guide": ui_sound("pause")
+	tutorial = false
 	guides.clear()
 	show_combos = false
 	preview_mode = false
@@ -177,6 +184,10 @@ func open_menu() -> void:
 	queue_redraw()
 
 func close_menu() -> void:
+	ui_sound("resume")
+	if get_node("/root/ToolsMenu").mode=="guide":
+		get_node("/root/ToolsMenu").go_home.call_deferred()
+		return
 	guides.clear()
 	open = false
 	visible = false
@@ -263,6 +274,9 @@ func _process(delta: float) -> void:
 	if not open:
 		return
 	fade_alpha = minf(1.0, fade_alpha + delta / 0.16)
+	if tutorial:
+		queue_redraw()
+		return
 	stick_cooldown = maxf(0.0, stick_cooldown - delta)
 	if stick_cooldown <= 0.0:
 		var pads = Input.get_connected_joypads()
@@ -288,6 +302,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _move_vertical(dir: int) -> void:
+	ui_sound("cursor")
 	if preview_mode:
 		var list := _guide_flat_items(preview_side)
 		if not list.is_empty():
@@ -298,6 +313,7 @@ func _move_vertical(dir: int) -> void:
 	queue_redraw()
 
 func _move_horizontal(dir: int) -> void:
+	ui_sound("cursor")
 	if preview_mode:
 		preview_side = 1 - preview_side
 		var list := _guide_flat_items(preview_side)
@@ -370,13 +386,14 @@ func _option_label(index: int) -> String:
 	if id == "mode" and stage and stage.fighters:
 		return "MODALITA: %s" % ("MATCH" if stage.fighters.sim.match_rules else "TRAINING")
 	if id == "swap" and stage and stage.fighters:
-		return "SCAMBIA P1/P2 (P1: %s)" % ("SLAVE" if stage.fighters.swapped else "KKK")
+		return "SCAMBIA P1/P2 (P1: %s)" % stage.fighters.sim.fighters[int(stage.fighters.swapped)].id.to_upper()
 	if id == "mute" and stage:
 		return "AUDIO: %s" % ("MUTO" if stage.muted else "ATTIVO")
 	return opt["label"]
 
 func _execute_option(index: int) -> void:
 	var id: String = PAUSE_OPTIONS[index]["id"]
+	if id not in ["resume","restart"]: ui_sound("confirm")
 	if id == "resume":
 		close_menu()
 	elif id == "preview":
@@ -407,6 +424,8 @@ func _execute_option(index: int) -> void:
 			stage.fighters.swap_controls()
 			stage.update_shortcuts()
 		queue_redraw()
+	elif id == "home":
+		get_node("/root/ToolsMenu").go_home.call_deferred()
 	elif id == "mute":
 		if stage:
 			stage.set_mute(not stage.muted)
@@ -415,6 +434,15 @@ func _execute_option(index: int) -> void:
 func handle_input(event: InputEvent) -> bool:
 	if not open:
 		return false
+	if event.is_pressed() and not event.is_echo():
+		var toggle: bool = (event is InputEventKey and event.keycode==KEY_T) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_RIGHT_STICK)
+		if toggle or (tutorial and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton)):
+			ui_sound("back" if tutorial else "confirm")
+			tutorial = not tutorial
+			preview_clip.visible = false
+			queue_redraw()
+			return true
+	if tutorial: return true
 	if event is InputEventMouseMotion:
 		var pt := _to_virtual(event.position)
 		hovered_idx = -1
@@ -500,13 +528,17 @@ func handle_input(event: InputEvent) -> bool:
 		close_menu()
 		return true
 	if toggle_combos:
+		ui_sound("cursor")
 		show_combos = not show_combos
 		preview_row = 0
 		preview_key = ""
 		queue_redraw()
 		return true
 	if back:
-		if preview_mode:
+		if get_node("/root/ToolsMenu").mode=="guide":
+			close_menu()
+		elif preview_mode:
+			ui_sound("back")
 			preview_mode = false
 			preview_clip.visible = false
 			queue_redraw()
@@ -521,6 +553,7 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	if accept:
 		if preview_mode:
+			ui_sound("confirm")
 			preview_key = ""
 		else:
 			_execute_option(selected_idx)
@@ -578,7 +611,7 @@ func preview_inputs(fid: String, mv: Dictionary, t: int) -> Array:
 		if t == 2: a = Fight.DRIVE
 	elif clip_name == "DashForward":
 		if t == 1 or t == 4: a = Fight.RIGHT
-		if t == 4 or t == 5: a |= Fight.DASH
+		if t <= 4: a |= Fight.DEFLECT
 	elif clip_name == "CrouchingHeavyPunch":
 		if t == 1: d = Fight.JUMP
 		if t >= 8 and t <= 24: a = Fight.DOWN
@@ -624,12 +657,9 @@ func preview_inputs(fid: String, mv: Dictionary, t: int) -> Array:
 		if t == 1: a = Fight.DOWN
 		elif t == 2: a = Fight.DOWN | Fight.RIGHT
 		elif t == 3: a = Fight.RIGHT | Fight.HEAVY_KICK
-	elif clip_name == "Inferno" or clip_name == "IronBarrage":
-		if t == 2: a = Fight.SUPER_ONE
-	elif clip_name == "JudgmentDay" or clip_name == "Tempest":
-		if t == 2: a = Fight.SUPER_TWO
-	elif clip_name == "BurningCross" or clip_name == "Unchained":
-		if t == 2: a = Fight.SUPER_THREE
+	elif clip_name in Fight.RULES[fid].SUPER_NAMES and t>=1 and t<=3:
+		var level = Fight.RULES[fid].SUPER_NAMES.find(clip_name)
+		a = Fight.super_sequence(1,Fight.SUPER_CHORDS[level])[t-1]
 	return [a, d] if ai == 0 else [d, a]
 
 func step_preview_sim() -> void:
@@ -672,13 +702,13 @@ func step_preview_sim() -> void:
 			"Combo_KKK_LV1":
 				if h == 1: preview_queue = [Fight.MEDIUM]
 				elif h == 2: preview_queue = [Fight.HEAVY]
-				elif h == 3: preview_queue = [Fight.SUPER_ONE]
+				elif h == 3: preview_queue = Fight.super_sequence(1,Fight.SUPER_ONE)
 			"Combo_KKK_LV2":
 				if h == 1: preview_queue = [Fight.DOWN, Fight.LEFT | Fight.MEDIUM]
-				elif h == 2: preview_queue = [Fight.SUPER_TWO]
+				elif h == 2: preview_queue = Fight.super_sequence(1,Fight.SUPER_TWO)
 			"Combo_KKK_LV3":
 				if h == 1: preview_queue = [Fight.DOWN, Fight.LEFT | Fight.MEDIUM]
-				elif h == 2: preview_queue = [Fight.SUPER_THREE]
+				elif h == 2: preview_queue = Fight.super_sequence(1,Fight.SUPER_THREE)
 			"Combo_Slave_Hook":
 				if h == 1: preview_queue = [Fight.MEDIUM]
 				elif h == 2: preview_queue = [Fight.DOWN, Fight.RIGHT | Fight.HEAVY]
@@ -688,13 +718,13 @@ func step_preview_sim() -> void:
 			"Combo_Slave_LV1":
 				if h == 1: preview_queue = [Fight.MEDIUM]
 				elif h == 2: preview_queue = [Fight.HEAVY]
-				elif h == 3: preview_queue = [Fight.SUPER_ONE]
+				elif h == 3: preview_queue = Fight.super_sequence(1,Fight.SUPER_ONE)
 			"Combo_Slave_LV2":
 				if h == 1: preview_queue = [Fight.DOWN, Fight.LEFT | Fight.MEDIUM]
-				elif h == 2: preview_queue = [Fight.SUPER_TWO]
+				elif h == 2: preview_queue = Fight.super_sequence(1,Fight.SUPER_TWO)
 			"Combo_Slave_LV3":
 				if h == 1: preview_queue = [Fight.DOWN, Fight.LEFT | Fight.MEDIUM]
-				elif h == 2: preview_queue = [Fight.SUPER_THREE]
+				elif h == 2: preview_queue = Fight.super_sequence(1,Fight.SUPER_THREE)
 	if preview_sim.charge > 6:
 		preview_sim.charge = 6
 	preview_fx.record_super_impacts(preview_sim.impacts)
@@ -979,6 +1009,32 @@ func _draw_guide(index: int, guide: Dictionary) -> void:
 	draw_rect(Rect2(x, top + 885.0, 515.0, 1.5), Color(accent, 0.55 * a))
 	_guide_text("←    MOSTRA MOSSE    →" if show_combos else "←    MOSTRA COMBO    →", x, top + 926.0, 515.0, 21, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 
+func draw_tutorial():
+	var box = Rect2(150,90,1620,1010)
+	draw_rect(box,Color("09091bf9"))
+	for width in [18,9,3]:
+		draw_rect(box,Color("42eaff",3./width),false,width)
+	_guide_text("TUTORIAL   /   SUPER E FRACTURE",220,145,1480,43,Color("42eaff"))
+	_guide_text("Guardi a destra? Esegui ↓ ↘ →. Se guardi a sinistra, usa ↓ ↙ ←. Completa il movimento anche nelle combo.",220,224,1480,24,Color.WHITE)
+	var rows = [
+		["MOSSA","PAD","TASTIERA P1","TASTIERA P2"],
+		["Super 1","↓ ↘ → + X + Y","S · SD · D + Z + X","↓ · ↘ · → + U + O"],
+		["Super 2","↓ ↘ → + A + B","S · SD · D + 1 + 2","↓ · ↘ · → + 7 + 8"],
+		["Super 3","↓ ↘ → + Y + RB","S · SD · D + X + V","↓ · ↘ · → + O + P"],
+		["Shatter","LB o RB + RT","Q o V + 3","L o P + 9"],
+		["Deflect","LT o Y + B","E o X + 2","K o O + 8"],
+		["Surge","Tieni Deflect e → →","Tieni Deflect e D D","Tieni Deflect e → →"],
+		["Scatto","→ → o ← ←","D D o A A","→ → o ← ←"]
+	]
+	for r in rows.size():
+		var y=292+r*67
+		if r%2==1: draw_rect(Rect2(204,y-12,1512,60),Color("231d3d"))
+		for c in 4:
+			_guide_text(rows[r][c],[220,506,949,1350][c],y,[278,435,390,365][c],25,COLOR_CENTER if r==0 else (Color("42eaff") if c==0 else Color.WHITE))
+	_guide_text("Super  •  Premi i due pulsanti insieme o entro 3 frame. Servono 1, 2 o 3 barre in Match.",220,852,1470,25,COLOR_CENTER)
+	_guide_text("Perfect Deflect  •  Attiva Deflect appena prima dell’impatto. Per Surge mantienilo mentre premi avanti due volte.",220,908,1480,23,Color.WHITE)
+	_guide_text("Premi un tasto o un pulsante per tornare alla guida",220,1006,1480,23,Color("ff69ab"),HORIZONTAL_ALIGNMENT_CENTER)
+
 func _draw() -> void:
 	if not open:
 		return
@@ -991,6 +1047,11 @@ func _draw() -> void:
 
 	var vt := _view_transform()
 	draw_set_transform(vt.origin, 0.0, Vector2.ONE * vt.zoom)
+	if tutorial:
+		draw_tutorial()
+		draw_set_transform(Vector2.ZERO)
+		return
+	_guide_text("T / R3    TUTORIAL      •      TAB / X    MOSSE E COMBO",360,1114,1200,24,Color("42eaff"),HORIZONTAL_ALIGNMENT_CENTER)
 
 	var box := _box_rect()
 	var cut := 20.0
@@ -1049,7 +1110,7 @@ func _draw() -> void:
 			if s.match_rules:
 				sub = "KKK  %d - %d  SLAVE" % [s.wins[0], s.wins[1]]
 			else:
-				sub = "TRAINING  ·  P1: %s" % ("SLAVE" if stage.fighters.swapped else "KKK")
+				sub = "TRAINING  ·  P1: %s" % stage.fighters.sim.fighters[int(stage.fighters.swapped)].id.to_upper()
 		var sub_sz := _font_semibold.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 		_draw_text_shadow(_font_semibold, Vector2(cx - sub_sz.x * 0.5, box.position.y + 124.0), sub, 20, Color(1.0, 1.0, 1.0, 0.90 * a))
 		draw_rect(Rect2(box.position.x + 54.0, box.position.y + 138.0, box.size.x - 108.0, 2.0), Color(COLOR_CENTER, 0.45 * a))

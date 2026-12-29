@@ -6,7 +6,7 @@ const JUMP = 4
 const GUARD = 8
 const PUNCH = 16
 const DOWN = 32
-const DASH = 64
+const DEFLECT = 64
 const MEDIUM = 128
 const HEAVY = 256
 const LIGHT_KICK = 512
@@ -64,7 +64,11 @@ const SUPER_ONE = PUNCH|MEDIUM
 const SUPER_TWO = LIGHT_KICK|MEDIUM_KICK
 const LEVEL_TWO = ["JudgmentDay","Tempest"]
 const LEVEL_THREE = ["BurningCross","Unchained"]
-const SUPER_THREE = HEAVY|HEAVY_KICK
+const SUPER_THREE = MEDIUM|HEAVY
+const SHATTER = HEAVY|HEAVY_KICK
+const SUPER_CHORDS = [SUPER_ONE,SUPER_TWO,SUPER_THREE]
+const CHORD_WINDOW = 3
+const SUPER_BUTTONS = PUNCH|MEDIUM|HEAVY|LIGHT_KICK|MEDIUM_KICK
 const SUPER_SPEED = 1.25
 const CHARGE = 24
 const FINISH_FREEZE = [11,14]
@@ -110,6 +114,8 @@ var boxes = preload("res://capsules.gd").new()
 
 var spawn_offset: int
 
+var lineup = ["KKK","Slave"]
+
 func _init(offset_from_center=232):
 	spawn_offset = offset_from_center
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://generated/moves.json"))
@@ -140,11 +146,12 @@ func reset():
 	events.clear()
 	fighters.clear()
 	for i in 2:
-		fighters.append({"id":["KKK","Slave"][i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
+		fighters.append({"id":lineup[i], "x":640+(2*i-1)*spawn_offset, "y":0, "face":1-2*i,
 			"action":"Idle", "age":0, "previous":0, "hp":100, "meter":0. if match_rules else MAX_METER, "stun_meter":0., "stun_cooldown":0, "dizzy_ticks":0, "flash":0, "carrier":-1,
 			"jump_move":"Jump","jump_age":0,"air_used":false,"air_buffer":0,
 			"drive":Drive.MAXIMUM,"drive_delay":0,"absorbed":0,"overload":false,
-			"rush":false,"rush_tap":-100,"rush_ready":-100,"rush_buffer":false,
+			"rush":false,"rush_tap":-100,"rush_buffer":false,
+			"raw":0,"qcf":0,"qcf_face":0,"qcf_time":0,"first_key":0,"key_age":0,"super_level":0,
 			"surge_phase":-1.,
 			"wall_hold":0,
 			"parry_start":-100,"perfect":false,"riposte":0,
@@ -178,9 +185,8 @@ func change(f, action):
 	f.riposte = 0
 	f.rush = false
 	f.surge_phase = -1.
-	if action not in WALK+["Idle","DashForward"] or f.action in NORMALS:
+	if action not in WALK+["Idle","DashForward","Parry"] or f.action in NORMALS:
 		f.rush_tap = -100
-		f.rush_ready = -100
 		f.rush_buffer = false
 	f.throw_tick = -1
 	f.super_contact = false
@@ -238,7 +244,7 @@ func record_motion(f,buttons,pressed,dx):
 
 func special_input(f,buttons,pressed,dx):
 	record_motion(f,buttons,pressed,dx)
-	var bare = tick==f.bare_tick and not pressed & ATTACK_MASK
+	var bare = tick==f.bare_tick and not f.first_key and not pressed & ATTACK_MASK
 	if not bare and (not pressed & ATTACK_MASK or tick-f.motion_tick>6): return false
 	return begin_special(f,pressed,bare)
 
@@ -321,7 +327,7 @@ func advance_special(f,pressed,duration):
 			duration = clip(f).duration_ticks
 			f.clock = mini(f.clock,start-1)
 			# Continue from the current position even if the dash crossed the target.
-			var other = fighters[1] if f.id==fighters[0].id else fighters[0]
+			var other = fighters[1-fighters.find(f)]
 			if (other.x-f.x)*f.face<0: f.face *= -1
 			f.kick_x = f.x
 			f.kick_remaining = clampi(absi(other.x-f.x)-180,0,maxi(0,568-absi(f.x-f.origin)))
@@ -519,7 +525,7 @@ func locomotion(f, buttons, pressed, dx):
 		f.tap = 0
 	elif pressed & ATTACK_MASK:
 		begin_normal(f,pressed)
-	elif dash or (dx and pressed & DASH):
+	elif dash:
 		f.tap = 0
 		f.direction = dx
 		change(f,"Idle")
@@ -763,14 +769,73 @@ func resolve_normals():
 		victim.age = clip(victim).duration_ticks*.45 if hit.blocked else clip(victim).impact_tick
 		victim.tap = 0
 
+static func super_sequence(face, chord):
+	var forward = RIGHT if face==1 else LEFT
+	return [DOWN,DOWN|forward,forward|chord]
+
+# Count input frames even during hitstop. The motion must belong to this facing.
+func read_command(f,keys):
+	var pressed = keys & ~f.raw & ATTACK_MASK
+	f.raw = keys
+	f.super_level = 0
+	var forward = RIGHT if f.face==1 else LEFT
+	var direction = keys & (DOWN|LEFT|RIGHT|JUMP)
+	f.qcf_time -= 1
+	if f.qcf_face!=f.face or direction & JUMP or direction & (LEFT if f.face==1 else RIGHT):
+		f.qcf=0
+		f.first_key=0
+	if f.qcf_time<0: f.qcf=0
+	if direction==DOWN:
+		f.qcf_face=f.face
+		f.qcf=1
+		f.qcf_time=12
+	elif direction==(DOWN|forward) and f.qcf==1:
+		f.qcf=2
+	elif direction==forward and f.qcf==2:
+		f.qcf=3
+		f.qcf_time=6
+	elif direction==forward and f.qcf==1:
+		f.qcf=0
+	if (keys & SHATTER)==SHATTER:
+		f.first_key=0
+		f.qcf=0
+		return (keys & ~SHATTER) | DRIVE
+	if Drive.deflect_held(self,keys) or keys & DRIVE:
+		f.first_key=0
+		f.qcf=0
+		return keys
+	if f.first_key:
+		f.key_age+=1
+		if not pressed and f.key_age<CHORD_WINDOW:
+			return keys & ~f.first_key
+		# Deliver a single special once if the second button never arrives.
+		keys |= f.first_key
+		pressed |= f.first_key
+		f.first_key=0
+		f.qcf=0
+		f.motion=1
+		f.motion_tick=tick
+	elif f.qcf==3 and pressed:
+		f.qcf=0
+		if pressed & SUPER_BUTTONS and (pressed & (pressed-1))==0:
+			f.first_key=pressed
+			f.key_age=0
+			return keys & ~pressed
+	else:
+		return keys
+	var index = SUPER_CHORDS.find(pressed)
+	if index>=0:
+		f.super_level=index+1
+		f.bare_tick=-100
+		f.motion_tick=-100
+	return keys
+
 func try_super(i,input):
 	var f = fighters[i]
+	var level = f.super_level
+	if not level: return false
 	if f.action=="Parry": return false
 	if throws.owner>=0 or f.throw_tick>=0: return false
-	var chord = SUPER_TWO if (input & SUPER_TWO)==SUPER_TWO else SUPER_ONE
-	if (input & SUPER_THREE)==SUPER_THREE: chord = SUPER_THREE
-	if (input & chord)!=chord or (f.previous & chord)==chord: return false
-	var level = 3 if chord==SUPER_THREE else (2 if chord==SUPER_TWO else 1)
 	if match_rules and f.meter < level*100.: return false
 	var cancel = can_cancel_super(f,level)
 	if not cancel and f.action not in WALK+["Idle","Crouch","DashForward"]: return false
@@ -783,14 +848,14 @@ func try_super(i,input):
 	f.motion = 0
 	f.bare_tick = -100
 	var gap = (v.x-f.x)*f.face
-	var travel = clampi(gap+278,0,800) if i==0 else clampi(gap-180,0,350)
+	var travel = clampi(gap+278,0,800) if f.id=="KKK" else clampi(gap-180,0,350)
 	# Don't reappear inside the opponent at the arena boundary.
-	if i==0 and (640+f.face*(640-f.x)+stage_extension-128)<gap+148:
+	if f.id=="KKK" and (640+f.face*(640-f.x)+stage_extension-128)<gap+148:
 		travel = maxi(0,gap-260)
 	f.destination = f.origin+travel*f.face
 	if level==3:
 		f.veil = 0.
-		f.destination = f.origin+clampi(gap-(205 if i==0 else 350),0,1024 if cancel else 338)*f.face
+		f.destination = f.origin+clampi(gap-(205 if f.id=="KKK" else 350),0,1024 if cancel else 338)*f.face
 		if cancel and v.action in ["HeavyKnockback","AirHurt"] and not v.landed:
 			change(v,"HurtMedium")
 			v.y = 0
@@ -898,9 +963,9 @@ func resolve_supers():
 			var distance = (v.x-f.x)*f.face
 			if f.action in LEVEL_THREE:
 				if j==0:
-					if distance<0 or distance>(280 if i==0 else 510) or v.y>155: continue
+					if distance<0 or distance>(280 if f.id=="KKK" else 510) or v.y>155: continue
 				elif not f.super_contact: continue
-			elif f.action not in LEVEL_TWO and (distance<0 or distance>(415 if i==0 else 282) or v.y>155): continue
+			elif f.action not in LEVEL_TWO and (distance<0 or distance>(415 if f.id=="KKK" else 282) or v.y>155): continue
 			var height = 50 if last and f.action=="Tempest" else (283 if last else 215)
 			if special_contact(i,f.action,Vector2(v.x,-v.y-height),f.face):
 				var hit = impacts.back()
@@ -942,15 +1007,19 @@ func step(a, b):
 		charge -= 1
 		if charge==0: charging = -1
 		return
-	if training_mode and (try_super(0,a) or try_super(1,b)):
-		return
+	if training_mode:
+		a=read_command(fighters[0],a)
+		b=read_command(fighters[1],b)
+		if try_super(0,a) or try_super(1,b): return
+		if fighters[0].super_level: a &= ~ATTACK_MASK
+		if fighters[1].super_level: b &= ~ATTACK_MASK
 	if freeze>0:
 		for i in 2:
 			var f = fighters[i]
 			if f.action=="Parry" and f.perfect:
 				var keys = a if i==0 else b
 				var attack = keys & ~f.previous & ATTACK_MASK
-				if attack and (keys & PARRY)!=PARRY:
+				if attack and not Drive.deflect_held(self,keys):
 					f.riposte = attack | (keys & DOWN)
 				f.previous = keys
 			if f.action=="ChainHook" and f.grab:
@@ -960,7 +1029,8 @@ func step(a, b):
 			if f.action in NORMALS and f.action not in AIR_NORMALS:
 				var input = a if i==0 else b
 				Drive.read_rush(self,f,input)
-				buffer_normal(f,input,input & ~f.previous,int(bool(input & RIGHT))-int(bool(input & LEFT)))
+				if not Drive.deflect_held(self,input):
+					buffer_normal(f,input,input & ~f.previous,int(bool(input & RIGHT))-int(bool(input & LEFT)))
 				f.previous = input
 		freeze -= 1
 		return

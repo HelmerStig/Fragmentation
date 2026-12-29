@@ -9,7 +9,7 @@ const PAD = {
 	JOY_BUTTON_X: Fight.PUNCH, JOY_BUTTON_Y: Fight.MEDIUM, JOY_BUTTON_RIGHT_SHOULDER: Fight.HEAVY,
 	JOY_BUTTON_A: Fight.LIGHT_KICK, JOY_BUTTON_B: Fight.MEDIUM_KICK
 }
-const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DASH,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK,Fight.DRIVE]
+const FLAGS = [Fight.LEFT,Fight.RIGHT,Fight.JUMP,Fight.DOWN,Fight.DEFLECT,Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.LIGHT_KICK,Fight.MEDIUM_KICK,Fight.HEAVY_KICK,Fight.DRIVE]
 var sparks = preload("res://punch_fx.gd").new()
 var sim = Fight.new(256)
 var sheets = {}
@@ -49,6 +49,11 @@ func _ready():
 	add_child(hud)
 	swapped = get_window().get_meta("swap_controls",false)
 	sim.training_mode = true
+	var menu = get_node_or_null("/root/ToolsMenu")
+	if menu and menu.mode in ["story","versus"]:
+		if menu.mode=="versus": sim.lineup=menu.lineup.duplicate()
+		sim.match_rules = true
+		sim.reset_match()
 	sim.stage_extension = 840
 	for f in sim.fighters:
 		var label = Label.new()
@@ -67,6 +72,7 @@ func _ready():
 		sprite.material.shader = preload("res://cotton/fighter.gdshader")
 		sprite.material.set_shader_parameter("night",stage.night)
 		add_child(sprite)
+		sprite.material.set_shader_parameter("alternate",sprites.size()==1 and sim.lineup[0]==sim.lineup[1])
 		sprites.append(sprite)
 		var echoes = []
 		for j in 3:
@@ -124,7 +130,7 @@ func buttons(i,pad):
 	if pad>=0:
 		for button in PAD:
 			if Input.is_joy_button_pressed(pad,button): mask |= PAD[button]
-		if Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.5: mask |= Fight.DASH
+		if Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.5: mask |= Fight.DEFLECT
 		if Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.5: mask |= Fight.HEAVY_KICK
 		var stick = Vector2(Input.get_joy_axis(pad,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad,JOY_AXIS_LEFT_Y))
 		if absf(stick.x)>.45: mask |= Fight.LEFT if stick.x<0 else Fight.RIGHT
@@ -140,10 +146,59 @@ func swap_controls():
 		var f = sim.fighters[i]
 		var slot = 1-i if swapped else i
 		f.previous = buttons(slot,pads[slot] if pads.size()>slot else -1)
+		f.raw = f.previous
+		f.first_key=0
+		f.qcf=0
 		f.tap = 0
 
 func apply_controls(p1,p2):
 	sim.step(p2 if swapped else p1,p1 if swapped else p2)
+
+var cpu_delay = 0
+var cpu_hold = 0
+var cpu_sequence = []
+
+func cpu_input(slot):
+	var index = 1-slot if swapped else slot
+	var fighter = sim.fighters[index]
+	var opponent = sim.fighters[1-index]
+	var distance = absf(opponent.x-fighter.x)
+	var forward = Fight.RIGHT if opponent.x>fighter.x else Fight.LEFT
+	var back = Fight.LEFT if forward==Fight.RIGHT else Fight.RIGHT
+	if sim.tick==0 or sim.round_over!="":
+		cpu_delay=0
+		cpu_sequence.clear()
+		cpu_hold=0
+		if sim.round_over!="": return 0
+	if not cpu_sequence.is_empty(): return cpu_sequence.pop_front()
+	if cpu_delay>0:
+		cpu_delay-=1
+		return cpu_hold
+	var level=get_node("/root/ToolsMenu").difficulty
+	cpu_delay=randi_range(16-level*3,26-level*4)
+	cpu_hold=0
+	if level>=2 and fighter.action=="Idle" and distance>215 and distance<570 and randf()<.07*level:
+		var attack = Fight.MEDIUM if fighter.id=="KKK" or distance<360 else Fight.HEAVY_KICK
+		cpu_sequence=[forward|Fight.DOWN,forward|attack,0]
+		return Fight.DOWN
+	if level>=3 and fighter.action=="ChainHook" and fighter.grab: return Fight.PUNCH
+	if distance>165:
+		cpu_hold=forward
+		if distance>320 and randf()<0.18: return forward | Fight.JUMP
+	elif opponent.action in Fight.NORMALS and randf()<.1+.15*level:
+		cpu_hold=back | (Fight.DOWN if opponent.action in Fight.CROUCH_KICKS else 0)
+	elif fighter.meter>=100 and randf()<.06*level:
+		var chord=Fight.SUPER_ONE
+		if level>=4 and fighter.meter>=300: chord=Fight.SUPER_THREE
+		elif level>=3 and fighter.meter>=200: chord=Fight.SUPER_TWO
+		cpu_sequence=Fight.super_sequence(fighter.face,chord)
+		return cpu_sequence.pop_front()
+	elif level>=3 and distance<150 and randf()<.11*level:
+		cpu_sequence=[0,0,0,Fight.MEDIUM,0,0,0,0,0,Fight.HEAVY]
+		return Fight.PUNCH
+	else:
+		return [Fight.PUNCH,Fight.MEDIUM,Fight.HEAVY,Fight.MEDIUM_KICK,Fight.DOWN | Fight.HEAVY_KICK,forward | Fight.LIGHT_KICK].pick_random()
+	return cpu_hold
 
 func start_demo(mode):
 	intro.stop()
@@ -192,6 +247,11 @@ func _physics_process(_delta):
 		demo_tick += 1
 		if demo_tick>145 or (demo_tick>30 and (p1!=0 or p2!=0)): demo_mode = ""
 	else:
+		if transitions and transitions.cpu_slot==0:
+			p1=cpu_input(0)
+			if pads.size()==1: p2=buttons(1,pads[0])
+		elif transitions and transitions.cpu_slot==1:
+			p2=cpu_input(1)
 		if cpu_jump:
 			var def = sim.fighters[0 if swapped else 1]
 			if def.y==0 and def.action=="Idle": p2 = Fight.JUMP
@@ -322,12 +382,12 @@ func _process(_delta):
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)
 		if sim.throws.owner<0 and f.throw_tick>=0:
-			if i==0 or f.throw_landed:
+			if f.id=="KKK" or f.throw_landed:
 				frame = sim.throws.pose(sim,i)
 		if sim.throws.owner>=0:
 			frame = sim.throws.pose(sim,i)
 			if i!=sim.throws.owner: sprite.z_index = -3
-			if sim.throws.swing() and sim.throws.time<=24 and i==1:
+			if sim.throws.swing() and sim.throws.time<=24 and i==sim.throws.owner:
 				sprite.z_index = -4
 		# The reaching arm is painted into Slave's sheet. Pass it behind the hood
 		# only during the hook, without changing priority for the follow-up.
@@ -404,7 +464,7 @@ func _process(_delta):
 		sprite.material.set_shader_parameter("flame",flame)
 		if i==sim.throws.owner:
 			throw_arm.apply(sprite,sim.throws,int(frame.frame)-1)
-		if f.id=="Slave": effects.update_chain(f,sprite.material)
+		if f.id=="Slave" and i==effects.chain_actor(): effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)
 	cinema.update_shot(self,size,unit)
 	var ko = Vector4.ZERO

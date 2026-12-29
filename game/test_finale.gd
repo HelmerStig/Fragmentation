@@ -1,4 +1,5 @@
 extends SceneTree
+const Commands=preload("res://command_fixture.gd")
 const Fight = preload("res://fight.gd")
 func _init():
 	var sim = Fight.new(180)
@@ -16,7 +17,7 @@ func _init():
 			if mode in ["ko","double"]: v.hp=0
 			if mode=="timeout": sim.round_ticks=1
 			for n in 600:
-				var button = Fight.SUPER_THREE if n==0 and mode=="super" else 0
+				var button = Commands.super_input(sim,i,Fight.SUPER_THREE) if n==0 and mode=="super" else 0
 				sim.step(button if i==0 else 0,button if i==1 else 0)
 				if sim.round_over!="": break
 			assert(sim.round_over!="",mode)

@@ -39,6 +39,7 @@ func run():
 			var attack = [[Fight.MEDIUM,Fight.MEDIUM,Fight.MEDIUM_KICK,Fight.MEDIUM_KICK],[Fight.PUNCH,Fight.HEAVY,Fight.PUNCH,Fight.LIGHT_KICK]][i][j]
 			for input in [Fight.DOWN,Fight.DOWN|dir,dir|attack]:
 				sim.step(input if i==0 else 0,input if i==1 else 0)
+			while f.first_key: sim.step(0,0)
 			assert(f.action=={"PhantomKick":"SpectralMarch","ChainUppercut":"ChainHook"}.get(move,move),str(move))
 			var hits = 0
 			var snap = [[72,55,26,38],[21,63,26,32]][i][j]

@@ -17,6 +17,7 @@ const COLLAR_SHEET = "Slave/Trimmed/GrabbedByNeck.png"
 const GRIP_FRAMES = [9,11,13,15,17,19,24,27,29,30,31,32,33,34,35,37,39,41,42,43,44,45,46,47,48]
 const STRUGGLE_FRAMES = [3,4,5,5,6,6,7,8,10,12,15,19,23,28,33,39,45,47]
 var owner = -1
+var hood = false
 var time = 0
 var origin = 0
 var target = 0
@@ -24,16 +25,16 @@ var direction = 1
 var back = false
 
 func collar():
-	return owner==0 and not back
+	return owner>=0 and hood and not back
 
 func shoulder():
-	return owner==0 and back
+	return owner>=0 and hood and back
 
 func headbutt():
-	return owner==1 and not back
+	return owner>=0 and not hood and not back
 
 func swing():
-	return owner==1 and back
+	return owner>=0 and not hood and back
 
 func chord(sim,f,input):
 	var mask = sim.PUNCH|sim.LIGHT_KICK
@@ -83,6 +84,7 @@ func contact(sim):
 		if v.action in sim.RULES[v.id].SUPER_NAMES or v.carrier>=0: continue
 		if v.action in ["Block","CrouchBlock"] and v.stun>0: continue
 		owner = i
+		hood = f.id=="KKK"
 		time = 0
 		back = f.throw_back
 		direction = f.face
@@ -194,24 +196,25 @@ func recover(f):
 
 func pose(sim,i):
 	var f = sim.fighters[i]
-	if i==0 and owner<0 and f.throw_back:
+	if f.id=="KKK" and owner<0 and f.throw_back:
 		if f.throw_landed:
 			return sheet_frame(38+f.throw_tick-15,BACK_SHEET)
 		return sheet_frame(clampi(8-absi(6-f.throw_tick),2,8),BACK_SHEET)
 	if shoulder():
-		if i==0: return sheet_frame(BACK_FRAMES[time],BACK_SHEET)
+		if i==owner: return sheet_frame(BACK_FRAMES[time],BACK_SHEET)
 		if time<11: return sim.boxes.pose(sim.clip(f),f.age)
 		var air = sim.clips[f.id+"/AirHurt"]
 		var index = roundi(lerpf(0.,10.,(time-11.)/7.)) if time<=18 else roundi(lerpf(10.,31.,(time-18.)/(SLAM-18.)))
 		return visual(air,index)
-	if i==0 and owner<0 and not f.throw_back:
+	if f.id=="KKK" and owner<0 and not f.throw_back:
 		if f.throw_landed:
 			return sheet_frame(48) if f.throw_tick<18 else sim.boxes.pose(sim.clip(f),f.age)
 		return sheet_frame([3,4,5,6,7,9,10,11,11,10,9,8,7,6,5,4][mini(15,f.throw_tick)])
 	if collar():
-		if i==0:
+		if i==owner:
 			return sheet_frame(GRIP_FRAMES[mini(time,GRIP_FRAMES.size()-1)])
 		if time<RELEASE:
+			if f.id=="KKK": return sim.boxes.pose(sim.clip(f),f.age)
 			return sheet_frame(STRUGGLE_FRAMES[time],COLLAR_SHEET)
 		return visual(sim.clips[f.id+"/AirHurt"],roundi(30.*(time-RELEASE)/(SLAM-RELEASE)))
 	if owner<0:
@@ -221,16 +224,16 @@ func pose(sim,i):
 		if f.throw_tick>=20: return sim.boxes.pose(sim.clip(f),16.+(f.throw_tick-20))
 		return sheet_frame(mini(48,(43 if f.throw_back else 40)+2*(f.throw_tick-15)),sheet)
 	if headbutt():
-		if i==1:
+		if i==owner:
 			var frames = [7,8,9,10,11,12,13,14,16,18,20,22,23,24,25,26,30,31,32,34,36,38]
 			return sheet_frame(frames[time],SKULL)
 		if time<=HEAD_HIT: return sim.boxes.pose(sim.clip(f),f.age)
-		return visual(sim.clips["KKK/HurtHigh"],(time-HEAD_HIT)*2)
-	if i==1:
+		return visual(sim.clips[f.id+"/HurtHigh"],(time-HEAD_HIT)*2)
+	if i==owner:
 		var frames = [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41]
 		return sheet_frame(frames[time],SWING)
 	if time<12: return sim.boxes.pose(sim.clip(f),f.age)
-	return visual(sim.clips["KKK/AirHurt"],roundi(29.*(time-12.)/(SLAM-12.)))
+	return visual(sim.clips[f.id+"/AirHurt"],roundi(29.*(time-12.)/(SLAM-12.)))
 
 func sheet_frame(index,sheet=FRONT_SHEET):
 	return {"frame":index+1,"region":[index%7*768,index/7*768,768,768],"texture":sheet}

@@ -12,7 +12,6 @@ static func exhaust(sim,f):
 	f.overload = true
 	f.drive_delay = 0
 	f.rush_buffer = false
-	f.rush_ready = -100
 	f.rush_tap = -100
 	if f.action=="Parry": sim.change(f,"Idle")
 	sim.events.append("overload-"+f.id)
@@ -48,8 +47,11 @@ static func intercept(sim,hit):
 	f.perfect = f.perfect or perfect
 	sim.freeze = maxi(sim.freeze,PERFECT_FREEZE if perfect else 5)
 
+static func deflect_held(sim,buttons):
+	return bool(buttons & sim.DEFLECT) or (buttons & sim.PARRY)==sim.PARRY
+
 static func parry(sim,f,buttons):
-	var held = (buttons & sim.PARRY)==sim.PARRY
+	var held = deflect_held(sim,buttons)
 	if f.action=="Parry":
 		var reply = f.riposte
 		if f.perfect and not held and not reply:
@@ -65,7 +67,7 @@ static func parry(sim,f,buttons):
 			return false
 		f.drive = maxi(0,f.drive-PARRY_DRAIN)
 	else:
-		if not held or (f.previous & sim.PARRY)==sim.PARRY or f.drive<PARRY_START or f.throw_tick>=0: return false
+		if not held or deflect_held(sim,f.previous) or f.drive<PARRY_START or f.throw_tick>=0: return false
 		var early = f.action in ["StandingMediumPunch","StandingMediumKick","CrouchingMediumPunch","CrouchingMediumKick"] and f.age<2 and not f.connected
 		if not early and f.action not in sim.WALK+["Idle","Crouch"]: return false
 		sim.change(f,"Parry")
@@ -85,16 +87,12 @@ static func read_rush(sim,f,buttons):
 	var pressed = buttons & ~f.previous
 	var forward = sim.RIGHT if f.face==1 else sim.LEFT
 	var back = sim.LEFT if f.face==1 else sim.RIGHT
-	if buttons & (back|sim.DOWN|sim.JUMP):
+	if not deflect_held(sim,buttons) or buttons & (back|sim.DOWN|sim.JUMP):
 		f.rush_tap = -100
-		f.rush_ready = -100
 	elif pressed & forward:
 		if sim.tick-f.rush_tap<=sim.DASH_WINDOW:
-			f.rush_ready = sim.tick+4
+			f.rush_buffer = true
 		f.rush_tap = sim.tick
-	# LT can cross the analog threshold just before or after the second tap.
-	if sim.tick<=f.rush_ready and ((pressed & sim.DASH) or (pressed & forward and buttons & sim.DASH)):
-		f.rush_buffer = true
 
 static func surge_energy(sim,f):
 	if f.rush: return 1.-.44*smoothstep(12.,18.,f.age)
@@ -115,7 +113,7 @@ static func rush_step(sim,f,buttons):
 	# Front-loaded travel leaves time to confirm a close-range follow-up.
 	var remaining = RUSH_TICKS-t
 	var travel = roundi(RUSH_DISTANCE*pow(remaining/float(RUSH_TICKS),2.))-roundi(RUSH_DISTANCE*pow((remaining-1.)/RUSH_TICKS,2.))
-	var other = sim.fighters[1] if f.id==sim.fighters[0].id else sim.fighters[0]
+	var other = sim.fighters[1-sim.fighters.find(f)]
 	if other.y<125 and other.veil<.35:
 		travel = mini(travel,maxi(0,(other.x-f.x)*f.direction-148))
 	f.x += f.direction*travel
@@ -132,8 +130,6 @@ static func advance(sim,f,buttons):
 	return handled
 
 static func handle_input(sim,f,buttons):
-	if not f.overload:
-		if parry(sim,f,buttons): return true
 	if f.rush:
 		rush_step(sim,f,buttons)
 		return true
@@ -146,20 +142,22 @@ static func handle_input(sim,f,buttons):
 		return true
 	if f.overload:
 		# Ignore a denied Deflect instead of interpreting it as a medium kick.
-		if (buttons & sim.PARRY)==sim.PARRY: f.previous |= sim.PARRY
+		if deflect_held(sim,buttons): f.previous |= buttons & sim.PARRY
 		return false
 	var cancel=f.action in sim.NORMALS and f.action not in sim.AIR_NORMALS and f.connected and sim.tick<=f.cancel_until
-	if cancel or f.action in sim.WALK+["Idle","DashForward"]:
+	if cancel or f.action in sim.WALK+["Idle","DashForward","Parry","Crouch"]:
 		read_rush(sim,f,buttons)
 	var rush = f.rush_buffer
 	f.rush_buffer = false
+	if not rush or f.drive<COST:
+		if parry(sim,f,buttons): return true
+		if deflect_held(sim,buttons): f.previous |= buttons & sim.PARRY
 	if not rush and not (buttons & ~f.previous & sim.DRIVE): return false
 	var cost = COST*3 if rush and cancel else COST
 	if f.drive<cost or f.throw_tick>=0: return false
-	if not cancel and f.action not in sim.WALK+["Idle","Crouch","DashForward"]: return false
+	if not cancel and f.action not in sim.WALK+["Idle","Crouch","DashForward"] and not (rush and f.action=="Parry"): return false
 	sim.change(f,"DashForward" if rush else "DriveImpact")
 	f.rush = rush
-	f.rush_ready = -100
 	f.rush_tap = -100
 	if rush:
 		f.age = 0
@@ -208,7 +206,7 @@ static func wall_step(sim,v):
 		v.x = roundi(lerpf(v.wall_from,v.wall_edge,u))
 		v.y = roundi(86.*u*(2.-u))
 		if elapsed==WALL_FLIGHT:
-			sim.wall_burst = {"tick":sim.tick,"x":v.x,"dir":v.wall_dir,"boost":v.wall_boost,"target":v.id}
+			sim.wall_burst = {"tick":sim.tick,"x":v.x,"dir":v.wall_dir,"boost":v.wall_boost,"target":v.id,"slot":sim.fighters.find(v)}
 			sim.events.append("wall-crush")
 			sim.dust_events.append({"x":v.x,"power":2,"dir":-v.wall_dir})
 		return

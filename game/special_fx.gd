@@ -6,10 +6,10 @@ const ChainLinks = preload("res://chain_links.gd")
 const GRIP = [690,654,596,596,596,596,596,596,596,608,608,625,625,612,612]
 
 func close_hook(f,frame):
-	return f.action in ["ChainHook","ChainUppercut"] and frame>=10 and frame<=32 and absf(sim.fighters[0].x-f.x)<390.
+	return f.action in ["ChainHook","ChainUppercut"] and frame>=10 and frame<=32 and absf(sim.fighters[1-sim.fighters.find(f)].x-f.x)<390.
 
 func short_cast(f):
-	return absf(sim.fighters[0].x-f.x)<=384.*sim.FX_UNIT and sim.fighters[0].y==0 and (f.grab or f.age<=sim.clip(f).impact_tick)
+	return absf(sim.fighters[1-sim.fighters.find(f)].x-f.x)<=384.*sim.FX_UNIT and sim.fighters[1-sim.fighters.find(f)].y==0 and (f.grab or f.age<=sim.clip(f).impact_tick)
 
 func hook_cut(f,frame):
 	var cut = 768
@@ -17,7 +17,7 @@ func hook_cut(f,frame):
 		cut = GRIP[int(frame)-16]
 	# Stop the painted links inside the target silhouette at point-blank range.
 	if close_hook(f,frame) and short_cast(f):
-		cut = mini(cut,384+roundi(absf(sim.fighters[0].x-f.x)/sim.FX_UNIT))
+		cut = mini(cut,384+roundi(absf(sim.fighters[1-sim.fighters.find(f)].x-f.x)/sim.FX_UNIT))
 	return cut
 const EXITS = [264,267,267,268,267,268,275,269,270,267,271,270,268,269,285,285,316,316,368,368,386,386]
 var hook_layers = [Node2D.new(),Node2D.new()]
@@ -108,9 +108,15 @@ func update_chain(f,material):
 	for key in ["night","side","key","facing","flame"]:
 		chain.material.set_shader_parameter(key,material.get_shader_parameter(key))
 
+func chain_actor():
+	if sim.throws.swing(): return sim.throws.owner
+	if sim.fighters[0].action in ["ChainHook","ChainUppercut"]: return 0
+	return 1
+
 func draw_hook(layer,rear):
-	var f = sim.fighters[1]
-	var v = sim.fighters[0]
+	var index = chain_actor()
+	var f = sim.fighters[index]
+	var v = sim.fighters[1-index]
 	if sim.throws.swing():
 		var t = sim.throws.time
 		var close = smoothstep(0.,5.,t)*(1.-smoothstep(21.,25.,t))
@@ -151,10 +157,15 @@ func draw_hook(layer,rear):
 func shot_x(s):
 	return s.x+s.dir*sim.FX_UNIT*(325.+606.*s.age*s.speed/35.28)
 
+func fire_actor():
+	if sim.throws.owner==1 or sim.fighters[1].action in ["Hellfire","Inferno","JudgmentDay"]:
+		return sim.fighters[1]
+	return sim.fighters[0]
+
 func special_heat(mat,follow):
 	var orb = Vector4.ZERO
 	var column = Vector4.ZERO
-	var caster = sim.fighters[0]
+	var caster = fire_actor()
 	if not sim.shots.is_empty():
 		var s = sim.shots[0]
 		orb = Vector4(shot_x(s)-640.-follow,-362.*sim.FX_UNIT,s.dir,s.burst)
@@ -165,7 +176,7 @@ func special_heat(mat,follow):
 	mat.set_shader_parameter("column_heat",column)
 
 func fire_source():
-	var caster = sim.fighters[0]
+	var caster = fire_actor()
 	if sim.throws.collar() and sim.throws.time>=sim.throws.RELEASE:
 		var t = sim.throws.time-sim.throws.RELEASE
 		return Vector4(caster.x-640+caster.face*125,-365,.86*(1.-smoothstep(0.,5.,t)),.18)
@@ -177,7 +188,7 @@ func fire_source():
 	if caster.action=="Inferno" and caster.age>=48:
 		var intensity = smoothstep(48.,68.,caster.age)*(1.-smoothstep(98.,117.,caster.age))
 		return Vector4(inferno_x(caster)-640.,-245.,intensity*(.7+.72*smoothstep(68.,100.,caster.age)),.44)
-	var slave = sim.fighters[1]
+	var slave = sim.fighters[0] if sim.fighters[0].action in ["Tempest","IronBarrage"] else sim.fighters[1]
 	if slave.action=="Tempest" and slave.age>=110:
 		return Vector4(slave.x-640.+slave.face*320.,-62.,1.4*(1.-smoothstep(112.,139.,slave.age)),.7)
 	if slave.action=="IronBarrage" and slave.age>=30 and slave.age<48:
@@ -232,7 +243,7 @@ func update_fire():
 	return source
 
 func update_super_shaders():
-	var caster = sim.fighters[0]
+	var caster = fire_actor()
 	if caster.action=="Inferno" and caster.age>=48 and caster.age<118:
 		var charge = smoothstep(48.,68.,caster.age)
 		var burst = smoothstep(97.,116.,caster.age)
@@ -272,7 +283,7 @@ func paint(move,age,x,face):
 	draw_texture_rect_region(atlases[move],Rect2(-384,-810,1536,960),region)
 
 func inferno_x(f):
-	var reach = clampf((sim.fighters[1].x-f.x)*f.face,148.,415.)
+	var reach = clampf((sim.fighters[1-sim.fighters.find(f)].x-f.x)*f.face,148.,415.)
 	if f.age>=98: return f.get("blast_x",f.x+f.face*reach)
 	return f.x+f.face*lerpf(105.,reach,smoothstep(55.,70.,f.age))
 

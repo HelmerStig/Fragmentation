@@ -8,6 +8,15 @@ func run():
 	change_scene_to_file("res://boot.tscn")
 	await scene_changed
 	await process_frame
+	var boot = current_scene
+	assert(boot.page=="title" and not menu.loading)
+	var confirm = InputEventKey.new()
+	confirm.keycode=KEY_ENTER
+	confirm.pressed=true
+	boot._input(confirm)
+	assert(boot.page=="main")
+	boot.row=boot.MAIN.find("DEBUG")
+	boot._input(confirm)
 	for step in [[0,menu.NIGHT],[KEY_TAB,menu.DAY],[KEY_F7,menu.EDITOR],[KEY_ESCAPE,menu.DAY],[KEY_TAB,menu.NIGHT]]:
 		var start = Time.get_ticks_msec()
 		if step[0]:

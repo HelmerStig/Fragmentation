@@ -60,6 +60,8 @@ static func paint(h):
 	var unit = h.hud_unit
 	var size = h.hud_size
 	var title = h.banner_text
+	if not first and sim.round_winner>=0 and sim.lineup[0]==sim.lineup[1]:
+		title=h.player_tag(sim.round_winner)+" WINS!"
 	var perfect = sim.round_perfect
 	var sign_x = -1. if sim.round_winner!=1 else 1.
 	var p2_dur = (sim.round_over_limit() - 60) / 60.

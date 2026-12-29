@@ -7,6 +7,17 @@ const TITLES = {DAY:"Campo di cotone", NIGHT:"Mississippi Night", EDITOR:"Editor
 var loading = false
 var overlay = preload("res://loading_screen.gd").new()
 var destination = ""
+var mode = "debug"
+var cpu_slot = -1
+var lineup = ["KKK","Slave"]
+var difficulty = 3
+var return_row = -1
+
+func go_home():
+	return_row = {"story":0,"versus":1,"guide":2,"training":3,"debug":5}.get(mode,0)
+	mode = "debug"
+	cpu_slot = -1
+	get_tree().change_scene_to_file("res://boot.tscn")
 
 func _ready():
 	add_child(overlay)
@@ -89,6 +100,7 @@ func _input(event):
 	var scene = get_tree().current_scene
 	if not scene:
 		return
+	if scene.scene_file_path=="res://boot.tscn" or mode=="guide": return
 	if scene.scene_file_path in [DAY,NIGHT]:
 		if event.keycode==KEY_TAB:
 			get_viewport().set_input_as_handled()

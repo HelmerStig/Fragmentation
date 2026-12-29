@@ -1,0 +1,90 @@
+# Fragmentation — stato di KKK e Slave
+
+Analisi del 29 dicembre 2026 sulla copia di lavoro locale, incluse le modifiche in corso.
+
+**Il menu principale e il combattimento locale sono giocabili.** Restano da verificare i controller fisici, il bilanciamento e la versione esportata.
+
+Il traguardo segue il [README](README.md) e comprende un incontro locale, due combattenti e almeno uno stage rifinito. Il piano nel README è arretrato rispetto al codice, soprattutto per collisioni, HUD, prese e Super. CPU completa, online, altri combattenti e nuovi fondali restano fuori da questa verifica.
+
+## Come provare oggi un incontro
+
+1. Avviare `avvia-gioco.cmd` e premere un tasto o un pulsante. Navigare con le frecce o il pad, confermare con Invio o A e tornare indietro con Esc o B.
+2. In **1P VS 2P** scegliere i due combattenti e confermare entrambi. Selezionare l'arena e confermare per avviare la schermata VS. Vince chi conquista due round.
+3. **Story Mode** propone un prologo giocabile con Slave contro KKK. **Guide** apre le anteprime animate. **Allenamento** avvia Training. **Debug** ripristina il percorso originale con Mississippi Night e scorciatoie. **Opzioni** gestisce audio e CRT per la sessione. Il menu di pausa consente di tornare al menu principale.
+4. A incontro concluso, Start sul pad riavvia a ruoli invariati. Y sul pad o F4 riavvia scambiando i ruoli. R effettua un reset da tastiera. Vedi [gestione dello stage](game/cotton_field.gd) e [pausa](game/pause_menu.gd).
+
+### Selezione Versus
+
+| Azione | Tastiera | Pad |
+|---|---|---|
+| Scelta e conferma P1 | A / D e Z | Sinistra / destra e A |
+| Scelta e conferma P2 | ← / → e U | Secondo pad oppure stesso pad dopo la prima conferma |
+| CPU disattivata, P2 o P1 | C | X |
+| Livello CPU da 1 a 5 | G | Y |
+| Arena | ← / → e Invio | Sinistra / destra e A |
+| Annulla | Esc | B |
+
+Con lo stesso personaggio su entrambi i lati, il secondo combattente ha una variante azzurra. Le conferme usano le voci di intro disponibili. La schermata VS usa la chiamata Fight dell'annunciatore. Le anteprime delle arene usano le immagini del loader con uno zoom animato.
+
+I livelli CPU modificano tempi di risposta, difesa, sequenze di attacco e uso delle Super. Il bilanciamento va provato su entrambi i lati.
+
+### Audio degli stage e dei menu
+
+Il [gestore audio](game/audio_director.gd) riproduce **kkk-stage.mp3** su Mississippi Night e **slave-stage.mp3** sul Campo di cotone. La musica parte con lo stage, continua tra i round, si abbassa in pausa e nelle Super cinematiche e sfuma a fine incontro. Guide lascia spazio alle anteprime senza avviare la colonna sonora dello stage.
+
+In Opzioni, sinistra e destra regolano Musica e Suoni menu a passi del 5%. I livelli iniziali sono 65% e 75%. Godot salva i due valori in `user://audio.cfg`. Il [test audio](game/test_audio.gd) verifica i brani, il loop configurato, la continuità fra round, i volumi, la pausa e la rivincita.
+
+## Cosa è già implementato
+
+**Comandi e tutorial.** Premi T o R3 in Guide o in pausa per consultare i [comandi per pad e tastiera](README.md#avvio-del-prototipo). Le Super richiedono il quarto di luna in avanti e una coppia di pulsanti entro 3 frame anche nelle combo. Il [test degli input](game/test_commands.gd) copre entrambe le direzioni, l'ordine dei tasti, le finestre da 0 a 4 frame, il consumo di energia, Shatter, Deflect e Surge.
+
+| Area | Riscontro nel progetto |
+|---|---|
+| Animazioni | 52 clip base per personaggio. [Generazione dati](tools/game-data.cjs) aggiunge DriveImpact a entrambi. Il [catalogo Godot](game/generated/moves.json) contiene 53 clip ciascuno, 106 totali. |
+| Controlli | [Locomozione](game/locomotion.gd) con due set di tasti, supporto pad, movimento, scatto, salto, accovacciata e scambio dei controlli. |
+| Combattimento | [Simulazione](game/fight.gd) a 60 tick/s, normali in piedi, basse e aeree, guardia, prese, reazioni, caduta e rialzata. Combo con cancellazioni, danno progressivamente ridotto e limiti ai colpi in aria. |
+| Sistemi avanzati | [Drive](game/drive.gd), Rush, parata a tempo, esaurimento della barra e impatto contro la parete. Super con costo di 100, 200 o 300 in Match e [sequenze cinematiche](game/cinema.gd). |
+| Incontro | [HUD](game/hud.gd), vita, barre, timer, conteggio vittorie, KO, doppio KO, tempo scaduto, pose finali e riavvio. |
+| Presentazione | Campo di cotone e Mississippi Night, schermata di caricamento, effetti CRT, camera, effetti dei colpi, audio, intro e anteprima mosse in pausa. |
+| Strumenti | Archivio web e frame data, [editor collisioni](game/boxes.gd), [capsule](game/capsules.gd) e correzioni dei dati. |
+
+### Verifica specifica dei due combattenti
+
+| Combattente | Special e continuazioni | Super in ordine LV1, LV2, LV3 | Prova manuale prioritaria |
+|---|---|---|---|
+| [KKK](game/combos/kkk.gd) | Purification, Hellfire, Spectral March, Phantom Kick | Inferno, JudgmentDay, BurningCross | Provare il proiettile alle tre velocità e l'uscita dal fumo col calcio premuto di nuovo, anche dopo un cambio lato. |
+| [Slave](game/combos/slave.gd) | Chain Hook, Chain Uppercut, Iron Cyclone, Ground Breaker | IronBarrage, Tempest, Unchained | Confrontare pugno tenuto e seconda pressione durante il trascinamento. Verificare aggancio, posizione e rilascio vicino alla parete. |
+
+## Esito delle verifiche del 29 dicembre
+
+**Godot 4.7.2 — 31 test superati su 31 dopo le correzioni e le riesecuzioni.** La suite comprende comandi, abbinamenti, menu, combo, otto special, Super, cinematiche, prese, finali di round, HUD, pausa e transizioni tra scene. Il [test degli stage](game/test_foreground.gd) è stato eseguito con rendering OpenGL attivo. Anche Guide e tutorial sono stati verificati con il CRT attivo. Nei log headless compare un errore di accesso all'archivio certificati di Windows che non ha impedito le prove.
+
+**Test editor corretto e rieseguito.** [test_boxes.gd](game/test_boxes.gd) verifica almeno 53 clip per combattente, chiavi univoche e presenza di StandingLightPunch e DriveImpact per entrambi. Usa una cartella temporanea in game/.godot per evitare problemi di scrittura nel profilo utente. Superati copia, annullamento, salvataggio, rilettura, ripristino e verifica delle collisioni.
+
+**Archivio web.** Il comando `node demo-moves/scripts/timing.test.cjs` ha restituito `OK 104`. Le due clip DriveImpact vengono aggiunte nella generazione Godot, quindi i due conteggi sono coerenti.
+
+Le prove automatiche non coprono una sessione reale con due persone, il bilanciamento, le prestazioni della build esportata o la leggibilità su schermi diversi.
+
+## Lavoro residuo in ordine consigliato
+
+### 1. Chiudere il percorso dei due giocatori
+
+- [x] Aggiungere il menu principale con Versus, Allenamento e Debug. Verificato con [test_menu.gd](game/test_menu.gd) anche il ritorno al menu, il prologo, la guida e la CPU su entrambi i lati.
+- [x] Selezione indipendente di P1 e P2, incontri a specchio, scelta arena e schermata VS. Il [test degli abbinamenti](game/test_lineups.gd) copre prese frontali e posteriori e le tre Super da entrambi i lati per KKK contro KKK, Slave contro Slave e Slave contro KKK.
+- [ ] Aggiungere il ritorno alla scelta accanto ai comandi di rivincita e scambio già indicati nella [schermata del risultato](game/result_title.gd). Verificare che punteggio, barre, effetti, audio e camera ripartano correttamente dopo ciascuna opzione.
+- [ ] Verificare che nomi, icone, guida e vincitore corrispondano al giocatore corretto dopo lo scambio. Provare due pad, tastiera condivisa e tastiera più pad, inclusa la riconnessione.
+
+### 2. Stabilizzare il combattimento
+
+- [x] Correggere e rieseguire il test dell’editor collisioni.
+- [ ] Per ciascun personaggio provare normali, prese, special e tutte le Super da entrambi i lati, al centro e in angolo. Registrare colpo riuscito, parato e a vuoto dove applicabile. Verificare consumo di energia, recupero, collisioni e KO durante la cinematica.
+- [ ] Provare più incontri invertendo i giocatori. Annotare danni delle combo, possibilità di uscire dalla pressione in angolo, costo e recupero delle barre. Correggere eventuali sequenze infinite o blocchi dei comandi e aggiungere un test per ciascun difetto riproducibile.
+- [ ] Rigenerare gli asset in una copia pulita e confrontare pivot, piedi, collisioni e correzioni manuali prima e dopo. Aggiornare README e comandi di gioco.
+
+### 3. Preparare una versione distribuibile
+
+- [ ] Propongo Mississippi Night come primo stage da rifinire perché è già quello di avvio. Confrontare uno scambio di 20 secondi a effetti attivi e ridotti in 16:9 e 16:10. Controllare silhouette, leggibilità delle parate, HUD e lampi.
+- [ ] Misurare caricamento, memoria texture e tempi per fotogramma sul PC di riferimento, soprattutto durante Super, KO e rivincite. Obiettivo del README di 60 FPS stabili, circa 16,7 ms per fotogramma.
+- [ ] Preparare il preset di esportazione Windows e provare il pacchetto su un PC senza editor Godot e senza cartelle sorgente. Controllare risorse generate, audio, shader, salvataggi e uscita dal gioco.
+
+**Criterio finale di accettazione.** Due persone avviano la build, scelgono i ruoli e concludono tre incontri consecutivi senza ricorrere ai comandi di sviluppo. Eseguono una rivincita a ruoli invariati e una a ruoli scambiati, poi tornano alla selezione. Ripetere la prova con tastiera e pad. Coprire anche tempo scaduto, doppio KO e KO da Super.

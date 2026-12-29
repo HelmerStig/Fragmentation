@@ -17,9 +17,15 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Azione | P1 KKK | P2 Slave | Controller Xbox |
 |---|---|---|---|
 | Movimento | A / D | ← / → | Croce o levetta sinistra |
-| Salto | W | ↑ | LB o direzione su |
+| Salto | W | ↑ | Direzione su |
 | Accovacciata | S | ↓ | Croce o levetta verso il basso |
-| Scatto | Direzione + E | Direzione + K | Direzione + LT |
+| Scatto | A A o D D | ← ← o → → | ← ← o → → |
+| Super 1 | S, S+D, D + Z+X | ↓ ↘ → + U+O | ↓ ↘ → + X+Y |
+| Super 2 | S, S+D, D + 1+2 | ↓ ↘ → + 7+8 | ↓ ↘ → + A+B |
+| Super 3 | S, S+D, D + X+V | ↓ ↘ → + O+P | ↓ ↘ → + Y+RB |
+| Shatter | Q o V+3 | L o P+9 | LB o RB+RT |
+| Deflect | E o X+2 | K o O+8 | LT o Y+B |
+| Surge | Tieni Deflect e premi D D | Tieni Deflect e premi → → | Tieni Deflect e premi → → |
 | Pugno leggero / medio / pesante | Z / X / V | U / O / P | X / Y / RB |
 | Calcio leggero / medio / pesante | 1 / 2 / 3 | 7 / 8 / 9 | A / B / RT |
 | Parata in piedi | Indietro | Indietro | Indietro |
@@ -27,6 +33,10 @@ Su Windows eseguire `avvia-gioco.cmd` oppure aprire `game/project.godot` in Godo
 | Calci bassi | S + 1 / 2 / 3 | ↓ + 7 / 8 / 9 | ↓ + A / B / RT |
 | Parata bassa | S + indietro | ↓ + indietro | ↓ + indietro |
 | Reset | R | R | — |
+
+**Tutorial** — Apri Guide o la pausa e premi T oppure R3. La tabella assume che il personaggio guardi a destra. Se guarda a sinistra, inverti le direzioni orizzontali, anche per il doppio avanti di Surge. Per esempio P2 a inizio incontro esegue Super 1 con ↓ ↙ ← + U+O.
+
+Per una Super completa il quarto di luna anche durante una combo. Premi i due pulsanti insieme o a distanza di massimo 3 frame (50 ms a 60 Hz), in qualsiasi ordine. Dopo il quarto di luna, il gioco attende fino a 3 frame prima di confermare una special a pulsante singolo. Per Perfect Deflect attiva Deflect appena prima dell'impatto. Per Surge mantieni Deflect durante entrambi i tocchi avanti.
 
 Premi **F6** per confrontare gli impatti dei normali e delle parate. **Nuovi** include piccole variazioni di tono e volume e un accento sui contrattacchi. **Base** ripristina i campioni originali. La scelta resta attiva cambiando stage nella stessa sessione.
 
@@ -45,7 +55,7 @@ Prova a distanza ravvicinata. Le frecce indicano i comandi per chi guarda a dest
 
 Il contatore mostra colpi e danno totale a partire dal secondo colpo. Il danno scende di 10 punti percentuali a colpo fino al 30%. La parata non aggiunge danni. Dopo il lancio sono consentiti al massimo due colpi aggiuntivi in aria. In allenamento la vita si ripristina quando il bersaglio torna libero.
 
-I file `game/combos/kkk.gd` e `game/combos/slave.gd` definiscono finestre, danni e transizioni consentite. Le regole di cancellazione verso le Super sono predisposte in `can_cancel_super`. L'attivazione delle Super e il consumo di energia restano da integrare.
+I file `game/combos/kkk.gd` e `game/combos/slave.gd` definiscono finestre, danni e transizioni consentite. In Match le Super consumano rispettivamente 1, 2 e 3 barre. In allenamento puoi esercitarti senza questo costo.
 
 ### Special in Godot
 
