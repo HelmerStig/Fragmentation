@@ -109,7 +109,9 @@ Le prove automatiche non coprono una sessione reale con due persone, il bilancia
 ### 3. Preparare una versione distribuibile
 
 - [ ] Propongo Mississippi Night come primo stage da rifinire perché è già quello di avvio. Confrontare uno scambio di 20 secondi a effetti attivi e ridotti in 16:9 e 16:10. Controllare silhouette, leggibilità delle parate, HUD e lampi.
-- [ ] Misurare caricamento, memoria texture e tempi per fotogramma sul PC di riferimento, soprattutto durante Super, KO e rivincite. Obiettivo del README di 60 FPS stabili, circa 16,7 ms per fotogramma.
-- [ ] Preparare il preset di esportazione Windows e provare il pacchetto su un PC senza editor Godot e senza cartelle sorgente. Controllare risorse generate, audio, shader, salvataggi e uscita dal gioco.
+- [x] [Misure sulla RTX 2060](PRESTAZIONI.md) in 16:9 e 16:10, con e senza CRT. Verificati anche Super, KO e rivincite a 1920 × 1200. Dopo la compressione BC7 il massimo campionato per le texture passa da 7.711 a 2.550 MiB. Corretto il fotogramma di lancio di Unchained.
+- [ ] Ripetere le misure nella build Windows con audio e VSync attivi. Controllare i picchi oltre 16,67 ms e la compatibilità BPTC su un altro PC.
+- [x] Demo 0.1.0 Windows x64. Il [preset](game/export_presets.cfg) genera la cartella di distribuzione in `exports/VICEBOUND`. Lo [ZIP](exports/VICEBOUND-Demo-Windows-x64.zip) contiene EXE, PCK e [guida rapida](GUIDA_DEMO.txt). La copia estratta in una cartella temporanea ha aperto Versus, selezionato i personaggi e avviato la simulazione su entrambe le arene senza errori nel log. Per ripetere la verifica automatica usare `.\VICEBOUND.exe --verbose --log-file verifica.log -- --verify-demo` dalla cartella estratta.
+- [ ] Provare lo ZIP su un secondo PC senza editor Godot, controllando compatibilità BPTC, audio, persistenza delle impostazioni e uscita manuale. L'eseguibile è privo di firma digitale.
 
 **Criterio finale di accettazione.** Due persone avviano la build, scelgono i ruoli e concludono tre incontri consecutivi senza ricorrere ai comandi di sviluppo. Eseguono una rivincita a ruoli invariati e una a ruoli scambiati, poi tornano alla selezione. Ripetere la prova con tastiera e pad. Coprire anche tempo scaduto, doppio KO e KO da Super.

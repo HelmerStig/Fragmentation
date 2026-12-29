@@ -1,7 +1,10 @@
 config_version=5
 
 [application]
-config/name="Fragmentation"
+config/name="VICEBOUND"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Fragmentation"
+config/icon="res://vicebound.svg"
 run/main_scene="res://boot.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.031,0.039,0.067,1)

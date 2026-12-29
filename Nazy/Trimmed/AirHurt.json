@@ -1,0 +1,482 @@
+{
+    "frames":  {
+                   "0":  {
+                             "offsetX":  6,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Jump",
+                             "x":  0,
+                             "sourceFrame":  39,
+                             "offsetY":  128,
+                             "h":  768
+                         },
+                   "1":  {
+                             "offsetX":  6,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Jump",
+                             "x":  768,
+                             "sourceFrame":  40,
+                             "offsetY":  120,
+                             "h":  768
+                         },
+                   "2":  {
+                             "h":  768,
+                             "sourceFrame":  7,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -29,
+                             "x":  1536,
+                             "w":  768
+                         },
+                   "3":  {
+                             "h":  768,
+                             "sourceFrame":  8,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -26,
+                             "x":  2304,
+                             "w":  768
+                         },
+                   "4":  {
+                             "h":  768,
+                             "sourceFrame":  9,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -22,
+                             "x":  3072,
+                             "w":  768
+                         },
+                   "5":  {
+                             "h":  768,
+                             "sourceFrame":  10,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -14,
+                             "x":  3840,
+                             "w":  768
+                         },
+                   "6":  {
+                             "h":  768,
+                             "sourceFrame":  11,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -9,
+                             "x":  4608,
+                             "w":  768
+                         },
+                   "7":  {
+                             "h":  768,
+                             "sourceFrame":  12,
+                             "source":  "AirHurt",
+                             "y":  0,
+                             "offsetY":  -5,
+                             "x":  5376,
+                             "w":  768
+                         },
+                   "8":  {
+                             "h":  768,
+                             "sourceFrame":  13,
+                             "source":  "AirHurt",
+                             "y":  768,
+                             "offsetY":  -1,
+                             "x":  0,
+                             "w":  768
+                         },
+                   "9":  {
+                             "h":  768,
+                             "sourceFrame":  14,
+                             "source":  "AirHurt",
+                             "y":  768,
+                             "offsetY":  8,
+                             "x":  768,
+                             "w":  768
+                         },
+                   "10":  {
+                              "h":  768,
+                              "sourceFrame":  15,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  12,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "11":  {
+                              "h":  768,
+                              "sourceFrame":  16,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  17,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "12":  {
+                              "h":  768,
+                              "sourceFrame":  17,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  22,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "13":  {
+                              "h":  768,
+                              "sourceFrame":  18,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  30,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "14":  {
+                              "h":  768,
+                              "sourceFrame":  19,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  35,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "15":  {
+                              "h":  768,
+                              "sourceFrame":  20,
+                              "source":  "AirHurt",
+                              "y":  768,
+                              "offsetY":  40,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "16":  {
+                              "h":  768,
+                              "sourceFrame":  21,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  45,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "17":  {
+                              "h":  768,
+                              "sourceFrame":  22,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  52,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "18":  {
+                              "h":  768,
+                              "sourceFrame":  23,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  57,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "19":  {
+                              "h":  768,
+                              "sourceFrame":  24,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  61,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "20":  {
+                              "h":  768,
+                              "sourceFrame":  25,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  64,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "21":  {
+                              "h":  768,
+                              "sourceFrame":  26,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  67,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "22":  {
+                              "h":  768,
+                              "sourceFrame":  27,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  69,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "23":  {
+                              "h":  768,
+                              "sourceFrame":  28,
+                              "source":  "AirHurt",
+                              "y":  1536,
+                              "offsetY":  72,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "24":  {
+                              "h":  768,
+                              "sourceFrame":  29,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  72,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "25":  {
+                              "h":  768,
+                              "sourceFrame":  30,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  59,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "26":  {
+                              "h":  768,
+                              "sourceFrame":  31,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  49,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "27":  {
+                              "h":  768,
+                              "sourceFrame":  32,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  42,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "28":  {
+                              "h":  768,
+                              "sourceFrame":  33,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  26,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "29":  {
+                              "h":  768,
+                              "sourceFrame":  34,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  -7,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "30":  {
+                              "h":  768,
+                              "sourceFrame":  35,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  -18,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "31":  {
+                              "h":  768,
+                              "sourceFrame":  36,
+                              "source":  "AirHurt",
+                              "y":  2304,
+                              "offsetY":  -9,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "32":  {
+                              "h":  768,
+                              "sourceFrame":  37,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  -3,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "33":  {
+                              "h":  768,
+                              "sourceFrame":  38,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  1,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "34":  {
+                              "h":  768,
+                              "sourceFrame":  39,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  11,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "35":  {
+                              "h":  768,
+                              "sourceFrame":  40,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  20,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "36":  {
+                              "h":  768,
+                              "sourceFrame":  41,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  25,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "37":  {
+                              "h":  768,
+                              "sourceFrame":  42,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  16,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "38":  {
+                              "h":  768,
+                              "sourceFrame":  43,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  8,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "39":  {
+                              "h":  768,
+                              "sourceFrame":  44,
+                              "source":  "AirHurt",
+                              "y":  3072,
+                              "offsetY":  -4,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "40":  {
+                              "h":  768,
+                              "sourceFrame":  45,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -19,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "41":  {
+                              "h":  768,
+                              "sourceFrame":  46,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -18,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "42":  {
+                              "h":  768,
+                              "sourceFrame":  47,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -24,
+                              "x":  1536,
+                              "w":  768
+                          },
+                   "43":  {
+                              "h":  768,
+                              "sourceFrame":  48,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -24,
+                              "x":  2304,
+                              "w":  768
+                          },
+                   "44":  {
+                              "h":  768,
+                              "sourceFrame":  49,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -23,
+                              "x":  3072,
+                              "w":  768
+                          },
+                   "45":  {
+                              "h":  768,
+                              "sourceFrame":  50,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -23,
+                              "x":  3840,
+                              "w":  768
+                          },
+                   "46":  {
+                              "h":  768,
+                              "sourceFrame":  51,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -24,
+                              "x":  4608,
+                              "w":  768
+                          },
+                   "47":  {
+                              "h":  768,
+                              "sourceFrame":  52,
+                              "source":  "AirHurt",
+                              "y":  3840,
+                              "offsetY":  -24,
+                              "x":  5376,
+                              "w":  768
+                          },
+                   "48":  {
+                              "h":  768,
+                              "sourceFrame":  53,
+                              "source":  "AirHurt",
+                              "y":  4608,
+                              "offsetY":  -24,
+                              "x":  0,
+                              "w":  768
+                          },
+                   "49":  {
+                              "h":  768,
+                              "sourceFrame":  54,
+                              "source":  "AirHurt",
+                              "y":  4608,
+                              "offsetY":  -24,
+                              "x":  768,
+                              "w":  768
+                          },
+                   "50":  {
+                              "h":  768,
+                              "sourceFrame":  55,
+                              "source":  "AirHurt",
+                              "y":  4608,
+                              "offsetY":  -25,
+                              "x":  1536,
+                              "w":  768
+                          }
+               },
+    "meta":  {
+                 "fps":  24.003,
+                 "frame_size":  {
+                                    "h":  768,
+                                    "w":  768
+                                },
+                 "duration_s":  2.1247344081989751281089863767,
+                 "image":  "AirHurt.png",
+                 "pivot":  {
+                               "y":  0.8034,
+                               "x":  0.4974
+                           },
+                 "size":  {
+                              "h":  5376,
+                              "w":  6144
+                          }
+             }
+}

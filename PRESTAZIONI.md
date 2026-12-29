@@ -21,6 +21,27 @@ Le singole misure di caricamento vanno dall’avvio del loader al primo fotogram
 
 Dati grezzi [prima](benchmarks/prima.csv) e [dopo](benchmarks/dopo.csv).
 
+## Combattimento a velocità reale
+
+Per ogni riga la CPU esegue 1.200 passi a 60 Hz, circa 20 secondi. Il rendering è libero, con VSync disattivato. I tempi misurano gli intervalli fra fotogrammi renderizzati. Il 95° percentile indica il tempo entro cui si completa il 95% dei fotogrammi.
+
+| Risoluzione | Arena | CRT | Media ms | 95° percentile ms | Massimo ms | Oltre 16,67 ms |
+|---|---|---|---:|---:|---:|---:|
+| 1920 × 1200 | Mississippi Night | Sì | 4,20 | 6,06 | 86,67 | 1 / 4.755 |
+| 1920 × 1200 | Mississippi Night | No | 4,08 | 5,72 | 15,51 | 0 / 4.902 |
+| 1920 × 1200 | Campo di cotone | Sì | 3,42 | 4,91 | 13,26 | 0 / 5.850 |
+| 1920 × 1200 | Campo di cotone | No | 3,18 | 4,11 | 14,84 | 0 / 6.298 |
+| 1920 × 1080 | Mississippi Night | Sì | 4,13 | 5,98 | 14,53 | 0 / 4.837 |
+| 1920 × 1080 | Mississippi Night | No | 4,03 | 5,61 | 21,78 | 2 / 4.958 |
+| 1920 × 1080 | Campo di cotone | Sì | 3,40 | 4,88 | 17,72 | 1 / 5.880 |
+| 1920 × 1080 | Campo di cotone | No | 3,22 | 4,50 | 14,90 | 0 / 6.210 |
+
+Nei primi due passaggi 4 fotogrammi su 43.690 superano il budget. A 1080p il primo picco coincide con l’avvio della sequenza senza CRT. Gli altri due si verificano durante Purification contro Deflect. La coincidenza non dimostra la causa. Il picco a 1200p precede l’aggiunta del registro dettagliato dei fotogrammi lenti.
+
+Nella [ripetizione a 1920 × 1200](benchmarks/realtime_16_10_repeat.csv) tutti i 22.109 fotogrammi rientrano nel budget. Mississippi Night con CRT raggiunge un massimo di 14,46 ms. Il picco di 86,67 ms resta senza causa confermata. In totale 4 fotogrammi su 65.799 superano 16,67 ms.
+
+Dati dei primi due passaggi [16:10](benchmarks/realtime_16_10.csv) e [16:9](benchmarks/realtime_16_9.csv).
+
 ## Modifiche
 
 - 103 atlanti dei combattenti e 7 pagine delle cinematiche usano la compressione GPU ad alta qualità BC7. I PNG sorgente e le coordinate dei fotogrammi sono invariati. La compressione può introdurre piccole differenze visive. Per la distribuzione verificare il supporto BPTC anche sul PC di destinazione e mantenere i file `.png.import` durante la rigenerazione.

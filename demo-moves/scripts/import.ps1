@@ -1,4 +1,4 @@
-﻿param([string[]]$Moves,[ValidateSet('KKK','Slave')][string]$Character='KKK')
+param([string[]]$Moves,[ValidateSet('KKK','Slave','Nazy')][string]$Character='KKK')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 function Clear-JumpBackground([Drawing.Bitmap]$sheet,$frames) {
@@ -40,8 +40,24 @@ $dest=Join-Path $root 'Trimmed'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $settings=Get-Content "$root/AutoSprite/selection.json" -Raw | ConvertFrom-Json
 foreach($name in $settings.PSObject.Properties.Name){
+ if($Character -eq 'Nazy' -and $name -eq 'Guard360'){continue} # baked by demo-stages/bake-turn.ps1
  if($Moves -and $name -notin $Moves){continue}
  $sel=$settings.$name
+ if($Character -eq 'Nazy'){
+  # Single strikes, excluding baked impact flashes and trailing sparks (zero-based).
+  $clean=@{
+   'cmy90t6nb005mp8sdf6jzuj0y'=(26..33)+(37..48)
+   'cmy90t6dh005ip8sd3mq61tzb'=(0..23)+(31..55)
+   'cmy90t7dq0061p8sdou9318yn'=(0..27)+(34..55)
+   'cmy90t6z7005xp8sdjs724c6n'=(0..17)+(24..55)
+   # One frame per tick. Skip the spark and smoke on source frames 14-18.
+   'cmy91il83000eeqpvlurbmrqf'=@(2,4,5,7,13,22,32,34,35,36,37,38,39,40,41,43)
+   # Rear leg kick, five startup ticks, two active and nine recovery.
+   'cmy91mg8700awvozp1nlk2y5s'=@(2,8,10,13,16,19,25,29,30,31,32,33,34,36,38,41)
+   'cmy90t8u7000cd9yeiqvv9bg8'=(0..13)+@(18)+(24..55)
+  }
+  if($clean.ContainsKey($sel.id)){$sel | Add-Member -Force NoteProperty sequence $clean[$sel.id]}
+ }
  $base=if($sel.source){$sel.source}else{$name}
  $a=Get-Content "$root/AutoSprite/$base.json" -Raw | ConvertFrom-Json
  $src=[Drawing.Bitmap]::new((Resolve-Path "$root/AutoSprite/$base.png").Path)
@@ -84,6 +100,10 @@ foreach($name in $settings.PSObject.Properties.Name){
   $x=($i%$cols)*$cellWidth;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
+  if($Character -eq 'Nazy' -and $name -in 'Idle','WalkForward','Crouch','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched','Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
+   $dx=382-[int]($a.meta.pivot.x*$size)
+   $dy=617-$r.trim.y-$r.trim.h
+  }
   if($Character -eq 'Slave' -and $name -in 'Idle','WalkForward','Crouch','Jump','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched'){
    $dx=382-[int]($a.meta.pivot.x*$size)
    # The saved low guard uses the original Crouch canvas, with a new estimated pivot.
@@ -136,11 +156,24 @@ foreach($name in $settings.PSObject.Properties.Name){
    # Chain swing changes the bounding box independently of the stance.
    $dx=[Math]::Max(-20,1-[int]$r.trim.x)
    $dy=617-$r.trim.y-$r.trim.h
+  }elseif($Character -eq 'Nazy' -and $name -in 'Jump','JumpForward','JumpBackward'){
+   # Keep the cap on the Idle crown line (617 - 484) throughout each jump.
+   $dx=382-[int]($a.meta.pivot.x*$size)
+   $dy=133-$r.trim.y
   }elseif($name -in 'DashForward','DashBackward','JumpForward','JumpBackward'){
    $dx=382-[int]($r.trim.x+$r.trim.w/2)
    $dy=if($name.StartsWith('Jump')){151-$r.trim.y}else{617-$r.trim.y-$r.trim.h}
   }
-  if($name -eq 'AirHurt' -and $Character -eq 'Slave'){
+  if($Character -eq 'Nazy' -and $i -lt $prefix){
+   $dx=382-[int]($windupAtlas.meta.pivot.x*$size)
+   $dy=617-$r.trim.y-$r.trim.h
+   if($name -eq 'AirHurt'){$dy=133-$r.trim.y}
+  }elseif($Character -eq 'Nazy' -and $name -eq 'AirHurt'){
+   # Carry the jump height into recoil and ease down to floor contact.
+   $t=[Math]::Min(1.0,($sourceIndex-7)/29.0)
+   $dy=617-$r.trim.y-$r.trim.h-[int](43*(1-$t*$t))
+   $dy=[Math]::Max($dy,1-$r.trim.y)
+  }elseif($name -eq 'AirHurt' -and $Character -eq 'Slave'){
    $dx=-20
    $offsets=@(120,120,121,127,116,112,108,104,97,96,94,92,87,81,73,62,50,35,15,0,-12)
    $dy=if($i -lt $offsets.Count){$offsets[$i]}else{617-$r.trim.y-$r.trim.h}
@@ -188,7 +221,14 @@ foreach($name in $settings.PSObject.Properties.Name){
    $tail=($r.trim.y+$r.trim.h)-$h
    $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$dy+$h),$w,180),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$h),$w,$tail),[Drawing.GraphicsUnit]::Pixel)
   }
+  $mirror=$Character -eq 'Nazy' -and $name -eq 'Grounded'
+  if($mirror){
+   $state=$g.Save()
+   $g.TranslateTransform((2*$x+$cellWidth),0)
+   $g.ScaleTransform(-1,1)
+  }
   $g.DrawImage($sheet,[Drawing.Rectangle]::new(($x+$left+$dx),($y+$top+$dy),$w,$h),[Drawing.Rectangle]::new(($r.x+$left),($r.y+$top),$w,$h),[Drawing.GraphicsUnit]::Pixel)
+  if($mirror){$g.Restore($state)}
   $frames["$i"]=@{x=$x;y=$y;w=$cellWidth;h=$size;sourceFrame=$sourceIndex;offsetY=$dy}
   if($prefix){$frames["$i"].source=if($i -lt $prefix){$sel.windup.source}else{$base}}
   if($dx){$frames["$i"].offsetX=$dx}

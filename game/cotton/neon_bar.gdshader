@@ -18,14 +18,15 @@ uniform vec4 col_frame : source_color = vec4(0.35, 0.92, 1.0, 1.0);
 
 void fragment() {
 	vec2 uv = UV;
-	// Angled arcade parallelogram bevel
+	// Reserve the slant inside the quad so neither diagonal is clipped.
 	float slant = (0.5 - uv.y) * slant_amt * (mirror ? -1.0 : 1.0);
-	float u = uv.x + slant;
+	float span = 1.0 - abs(slant_amt);
+	float u = (uv.x + slant - 0.5 * abs(slant_amt)) / span;
 	float edge_mask = step(0.0, u) * step(u, 1.0);
 	float prog = mirror ? (1.0 - u) : u;
 
 	// Outer border / smoked glass chamber
-	float border_x = min(u, 1.0 - u);
+	float border_x = min(u, 1.0 - u) * span;
 	float border_y = min(uv.y, 1.0 - uv.y);
 	float is_border = 1.0 - step(border_w, border_x) * step(0.09, border_y);
 

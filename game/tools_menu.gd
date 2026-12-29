@@ -32,6 +32,41 @@ func _ready():
 	Input.joy_connection_changed.connect(_pad_changed)
 	for device in Input.get_connected_joypads(): _pad_changed(device,true)
 	add_child(overlay)
+	if "--verify-demo" in OS.get_cmdline_user_args():
+		verify_demo.call_deferred()
+
+func verify_demo():
+	var tree=get_tree()
+	for arena in 2:
+		for frame in 15: await tree.process_frame
+		var boot=tree.current_scene
+		boot.page="main"
+		boot.row=1
+		boot.choose()
+		boot.versus.confirm(0)
+		boot.versus.confirm(1)
+		boot.versus.advance(1.2)
+		boot.versus.arena=arena
+		boot.versus.navigate(InputEventKey.new(),KEY_ENTER)
+		boot.versus.advance(2.3)
+		var target=NIGHT if arena==0 else DAY
+		var deadline=Time.get_ticks_msec()+30000
+		while loading or not tree.current_scene or tree.current_scene.scene_file_path!=target:
+			if Time.get_ticks_msec()>deadline:
+				push_error("Timeout "+target)
+				tree.quit(1)
+				return
+			await tree.process_frame
+		var view=tree.current_scene.fighters
+		view.intro.stop()
+		for frame in 90: await tree.physics_frame
+		if view.sim.tick<=0 or view.sim.lineup!=["KKK","Slave"]:
+			tree.quit(1)
+			return
+		print("OK demo ",target)
+		go_home()
+		await tree.scene_changed
+	tree.quit()
 
 func _pad_changed(device,connected):
 	pads.connection(device,connected,Input.get_joy_guid(device) if connected else "")

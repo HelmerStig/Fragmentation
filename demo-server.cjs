@@ -14,7 +14,7 @@ const server = http.createServer((req,res)=>{
   }
   const file=uri.endsWith('/')?uri+'index.html':uri;
   const type=types[path.extname(file).slice(1)];
-  if(!/^\/(demo-moves|demo-stages|KKK\/Trimmed|Slave\/Trimmed)\/[\w/-]+\.\w+$/.test(file)||typeof type!=='string'){
+  if(!/^\/(demo-moves|demo-stages|KKK\/Trimmed|Slave\/Trimmed|Nazy\/Trimmed)\/[\w/-]+\.\w+$/.test(file)||typeof type!=='string'){
     res.writeHead(404).end();return;
   }
   const src=fs.createReadStream(path.join(__dirname,file));

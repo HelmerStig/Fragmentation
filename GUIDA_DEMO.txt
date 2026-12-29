@@ -1,0 +1,35 @@
+VICEBOUND  /  DEMO 0.1.0  /  WINDOWS x64
+
+Estrai tutta la cartella e avvia VICEBOUND.exe.
+Lascia VICEBOUND.pck accanto all'eseguibile. Godot non serve.
+La demo usa OpenGL 3.3 e texture BPTC. È stata provata su una RTX 2060.
+L'eseguibile non è firmato digitalmente.
+
+COME INIZIARE
+Premi un pulsante, scegli 1P VS 2P e conferma con Invio o A sul pad.
+C o X sul pad alterna due giocatori, CPU P2 e CPU P1.
+G o Y sul pad cambia il livello della CPU da 1 a 5.
+Conferma i due personaggi, scegli l'arena e premi Invio o A.
+Con un solo pad contro la CPU controlli il combattente umano.
+
+                             P1           P2          PAD
+Movimento                    WASD         Frecce      Stick o croce
+Pugni leggero/medio/forte    Z X V        U O P       X Y RB
+Calci leggero/medio/forte    1 2 3        7 8 9       A B RT
+Deflect                      E            K           LT oppure Y+B
+Shatter                      Q            L           LB oppure RB+RT
+Presa                        Z+1          U+7         X+A
+
+Per parare tieni la direzione opposta all'avversario.
+Per Surge tieni Deflect e premi avanti due volte.
+Per le Super esegui giù, diagonale avanti, avanti e premi insieme
+i due pulsanti indicati. Avanti è sempre verso l'avversario.
+
+Super 1                      Z+X          U+O         X+Y
+Super 2                      1+2          7+8         A+B
+Super 3                      X+V          O+P         Y+RB
+
+Esc o Start apre la pausa. T o R3 mostra il tutorial nella guida.
+Nel menu principale trovi Guide, Allenamento, Opzioni ed Esci.
+Story Mode contiene il prologo. Debug è riservato alle prove tecniche.
+Se il gioco rallenta, prova a disattivare il filtro CRT nelle opzioni.

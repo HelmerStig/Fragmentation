@@ -1,0 +1,262 @@
+{
+  "CrouchingLightKick": {
+    "id": "cmy91o0ea001rmwhiorxxe9oz",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchBlock": {
+    "id": "cmy91nvds008lgjibzufybqv5",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingHeavyKick": {
+    "id": "cmy91nskf008hgjibnt9ag5nk",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingLightPunch": {
+    "id": "cmy91nqet001mmwhiz5jj5mva",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtCrouched": {
+    "id": "cmy91nph8001imwhisnf2cqca",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingMediumKick": {
+    "id": "cmy91npar001emwhiqxe4gsns",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingHeavyPunch": {
+    "id": "cmy91ne4s0005yknr61r78ynl",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "CrouchingMediumPunch": {
+    "id": "cmy91nc6l0001yknrknv000l9",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingLightKick": {
+    "id": "cmy91mg8700awvozp1nlk2y5s",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Guard360": {
+    "id": "cmy912g5h0002gh8l51g3i8t9",
+    "frameCount": 49,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingHeavyKick": {
+    "id": "cmy90zvxl009up8sdev4x2512",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingMediumKick": {
+    "id": "cmy90t7yd0065p8sdao79xhbw",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingHeavyPunch": {
+    "id": "cmy90t7dq0061p8sdou9318yn",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingLightPunch": {
+    "id": "cmy90t6nb005mp8sdf6jzuj0y",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "StandingMediumPunch": {
+    "id": "cmy90t6dh005ip8sd3mq61tzb",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "JumpBackward": {
+    "id": "cmy909qgh00o4v06pqwr5i55i",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Dizzy": {
+    "id": "cmy8zx4gl008s6pz6zgvy8i7o",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "WakeUp": {
+    "id": "cmy8zx3l0001ao19rtc1fm44z",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtMedium": {
+    "id": "cmy8zwwct0009o19r1cnt44tk",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "AirHurt": {
+    "id": "cmy8zwtpi0013gxagg76tl4ea",
+    "frameCount": 56,
+    "loopStart": 7,
+    "loopEnd": null,
+    "speedMultiplier": 1,
+    "windup": {
+      "source": "Jump",
+      "start": 39,
+      "count": 2
+    }
+  },
+  "HurtHigh": {
+    "id": "cmy8zwp2g0001o19rgpvph7ix",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Grounded": {
+    "id": "cmy8zwm6y008k6pz63xbc8iaq",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HurtLow": {
+    "id": "cmy8zwjj3008g6pz6vw76s931",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "HeavyKnockback": {
+    "id": "cmy8zwi0e00886pz69am0lmhu",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "SweepKnockdown": {
+    "id": "cmy8zw9gc007x6pz67hk1fdzr",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Block": {
+    "id": "cmy8zw014005f6pz6uf6y38oj",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "DashBackward": {
+    "id": "cmy8zmn7d00dov06px5f4u3hf",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "JumpForward": {
+    "id": "cmy8zm68x00ddv06pqbh2ez8s",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "Jump": {
+    "id": "cmy8zm4hv004carxqyn06qs3u",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1,
+    "sequence": [
+      0,
+      5,
+      9,
+      10,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      11,
+      10,
+      9,
+      5,
+      0
+    ]
+  },
+  "DashForward": {
+    "id": "cmy8zm3s10008k01en98mf5xt",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  },
+  "WalkForward": {
+    "id": "cmy8ribdy00adpyzppzq3dijt",
+    "frameCount": 56,
+    "loopStart": 0,
+    "loopEnd": 45,
+    "speedMultiplier": 2
+  },
+  "Idle": {
+    "id": "cmy8rib0r00rmwsbhinvkeda1",
+    "frameCount": 56,
+    "loopStart": 3,
+    "loopEnd": 52,
+    "speedMultiplier": 2
+  },
+  "Crouch": {
+    "id": "cmy8ri6v300r8wsbhv5hqmtvo",
+    "frameCount": 56,
+    "loopStart": null,
+    "loopEnd": null,
+    "speedMultiplier": 1
+  }
+}

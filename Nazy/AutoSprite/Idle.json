@@ -744,6 +744,10 @@
     "pivot": {
       "x": 0.5208,
       "y": 0.8008
-    }
+    },
+    "loopStart": 3,
+    "loopEnd": 52,
+    "speedMultiplier": 2,
+    "sizeMultiplier": 1
   }
 }

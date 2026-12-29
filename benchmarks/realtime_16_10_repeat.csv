@@ -1,0 +1,5 @@
+scene,phase,frames,fps,mean_ms,p95_ms,max_ms,over_budget,texture_MiB,static_MiB,draw_calls,load_ms,width,height
+mississippi.tscn,live_crt,4996,250,4.0,5.588,14.461,0,2523,465,307,1032.148,1920,1200
+mississippi.tscn,live_clean,5029,251,3.98,5.513,16.189,0,2522,465,305,1032.148,1920,1200
+cotton_field.tscn,live_crt,5773,289,3.46,5.236,12.865,0,2521,463,292,289.052,1920,1200
+cotton_field.tscn,live_clean,6311,315,3.17,4.193,16.237,0,2520,463,288,289.052,1920,1200

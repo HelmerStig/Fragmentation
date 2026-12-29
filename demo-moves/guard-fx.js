@@ -5,6 +5,7 @@ const guardFx = (() => {
     CrouchBlock: [18, 464, 427]
   };
   const slaveAnchors = {Block:[12,526,193], CrouchBlock:[9,527,412]};
+  const nazyAnchors = {Block:[17,517,231], CrouchBlock:[9,518,332]};
   const duration = 230, radius = 128;
   const layer = document.createElement('canvas');
   layer.width = layer.height = radius*2;
@@ -112,7 +113,7 @@ const guardFx = (() => {
     if(gpu===undefined){
       try{gpu=init()}catch(error){console.warn(error);gpu=null}
     }
-    const [,x,y]=(character==='Slave'?slaveAnchors:anchors)[move];
+    const [,x,y]=(character==='Nazy'?nazyAnchors:character==='Slave'?slaveAnchors:anchors)[move];
     ctx.save();
     ctx.translate(x,y);
     ctx.globalCompositeOperation='lighter';

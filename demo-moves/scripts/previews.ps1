@@ -1,4 +1,4 @@
-param([string[]]$Moves,[ValidateSet('KKK','Slave')][string]$Character='KKK')
+param([string[]]$Moves,[ValidateSet('KKK','Slave','Nazy')][string]$Character='KKK')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $dest=Join-Path $PSScriptRoot "../assets/previews/$Character"

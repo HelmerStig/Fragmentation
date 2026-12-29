@@ -1,4 +1,4 @@
-param([ValidateSet('Slave','KKK')][string]$Character='Slave')
+param([ValidateSet('Slave','KKK','Nazy')][string]$Character='Slave')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $root=Join-Path $PSScriptRoot "../$Character"
@@ -11,6 +11,9 @@ $g.CompositingMode=[Drawing.Drawing2D.CompositingMode]::SourceCopy
 if($Character -eq 'KKK'){
   $views=9,11,13,15,18,21,24,27,31,34,36,38,41,43,46,5
   $referenceHeight=3.02*466
+}elseif($Character -eq 'Nazy'){
+  $views=39,37,35,33,31,29,27,24,20,16,14,12,10,7,0,41
+  $referenceHeight=3.11*484
 }else{
   $views=13,15,16,17,19,22,23,25,28,30,32,34,37,39,41,11
   $referenceHeight=3.11*483

@@ -1,0 +1,541 @@
+{
+    "frames":  {
+                   "0":  {
+                             "offsetX":  -19,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
+                             "x":  0,
+                             "sourceFrame":  35,
+                             "offsetY":  0,
+                             "h":  768
+                         },
+                   "1":  {
+                             "offsetX":  -19,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
+                             "x":  768,
+                             "sourceFrame":  36,
+                             "offsetY":  0,
+                             "h":  768
+                         },
+                   "2":  {
+                             "offsetX":  -19,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
+                             "x":  1536,
+                             "sourceFrame":  37,
+                             "offsetY":  0,
+                             "h":  768
+                         },
+                   "3":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "HurtCrouched",
+                             "x":  2304,
+                             "sourceFrame":  7,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "4":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "HurtCrouched",
+                             "x":  3072,
+                             "sourceFrame":  8,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "5":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "HurtCrouched",
+                             "x":  3840,
+                             "sourceFrame":  9,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "6":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "HurtCrouched",
+                             "x":  4608,
+                             "sourceFrame":  10,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "7":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "HurtCrouched",
+                             "x":  5376,
+                             "sourceFrame":  11,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "8":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  768,
+                             "source":  "HurtCrouched",
+                             "x":  0,
+                             "sourceFrame":  12,
+                             "offsetY":  -4,
+                             "h":  768
+                         },
+                   "9":  {
+                             "offsetX":  -20,
+                             "w":  768,
+                             "y":  768,
+                             "source":  "HurtCrouched",
+                             "x":  768,
+                             "sourceFrame":  13,
+                             "offsetY":  -3,
+                             "h":  768
+                         },
+                   "10":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  14,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "11":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  15,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "12":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  3072,
+                              "sourceFrame":  16,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "13":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  3840,
+                              "sourceFrame":  17,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "14":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  4608,
+                              "sourceFrame":  18,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "15":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "HurtCrouched",
+                              "x":  5376,
+                              "sourceFrame":  19,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "16":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  0,
+                              "sourceFrame":  20,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "17":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  768,
+                              "sourceFrame":  21,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "18":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  22,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "19":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  23,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "20":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  3072,
+                              "sourceFrame":  24,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "21":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  3840,
+                              "sourceFrame":  25,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "22":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  4608,
+                              "sourceFrame":  26,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "23":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  1536,
+                              "source":  "HurtCrouched",
+                              "x":  5376,
+                              "sourceFrame":  27,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "24":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  0,
+                              "sourceFrame":  28,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "25":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  768,
+                              "sourceFrame":  29,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "26":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  30,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "27":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  31,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "28":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  3072,
+                              "sourceFrame":  32,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "29":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  3840,
+                              "sourceFrame":  33,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "30":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  4608,
+                              "sourceFrame":  34,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "31":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  2304,
+                              "source":  "HurtCrouched",
+                              "x":  5376,
+                              "sourceFrame":  35,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "32":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  0,
+                              "sourceFrame":  36,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "33":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  768,
+                              "sourceFrame":  37,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "34":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  38,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "35":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  39,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "36":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  3072,
+                              "sourceFrame":  40,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "37":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  3840,
+                              "sourceFrame":  41,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "38":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  4608,
+                              "sourceFrame":  42,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "39":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3072,
+                              "source":  "HurtCrouched",
+                              "x":  5376,
+                              "sourceFrame":  43,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "40":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  0,
+                              "sourceFrame":  44,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "41":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  768,
+                              "sourceFrame":  45,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "42":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  46,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "43":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  47,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "44":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  3072,
+                              "sourceFrame":  48,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "45":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  3840,
+                              "sourceFrame":  49,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "46":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  4608,
+                              "sourceFrame":  50,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "47":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  3840,
+                              "source":  "HurtCrouched",
+                              "x":  5376,
+                              "sourceFrame":  51,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "48":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  4608,
+                              "source":  "HurtCrouched",
+                              "x":  0,
+                              "sourceFrame":  52,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "49":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  4608,
+                              "source":  "HurtCrouched",
+                              "x":  768,
+                              "sourceFrame":  53,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "50":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  4608,
+                              "source":  "HurtCrouched",
+                              "x":  1536,
+                              "sourceFrame":  54,
+                              "offsetY":  -3,
+                              "h":  768
+                          },
+                   "51":  {
+                              "offsetX":  -20,
+                              "w":  768,
+                              "y":  4608,
+                              "source":  "HurtCrouched",
+                              "x":  2304,
+                              "sourceFrame":  55,
+                              "offsetY":  -3,
+                              "h":  768
+                          }
+               },
+    "meta":  {
+                 "fps":  24.003,
+                 "frame_size":  {
+                                    "h":  768,
+                                    "w":  768
+                                },
+                 "duration_s":  2.1663958671832687580719076782,
+                 "image":  "HurtCrouched.png",
+                 "pivot":  {
+                               "y":  0.8034,
+                               "x":  0.4974
+                           },
+                 "size":  {
+                              "h":  5376,
+                              "w":  6144
+                          }
+             }
+}

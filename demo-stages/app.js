@@ -148,8 +148,9 @@
     slider.disabled=turnPlay.disabled=$('#turnOrbit').disabled=!on;
     if(on)$('#superExit').click();
   }
-  function syncTurn(){
-    const name=scene.skyMode==='day'?'Slave':'KKK';
+  function syncTurn(selected){
+    const name=typeof selected==='string'?selected:scene.skyMode==='day'?'Slave':'KKK';
+    $('#turnCharacter').value=name;
     turn=turns[name]??={name,angle:0,orbit:false};
     showTurn(false);
     $('#turnToggle').textContent=name+' · 360°';
@@ -160,6 +161,10 @@
   }
   syncTurn();
   window.addEventListener('hashchange',syncTurn);
+  $('#turnCharacter').onchange=e=>{
+    syncTurn(e.target.value);
+    $('#turnToggle').click();
+  };
   $('#superPlay').addEventListener('click',()=>showTurn(false));
   $('#turnToggle').onclick=async()=>{
     showTurn(!turn.active);

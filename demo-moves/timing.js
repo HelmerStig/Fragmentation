@@ -1,13 +1,28 @@
-﻿/* Frame numbers in the editor start at 1. Durations are expressed in 60 Hz ticks. */
+/* Frame numbers in the editor start at 1. Durations are expressed in 60 Hz ticks. */
 const timing = (() => {
   const hz=60;
   // Sheet length, last preparation frame, last airborne frame (1-based).
   const jumps={Jump:[51,7,42],JumpForward:[41,12,31],JumpBackward:[40,4,35]};
   const slaveJumps={Jump:[35,10,31],JumpForward:[32,7,24],JumpBackward:[46,6,36]};
-  const jumpPhases=c=>(c.name==='Slave'?slaveJumps:jumps)[c.move];
+  const nazyJumps={Jump:[22,4,18],JumpForward:[56,15,38],JumpBackward:[56,14,38]};
+  const jumpPhases=c=>(c.name==='Nazy'?nazyJumps:c.name==='Slave'?slaveJumps:jumps)[c.move];
+  const nazyOptions={
+    Block:{fps:60,impact:18},
+    CrouchBlock:{fps:40,impact:10,end:26},
+    HurtCrouched:{fps:60,impact:4,hold:4,extra:4},
+    HurtMedium:{start:21,end:50,fps:75,impact:29,hold:29,extra:4},
+    AirHurt:{fps:75,impact:3,hold:3,extra:4},
+    Grounded:{start:26,fps:24,loop:true}
+  };
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'Nazy/StandingLightPunch':{revision:'clean1',description:'Affondo rapido di frustino',start:4,impact:9,activeEnd:10,end:18,startup:4,active:2,recovery:8},
+    'Nazy/StandingMediumPunch':{revision:'clean1',description:'Frustata orizzontale',start:11,impact:23,activeEnd:24,end:37,startup:6,active:3,recovery:13},
+    'Nazy/StandingHeavyPunch':{revision:'clean1',description:'Diretto pesante',start:15,impact:28,activeEnd:36,end:45,startup:10,active:4,recovery:20},
+    'Nazy/StandingLightKick':{revision:'rear3',description:'Calcio rapido con la gamba arretrata',start:1,impact:6,activeEnd:7,end:16,startup:5,active:2,recovery:9},
+    'Nazy/StandingMediumKick':{revision:'clean1',description:'Calcio frontale al corpo',start:7,impact:19,activeEnd:35,end:45,startup:8,active:3,recovery:15},
+    'Nazy/StandingHeavyKick':{revision:'clean1',description:'Calcio alto',start:6,impact:15,activeEnd:30,end:44,startup:12,active:4,recovery:23},
     'KKK/DriveImpact':{startup:26,impact:19,activeEnd:22,active:4,recovery:28},
     'Slave/DriveImpact':{startup:26,impact:22,activeEnd:25,active:4,recovery:28},
     'Slave/IronBarrage':{description:'Super LV1 · Tre diretti e montante con catena',start:1,impact:14,activeEnd:38,end:66,startup:13,active:25,recovery:28,fps:30,onHit:'HeavyKnockback'},
@@ -68,6 +83,7 @@ const timing = (() => {
     cfg.impact=impact<=n?impact:0;
     if(c.contact)return {...cfg,impact:c.contact,fps:60,loop:false};
     if(source)return cfg;
+    if(c.name==='Nazy'&&nazyOptions[c.move])return normalize(c,{...cfg,loop:false,...nazyOptions[c.move]});
     if(attackFor(c))return normalize(c,{...cfg,fps:60,...attackFor(c),loop:false});
     if(c.move.startsWith('Victory'))return normalize(c,{...cfg,fps:30,loop:false});
     if(c.move.startsWith('Hurt')){
@@ -82,7 +98,7 @@ const timing = (() => {
       Hellfire:{fps:30,loop:false},
       SpectralMarch:{fps:60,loop:false},
       Idle:{fps:c.name==='Slave'?24:30},WalkForward:{fps:c.name==='Slave'?40:60},WalkBackward:{fps:c.name==='Slave'?32:48},
-      Crouch:{fps:120,start:c.name==='Slave'?1:8,loop:false},
+      Crouch:{fps:120,start:c.name==='KKK'?8:1,loop:false},
       Jump:{fps:60,loop:false,phases:true},
       JumpForward:{fps:60,loop:false,phases:true},
       JumpBackward:{fps:60,loop:false,phases:true},

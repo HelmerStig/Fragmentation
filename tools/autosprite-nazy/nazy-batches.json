@@ -97,7 +97,7 @@
           "name": "CrouchBlock",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Low crouching guard: hunkers down low behind crossed black-gloved forearms and riding crop shielding his head and huge round gut, absorbs impact recoil with boots bracing against ground, holds tight low guard then settles. Crisp 90s arcade pixel art, static camera, feet anchored on ground line, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Quiet dry defensive rehearsal in empty air: raises both black-gloved forearms closer in front of his visor and round belly, tenses shoulders and shifts weight back slightly while staying low in squat, then relaxes smoothly back to the starting crouched pose. Plain solid pixel art character only, empty transparent space around him, static camera."
         }
       ]
     },
@@ -145,35 +145,35 @@
           "name": "StandingHeavyKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Brutal exaggerated goose-step axe kick: straining red-faced effort to swing his straight right leg high up and slam the heavy jackboot heel straight down in a crushing arc, massive belly jolt on stomp landing, heavy recovery to stance. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Powerful single standing heavy kick strictly in place (no walking, no marching, left boot stays planted on the exact spot): twists his heavy hips and lashes his right black jackboot violently upward and forward into a brutal high-impact front power kick at head height while leaning his massive round belly back, holds full extended boot kick briefly, then slams his right boot straight back down into fighting stance. Crisp 90s arcade pixel art, static camera, no background."
         },
         {
           "kind": "custom",
           "name": "CrouchingLightPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. From wide crouch, executes a fast snappy low poke forward using his left black-gloved fist while keeping riding crop tucked, crisp short reach and immediate recovery in crouch. Crisp 90s arcade pixel art, static camera, feet anchored on ground line, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Dry solo shadowboxing motion in empty air: while staying in his low squat, extends his left black-gloved arm straight forward once in a short quick jab, holds full arm extension briefly, then draws his arm calmly back to the starting crouched pose. Plain solid pixel art character only, empty transparent air around the glove, static camera."
         },
         {
           "kind": "custom",
           "name": "CrouchingMediumPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. From deep wide squat, whips a sharp sweeping horizontal riding-crop lash forward at waist-to-knee height with aggressive shoulder torque, full extension, then pulls back into crouched guard. Crisp 90s arcade pixel art, static camera, feet on ground line, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Dry solo rehearsal in empty air: while staying in his low squat, turns his shoulders and swings his right arm forward once in a crisp horizontal flick with the leather riding crop at waist height, then returns smoothly to the starting crouched pose. Plain solid pixel art character only, empty transparent air around the crop, static camera."
         },
         {
           "kind": "custom",
           "name": "CrouchingHeavyPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Anti-air crouching uppercut lash: coils low in a deep squat, then surges upward driving a high vertical riding-crop sky-slash high above his visor cap to swat airborne foes, full upward arm extension without leaving ground, heavy settle back down. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line, feet planted. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Dry solo anti-air rehearsal in empty air: from his low squat, lifts his torso and raises his right arm once straight upward above his peaked cap pointing the leather riding crop high to the sky, holds the high reach briefly, then settles back down into the starting crouched pose. Plain solid pixel art character only, empty transparent air around him, static camera."
         },
         {
           "kind": "custom",
           "name": "CrouchingLightKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. From low squat, snaps a quick short ankle-level boot tap forward along the ground with front jackboot, immediately retracting into crouch. Crisp 90s arcade pixel art, static camera, feet on ground line, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Dry solo rehearsal in empty air: staying low in squat, slides his front black jackboot forward once in a short low ankle-level poke along the floor, then pulls his boot back into the starting crouched pose. Plain solid pixel art character only, empty transparent air around the boot, static camera."
         }
       ]
     },
@@ -186,14 +186,14 @@
           "name": "CrouchingMediumKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. From low crouch, extends his heavy black jackboot straight out along the floor in a long reaching shin-thrust kick while bracing with one gloved hand, holds extension briefly, retracts smoothly into crouch. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line (never stands up). Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. From low squat, extends ONE single heavy black jackboot straight out along the floor in a reaching shin-thrust kick while bracing with one gloved hand, then retracts smoothly into the crouched pose. Strictly ONE kick only (no double kick). Pure character only: NO flash, NO spark, NO motion streak, NO dust, NO VFX, no background. Crisp 90s arcade pixel art, static camera."
         },
         {
           "kind": "custom",
           "name": "CrouchingHeavyKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Heavy knockdown low sweep: drops low and swings his heavy jackboot in a wide forceful ground-skimming sweep arc, massive belly inertia nearly tipping him before he plants a gloved hand and hauls his bulk back up. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Dry solo martial-arts sweep rehearsal in empty air: drops one gloved hand onto the floor for balance and swings his right black jackboot once in a wide low sweeping arc along the ground, then pulls his leg back and settles into the starting crouched pose. Plain solid pixel art character only, empty transparent air around the boots, static camera."
         },
         {
           "kind": "custom",
@@ -372,7 +372,7 @@
           "name": "HurtCrouched",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Crouching hit reaction: while squatting low, recoils backward from impact with head snapping back, cap tilting, and round belly jolting, braces with boots on ground and settles back into crouched pose. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends in the exact crouched pose on the ground line. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Dry solo acting rehearsal of flinching while crouched: leans head and upper torso back once with a wincing grimace, peaked cap tilting slightly and round belly shifting back while feet stay planted in squat, then recovers smoothly into the starting crouched pose. Plain solid pixel art character only, empty transparent air around him, static camera."
         },
         {
           "kind": "custom",

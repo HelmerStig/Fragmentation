@@ -1,4 +1,4 @@
-﻿const fs = require('node:fs');
+const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'../..');
 const sources = {
@@ -54,7 +54,18 @@ const sources = {
     JumpingHeavyPunch:'Trimmed/JumpingHeavyPunch',
     JumpingLightKick:'Trimmed/JumpingLightKick', JumpingMediumKick:'Trimmed/JumpingMediumKick',
     JumpingHeavyKick:'Trimmed/JumpingHeavyKick',
-    Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'}
+    Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'},
+  Nazy: Object.fromEntries(
+    (fs.existsSync(path.join(root,'Nazy/Trimmed')) ? fs.readdirSync(path.join(root,'Nazy/Trimmed')) : [])
+      .filter(f=>f.endsWith('.json'))
+      .map(f=>f.slice(0,-5))
+      .sort((a,b)=>{
+        const order=['Idle','WalkForward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward'];
+        const ia=order.indexOf(a), ib=order.indexOf(b);
+        return (ia<0?999:ia)-(ib<0?999:ib) || a.localeCompare(b);
+      })
+      .map(m=>[m,'Trimmed/'+m])
+  )
 };
 const catalog = [];
 for (const [name, moves] of Object.entries(sources)) {
@@ -65,9 +76,10 @@ for (const [name, moves] of Object.entries(sources)) {
     const bytes = fs.readFileSync(source+'.png');
     const w=bytes.readUInt32BE(16), h=bytes.readUInt32BE(20);
     const cells=Object.values(frames).map(({x,y,w,h})=>[x,y,w,h]);
-    if (!cells.length || !meta.duration_s || w!==meta.size.w || h!==meta.size.h ||
+    const turn=move==='Guard360';
+    if (!cells.length || (turn ? cells.length!==16 || w!==3072 || h!==3072 : !meta.duration_s || w!==meta.size.w || h!==meta.size.h) ||
         cells.some(([x,y,a,b])=>x<0 || y<0 || x+a>w || y+b>h || a<=0 || b<=0)) throw Error(file);
-    const entry = {name,move,file,ms:Math.round(meta.duration_s*1000),cells};
+    const entry = {name,move,file,ms:turn?2000:Math.round(meta.duration_s*1000),cells};
     catalog.push(entry);
     if(move==='WalkForward' && !moves.WalkBackward) catalog.push({...entry,move:'WalkBackward',cells:[...cells].reverse()});
   }

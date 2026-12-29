@@ -245,4 +245,40 @@ assert.equal(moves.CrouchingHeavyKick.on_hit,moves.SweepKnockdown.move);
 assert.equal(data.find(m=>m.character==='Slave'&&m.move==='CrouchingHeavyKick').on_hit,'SweepKnockdown');
 assert.deepEqual(moves.CrouchingHeavyKick.frames.filter(f=>f.phase==='active').map(f=>f.frame),[17,18,19,20,21,22,23]);
 assert.equal(moves.CrouchingHeavyKick.end,56);
+const nazy=Object.fromEntries(data.filter(m=>m.character==='Nazy').map(m=>[m.move,m]));
+for(const move of ['Jump','JumpForward','JumpBackward']){
+  assert.equal(nazy[move].duration_ticks,45);
+  assert.deepEqual([...new Set(nazy[move].frames.map(f=>f.phase))],['takeoff','air','landing']);
+}
+for(const [move,impact] of [['CrouchBlock',10],['Block',18],['AirHurt',3],['HurtCrouched',4]]){
+  assert.equal(nazy[move].start,1);
+  assert.equal(nazy[move].impact,impact);
+}
+assert.equal(nazy.Grounded.start,26);
+assert.equal(nazy.Guard360.frames.length,16);
+assert.equal(nazy.Guard360.loop,true);
+const lightKick=nazy.StandingLightKick;
+assert.equal(lightKick.duration_ticks,16);
+assert.equal(lightKick.impact_tick,5);
+assert.deepEqual([lightKick.startup,lightKick.active,lightKick.recovery],[5,2,9]);
+for(const strength of ['Light','Medium','Heavy']){
+  for(const kind of ['Punch','Kick']){
+    const m=nazy['Standing'+strength+kind];
+    assert.ok(m.start<m.impact && m.impact<=m.activeEnd && m.activeEnd<m.end);
+    assert.equal(m.loop,false);
+  }
+}
+const jumpSource=require('../../Nazy/AutoSprite/Jump.json').frames;
+const jumpCells=Object.values(require('../../Nazy/Trimmed/Jump.json').frames);
+assert.equal(jumpCells.length,nazy.Jump.frames.length);
+const feet=jumpCells.map(cell=>{
+  const {y,h}=jumpSource[cell.sourceFrame].trim;
+  assert.equal(y+cell.offsetY,133);
+  return y+cell.offsetY+h;
+});
+assert.equal(feet[0],feet.at(-1));
+const apex=feet.indexOf(Math.min(...feet));
+assert.ok(feet[0]>feet[apex]);
+for(let i=1;i<feet.length;i++)
+  assert.ok(i<=apex ? feet[i]<=feet[i-1] : feet[i]>=feet[i-1], 'Nazy Jump must have a single arc');
 console.log('OK',clips.length);

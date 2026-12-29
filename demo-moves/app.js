@@ -24,7 +24,7 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   DashForward:'Dash Forward',DashBackward:'Dash Backward',JumpForward:'Jump Forward',JumpBackward:'Jump Backward',AirHurt:'Air Hurt',
   Block:'Blocco alto',CrouchBlock:'Blocco basso',HurtHigh:'Hurt High',HurtMedium:'Hurt Medium',
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
-  SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',
+  SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',Guard360:'Guard 360°',
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
 Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
 Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
@@ -45,10 +45,18 @@ function visibility(card,visible){
   if(!visible){
     if(card.superButton)stopSuper(card);
     card.assets=null;
+    card.rest=null;
     card.im=null;
     return;
   }
   const preview=galleryMode&&card.c.level!==3;
+  if(preview&&card.c.move==='StandingHeavyKick'){
+    const idle=clips.find(c=>c.name===card.c.name&&c.move==='Idle');
+    if(idle){
+      card.rest={c:idle,track:timing.make(idle,timing.preset(idle))};
+      visibility(card.rest,true);
+    }
+  }
   if(card.c.name==='Slave'&&card.c.level)card.assets=slaveSupers.load(card.c,preview,()=>{card.shown=-1});
   if(card.c.move==='Inferno')card.assets=inferno.load(card.c,galleryMode,()=>{card.shown=-1});
   if(card.c.move==='JudgmentDay')card.assets=judgmentDay.load(()=>{card.shown=-1});
@@ -545,7 +553,8 @@ try{
   settings=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};
 }catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
 function settingsKey(c){
-  const revision=timing.attackFor(c)?.revision;
+  const revision=c.name==='Nazy' && (timing.hasPhases(c)||['Block','CrouchBlock','HurtCrouched','HurtMedium','AirHurt','Grounded'].includes(c.move))
+    ? 'motion2' : timing.attackFor(c)?.revision;
   return timing.key(c)+(revision?'@'+revision:'');
 }
 function config(c){
@@ -952,7 +961,9 @@ function tick(t){
     const special=specialWidths[c.move];
     const march=usesSmoke(c);
     const hook=usesHook(c);
-    const effectTime=sample.charge?-sample.charge:c.level===3?i:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
+    const rest=sample.ended&&card.rest?.im?.naturalWidth?card.rest:null;
+    const idleFrame=rest?timing.sample(rest.track,preview-track.ms).frame-1:null;
+    const effectTime=rest?idleFrame:sample.charge?-sample.charge:c.level===3?i:usesTarget(c)||march||usesFire(c)&&fireEnabled?sample.time:null;
     if(card.shown===i && card.phase===phase && card.landing===landing && card.offset===offset && card.effectTime===effectTime)continue;
     card.effectTime=effectTime;
     card.offset=offset;
@@ -977,7 +988,11 @@ function tick(t){
       const size=Math.max(h,width/2);
       ctx.drawImage(backdrop,width/2-size,(h-size)*.8,size*2,size);
     }
-    if(c.paired){paired.draw(ctx,card,sample,targetEnabled,hitMode)}else if(backdrop&&c.move==='Unchained'&&cotton.drawSuper(ctx,sample)){
+    if(rest){
+      const [sx,sy,sw,sh]=rest.c.cells[idleFrame];
+      const r=rest.ratio||1;
+      ctx.drawImage(rest.im,sx*r,sy*r,sw*r,sh*r,0,0,w,h);
+    }else if(c.paired){paired.draw(ctx,card,sample,targetEnabled,hitMode)}else if(backdrop&&c.move==='Unchained'&&cotton.drawSuper(ctx,sample)){
       // The stage renderer already includes the fighters and impact effects.
     }else if(c.name==='Slave'&&c.level){
       slaveSupers.draw(ctx,card,sample,targetEnabled,hitMode);

@@ -13,6 +13,8 @@ const poll = args.includes("--poll");
 const resumeArg = args.find((a) => a.startsWith("--resume="))?.split("=")[1];
 const batchArg = args.find((a) => a.startsWith("--batch="))?.split("=")[1];
 const onlyArg = args.find((a) => a.startsWith("--only="))?.split("=")[1];
+const poseArg = args.find((a) => a.startsWith("--pose="))?.split("=")[1];
+const lastPoseArg = args.find((a) => a.startsWith("--last-pose="))?.split("=")[1];
 const onlySet = onlyArg ? new Set(onlyArg.split(",").map((s) => s.trim())) : null;
 
 const BASE = "https://www.autosprite.io/api/v1";
@@ -125,10 +127,15 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   for (const b of batches) {
+    const anims = b.animations.map((a) => ({
+      ...a,
+      ...(poseArg ? { poseId: poseArg } : {}),
+      ...(lastPoseArg ? { lastFramePoseId: lastPoseArg } : {}),
+    }));
     const body = {
       ...config.defaults,
       frameCount: b.frameCount,
-      animations: b.animations,
+      animations: anims,
     };
     console.log(`\nSubmitting ${b.batchId} (${b.animations.length} animations)...`);
     const res = await fetch(`${BASE}/characters/${config.characterId}/spritesheets`, {

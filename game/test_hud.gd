@@ -148,6 +148,20 @@ func run():
 	view._process(1./60.)
 	assert(hud.combo_pop[0] > 0.8, "Expected combo pop animation on multi-hit combo")
 
+	if "--capture-bars" in OS.get_cmdline_user_args():
+		stage.shortcuts.hide()
+		hud.reset_visuals()
+		for i in 2:
+			sim.fighters[i].hp=65
+			sim.fighters[i].meter=25.
+		for frame in 50: await RenderingServer.frame_post_draw
+		var image=root.get_texture().get_image()
+		var bars=[hud.hp_bars[0],hud.hp_bars[1],hud.super_bars[0][0],hud.super_bars[1][2]]
+		var strip=Image.create(800,320,false,image.get_format())
+		for i in 4:
+			var pos=Vector2i(bars[i].position)-Vector2i(12,14)
+			strip.blit_rect(image,Rect2i(pos,Vector2i(800,80)),Vector2i(0,80*i))
+		strip.save_png("res://.godot/hud_bars.png")
 	stage.free()
 	print("OK neon HUD, meter, timer, stun/dizzy, match/training toggle")
 	quit()
