@@ -4,7 +4,8 @@ function createAmbience(){
   const volume=document.getElementById('ambienceVolume');
   const files={
     'mississippi-night':['bonfire','crickets'],
-    'cotton-field-summer':['leaves','birds']
+    'cotton-field-summer':['leaves','birds'],
+    'warfront-dusk':['bonfire']
   };
   const cache=new Map();
   let context,bus,current,stage,enabled=false,ducked=false,revision=0;
@@ -41,13 +42,13 @@ function createAmbience(){
         bus.connect(context.destination);
       }
       button.textContent='Caricamento ambiente…';
-      const [,base,wildlife]=await Promise.all([context.resume(),...files[stage].map(load)]);
+      const [, ...buffers]=await Promise.all([context.resume(),...files[stage].map(load)]);
       if(token!==revision)return;
       retire();
       const gain=context.createGain();
       gain.gain.value=0;
       gain.connect(bus);
-      const nodes=[base,wildlife].map(buffer=>{
+      const nodes=buffers.map(buffer=>{
         const node=context.createBufferSource();
         node.buffer=buffer;
         node.loop=true;

@@ -8,15 +8,30 @@ const timing = (() => {
   const jumpPhases=c=>(c.name==='Nazy'?nazyJumps:c.name==='Slave'?slaveJumps:jumps)[c.move];
   const nazyOptions={
     Block:{fps:60,impact:18},
-    CrouchBlock:{fps:40,impact:10,end:26},
+    CrouchBlock:{fps:60,impact:24},
+    DashBackward:{fps:60},
+    HurtHigh:{fps:85,impact:5,hold:5,extra:4,end:49},
+    HurtLow:{fps:100,start:14,impact:20,hold:20,extra:4,end:46},
     HurtCrouched:{fps:60,impact:4,hold:4,extra:4},
-    HurtMedium:{start:21,end:50,fps:75,impact:29,hold:29,extra:4},
+    HurtMedium:{fps:75,impact:9,hold:9,extra:4},
     AirHurt:{fps:75,impact:3,hold:3,extra:4},
     Grounded:{start:26,fps:24,loop:true}
   };
   const hasPhases=c=>jumpPhases(c)?.[0]===c.cells.length;
   const key=c=>c.name+'/'+c.move;
   const attacks={
+    'Nazy/JumpingLightKick':{revision:'knee2',description:'Calcio corto a ginocchio alto',start:1,impact:6,activeEnd:10,end:20,startup:5,active:5,recovery:10},
+    'Nazy/JumpingMediumKick':{revision:'air1',description:'Calcio laterale in aria',start:1,impact:8,activeEnd:16,end:27,startup:7,active:6,recovery:14},
+    'Nazy/JumpingHeavyPunch':{revision:'air1',description:'Diretto pesante discendente',start:1,impact:11,activeEnd:16,end:34,startup:10,active:5,recovery:19},
+    'Nazy/CrouchingLightKick':{revision:'low1',description:'Calcio corto alla caviglia',start:1,impact:6,activeEnd:7,end:17,startup:5,active:2,recovery:10},
+    'Nazy/CrouchingHeavyKick':{revision:'low1',description:'Spazzata con appoggio sulla mano',start:1,impact:11,activeEnd:14,end:26,startup:10,active:4,recovery:26,onHit:'SweepKnockdown'},
+    'Nazy/JumpingLightPunch':{revision:'air1',description:'Colpo a mano aperta in aria',start:1,impact:5,activeEnd:9,end:19,startup:4,active:5,recovery:10},
+    'Nazy/JumpingMediumPunch':{revision:'air1',description:'Frustata discendente',start:1,impact:7,activeEnd:12,end:24,startup:6,active:6,recovery:14},
+    'Nazy/JumpingHeavyKick':{revision:'air1',description:'Calcio discendente a piedi uniti',start:1,impact:6,activeEnd:11,end:18,startup:11,active:5,recovery:20},
+    'Nazy/CrouchingLightPunch':{revision:'low1',description:'Diretto dalla guardia bassa',start:4,impact:9,activeEnd:34,end:42,startup:4,active:2,recovery:8},
+    'Nazy/CrouchingMediumPunch':{revision:'low1',description:'Frustata dalla guardia bassa',start:1,impact:10,activeEnd:14,end:20,startup:6,active:3,recovery:14},
+    'Nazy/CrouchingHeavyPunch':{revision:'low1',description:'Montante con il frustino',start:1,impact:10,activeEnd:12,end:22,startup:9,active:5,recovery:22},
+    'Nazy/CrouchingMediumKick':{revision:'low1',description:'Calcio alla caviglia con appoggio sulla mano',start:1,impact:13,activeEnd:16,end:35,startup:7,active:3,recovery:16},
     'Nazy/StandingLightPunch':{revision:'clean1',description:'Affondo rapido di frustino',start:4,impact:9,activeEnd:10,end:18,startup:4,active:2,recovery:8},
     'Nazy/StandingMediumPunch':{revision:'clean1',description:'Frustata orizzontale',start:11,impact:23,activeEnd:24,end:37,startup:6,active:3,recovery:13},
     'Nazy/StandingHeavyPunch':{revision:'clean1',description:'Diretto pesante',start:15,impact:28,activeEnd:36,end:45,startup:10,active:4,recovery:20},
@@ -25,6 +40,7 @@ const timing = (() => {
     'Nazy/StandingHeavyKick':{revision:'clean1',description:'Calcio alto',start:6,impact:15,activeEnd:30,end:44,startup:12,active:4,recovery:23},
     'KKK/DriveImpact':{startup:26,impact:19,activeEnd:22,active:4,recovery:28},
     'Slave/DriveImpact':{startup:26,impact:22,activeEnd:25,active:4,recovery:28},
+    'Nazy/DriveImpact':{startup:26,impact:11,activeEnd:14,active:4,recovery:28},
     'Slave/IronBarrage':{description:'Super LV1 · Tre diretti e montante con catena',start:1,impact:14,activeEnd:38,end:66,startup:13,active:25,recovery:28,fps:30,onHit:'HeavyKnockback'},
     'Slave/Tempest':{description:'Super LV2 · Vortice di catene e schianto al suolo',start:1,impact:16,activeEnd:57,end:90,startup:15,active:42,recovery:33,fps:30,onHit:'HeavyKnockback'},
     'Slave/Unchained':{revision:2,description:'Super LV3 · Trazione, pugno al corpo e raffica con montante finale',start:1,impact:19,activeEnd:133,end:180,startup:18,active:115,recovery:47,fps:30,onHit:'HeavyKnockback'},

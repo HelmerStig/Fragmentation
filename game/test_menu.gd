@@ -73,7 +73,16 @@ func run():
 			assert(boot.versus.arena==1)
 			assert(not boot.versus.stage.visible and boot.effects.backdrop.visible)
 			await capture("stage")
-			press(KEY_ENTER)
+			click.position=Vector2(640,100)
+			boot._input(click)
+			assert(boot.versus.step=="arena")
+			click.position=Vector2(310,320)
+			boot._input(click)
+			assert(boot.versus.step=="vs" and boot.versus.arena==0)
+			press(KEY_ESCAPE)
+			click.position=Vector2(940,320)
+			boot._input(click)
+			assert(boot.versus.step=="vs" and boot.versus.arena==1)
 			boot.versus.advance(.5)
 			assert(boot.versus.stage.visible and not boot.effects.backdrop.visible)
 			await capture("vs")
@@ -109,7 +118,23 @@ func run():
 			else:
 				assert(view.sim.match_rules and view.swapped==(mode=="story"))
 				assert(menu.cpu_slot==(0 if mode=="versus" else 1))
+				var clock=view.sim.round_ticks
+				assert(view.intro.actor==0)
+				assert(view.sim.fighters[0].action=="Intro")
+				assert(view.intro.LINES.has(view.sim.fighters[0].id))
+				for tick in 240:
+					if view.intro.actor!=0: break
+					view._physics_process(1./60.)
+				assert(view.intro.actor==1 and view.sim.round_ticks==clock)
 				view.intro.stop()
+				assert(view.intro.actor==-1)
+				view.sim.round_over="K.O."
+				view.sim.round_over_ticks=view.sim.round_over_limit()-12
+				view.intro._process(0.)
+				assert(view.intro.shutter==1.)
+				view.sim.reset_match()
+				view.intro._process(0.)
+				assert(view.intro.shutter==0.)
 				for i in 600:
 					view._physics_process(1.0/60)
 					if view.sim.fighters[menu.cpu_slot if view.swapped else 1-menu.cpu_slot].hp<100: break

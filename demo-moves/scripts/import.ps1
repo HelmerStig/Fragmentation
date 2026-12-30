@@ -46,6 +46,28 @@ foreach($name in $settings.PSObject.Properties.Name){
  if($Character -eq 'Nazy'){
   # Single strikes, excluding baked impact flashes and trailing sparks (zero-based).
   $clean=@{
+   'cmya01g120012qg09efyewpgv'=(3..20)
+   # Clean grip and kick. Skip generated flashes and the stretched tunic.
+   'cmy9zt46s005zlaqucscjx0xz'=@(0,3,7,17,18)+(23..44)
+   'cmy9zt659004du4ts39xvok9w'=(29..43)+(53..55)
+   'cmy9zmp3w00ajn2w5khxc8ehu'=(2..11)+@(12,17,28,33)+(34..47)
+   # Air attacks start and end at the tucked apex. Exclude sparks and clipped wind-ups.
+   'cmy97xlj1005510jy8sav1uv6'=@(0,9,10,11,12,23,24,25,24,23,13,12,11,10,9,8,7,6,5,0)
+   'cmy9zam1w0120tbby198ze5xg'=@(0,9,10,11,12,13,14,15,16,17,42,43,44,45,46,47,48,49,50,55)
+   'cmy97xq960004w91letuzlojj'=(9..18)+(22..26)+(35..46)
+   'cmy97yirf0027w91lubqs1iue'=(2..11)+(19..24)+(25..42)
+   'cmy97xj0q004q10jy17s2zwd7'=@(3,6,8,9,10,11,20,26,27,28,29,30,31,32,34,36,39)
+   'cmy97xvgp0009w91lccphxk68'=@(0,3,4,5,6,7,8,9,10,11,28,29,28,29,30,31,32,33,34,35,36,37,38,39,40,41)
+   'cmy92dqsc0019sbukqhydxe68'=@(0,8,10,11,15,20,30,36,39,40,41,42,43,44,45,46,48,50,55)
+   'cmy92ddjd0006nn6d7x1q5sze'=@(0,2,3,4,43,42,15,18,21,24,29,39,40,41,42,43,44,45,46,47,48,49,50,55)
+   'cmy92d15a00cjd9yec8bua1r7'=@(0,2,3,10,11,12,16,24,30,40,43,44,45,46,47,48,49,55)
+   'cmy91twpo00esp8sd76xmgmpu'=(3..11)+(14..24)
+   'cmy91u2jw00ajgjib9is635sp'=(2..13)+(18..21)+(24..42)
+   'cmy8zmn7d00dov06px5f4u3hf'=(1..27)
+   'cmy8zm3s10008k01en98mf5xt'=(8..26)+(43..51)
+   'cmy91thug00a5gjibwoagm83o'=(2..10)+@(14,15,14,10,9,8,7,6,5,4,3,2,0)
+   'cmy91tl2100eep8sdwga2pzd3'=(0..44)
+   'cmy8zwwct0009o19r1cnt44tk'=(20..49)
    'cmy90t6nb005mp8sdf6jzuj0y'=(26..33)+(37..48)
    'cmy90t6dh005ip8sd3mq61tzb'=(0..23)+(31..55)
    'cmy90t7dq0061p8sdou9318yn'=(0..27)+(34..55)
@@ -100,6 +122,12 @@ foreach($name in $settings.PSObject.Properties.Name){
   $x=($i%$cols)*$cellWidth;$y=[int][math]::Floor($i/$cols)*$size
   $dy=0
   $dx=0
+  if($name -eq 'GrabbedByNeck' -and $Character -in 'Nazy','KKK'){
+   $dy=617-$r.trim.y-$r.trim.h
+  }
+  if($Character -eq 'Nazy' -and $name -in 'DriveImpact','FrontThrow','BackThrow'){
+   $dy=617-$r.trim.y-$r.trim.h
+  }
   if($Character -eq 'Nazy' -and $name -in 'Idle','WalkForward','Crouch','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched','Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){
    $dx=382-[int]($a.meta.pivot.x*$size)
    $dy=617-$r.trim.y-$r.trim.h
@@ -119,7 +147,9 @@ foreach($name in $settings.PSObject.Properties.Name){
   }
   # Match the character's original Jump Apex pose.
   if($name -match '^Jumping.*(Punch|Kick)$'){
-   if($Character -eq 'Slave'){
+   if($Character -eq 'Nazy'){
+    $dy=133-$r.trim.y
+   }elseif($Character -eq 'Slave'){
     $dx=[Math]::Max(-20,1-[int]$r.trim.x)
     $dy=134-$sel.headY[$i]
    }else{$dy=140}

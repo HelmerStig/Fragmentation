@@ -34,10 +34,18 @@ const vortexSfx={
 
 function specialCues(c,leadMs){
   if(c?.paired){
+    const chargeSound=c.name==='KKK'?'fire-ignite':c.name==='Nazy'?'whoosh-punch-heavy':'chain-tension';
     const at=frame=>track=>track.frames[frame+1-track.cfg.start]?.at_tick*1000/60;
+    if(c.name==='Nazy'&&['FrontThrow','BackThrow'].includes(c.move)){
+      const back=c.move==='BackThrow';
+      return [[at(5),'chain-tension',.46,.92,'air',true],
+        [at(back?16:21),'whoosh-punch-heavy',.66,back?.82:1.04,'air',false],
+        [at(back?27:23),'punch-heavy',.71,.88,'air',true],
+        ['impact','fall-heavy',.92,.84,'air',true]];
+    }
     if(c.move==='WallCrush'){
       const {crash,landing}=pairedData[c.name+'/WallCrush'];
-      return [[at(0),c.name==='KKK'?'fire-ignite':'chain-tension',.72,.84,'air'],
+      return [[at(0),chargeSound,.72,.84,'air'],
         ['impact','punch-heavy',.92,.84,'air',true],[at(crash),'ground-crash',.88,.92,'air',true],
         [at(crash),'fall-heavy',.74,.81,'air',true],[at(landing),'fall-heavy',.8,.93,'air',true]];
     }
@@ -58,7 +66,7 @@ function specialCues(c,leadMs){
       return cues;
     }
     const drive=c.move==='DriveImpact',head=c.move==='SkullCrusher';
-    const wind=drive?(c.name==='KKK'?'fire-ignite':'chain-tension'):c.move==='IronSwing'?'chain-whip':'whoosh-punch-heavy';
+    const wind=drive?chargeSound:c.move==='IronSwing'?'chain-whip':'whoosh-punch-heavy';
     return [[()=>0,wind,.72,.84,'air',false],['impact',drive||head?'punch-heavy':'fall-heavy',.92,.84,'air',true]];
   }
   if(c?.level){

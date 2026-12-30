@@ -13,7 +13,8 @@
   let engine, scene;
   const stageFactories = {
     'mississippi-night': () => Stages.mississippiNight(engine),
-    'cotton-field-summer': () => Stages.cottonFieldSummer(engine)
+    'cotton-field-summer': () => Stages.cottonFieldSummer(engine),
+    'warfront-dusk': () => Stages.warfrontDusk(engine)
   };
   const stageCache = {};
   const ambience=createAmbience();
@@ -95,10 +96,22 @@
     return { name, clip, track, texState, x, z, height, flipX, footRatio: 0.197, elapsed: 0 };
   }
 
-  const idleFighters = [
-    loadIdleFighter('KKK',   { x: -1.35, z: 1.35, height: 3.02, flipX: false }),
-    loadIdleFighter('Slave', { x: 1.35,  z: 1.25, height: 3.11, flipX: true })
-  ];
+  const fighterPool = {
+    KKK:   loadIdleFighter('KKK',   { x: -1.35, z: 1.35, height: 3.02, flipX: false }),
+    Slave: loadIdleFighter('Slave', { x: 1.35,  z: 1.25, height: 3.11, flipX: true }),
+    Nazy:  loadIdleFighter('Nazy',  { x: -1.35, z: 1.35, height: 3.05, flipX: false })
+  };
+  function activeIdleFighters() {
+    if (scene?.id === 'warfront-dusk') {
+      fighterPool.Nazy.x = -1.35; fighterPool.Nazy.flipX = false;
+      fighterPool.Slave.x = 1.35; fighterPool.Slave.flipX = true;
+      return [fighterPool.Nazy, fighterPool.Slave];
+    }
+    fighterPool.KKK.x = -1.35; fighterPool.KKK.flipX = false;
+    fighterPool.Slave.x = 1.35; fighterPool.Slave.flipX = true;
+    return [fighterPool.KKK, fighterPool.Slave];
+  }
+  const idleFighters = [fighterPool.KKK, fighterPool.Slave];
 
   // --- Stato controlli ---
   const state = {
@@ -339,7 +352,7 @@
     const time=stageTime;
 
     const fighters = [];
-    for (const f of idleFighters) {
+    for (const f of activeIdleFighters()) {
       f.elapsed += dt*1000;
       if (!f.track || !f.texState.tex) continue;
       const s = timing.sample(f.track, f.elapsed);

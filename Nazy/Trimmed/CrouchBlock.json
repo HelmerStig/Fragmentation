@@ -1,508 +1,594 @@
 {
     "frames":  {
                    "0":  {
-                             "h":  768,
-                             "sourceFrame":  0,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -1,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  0,
-                             "w":  768
+                             "sourceFrame":  0,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "1":  {
-                             "h":  768,
-                             "sourceFrame":  1,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -1,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  768,
-                             "w":  768
+                             "sourceFrame":  1,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "2":  {
-                             "h":  768,
-                             "sourceFrame":  2,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -1,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  1536,
-                             "w":  768
+                             "sourceFrame":  2,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "3":  {
-                             "h":  768,
-                             "sourceFrame":  3,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -2,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  2304,
-                             "w":  768
+                             "sourceFrame":  3,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "4":  {
-                             "h":  768,
-                             "sourceFrame":  4,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -2,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  3072,
-                             "w":  768
+                             "sourceFrame":  4,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "5":  {
-                             "h":  768,
-                             "sourceFrame":  5,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -3,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  3840,
-                             "w":  768
+                             "sourceFrame":  5,
+                             "offsetY":  1,
+                             "h":  768
                          },
                    "6":  {
-                             "h":  768,
-                             "sourceFrame":  6,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -4,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  4608,
-                             "w":  768
+                             "sourceFrame":  6,
+                             "offsetY":  0,
+                             "h":  768
                          },
                    "7":  {
-                             "h":  768,
-                             "sourceFrame":  7,
-                             "y":  0,
                              "offsetX":  -19,
-                             "offsetY":  -4,
+                             "w":  768,
+                             "y":  0,
+                             "source":  "Crouch",
                              "x":  5376,
-                             "w":  768
+                             "sourceFrame":  7,
+                             "offsetY":  0,
+                             "h":  768
                          },
                    "8":  {
-                             "h":  768,
-                             "sourceFrame":  8,
-                             "y":  768,
                              "offsetX":  -19,
-                             "offsetY":  -4,
+                             "w":  768,
+                             "y":  768,
+                             "source":  "Crouch",
                              "x":  0,
-                             "w":  768
+                             "sourceFrame":  8,
+                             "offsetY":  0,
+                             "h":  768
                          },
                    "9":  {
-                             "h":  768,
-                             "sourceFrame":  9,
-                             "y":  768,
                              "offsetX":  -19,
-                             "offsetY":  -4,
+                             "w":  768,
+                             "y":  768,
+                             "source":  "Crouch",
                              "x":  768,
-                             "w":  768
+                             "sourceFrame":  9,
+                             "offsetY":  0,
+                             "h":  768
                          },
                    "10":  {
-                              "h":  768,
-                              "sourceFrame":  10,
-                              "y":  768,
                               "offsetX":  -19,
-                              "offsetY":  -4,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "Crouch",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  10,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "11":  {
-                              "h":  768,
-                              "sourceFrame":  11,
-                              "y":  768,
                               "offsetX":  -19,
-                              "offsetY":  -4,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "Crouch",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  11,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "12":  {
-                              "h":  768,
-                              "sourceFrame":  12,
-                              "y":  768,
                               "offsetX":  -19,
-                              "offsetY":  -4,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "Crouch",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  12,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "13":  {
-                              "h":  768,
-                              "sourceFrame":  13,
-                              "y":  768,
                               "offsetX":  -19,
-                              "offsetY":  -4,
+                              "w":  768,
+                              "y":  768,
+                              "source":  "Crouch",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  13,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "14":  {
-                              "h":  768,
-                              "sourceFrame":  14,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  768,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  0,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "15":  {
-                              "h":  768,
-                              "sourceFrame":  15,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  768,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  1,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "16":  {
-                              "h":  768,
-                              "sourceFrame":  16,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  0,
-                              "w":  768
+                              "sourceFrame":  2,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "17":  {
-                              "h":  768,
-                              "sourceFrame":  17,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  768,
-                              "w":  768
+                              "sourceFrame":  3,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "18":  {
-                              "h":  768,
-                              "sourceFrame":  18,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  4,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "19":  {
-                              "h":  768,
-                              "sourceFrame":  19,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  5,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "20":  {
-                              "h":  768,
-                              "sourceFrame":  20,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  6,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "21":  {
-                              "h":  768,
-                              "sourceFrame":  21,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  7,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "22":  {
-                              "h":  768,
-                              "sourceFrame":  22,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  8,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "23":  {
-                              "h":  768,
-                              "sourceFrame":  23,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  1536,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  9,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "24":  {
-                              "h":  768,
-                              "sourceFrame":  24,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  0,
-                              "w":  768
+                              "sourceFrame":  10,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "25":  {
-                              "h":  768,
-                              "sourceFrame":  25,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  768,
-                              "w":  768
+                              "sourceFrame":  11,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "26":  {
-                              "h":  768,
-                              "sourceFrame":  26,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  12,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "27":  {
-                              "h":  768,
-                              "sourceFrame":  27,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  13,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "28":  {
-                              "h":  768,
-                              "sourceFrame":  28,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  14,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "29":  {
-                              "h":  768,
-                              "sourceFrame":  29,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  15,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "30":  {
-                              "h":  768,
-                              "sourceFrame":  30,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  16,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "31":  {
-                              "h":  768,
-                              "sourceFrame":  31,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  2304,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  17,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "32":  {
-                              "h":  768,
-                              "sourceFrame":  32,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  0,
-                              "w":  768
+                              "sourceFrame":  18,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "33":  {
-                              "h":  768,
-                              "sourceFrame":  33,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  768,
-                              "w":  768
+                              "sourceFrame":  19,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "34":  {
-                              "h":  768,
-                              "sourceFrame":  34,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  20,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "35":  {
-                              "h":  768,
-                              "sourceFrame":  35,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  21,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "36":  {
-                              "h":  768,
-                              "sourceFrame":  36,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  22,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "37":  {
-                              "h":  768,
-                              "sourceFrame":  37,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  23,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "38":  {
-                              "h":  768,
-                              "sourceFrame":  38,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  24,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "39":  {
-                              "h":  768,
-                              "sourceFrame":  39,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3072,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  25,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "40":  {
-                              "h":  768,
-                              "sourceFrame":  40,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  0,
-                              "w":  768
+                              "sourceFrame":  26,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "41":  {
-                              "h":  768,
-                              "sourceFrame":  41,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  768,
-                              "w":  768
+                              "sourceFrame":  27,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "42":  {
-                              "h":  768,
-                              "sourceFrame":  42,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  28,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "43":  {
-                              "h":  768,
-                              "sourceFrame":  43,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  29,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "44":  {
-                              "h":  768,
-                              "sourceFrame":  44,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  30,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "45":  {
-                              "h":  768,
-                              "sourceFrame":  45,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  31,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "46":  {
-                              "h":  768,
-                              "sourceFrame":  46,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  32,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "47":  {
-                              "h":  768,
-                              "sourceFrame":  47,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  3840,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  33,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "48":  {
-                              "h":  768,
-                              "sourceFrame":  48,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  0,
-                              "w":  768
+                              "sourceFrame":  34,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "49":  {
-                              "h":  768,
-                              "sourceFrame":  49,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  768,
-                              "w":  768
+                              "sourceFrame":  35,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "50":  {
-                              "h":  768,
-                              "sourceFrame":  50,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  1536,
-                              "w":  768
+                              "sourceFrame":  36,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "51":  {
-                              "h":  768,
-                              "sourceFrame":  51,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  2304,
-                              "w":  768
+                              "sourceFrame":  37,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "52":  {
-                              "h":  768,
-                              "sourceFrame":  52,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3072,
-                              "w":  768
+                              "sourceFrame":  38,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "53":  {
-                              "h":  768,
-                              "sourceFrame":  53,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  3840,
-                              "w":  768
+                              "sourceFrame":  39,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "54":  {
-                              "h":  768,
-                              "sourceFrame":  54,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  4608,
-                              "w":  768
+                              "sourceFrame":  40,
+                              "offsetY":  0,
+                              "h":  768
                           },
                    "55":  {
-                              "h":  768,
-                              "sourceFrame":  55,
+                              "offsetX":  -12,
+                              "w":  768,
                               "y":  4608,
-                              "offsetX":  -19,
-                              "offsetY":  -4,
+                              "source":  "CrouchBlock",
                               "x":  5376,
-                              "w":  768
+                              "sourceFrame":  41,
+                              "offsetY":  0,
+                              "h":  768
+                          },
+                   "56":  {
+                              "offsetX":  -12,
+                              "w":  768,
+                              "y":  5376,
+                              "source":  "CrouchBlock",
+                              "x":  0,
+                              "sourceFrame":  42,
+                              "offsetY":  0,
+                              "h":  768
+                          },
+                   "57":  {
+                              "offsetX":  -12,
+                              "w":  768,
+                              "y":  5376,
+                              "source":  "CrouchBlock",
+                              "x":  768,
+                              "sourceFrame":  43,
+                              "offsetY":  0,
+                              "h":  768
+                          },
+                   "58":  {
+                              "offsetX":  -12,
+                              "w":  768,
+                              "y":  5376,
+                              "source":  "CrouchBlock",
+                              "x":  1536,
+                              "sourceFrame":  44,
+                              "offsetY":  0,
+                              "h":  768
                           }
                },
     "meta":  {
@@ -511,14 +597,14 @@
                                     "h":  768,
                                     "w":  768
                                 },
-                 "duration_s":  2.3330417031204432779235928842,
+                 "duration_s":  2.4580260800733241678123567887,
                  "image":  "CrouchBlock.png",
                  "pivot":  {
                                "y":  0.8034,
                                "x":  0.4974
                            },
                  "size":  {
-                              "h":  5376,
+                              "h":  6144,
                               "w":  6144
                           }
              }

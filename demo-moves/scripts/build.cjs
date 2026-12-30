@@ -57,7 +57,7 @@ const sources = {
     Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'},
   Nazy: Object.fromEntries(
     (fs.existsSync(path.join(root,'Nazy/Trimmed')) ? fs.readdirSync(path.join(root,'Nazy/Trimmed')) : [])
-      .filter(f=>f.endsWith('.json'))
+      .filter(f=>f.endsWith('.json')&&f!=='GrabbedByNeck.json')
       .map(f=>f.slice(0,-5))
       .sort((a,b)=>{
         const order=['Idle','WalkForward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward'];

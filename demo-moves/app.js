@@ -545,6 +545,14 @@ const stageCatalog=[
     desc:'Stage 3D HD-2D · Pomeriggio rovente, filari di cotone, villa coloniale, carro e mulino · Apri dettaglio',
     href:'../demo-stages/index.html#cotton-field-summer',
     create:eng=>window.Stages?.cottonFieldSummer(eng,'../demo-stages/assets/')
+  },
+  {
+    id:'warfront-dusk',
+    name:'Fronte di Guerra · Crepuscolo',
+    character:'Nazy',
+    desc:'Stage 3D HD-2D · Trincea, carro armato attivo, bunker, filo spinato, fari antiaerei, esplosioni e squadriglia · Apri dettaglio',
+    href:'../demo-stages/index.html#warfront-dusk',
+    create:eng=>window.Stages?.warfrontDusk(eng,'../demo-stages/assets/')
   }
 ];
 const storageKey='fragmentation.timings.v1';
@@ -553,7 +561,8 @@ try{
   settings=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};
 }catch{ $('#saved').textContent='Salvataggio locale non disponibile. Esporta il JSON.' }
 function settingsKey(c){
-  const revision=c.name==='Nazy' && (timing.hasPhases(c)||['Block','CrouchBlock','HurtCrouched','HurtMedium','AirHurt','Grounded'].includes(c.move))
+  const revision=c.name==='Nazy' && ['CrouchBlock','DashForward','DashBackward','AirHurt','HurtHigh','HurtLow'].includes(c.move)
+    ? 'review3' : c.name==='Nazy' && (timing.hasPhases(c)||['Block','HurtCrouched','HurtMedium','Grounded'].includes(c.move))
     ? 'motion2' : timing.attackFor(c)?.revision;
   return timing.key(c)+(revision?'@'+revision:'');
 }
@@ -744,6 +753,31 @@ function addSuperButton(card){
   stage.replaceWith(wrap);
   wrap.append(stage,button);
 }
+const throwOpponents=new Map();
+function addThrowSelector(card){
+  const {c,box}=card;
+  const label=document.createElement('label');
+  label.className='throw-opponent';
+  label.textContent='Avversario';
+  const select=document.createElement('select');
+  select.setAttribute('aria-label','Avversario di '+c.name+' · '+clipLabel(c));
+  for(const name of paired.opponents(c))select.add(new Option(name,name));
+  select.value=throwOpponents.get(timing.key(c))||paired.opponents(c)[0];
+  paired.selectOpponent(card,select.value);
+  select.onchange=()=>{
+    throwOpponents.set(timing.key(c),select.value);
+    paired.selectOpponent(card,select.value);
+    if(card.im)paired.load(card);
+    if(!targetEnabled){
+      targetEnabled=true;
+      $('#target').setAttribute('aria-pressed','true');
+      for(const item of cards)item.shown=-1;
+    }
+    if(editing)$('#restart').onclick();
+  };
+  label.append(select);
+  box.append(label);
+}
 function render(){
   combatAudio.select('');
   const requested=location.hash.slice(1).replace(/(^|\/)Shatter$/, '$1DriveImpact');
@@ -766,6 +800,7 @@ function render(){
   sections.replaceChildren();
   const active=single||clips.find(c=>c.move===route);
   const group=active&&moveGroup(active);
+  if(group==='Fracture')$('#label').textContent='Fracture';
   const parent=group==='Fracture'?'fracture':group==='Special'?'specials':group==='Super'?'supers':'moves';
   $('nav').innerHTML='<strong>Archivio</strong>'+link('roster','Roster')+
     Object.entries(pages).map(([id,label])=>link(id,label)).join('')+
@@ -864,6 +899,7 @@ function render(){
     if(c.level)box.classList.add('super-card');
     crt.decorate(box.querySelector('.stage'),canvas,crtEnabled);
     const card={c,track,im:null,ctx:canvas.getContext('2d'),shown:-1,box};
+    if(c.paired&&moveGroup(c)==='Prese')addThrowSelector(card);
     card.loader=createLoader(box.querySelector('.stage'));
     if(galleryMode&&c.level)addSuperButton(card);
     if(observer){

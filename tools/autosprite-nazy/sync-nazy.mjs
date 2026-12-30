@@ -7,6 +7,22 @@ const repoRoot = path.resolve(__dirname, "..", "..");
 const CHAR_ID = "cmy8lgq3n001rt1m1gqzmi1zc";
 const BASE = "https://www.autosprite.io/api/v1";
 
+// Only the two original crouching kicks had inverted names.
+const reviewedNames = {
+  cmy9zmp3w00ajn2w5khxc8ehu: "DriveImpact",
+  cmy91u2jw00ajgjib9is635sp: "CrouchingMediumKick",
+  cmy91npar001emwhiqxe4gsns: "CrouchingHeavyKick",
+  cmy909qgh00o4v06pqwr5i55i: "JumpBackward",
+  cmy91mg8700awvozp1nlk2y5s: "StandingLightKick",
+  cmy8zwtpi0013gxagg76tl4ea: "AirHurt",
+  cmy97xvgp0009w91lccphxk68: "CrouchingHeavyKick",
+  cmy97xj0q004q10jy17s2zwd7: "CrouchingLightKick",
+  cmy97xq960004w91letuzlojj: "JumpingMediumKick",
+  cmy97yirf0027w91lubqs1iue: "JumpingHeavyPunch",
+  cmy97xlj1005510jy8sav1uv6: "JumpingLightKick",
+  cmy9zam1w0120tbby198ze5xg: "JumpingLightKick",
+};
+
 function normalizeName(name) {
   return String(name || "")
     .replace(/\s+SlowMo.*$/i, "")
@@ -27,14 +43,16 @@ async function main() {
   const byMove = new Map();
   for (const s of sheets) {
     if (!s.sheetUrl || !s.atlasUrl) continue;
-    // Discard the two generations with clipped heads.
-    if (["cmy906ob10008vozpdvlqzfcb","cmy90axvr004g133a91w1s954"].includes(s.id)) continue;
-    const move = s.id === "cmy909qgh00o4v06pqwr5i55i" ? "JumpBackward" :
-      s.id === "cmy91mg8700awvozp1nlk2y5s" ? "StandingLightKick" : normalizeName(s.name);
+    if (s.id === "cmy9zk6yk0053o07kbdrz7an3") continue; // Punch with baked sparks.
+    // The first knee take extends into a duplicate medium kick.
+    if (s.id === "cmy9z88xj007ldo3ns3du8vwt") continue;
+    // Exclude takes with clipped heads or hands.
+    if (["cmy906ob10008vozpdvlqzfcb","cmy90axvr004g133a91w1s954","cmy92cqbh00308fun5b6m98mc"].includes(s.id)) continue;
+    const move = reviewedNames[s.id] || normalizeName(s.name);
     const prev = byMove.get(move);
     const sTrimmed = s.loopStart != null || s.loopEnd != null;
     const pTrimmed = prev ? (prev.loopStart != null || prev.loopEnd != null) : false;
-    if (!prev || new Date(s.createdAt) > new Date(prev.createdAt) || (sTrimmed && !pTrimmed)) {
+    if (!prev || new Date(s.createdAt) > new Date(prev.createdAt) || (s.createdAt === prev.createdAt && sTrimmed && !pTrimmed)) {
       byMove.set(move, s);
     }
   }
@@ -64,6 +82,8 @@ async function main() {
     // Only trim the standing lead-in on the reviewed source sheets.
     if (s.id === "cmy8zwtpi0013gxagg76tl4ea")
       Object.assign(selection[move], {loopStart:7, windup:{source:"Jump", start:39, count:2}});
+    if (s.id === "cmy91tl2100eep8sdwga2pzd3")
+      selection[move].windup={source:"Crouch", start:0, count:14};
     if (s.id === "cmy8zwpww0005o19rig28uox2")
       Object.assign(selection[move], {loopStart:7, windup:{source:"Crouch", start:35, count:3}});
   }

@@ -1,18 +1,67 @@
 const paired = (() => {
   const sheets=new Map();
-  const enemy=name=>name==='KKK'?'Slave':'KKK';
-  const data=c=>pairedData[c.name+'/'+c.move];
+  const enemy=c=>c.opponent||(c.name==='KKK'?'Slave':'KKK');
+  const data=c=>c.throwPair||pairedData[c.name+'/'+c.move];
+  const opponents=c=>[enemy(c),...['KKK','Slave','Nazy'].filter(n=>n!==c.name&&n!==enemy(c))];
+  const cellsFor=(name,move)=>clips.find(item=>item.name===name&&item.move===move).cells;
+  function selectOpponent(card,name){
+    const c=card.baseClip??=card.c;
+    if(!opponents(c).includes(name))throw Error('Avversario non valido');
+    card.shown=-1;
+    if(name===enemy(c)){card.c=c;return;}
+    const source=data(c);
+    // Keep the baked throw trajectory and freezes. Retarget only the victim.
+    const rows=source.rows.map(([actor,b],tick)=>{
+      const [move,col,row,x,y,face]=b;
+      const nazy=name==='Nazy';
+      let px=x,py=y;
+      if(move==='GrabbedByNeck'){
+        const frame=tick-5;
+        if(nazy){
+          px+=Math.round(30*Math.min(1,frame/5));
+          py=Math.round(y*.65)-Math.min(16,frame*4);
+        }else{
+          px-=10;
+          py=Math.round(12*Math.max(0,frame-10)/7);
+        }
+        return [actor,[move,frame%5,Math.floor(frame/5),px,py,face]];
+      }
+      const old=cellsFor(enemy(c),move).findIndex(([u,v])=>u===col*768&&v===row*768);
+      let frame=old;
+      if(move==='HurtMedium'){
+        frame=nazy?Math.min(17,old+1):Math.min(20,old+8);
+      }else if(move==='AirHurt'){
+        const from=enemy(c)==='Slave'?31:29;
+        const land=nazy?34:29;
+        frame=old<=from?Math.round(old*land/from):land+old-from;
+        if(nazy&&c.move==='FrontThrow')px+=Math.max(0,28-(tick-23)*7);
+      }else if(move==='Grounded'&&nazy){
+        frame+=25;
+      }else if(move==='HurtHigh'&&nazy){
+        frame=Math.max(2,old-5);
+      }else if(move==='HeavyKnockback'&&nazy){
+        frame=16+old;
+      }
+      const cell=cellsFor(name,move)[frame];
+      return [actor,[move,cell[0]/768,cell[1]/768,px,py,face]];
+    });
+    card.c={...c,opponent:name,throwPair:{...source,rows}};
+  }
   const primary=c=>c.file.split('/').pop();
   function load(card){
     const c=card.c;
+    const needed=new Set();
     for(const row of data(c).rows)row.forEach(([move],i)=>{
-      const key=(i?enemy(c.name):c.name)+'/'+move;
-      if(sheets.has(key)||!i&&move===primary(c))return;
+      const key=(i?enemy(c):c.name)+'/'+move;
+      if(!i&&move===primary(c))return;
+      needed.add(key);
+      if(sheets.has(key))return;
       const im=new Image();
       im.onload=()=>{card.shown=-1};
       im.src='assets/previews/'+key+'.png';
       sheets.set(key,im);
     });
+    card.assets=Array.from(needed,key=>({im:sheets.get(key)}));
   }
   function birds(ctx,x,t){
     for(let i=0;i<3;i++){
@@ -47,7 +96,7 @@ const paired = (() => {
     }
     function sprite(p,other=false,mask=false){
       const [move,col,row,x,y,face,poly]=p;
-      const img=!other&&move===primary(c)?im:sheets.get((other?enemy(c.name):c.name)+'/'+move);
+      const img=!other&&move===primary(c)?im:sheets.get((other?enemy(c):c.name)+'/'+move);
       if(!img?.naturalWidth)return;
       const size=img===im?768*(card.ratio||1):256;
       ctx.save();ctx.translate(x,-y-234*.74);ctx.scale(face*.74,.74);
@@ -149,12 +198,13 @@ const paired = (() => {
     if(di&&t<53){
       const power=Math.min(1,t/26,Math.max(0,1-(t-39)/14));
       ctx.save();ctx.globalAlpha=power;ctx.globalCompositeOperation='lighter';
-      const hot=c.name==='KKK';
+      const [halo,core]=c.name==='KKK'?['#ff461866','#ffe593']:
+        c.name==='Nazy'?['#ff185577','#ffdf81']:['#187aff77','#9afaff'];
       function ember(x,y,r,alpha){
         ctx.globalAlpha=alpha;
-        ctx.fillStyle=hot?'#ff461866':'#187aff77';
+        ctx.fillStyle=halo;
         ctx.beginPath();ctx.arc(x,y,r*1.9,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=hot?'#ffe593':'#9afaff';
+        ctx.fillStyle=core;
         ctx.beginPath();ctx.arc(x,y,r*.68,0,Math.PI*2);ctx.fill();
       }
       for(let j=0;j<125;j++){
@@ -208,5 +258,5 @@ const paired = (() => {
     if(target&&b[0]==='Dizzy')birds(ctx,b[3],t);
     ctx.restore();
   }
-  return {load,draw,birds};
+  return {load,draw,birds,opponents,selectOpponent,data};
 })();

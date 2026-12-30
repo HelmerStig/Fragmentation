@@ -200,42 +200,42 @@
           "name": "JumpingLightPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Mid-air jumping light attack: airborne with boots tucked under round belly, snaps a quick downward-angled jab with his left black-gloved fist, clean silhouette, holds brief impact pose then tucks back in air. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Dry solo mid-air rehearsal in empty air: while airborne with heavy boots tucked under his round belly, flicks his left black-gloved hand downward-forward once in a sharp arrogant slap-jab, holds full arm extension briefly, then tucks calmly back into the starting mid-air pose. Plain solid pixel art character only, empty transparent air around him, static camera."
         },
         {
           "kind": "custom",
           "name": "JumpingMediumPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Mid-air jumping medium attack: airborne, whips a sharp diagonal downward slash with his leather riding crop across the front arc, crisp extended crop silhouette, then recovers mid-air pose. Crisp 90s arcade pixel art, static camera, entire figure inside frame, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and leather riding crop. Dry solo mid-air rehearsal in empty air: twists his heavy barrel torso in mid-air and swings his right arm once in a crisp diagonal downward lash with the leather riding crop toward the lower right, holds extended crop briefly, then returns cleanly to the starting mid-air pose. Plain solid pixel art character only, empty transparent air around the crop, static camera."
         },
         {
           "kind": "custom",
           "name": "JumpingHeavyPunch",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Mid-air jumping heavy smash: raises both black-gloved hands overhead in mid-air and swings a crushing downward double-fist hammer blow reinforced by his falling bodyweight, ferocious expression, strong downward impact pose. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Heavyweight mid-air belly body-splash rehearsal in empty air: tilts his massive obese body forward-downward once thrusting his huge round gut and heavy left elbow downward like a falling heavyweight press while holding riding crop back, holds the crushing belly-press pose briefly, then tucks back into the starting mid-air pose. Plain solid pixel art character only, empty transparent air around him, static camera."
         },
         {
           "kind": "custom",
           "name": "JumpingLightKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Mid-air jumping light kick: airborne compact knee-thrust and short downward boot point in front of his round belly, fast and readable air poke silhouette, retracts cleanly in mid-air. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Dry solo mid-air martial-arts rehearsal in empty air: while airborne, tilts his round torso slightly back and snaps his front black jackboot sharply forward-downward once in a brisk compact mid-air snap kick extending clearly past his belly, holds the extended kick pose steady, then smoothly retracts his boot back into the starting mid-air pose. Plain solid pixel art character only, empty transparent air around the boot, static camera."
         },
         {
           "kind": "custom",
           "name": "JumpingMediumKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Mid-air jumping medium kick: extends right black jackboot diagonally downward at 45 degrees in a classic arcade flying kick while holding riding crop back for balance, strong held kick pose, then tucks. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Dry solo mid-air rehearsal in empty air: leans his round belly back in mid-air and thrusts his straight right black jackboot forcefully downward at a steep diagonal angle once like a heavy parade boot stomp from above, holds full leg extension briefly, then tucks back into the starting mid-air pose. Plain solid pixel art character only, empty transparent air around the boot, static camera."
         },
         {
           "kind": "custom",
           "name": "JumpingHeavyKick",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Massive mid-air heavy boot press: throws his entire obese bulk forward in mid-air driving both heavy black jackboots downward-forward in a crushing double-stomp dropkick, visor cap held tight, maximum weight and impact silhouette. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts and ends suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, shiny black jackboots, black gloves, and riding crop. Heavyweight mid-air double-boot slam rehearsal in empty air: steadies his peaked cap with one glove and drives both heavy shiny black jackboots together downward-forward once in a crushing full-weight drop-stomp, holds the extended double-boot pose briefly, then tucks back into the starting mid-air pose. Plain solid pixel art character only, empty transparent air around him, static camera."
         }
       ]
     },
@@ -379,7 +379,7 @@
           "name": "AirHurt",
           "loop": false,
           "rawPrompt": true,
-          "prompt": "Fixed side-three-quarter fighting game view, facing right. Keep exact obese commander design with peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Struck mid-air reaction and fall: knocked backward airborne in flailing arc with limbs spread, visor cap barely clinging on and huge belly arched, crashes flat onto his back on the ground line with heavy bounce and lies supine. Crisp 90s arcade pixel art, static camera, no background."
+          "prompt": "Fixed side-three-quarter fighting game view, facing right. Starts suspended in the exact mid-air jump pose. Obese commander in peaked cap, grey-green tunic, jackboots, black gloves, and riding crop. Dry solo acting rehearsal of tumbling from mid-air to the floor: arches backward in mid-air with arms and jackboots flailing, visor cap tilting, falls heavily down onto his back on the ground line with a heavy belly bounce and comes to rest lying flat on his back. Plain solid pixel art character only, empty transparent air around him, static camera."
         },
         {
           "kind": "custom",

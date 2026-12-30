@@ -1,4 +1,12 @@
-extends Node
+extends Node2D
+
+const LINES = {
+	"KKK":["È giunta l'ora del tuo giudizio.","Dovevi restare lontano.","Avanti. Fa' pace con la tua coscienza."],
+	"Slave":["Ho smesso di scappare.","Ti ricordi queste catene?","Stavolta me ne vado libero."]
+}
+const COLORS = [Color("41faff"),Color("ff497e")]
+var shutter = 0.
+var title_font = preload("res://result_title.gd").make_font()
 
 const CUES = {
 	"KKK":[[6,"robe-hem",.32],[30,"robe-turn",.4]],
@@ -14,6 +22,7 @@ var line = 0
 var muted = false
 
 func setup(fight):
+	z_index = 20
 	sim = fight
 	for i in 3:
 		var player = AudioStreamPlayer.new()
@@ -42,12 +51,14 @@ func begin_actor(index):
 	end_tick = maxi(sim.clip(f).duration_ticks,ceili(voice.get_length()*60))+6
 
 func stop():
+	queue_redraw()
 	for player in players: player.stop()
 	if actor>=0:
 		sim.change(sim.fighters[actor],"Idle")
 	actor = -1
 
 func step():
+	queue_redraw()
 	var f = sim.fighters[actor]
 	var other = sim.fighters[1-actor]
 	other.age = fposmod(other.age+1,sim.clip(other).duration_ticks)
@@ -70,3 +81,46 @@ func step():
 	if elapsed>=end_tick:
 		if actor==0: begin_actor(1)
 		else: stop()
+
+func _process(_delta):
+	var next=0.
+	if sim and sim.match_rules and actor<0 and sim.match_winner<0:
+		if sim.round_over!="":
+			# Keep both halves of the wipe inside the non-playable interval.
+			var left=sim.round_over_limit()-sim.round_over_ticks
+			next=(1.-smoothstep(12.,36.,left))*smoothstep(0.,12.,left)
+	if shutter!=next:
+		shutter=next
+		queue_redraw()
+
+func draw_shutter(size):
+	for i in 2:
+		var side=2*i-1
+		var x=size.x*(.5+side*.64*(1.-shutter))
+		var a=Vector2(x+size.x*.12,0)
+		var b=Vector2(x-size.x*.12,size.y)
+		var shift=Vector2(side*size.x,0)
+		draw_colored_polygon(PackedVector2Array([a,b,b+shift,a+shift]),Color("08071b"))
+		for w in [42.,18.,5.]:
+			draw_line(a,b,Color(COLORS[i],5./w),w*size.y/720.,true)
+		draw_line(a+shift*.028,b+shift*.028,Color(COLORS[i],.6),2.,true)
+
+func _draw():
+	if shutter>0. and actor<0:
+		draw_shutter(get_viewport_rect().size)
+		return
+	if actor<0 or not sim.match_rules: return
+	var size=get_viewport_rect().size
+	var u=minf(size.x/1280.,size.y/720.)
+	var origin=size*.5-Vector2(640,360)*u
+	draw_set_transform(origin,0,Vector2.ONE*u)
+	var font=ThemeDB.fallback_font
+	var tint=COLORS[actor]
+	var id=sim.fighters[actor].id
+	var x=225+830*actor
+	preload("res://result_title.gd").fixed_title(self,title_font,id.to_upper(),origin+Vector2(x,603)*u,roundi(28*u),tint,true)
+	draw_set_transform(origin,0,Vector2.ONE*u)
+	var subtitle=LINES[id][line-1]
+	draw_string_outline(font,Vector2(40,692),subtitle,HORIZONTAL_ALIGNMENT_CENTER,1200,27,5,Color("060519"))
+	draw_string(font,Vector2(40,692),subtitle,HORIZONTAL_ALIGNMENT_CENTER,1200,27,Color.WHITE)
+	if actor==0: draw_rect(Rect2(0,0,1280,720),Color(0,0,0,1.-smoothstep(0.,10.,elapsed)))

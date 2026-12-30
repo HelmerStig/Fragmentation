@@ -229,7 +229,7 @@ for(const [move,prep,active,recovery] of [
   ['JumpingLightPunch',4,5,10],['JumpingMediumPunch',6,6,14],['JumpingHeavyPunch',10,5,19],
   ['JumpingLightKick',5,5,10],['JumpingMediumKick',7,6,14],['JumpingHeavyKick',11,5,20]
 ]){
-  const attacks=[moves[move],data.find(m=>m.character==='Slave'&&m.move===move)];
+  const attacks=['KKK','Slave','Nazy'].map(character=>data.find(m=>m.character===character&&m.move===move));
   assert.equal(t.attackFor({name:'Other',move}),undefined);
   for(const m of attacks){
     assert.equal(m.loop,false);
@@ -250,11 +250,25 @@ for(const move of ['Jump','JumpForward','JumpBackward']){
   assert.equal(nazy[move].duration_ticks,45);
   assert.deepEqual([...new Set(nazy[move].frames.map(f=>f.phase))],['takeoff','air','landing']);
 }
-for(const [move,impact] of [['CrouchBlock',10],['Block',18],['AirHurt',3],['HurtCrouched',4]]){
+for(const [move,impact] of [['CrouchBlock',24],['Block',18],['AirHurt',3],['HurtCrouched',4],['HurtMedium',9]]){
   assert.equal(nazy[move].start,1);
   assert.equal(nazy[move].impact,impact);
 }
 assert.equal(nazy.Grounded.start,26);
+assert.equal(nazy.CrouchingHeavyKick.on_hit,'SweepKnockdown');
+assert.equal(require('../../Nazy/Trimmed/CrouchBlock.json').frames[0].source,'Crouch');
+assert.equal(require('../../Nazy/Trimmed/AirHurt.json').frames[0].source,'Jump');
+for(const move of Object.keys(nazy)){
+  if(move==='WalkBackward'||move==='Guard360')continue;
+  const cells=Object.values(require('../../Nazy/Trimmed/'+move+'.json').frames);
+  for(const [index,cell] of cells.entries()){
+    const raw=require('../../Nazy/AutoSprite/'+(cell.source||move)+'.json');
+    const {x,y,w,h}=raw.frames[cell.sourceFrame].trim;
+    const left=x+(cell.offsetX||0),top=y+cell.offsetY;
+    assert.ok(left>=0&&top>=0&&left+w<=768&&top+h<=768,move+' clipped at '+index);
+    if(move.startsWith('Jump'))assert.equal(top,133,move+' crown at '+index);
+  }
+}
 assert.equal(nazy.Guard360.frames.length,16);
 assert.equal(nazy.Guard360.loop,true);
 const lightKick=nazy.StandingLightKick;

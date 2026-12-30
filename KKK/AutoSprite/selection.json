@@ -1,4 +1,10 @@
 {
+  "GrabbedByNeck": {
+    "id": "cmya00ys9000137ckbgu12dm5",
+    "frameCount": 49,
+    "speedMultiplier": 1,
+    "sequence": [1,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]
+  },
   "JudgmentDay": {
     "id": "cmy0327oy001n2gdd8kfy0ba9",
     "frameCount": 56,

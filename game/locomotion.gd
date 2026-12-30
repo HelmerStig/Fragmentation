@@ -123,6 +123,7 @@ func _ready():
 	if not get_window().has_meta("intro_played"):
 		get_window().set_meta("intro_played",true)
 		intro.start()
+		if sim.match_rules: hud.last_round_number=0
 
 func buttons(i,pad):
 	var mask = 0
@@ -444,5 +445,5 @@ func _process(_delta):
 		var weight = (1.-smoothstep(12.,51.,t))*(1.3 if sim.cinematic_ko else 1.)
 		ko = Vector4(focus.x,focus.y,t,weight)
 	stage.air.material.set_shader_parameter("ko",ko)
-	hud.visible = hud_enabled and not cinema.visible
+	hud.visible = hud_enabled and not cinema.visible and not (sim.match_rules and intro.actor>=0)
 	if hud.visible: hud.update_hud(_delta,size,unit)
