@@ -187,8 +187,37 @@
     }
   `;
 
+  // Closest approach of the view ray to each searchlight axis. Limit the
+  // visible chord to the first surface, including when it cuts through a beam.
+  const SEARCHLIGHT_FS = `
+    uniform vec4 uBeams[3]; // origin XZ, unit direction XY
+    uniform float uBeamFog;
+    vec3 searchlight(vec3 eye, vec3 ray, float depth, vec3 surface) {
+      vec3 sum = vec3(0.0);
+      for(int i=0;i<3;i++){
+        vec3 delta = eye - vec3(uBeams[i].x, 0.32, uBeams[i].y);
+        vec3 axis = vec3(uBeams[i].zw, 0.0);
+        float c = dot(ray,axis);
+        float along = dot(delta,axis);
+        float d = (c*along-dot(delta,ray))/max(0.001,1.0-c*c);
+        float h = along+d*c;
+        if(d<=0.0 || h<=0.0) continue;
+        float width = 0.14+0.105*h;
+        float r = length(delta+d*ray-h*axis)/width;
+        float visibility = smoothstep(d-width,d+width,depth);
+        float haze = (1.0-smoothstep(0.18,1.15,r))*visibility*uBeamFog;
+        float hit = (1.0-smoothstep(0.2,1.1,length(delta+depth*ray-h*axis)/width));
+        float fade = smoothstep(0.0,0.65,h)*(1.0-smoothstep(5.0,22.0,h));
+        sum += vec3(0.56,0.74,1.0)*fade*(haze*0.145+surface*hit*0.72);
+      }
+      return sum;
+    }
+  `;
   const SKY_FS = `
     precision highp float;
+    ${SEARCHLIGHT_FS}
+    uniform vec3 uEye;
+    uniform mat3 uSkyRay;
     varying vec2 vUv;
     uniform float uTime;
     uniform float uCamX;
@@ -332,6 +361,8 @@
       float glowR = exp(-pow((vUv.x + pan * 2.0 - 0.72) * 3.6, 2.0));
       float hBand = exp(-pow((vUv.y - 0.34) * 6.2, 2.0));
       col += uFireGlow * (glowL * 0.48 + glowR * 0.35) * hBand * uFireIntensity * flicker;
+      if(uBeamFog>=0.0)
+        col += searchlight(uEye,normalize(uSkyRay*vec3(vUv*2.0-1.0,1.0)),140.0,vec3(0.0));
 
       gl_FragColor = vec4(col, 1.0);
     }
@@ -373,6 +404,7 @@
 
   const MESH_FS = `
     precision highp float;
+    ${SEARCHLIGHT_FS}
     varying vec3 vWorldPos;
     varying vec3 vNormal;
     varying vec2 vUv;
@@ -563,6 +595,8 @@
         finalCol = mix(finalCol, vec3(luma), uAtmosphere.x * farMix);
       }
 
+      if(uBeamFog>=0.0 && vWorldPos.z < -3.0)
+        finalCol += searchlight(uCamPos,-V,distCam,albedo);
       gl_FragColor = vec4(finalCol, tex.a * uColor.a);
     }
   `;
@@ -1178,11 +1212,24 @@
       const showForeground = options.foreground ?? true;
       const fireIntensity = neutral ? 0 : (options.fireIntensity ?? 1);
       const fogScale = neutral ? 0 : (options.fogScale ?? 1);
+      const beams = !neutral && scene.searchlights;
+      function bindSearchlights(program) {
+        gl.uniform1f(loc(program,'uBeamFog'),beams ? fogScale : -1);
+        if(beams) gl.uniform4fv(loc(program,'uBeams[0]'),beams);
+      }
 
       // 1. Cielo
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.useProgram(skyProg);
+      bindSearchlights(skyProg);
+      if(beams){
+        gl.uniform3fv(loc(skyProg,'uEye'),eye);
+        gl.uniformMatrix3fv(loc(skyProg,'uSkyRay'),false,[
+          ...camRight.map(v=>v/proj[0]), ...camUp.map(v=>v/proj[5]),
+          -view[2],-view[6],-view[10]
+        ]);
+      }
       const aSky = gl.getAttribLocation(skyProg, 'aPos');
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.enableVertexAttribArray(aSky);
@@ -1220,6 +1267,7 @@
       gl.useProgram(meshProg);
       gl.uniformMatrix4fv(loc(meshProg, 'uProjView'), false, projView);
       gl.uniform3fv(loc(meshProg, 'uCamPos'), eye);
+      bindSearchlights(meshProg);
       gl.uniform3fv(loc(meshProg, 'uMoonDir'), scene.moonDir);
       gl.uniform3fv(loc(meshProg, 'uMoonColor'), neutral ? [0.7, 0.72, 0.76] : scene.moonColor);
       gl.uniform3fv(loc(meshProg, 'uAmbientSky'), neutral ? [0.45, 0.48, 0.54] : scene.ambientSky);
@@ -1278,7 +1326,7 @@
         gl.uniform1f(loc(meshProg, 'uAlphaCutoff'), m.alphaCutoff ?? 0.01);
         gl.uniform1f(loc(meshProg, 'uSpecPower'), m.specPower ?? 0.0);
         gl.uniform1f(loc(meshProg, 'uWind'), m.wind ?? 0);
-        gl.uniform1f(loc(meshProg, 'uGroundPuddles'), m.puddles ? 1.0 : 0.0);
+        gl.uniform1f(loc(meshProg, 'uGroundPuddles'), Number(m.puddles || 0));
         gl.uniform2f(loc(meshProg,'uAtmosphere'),m.desaturate ?? 0,m.shimmer ?? 0);
         gl.drawElements(gl.TRIANGLES, m.geo.count, gl.UNSIGNED_SHORT, 0);
       }
@@ -1545,7 +1593,7 @@
         gl.vertexAttribPointer(aFgs, 2, gl.FLOAT, false, 0, 0);
         gl.uniform1f(loc(fgSmokeProg, 'uTime'), options.time);
         gl.uniform1f(loc(fgSmokeProg, 'uCamX'), camera.x);
-        gl.uniform1f(loc(fgSmokeProg, 'uFogScale'), fogScale);
+        gl.uniform1f(loc(fgSmokeProg, 'uFogScale'), fogScale*(scene.foregroundFog ?? 1));
         gl.uniform1f(loc(fgSmokeProg, 'uFireIntensity'), fireIntensity);
         gl.uniform1f(loc(fgSmokeProg, 'uDayMode'), scene.skyMode === 'day' ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

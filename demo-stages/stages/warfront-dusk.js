@@ -37,10 +37,16 @@
     const wf = assetBase + 'warfront/';
 
     // --- Texture tileable + normal map ---
-    const groundTex = loadTexture(wf + 'ground_warfront.png', { repeat: true, fallback: [76, 66, 56, 255] });
-    const groundNrm = loadTexture(wf + 'ground_warfront_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-    const woodTex = loadTexture(assetBase + 'wood_weathered.png', { repeat: true, fallback: [76, 58, 44, 255] });
-    const woodNrm = loadTexture(assetBase + 'wood_weathered_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
+    const groundTex   = loadTexture(wf + 'ground_warfront.png',     { repeat: true, fallback: [76, 66, 56, 255] });
+    const groundNrm   = loadTexture(wf + 'ground_warfront_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
+    const sandbagTex  = loadTexture(wf + 'sandbag_burlap.png',      { repeat: true, fallback: [126, 110, 82, 255] });
+    const sandbagNrm  = loadTexture(wf + 'sandbag_burlap_nrm.png',  { repeat: true, fallback: [128, 128, 255, 255] });
+    const crateTex    = loadTexture(wf + 'ammo_crate.png',          { repeat: true, fallback: [74, 82, 54, 255] });
+    const crateNrm    = loadTexture(wf + 'ammo_crate_nrm.png',      { repeat: true, fallback: [128, 128, 255, 255] });
+    const tankArmTex  = loadTexture(wf + 'tank_armor.png',          { repeat: true, fallback: [68, 74, 68, 255] });
+    const tankArmNrm  = loadTexture(wf + 'tank_armor_nrm.png',      { repeat: true, fallback: [128, 128, 255, 255] });
+    const woodTex     = loadTexture(assetBase + 'wood_weathered.png',     { repeat: true, fallback: [76, 58, 44, 255] });
+    const woodNrm     = loadTexture(assetBase + 'wood_weathered_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
 
     // --- Sprite HD-2D dettagliati (pixel art nitida) ---
     const fireTex        = loadTexture(assetBase + 'fire_spritesheet.png', { repeat: false, nearest: true, fallback: [0, 0, 0, 0] });
@@ -57,7 +63,6 @@
     const planeTex       = loadTexture(wf + 'warplane.png',         { repeat: false, nearest: true, fallback: [26, 28, 34, 0] });
     const helmetTex      = loadTexture(wf + 'helmet_prop.png',      { repeat: false, nearest: true, fallback: [48, 52, 48, 0] });
     const plumeTex       = loadTexture(wf + 'explosion_plume.png',  { repeat: false, nearest: true, fallback: [255, 130, 36, 0] });
-    const searchlightTex = loadTexture(wf + 'searchlight_beam.png', { repeat: false, nearest: false, fallback: [220, 234, 255, 0] });
     const flashTex       = loadTexture(wf + 'explosion_flash.png',  { repeat: false, nearest: false, fallback: [255, 160, 48, 0] });
 
     const neutralFloorTex = makeNeutralFloorTexture(engine);
@@ -115,10 +120,10 @@
       geo: terrainGeo,
       tex: groundTex,
       normalTex: groundNrm,
-      normalStrength: 1.45,
+      normalStrength: 0.92,
       model: mat4TRS(0, 0, -18, 0, 0, 0, 1, 1, 1),
       color: [0.96, 0.92, 0.88, 1],
-      puddles: true
+      puddles: 0.67
     });
 
     const neutralGeo = uploadGeometry(buildPlane(48, 30, 1, 1, [24, 15]));
@@ -162,39 +167,78 @@
     const centerQuad = uploadGeometry(buildQuad(1, 1, false));
     const A169 = 1376 / 768;
 
-    // --- 2. Postazioni di sacchi di sabbia, casse munizioni e barile (sandbags_crates.png) ---
-    // bottomPad=0.1484 + base isometrica 3/4 -> affonda di 0.21*h per poggiare saldamente nel fango
-    for (const sb of [
-      { x: -5.4, z: -3.2, h: 1.95, ry: 0.12, flip: false, burning: true },
-      { x: 5.5,  z: -3.4, h: 1.88, ry: -0.15, flip: true, burning: false }
-    ]) {
-      const w = sb.h * A169;
-      const foot = 0.21;
-      const y = groundHeight(sb.x, sb.z) - sb.h * foot;
+    // --- 2. Postazioni 3D di sacchi di sabbia, casse munizioni e barile (perfettamente in piano sul terreno!) ---
+    const sbWallGeo = uploadGeometry(buildBox(2.45, 0.78, 0.72, [1.1, 0.75]));
+    const sbTopGeo  = uploadGeometry(buildBox(1.95, 0.36, 0.56, [0.9, 0.45]));
+    const sbWingGeo = uploadGeometry(buildBox(0.70, 0.72, 1.35, [0.65, 0.72]));
+    const crateGeo  = uploadGeometry(buildBox(0.92, 0.58, 0.68, [1, 1]));
+    const barrelGeo = uploadGeometry(buildBox(0.56, 0.96, 0.56, [0.85, 1.0]));
+
+    function addFortification3D(x, z, rotY, mirror = false) {
+      const y = groundHeight(x, z);
+      const ca = Math.cos(rotY), sa = Math.sin(rotY);
+      const side = mirror ? -1 : 1;
+      const toW = (lx, lz) => [x + lx * ca + lz * sa, z - lx * sa + lz * ca];
+
+      // Muro frontale di sacchi di sabbia (2 livelli)
       meshes.push({
-        geo: unitQuad,
-        tex: sandbagsTex,
-        model: mat4TRS(sb.x, y, sb.z, 0, sb.ry, 0, sb.flip ? -w : w, sb.h, 1),
-        color: [0.92, 0.88, 0.84, 1],
-        alphaCutoff: 0.35
+        geo: sbWallGeo, tex: sandbagTex, normalTex: sandbagNrm, normalStrength: 1.5,
+        model: mat4TRS(x, y + 0.36, z, 0, rotY, 0, 1, 1, 1),
+        color: [0.90, 0.85, 0.78, 1]
       });
-      addSpriteShadow(sandbagsTex, sb.x, sb.z, w, sb.h, { castLen: 0.42, alpha: 0.62, footRatio: foot, flipX: sb.flip });
-      addShadow(sb.x, sb.z, w * 0.78, 1.45, 0.72, sb.ry);
+      meshes.push({
+        geo: sbTopGeo, tex: sandbagTex, normalTex: sandbagNrm, normalStrength: 1.45,
+        model: mat4TRS(x, y + 0.88, z - 0.04, 0, rotY + 0.065, side * 0.042, 0.93, 1, 1),
+        color: [0.86, 0.81, 0.74, 1]
+      });
+      // Ala laterale di sacchi
+      const [wx, wz] = toW(-1.15 * side, -0.58);
+      meshes.push({
+        geo: sbWingGeo, tex: sandbagTex, normalTex: sandbagNrm, normalStrength: 1.45,
+        model: mat4TRS(wx, groundHeight(wx, wz) + 0.34, wz, 0, rotY, 0, 1, 1, 1),
+        color: [0.84, 0.79, 0.72, 1]
+      });
+      addShadow(x, z, 2.9, 1.5, 0.76, rotY);
+
+      // 2 Casse munizioni impilate di fianco
+      const [cx1, cz1] = toW(1.55 * side, 0.10);
+      meshes.push({
+        geo: crateGeo, tex: crateTex, normalTex: crateNrm, normalStrength: 1.35,
+        model: mat4TRS(cx1, groundHeight(cx1, cz1) + 0.28, cz1, 0, rotY + 0.22 * side, 0, 1, 1, 1),
+        color: [0.88, 0.86, 0.78, 1]
+      });
+      const [cx2, cz2] = toW(1.42 * side, -0.22);
+      meshes.push({
+        geo: crateGeo, tex: crateTex, normalTex: crateNrm, normalStrength: 1.35,
+        model: mat4TRS(cx2, groundHeight(cx2, cz2) + 0.82, cz2, 0, rotY - 0.16 * side, 0, 0.88, 0.88, 0.88),
+        color: [0.82, 0.80, 0.72, 1]
+      });
+      addShadow(cx1, cz1, 1.35, 1.15, 0.72, rotY);
     }
 
-    // Fuoco vivo sul barile metallico della postazione sinistra
-    const drumX = -4.35, drumZ = -3.12, drumY = groundHeight(drumX, drumZ);
+    addFortification3D(-5.6, -3.2, 0.16, false);
+    addFortification3D(5.7,  -3.4, -0.18, true);
+
+    // Barile d'acciaio arrugginito con fuoco vivo sul lato sinistro
+    const drumX = -3.45, drumZ = -3.15, drumY = groundHeight(drumX, drumZ);
+    meshes.push({
+      geo: barrelGeo, tex: tankArmTex, normalTex: tankArmNrm, normalStrength: 1.4,
+      model: mat4TRS(drumX, drumY + 0.46, drumZ, 0.02, 0.35, -0.02, 1, 1, 1),
+      color: [0.64, 0.48, 0.40, 1],
+      emissive: [0.22, 0.06, 0.01]
+    });
+    addShadow(drumX, drumZ, 1.05, 1.0, 0.74);
     for (let i = 0; i < 4; i++) {
       fireSprites.push({
-        x: drumX + (rand() - 0.5) * 0.24,
-        y: drumY + 0.82 + i * 0.14,
-        z: drumZ + 0.10,
-        w: 0.65 + rand() * 0.32,
-        h: 0.92 + rand() * 0.45,
+        x: drumX + (rand() - 0.5) * 0.22,
+        y: drumY + 0.76 + i * 0.034,
+        z: drumZ + 0.08,
+        w: 0.51 + rand() * 0.22,
+        h: 0.79 + rand() * 0.45,
         fps: 12 + rand() * 4,
         phase: rand() * 10,
         flip: rand() > 0.5,
-        alpha: 0.90
+        alpha: 0.68
       });
     }
 
@@ -230,7 +274,7 @@
       geo: unitQuad,
       tex: tankHeavyTex,
       model: mat4TRS(tankX, tankY, tankZ, 0, -0.06, 0, tankW, tankH, 1),
-      color: [0.92, 0.90, 0.88, 1],
+      color: [1.12, 1.14, 1.19, 1],
       alphaCutoff: 0.35
     };
     meshes.push(tankMesh);
@@ -260,7 +304,7 @@
     meshes.push({
       geo: unitQuad,
       tex: tankWreckTex,
-      model: mat4TRS(wreckX, wreckY, wreckZ, 0, 0.08, 0, wreckW, wreckH, 1),
+      model: mat4TRS(wreckX, wreckY, wreckZ, 0, 0.06, 0.055, wreckW, wreckH, 1),
       color: [0.88, 0.84, 0.82, 1],
       emissive: [0.16, 0.04, 0.01],
       alphaCutoff: 0.35
@@ -272,14 +316,14 @@
     for (let i = 0; i < 8; i++) {
       fireSprites.push({
         x: wreckX - 0.55 + (rand() - 0.5) * 1.55,
-        y: wreckY + 1.55 + rand() * 0.72,
+        y: wreckY + 1.52 + rand() * 0.31,
         z: wreckZ + 0.22 + (rand() - 0.5) * 0.35,
-        w: 1.0 + rand() * 0.72,
-        h: 1.42 + rand() * 0.92,
+        w: 0.79 + rand() * 0.58,
+        h: 1.18 + rand() * 1.04,
         fps: 11 + rand() * 5,
         phase: rand() * 12,
         flip: rand() > 0.5,
-        alpha: 0.92
+        alpha: 0.71
       });
     }
 
@@ -287,14 +331,14 @@
     // bottomPad=0.0807 + base 3/4 in cemento -> affonda di 0.155*h per incastrarsi nella collina
     const bnkX = -1.1, bnkZ = -12.6;
     const bnkH = 3.60, bnkW = bnkH * A169;
-    const bnkFoot = 0.155;
+    const bnkFoot = 0.206;
     const bnkY = groundHeight(bnkX, bnkZ) - bnkH * bnkFoot;
     meshes.push({
       geo: unitQuad,
       tex: bunkerTex,
       model: mat4TRS(bnkX, bnkY, bnkZ, 0, 0.05, 0, bnkW, bnkH, 1),
-      color: [0.88, 0.86, 0.84, 1],
-      emissive: [0.08, 0.04, 0.01],
+      color: [0.69, 0.73, 0.80, 1],
+      emissive: [0.025, 0.018, 0.013],
       alphaCutoff: 0.35
     });
     addSpriteShadow(bunkerTex, bnkX, bnkZ, bnkW, bnkH, { castLen: 0.50, alpha: 0.66, footRatio: bnkFoot });
@@ -314,9 +358,9 @@
         model: mat4TRS(bn.x, groundHeight(bn.x, bn.z) - 0.05, bn.z, 0, bn.ry, 0, bw, bn.h, 1),
         color: [0.92, 0.86, 0.84, 1],
         alphaCutoff: 0.35,
-        wind: 0.26
+        wind: 0.36
       });
-      addSpriteShadow(bannerTex, bn.x, bn.z, bw, bn.h, { wind: 0.26, castLen: 0.55, alpha: 0.45 });
+      addSpriteShadow(bannerTex, bn.x, bn.z, bw, bn.h, { wind: 0.36, castLen: 0.55, alpha: 0.45 });
     }
 
     // Lampione piegato dai bombardamenti sul lato destro
@@ -340,37 +384,27 @@
     });
 
     // 3 Fari antiaerei (searchlights) che spazzano il cielo in diagonale
-    const beamQuad = uploadGeometry(buildQuad(3.6, 22.0, true));
-    const searchlights = [
-      { x: -11.5, z: -22.5, baseAng: -0.34, amp: 0.38, speed: 0.36, phase: 0.4 },
-      { x: 1.5,   z: -24.0, baseAng: 0.18,  amp: 0.44, speed: 0.29, phase: 2.3 },
-      { x: 12.8,  z: -21.8, baseAng: 0.36,  amp: 0.34, speed: 0.42, phase: 4.5 }
+    const searchlights = new Float32Array(12);
+    const sweeps = [
+      [-8.7,-18.4,-0.36,0.42,0.36,0.4],
+      [1.5,-25.9,0.18,0.52,0.29,2.3],
+      [6.4,-8.65,0.33,0.47,0.42,4.5]
     ];
-    for (const sl of searchlights) {
-      sl.mesh = {
-        geo: beamQuad,
-        tex: searchlightTex,
-        model: mat4TRS(sl.x, 1.2, sl.z, 0, 0, sl.baseAng, 1, 1, 1),
-        color: [0.76, 0.86, 1.0, 0.40],
-        emissive: [0.42, 0.50, 0.65],
-        blend: true
-      };
-      meshes.push(sl.mesh);
-    }
 
-    // 3 Esplosioni d'artiglieria a fungo sull'orizzonte (explosion_plume.png) + lampo
+    // 3 Esplosioni d'artiglieria a fungo ancorate a TERRA sulla piana davanti alle macerie (explosion_plume.png)
     const explosions = [
-      { x: -10.4, y: 2.6, z: -25.2, period: 6.2, offset: 0.8, scale: 7.4 },
-      { x: 0.8,   y: 2.8, z: -25.8, period: 7.8, offset: 3.4, scale: 8.6 },
-      { x: 10.6,  y: 2.5, z: -25.0, period: 5.5, offset: 2.1, scale: 6.9 }
+      { x: -10.8, z: -19.5, period: 4.8, offset: 0.4, scale: 7.2 },
+      { x: 1.2,   z: -21.0, period: 6.1, offset: 2.6, scale: 8.4 },
+      { x: 10.4,  z: -19.0, period: 4.4, offset: 1.5, scale: 6.8 }
     ];
     for (const ex of explosions) {
+      ex.groundY = groundHeight(ex.x, ex.z);
       ex.mesh = {
         geo: unitQuad,
         tex: plumeTex,
-        model: mat4TRS(ex.x, ex.y, ex.z, 0, 0, 0, 0.01, 0.01, 1),
+        model: mat4TRS(ex.x, ex.groundY, ex.z, 0, 0, 0, 0.01, 0.01, 1),
         color: [1.0, 0.94, 0.88, 0],
-        emissive: [1.45, 0.65, 0.16],
+        emissive: [1.55, 0.70, 0.18],
         blend: true
       };
       meshes.push(ex.mesh);
@@ -413,19 +447,19 @@
     }
 
     // --- 8. PRIMO PIANO (Foreground parallasse veloce: filo spinato + elmetto) ---
-    const fgWireH = 1.95, fgWireW = fgWireH * A169;
+    const fgWireH = 1.43, fgWireW = fgWireH * A169;
     meshes.push({
       geo: unitQuad,
       tex: barbedFgTex,
-      model: mat4TRS(-4.8, -0.35, 3.15, 0, 0.14, 0.04, fgWireW, fgWireH, 1),
-      color: [0.85, 0.80, 0.78, 0.98],
+      model: mat4TRS(-5.0, -0.42, 3.15, 0, 0.14, 0.04, fgWireW, fgWireH, 1),
+      color: [0.85, 0.80, 0.78, 0.73],
       blend: true
     });
     meshes.push({
       geo: unitQuad,
       tex: barbedFgTex,
-      model: mat4TRS(4.9, -0.38, 3.20, 0, -0.16, -0.04, -fgWireW, fgWireH, 1),
-      color: [0.85, 0.80, 0.78, 0.98],
+      model: mat4TRS(5.1, -0.45, 3.20, 0, -0.16, -0.04, -fgWireW, fgWireH, 1),
+      color: [0.85, 0.80, 0.78, 0.73],
       blend: true
     });
     // Elmetto abbandonato (bottomPad=0.1689 -> affonda di 0.19*h)
@@ -495,7 +529,7 @@
       particles.push({
         type: 'ember',
         ox, oy, oz,
-        kind: 0,
+        kind: 1,
         x: ox + (rand() - 0.5) * 1.2,
         y: oy + age * 1.2,
         z: oz + (rand() - 0.5) * 0.8,
@@ -503,7 +537,7 @@
         vy: 0.9 + rand() * 1.1,
         vz: (rand() - 0.5) * 0.35,
         age, life,
-        baseSize: 0.025 + rand() * 0.028,
+        baseSize: 0.014 + rand() * 0.018,
         size: 0.03,
         r: 1.0, g: 0.55, b: 0.12, a: 0.9,
         phase: rand() * 6.28
@@ -524,7 +558,7 @@
         vz: (rand() - 0.5) * 0.18,
         age: rand() * 5,
         life: 3.0 + rand() * 4.0,
-        size: isAsh ? (0.022 + rand() * 0.024) : (0.014 + rand() * 0.018),
+        size: isAsh ? (0.014 + rand() * 0.012) : (0.009 + rand() * 0.011),
         r: isAsh ? 0.62 : 1.0,
         g: isAsh ? 0.58 : (0.55 + rand() * 0.35),
         b: isAsh ? 0.56 : 0.14,
@@ -552,27 +586,37 @@
     // --- 10. Luci dinamiche (max 6) ---
     const wreckFireLight    = { pos: [wreckX - 0.4, wreckY + 2.4, wreckZ + 1.4], col: [2.5, 1.0, 0.25], radius: 14.0 };
     const drumFireLight     = { pos: [drumX, drumY + 1.5, drumZ + 0.6],          col: [1.85, 0.80, 0.22], radius: 7.8 };
-    const bunkerLight       = { pos: [bnkX + 0.6, bnkY + 1.4, bnkZ + 1.8],       col: [1.4, 0.76, 0.24], radius: 7.5 };
+    const bunkerLight       = { pos: [bnkX + 0.6, bnkY + 1.4, bnkZ + 1.8],       col: [1.4, 0.76, 0.24], radius: 4.8 };
     const tankCannonLight   = { pos: [muzzleBaseX, muzzleBaseY, muzzleBaseZ + 0.6], col: [0, 0, 0], radius: 16.5 };
     const horizonBlastLight = { pos: [0, 5.5, -18.0],                            col: [0, 0, 0], radius: 28.0 };
     const lights = [wreckFireLight, drumFireLight, bunkerLight, tankCannonLight, horizonBlastLight];
+    // Reuse a small burst of dust and grit for each recoil.
+    for(let i=0;i<24;i++){
+      const dust=i<10;
+      particles.push({
+        type:'recoil', kind:dust?2:1, age:0, a:0, x:tankX, y:0, z:tankZ+0.65,
+        ox:tankX-1.6+rand()*2.9, vx:-0.6-rand()*1.7, life:dust?1.15:0.35+rand()*0.43,
+        r:0.46,g:0.32,b:0.21,size:dust?0.35:0.014+rand()*0.019
+      });
+    }
 
     return {
       id: 'warfront-dusk',
       name: 'Fronte di Guerra · Crepuscolo',
       character: 'Nazy',
       skyTop: [0.048, 0.058, 0.086],
-      skyMid: [0.118, 0.096, 0.106],
+      skyMid: [0.16, 0.095, 0.165],
       skyHorizon: [0.285, 0.148, 0.095],
       fireGlow: [1.0, 0.44, 0.12],
       moonDir: [-0.32, 0.76, -0.56],
       moonColor: [0.38, 0.44, 0.56],
-      ambientSky: [0.20, 0.22, 0.28],
+      ambientSky: [0.255, 0.28, 0.36],
       ambientGround: [0.13, 0.10, 0.08],
-      fogColor: [0.115, 0.092, 0.088],
-      fogDensity: 0.026,
+      fogColor: [0.133, 0.108, 0.147],
+      fogDensity: 0.021,
       mistHeight: 2.3,
-      mistDensity: 0.34,
+      mistDensity: 0.22,
+      foregroundFog: 0.52,
       fighterLight: {
         ambient: [0.56, 0.56, 0.62],
         contrast: 1.22,
@@ -583,7 +627,7 @@
       neutralMeshes,
       shadows,
       spriteShadows,
-      lights,
+      lights, searchlights,
       particles,
       fireSprites,
       fireTex,
@@ -601,9 +645,9 @@
         drumFireLight.col[2] = 0.22 * dfFlick;
 
         const bkFlick = 0.88 + 0.12 * Math.sin(time * 7.8 + 0.6);
-        bunkerLight.col[0] = 1.4 * bkFlick;
-        bunkerLight.col[1] = 0.74 * bkFlick;
-        bunkerLight.col[2] = 0.22 * bkFlick;
+        bunkerLight.col[0] = 0.58 * bkFlick;
+        bunkerLight.col[1] = 0.34 * bkFlick;
+        bunkerLight.col[2] = 0.16 * bkFlick;
 
         // 2. Carro armato attivo: sparo periodico ogni 7.5s con rinculo e lampo alla bocca!
         const shotCycle = (time + 2.2) % 7.5;
@@ -626,23 +670,28 @@
         }
 
         // 3. Fari antiaerei che spazzano lentamente il cielo
-        for (const sl of searchlights) {
-          const ang = sl.baseAng + Math.sin(time * sl.speed + sl.phase) * sl.amp;
-          sl.mesh.model = mat4TRS(sl.x, 1.2, sl.z, 0, 0, ang, 1, 1, 1);
+        for(let i=0;i<sweeps.length;i++){
+          const [x,z,base,amp,speed,phase]=sweeps[i];
+          const a=base+Math.sin(time*speed+phase)*amp;
+          searchlights[i*4]=x;
+          searchlights[i*4+1]=z;
+          searchlights[i*4+2]=-Math.sin(a);
+          searchlights[i*4+3]=Math.cos(a);
         }
 
-        // 4. Esplosioni d'artiglieria a fungo sull'orizzonte + lampo arancione sincronizzato
+        // 4. Esplosioni d'artiglieria a fungo ancorate a terra + lampo arancione sincronizzato
         let peakBlast = 0, blastX = 0;
         for (const ex of explosions) {
           const cyc = (time + ex.offset) % ex.period;
-          if (cyc < 1.35) {
-            const p = cyc / 1.35;
+          if (cyc < 1.55) {
+            const p = cyc / 1.55;
             const grow = p < 0.16 ? (p / 0.16) : 1.0;
-            const fade = p < 0.25 ? 1.0 : Math.pow(1 - (p - 0.25) / 0.75, 1.35);
-            const sc = ex.scale * (0.42 + grow * 0.45 + p * 0.30);
-            ex.mesh.model = mat4TRS(ex.x, ex.y, ex.z, 0, 0, 0, sc, sc, 1);
+            const fade = p < 0.28 ? 1.0 : Math.pow(1 - (p - 0.28) / 0.72, 1.35);
+            const sc = ex.scale * (0.42 + grow * 0.45 + p * 0.28);
+            // Compensa il margine inferiore trasparente (~9%) così la base resta incollata al terreno
+            ex.mesh.model = mat4TRS(ex.x, ex.groundY - sc * 0.09, ex.z, 0, 0, 0, sc, sc, 1);
             ex.mesh.color[3] = fade * 0.96;
-            const flashEnv = p < 0.20 ? (1 - p / 0.20) : 0;
+            const flashEnv = p < 0.22 ? (1 - p / 0.22) : 0;
             if (flashEnv > peakBlast) { peakBlast = flashEnv; blastX = ex.x; }
           } else {
             ex.mesh.color[3] = 0;
@@ -678,6 +727,21 @@
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.age += dt;
+          if(p.type==='recoil'){
+            const u=shotCycle/p.life;
+            if(u>=1){p.a=0;continue;}
+            p.x=p.ox+p.vx*shotCycle;
+            p.y=groundHeight(p.x,p.z)+0.08;
+            if(p.kind===2){
+              p.size=0.36+0.94*u;
+              p.y+=0.48*u;
+              p.a=0.37*Math.sin(Math.PI*u);
+            }else{
+              p.y+=4.9*shotCycle*(p.life-shotCycle);
+              p.a=0.88*(1-u*u);
+            }
+            continue;
+          }
 
           if (p.type === 'mist') {
             p.x += p.vx * dt;
@@ -715,7 +779,7 @@
             p.r = 0.09 + warm * 0.28;
             p.g = 0.09 + warm * 0.10;
             p.b = 0.10;
-            p.a = Math.sin(t * Math.PI) * 0.42;
+            p.a = Math.sin(t * Math.PI) * 0.55;
             continue;
           }
 
@@ -728,7 +792,7 @@
             p.x += (p.vx + Math.sin(time * 2.2 + p.phase) * 0.14) * dt;
             p.y += p.vy * dt;
             p.size = p.baseSize * (0.7 + t * 2.2);
-            p.a = Math.sin(t * Math.PI) * 0.28;
+            p.a = Math.sin(t * Math.PI) * 0.17;
             continue;
           }
 
