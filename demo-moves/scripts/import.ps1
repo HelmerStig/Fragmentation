@@ -176,7 +176,10 @@ foreach($name in $settings.PSObject.Properties.Name){
    # Slave performs his intro in place, unlike KKK's walking entrance.
    $dx=-20
    $dy=617-$r.trim.y-$r.trim.h
-  }elseif($name -in 'Intro','TimeOver'){
+  }elseif($Character -eq 'Nazy' -and $name -eq 'Intro'){
+   # Fixed stance. Match the final boots to Idle without KKK's marching offset.
+   $dx=-20
+  }elseif($Character -eq 'KKK' -and $name -in 'Intro','TimeOver'){
    $dy=617-$r.trim.y-$r.trim.h
    if($name -eq 'Intro'){
     # Translate the two marching steps, stopping in the Idle cell position.
