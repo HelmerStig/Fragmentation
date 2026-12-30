@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const specialWidths={BurningCross:2,JudgmentDay:2,Inferno:2,GroundBreaker:2,IronCyclone:2,ChainUppercut:2,ChainHook:2,Purification:2,Hellfire:1.5,SpectralMarch:2,PhantomKick:2.25};
+specialWidths.TotalWar=specialWidths.FiringSquad=specialWidths.ToxicDominion=2;
 const usesSmoke=c=>c.move==='SpectralMarch'||c.move==='PhantomKick';
 Object.assign(specialWidths,{IronBarrage:2,Tempest:2,Unchained:2});
 const usesFire=c=>c.move==='Purification'||c.move==='Hellfire';
@@ -27,6 +28,9 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',Guard360:'Guard 360°',
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
+names.TotalWar='Total War';
+names.FiringSquad='Firing Squad';
+names.ToxicDominion='Toxic Dominion';
 for(const c of clips)if(c.jet)names[c.move]="Hell's Breath - "+c.jet.strength;
 Object.assign(names,{ToxicCurtain:'Toxic Curtain - Light',ToxicCurtainMedium:'Toxic Curtain - Medium',ToxicCurtainHeavy:'Toxic Curtain - Heavy'});
 Object.assign(names,{FinalWarning:'Final Warning - Light',FinalWarningMedium:'Final Warning - Medium',FinalWarningHeavy:'Final Warning - Heavy'});
@@ -49,6 +53,8 @@ function visibility(card,visible){
   if(!visible){
     if(card.superButton)stopSuper(card);
     card.assets=null;
+    card.parts=null;
+    card.can=null;
     card.rest=null;
     card.im=null;
     return;
@@ -72,6 +78,9 @@ function visibility(card,visible){
   if(card.c.shots||card.c.cloud)finalWarning.load(card);
   if(card.c.cloud)toxicCurtain.load(card);
   if(card.c.jet)hellsBreath.load(card);
+  if(card.c.move==='FiringSquad')firingSquad.load(card);
+  if(card.c.move==='TotalWar')totalWar.load(card);
+  if(card.c.move==='ToxicDominion')toxicDominion.load(card,preview);
   const im=card.im=new Image();
   im.decoding='async';
   const full='../'+card.c.file+'.png';
@@ -373,7 +382,7 @@ const combatAudio=(()=>{
       if(layer.events.length)current??=[];
       $('#'+layer.id+'Mix').hidden=!layer.events.length&&!specialEvents.some(row=>row[4]===layer.id);
     }
-    if(chargeClip||c?.paired||c?.shots||c?.cloud||c?.jet)current??=[];
+    if(chargeClip||c?.paired||c?.shots||c?.cloud||c?.jet||move==='Dizzy')current??=[];
     speaker=move==='Intro'&&lines[c.name]?c.name:null;
     const baseMove=({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
     specialKey=specials[baseMove]||cinema[baseMove]?baseMove:null;
@@ -412,6 +421,9 @@ const combatAudio=(()=>{
       finalWarning.sounds(context,buffers);
       toxicCurtain.sounds(context,buffers);
       hellsBreath.sounds(context,buffers);
+      firingSquad.sounds(context,buffers);
+      totalWar.sounds(context,buffers);
+      toxicDominion.sounds(context,buffers);
       if(!master){
         // Leave headroom for simultaneous hit, clothing and voice transients.
         master=context.createGain();
@@ -602,9 +614,22 @@ function populate(card){
   const attack=timing.attackFor(c);
   $('#attack').hidden=!attack;
   $('#technique').textContent=attack?.description||'';
+  if(c.keyframes){
+    const nav=document.createElement('div');
+    nav.className='shot-nav';
+    for(const [frame,label] of c.keyframes){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=frame+' · '+label;
+      button.disabled=frame<track.cfg.start||frame>track.cfg.end;
+      button.onclick=()=>{play(false);goToFrame(frame)};
+      nav.append(button);
+    }
+    $('#technique').append(nav);
+  }
   if(attack?.onHit){
     const reaction=document.createElement('a');
-    reaction.href='#'+(c.jet||c.shots||c.cloud?'KKK':c.level?(c.name==='Slave'?'KKK':'Slave'):c.name)+'/'+attack.onHit;
+    reaction.href='#'+(c.name==='Nazy'&&c.level||c.jet||c.shots||c.cloud?'KKK':c.level?(c.name==='Slave'?'KKK':'Slave'):c.name)+'/'+attack.onHit;
     reaction.textContent='Su colpo → '+names[attack.onHit];
     reaction.style.color='var(--hot)';
     $('#technique').append(document.createElement('br'),reaction);
@@ -727,15 +752,16 @@ function moveStage(id){
     ctx.restore();
     return true;
   }
-  function renderShot(camera,time,intensity){
+  function renderShot(camera,time,intensity,sequence){
     if(view.width!==1536){view.width=1536;view.height=768}
-    if(time>0)scene.update(1/30,time);
+    if(time>0)scene.update(1/30,time,sequence);
     engine.renderFrame(scene,camera,[],{time,neutral:false,fireIntensity:intensity,fogScale:.8});
     return view;
   }
   return {update,drawSuper,renderShot,get pending(){return cinema&&loaded===null},
     get loading(){return !failed&&background===0&&engine?.pendingTextures}};
 }
+const front=moveStage('warfront-dusk');
 const cotton=moveStage('cotton-field-summer'),night=moveStage('mississippi-night');
 function stopSuper(card){
   card.running=false;
@@ -870,9 +896,9 @@ function render(){
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
   $('#workbench').classList.toggle('panorama',editing&&!!specialWidths[list[0].move]);
-  $('#fire').hidden=!list.some(c=>c.jet||c.shots||usesFire(c)||c.level&&c.name==='KKK');
+  $('#fire').hidden=!list.some(c=>c.move==='TotalWar'||c.move==='FiringSquad'||c.jet||c.shots||usesFire(c)||c.level&&c.name==='KKK');
   $('#target').hidden=!list.some(usesTarget);
-  $('#smoke').hidden=!list.some(c=>c.jet||c.cloud||c.shots||usesSmoke(c)||c.move==='Inferno');
+  $('#smoke').hidden=!list.some(c=>c.move==='TotalWar'||c.move==='ToxicDominion'||c.move==='FiringSquad'||c.jet||c.cloud||c.shots||usesSmoke(c)||c.move==='Inferno');
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move)||usesTarget(c));
   $('#gallery').replaceChildren();
@@ -959,11 +985,12 @@ function tick(t){
   if(!cards.length){requestAnimationFrame(tick);return;}
   const field=cards.some(card=>card.c.level&&card.c.name==='Slave')&&cotton.update();
   const mississippi=cards.some(card=>card.c.level&&card.c.name==='KKK')&&night.update();
+  const warfront=cards.some(card=>card.c.level&&card.c.name==='Nazy')&&front.update();
   const waiting=field&&cotton.pending;
   for(const card of cards){
     if(!card.im)continue;
     const {c,im,assets}=card;
-    const stage=c.level?(c.name==='KKK'?night:cotton):null;
+    const stage=c.level?(c.name==='Nazy'?front:c.name==='KKK'?night:cotton):null;
     const loading=!im.complete||assets?.some(a=>!a.im.complete)||(waiting&&c.move==='Unchained');
     const failed=!loading&&(!im.naturalWidth||assets?.some(a=>!a.im.naturalWidth));
     card.busy=loading||!!stage?.loading||failed;
@@ -1022,12 +1049,12 @@ function tick(t){
     const ratio=card.ratio||1;
     ctx.setTransform(mirror?-scale:scale,0,0,scale,mirror?ctx.canvas.width:0,0);
     ctx.clearRect(0,0,(special||1)*h,h);
-    if(sample.charge&&(c.level<3||c.move==='BurningCross')){
-      const [px,py]=({BurningCross:[546,330],Inferno:[332,345],JudgmentDay:[274,421],IronBarrage:[480,361],Tempest:[659,407]})[c.move];
+    if(sample.charge&&(c.level<3||c.move==='BurningCross'||c.move==='TotalWar')){
+      const [px,py]=({TotalWar:[393,285],ToxicDominion:[395,310],FiringSquad:[395,340],BurningCross:[546,330],Inferno:[332,345],JudgmentDay:[274,421],IronBarrage:[480,361],Tempest:[659,407]})[c.move];
       const zoom=inferno.chargeZoom(sample.charge);
       ctx.translate(px,py);ctx.scale(zoom,zoom);ctx.translate(-px,-py);
     }
-    const backdrop=c.level?(c.name==='KKK'?mississippi:field):null;
+    const backdrop=c.level?(c.name==='Nazy'?warfront:c.name==='KKK'?mississippi:field):null;
     card.backdrop=backdrop;
     if(backdrop&&c.move!=='Unchained'){
       const width=(special||1)*h;
@@ -1048,6 +1075,12 @@ function tick(t){
       judgmentDay.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
     }else if(c.move==='Inferno'){
       inferno.draw(ctx,card,sample,targetEnabled,hitMode,smokeEnabled,fireEnabled);
+    }else if(c.move==='ToxicDominion'){
+      toxicDominion.draw(ctx,card,sample,targetEnabled,hitMode,smokeEnabled);
+    }else if(c.move==='TotalWar'){
+      totalWar.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled,smokeEnabled,backdrop&&front.renderShot);
+    }else if(c.move==='FiringSquad'){
+      firingSquad.draw(ctx,card,[x*ratio,y*ratio,w*ratio,h*ratio],sample,targetEnabled,hitMode,fireEnabled,smokeEnabled);
     }else if(c.jet){
       hellsBreath.draw(ctx,card,[x*ratio,y*ratio,w*ratio,h*ratio],sample,targetEnabled,hitMode,fireEnabled,smokeEnabled);
     }else if(c.cloud){
@@ -1119,11 +1152,11 @@ $('#flip').onclick=()=>{
 function updateBackground(){
   const hasSuper=cards.some(card=>card.c.level);
   ambience.select(editing&&hasSuper&&background===0?
-    (cards[0].c.name==='KKK'?'mississippi-night':'cotton-field-summer'):null);
+    (cards[0].c.name==='Nazy'?'warfront-dusk':cards[0].c.name==='KKK'?'mississippi-night':'cotton-field-summer'):null);
   const colors=['radial-gradient(ellipse at 50% 62%,#414854,#20252f)','#20252f','#ddd','#101010','#587366'];
   document.body.classList.toggle('cotton',background===0&&hasSuper);
   document.body.style.setProperty('--stage',colors[background]);
-  $('#bg').textContent=background===0&&hasSuper?(cards[0]?.c.name==='KKK'?'Mississippi · Notte':'Campo di Cotone'):'Sfondo';
+  $('#bg').textContent=background===0&&hasSuper?(cards[0]?.c.name==='Nazy'?'Fronte di Guerra':cards[0]?.c.name==='KKK'?'Mississippi · Notte':'Campo di Cotone'):'Sfondo';
   for(const card of cards)card.shown=-1;
 }
 $('#bg').onclick=()=>{background=(background+1)%5;updateBackground()};

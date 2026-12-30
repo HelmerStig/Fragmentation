@@ -9,6 +9,13 @@ const BASE = "https://www.autosprite.io/api/v1";
 
 // Only the two original crouching kicks had inverted names.
 const reviewedNames = {
+  cmya4cn8e000je7qqz2d0dfyz: "TotalWar",
+  cmya4cngj000ne7qqf5iomdxd: "TotalWarCap",
+  cmya4348100amnx9ff8kd6mst: "DominionShoulder",
+  cmya4014u009pnx9fqvz6pztz: "ToxicDominion",
+  cmya3zwk7001f6xz1u3cmavu1: "DominionCast",
+  cmya406hd001q6xz1mo9p6wdh: "DominionBash",
+  cmya33ogl0002xdkqrgxub9s5: "FiringSquad",
   cmya24i4f002jha7plop8o05l: "HellsBreath",
   cmya24g21000aepqdodawvbuw: "HellsBreathMedium",
   cmya249sm0006epqd1odxqqi4: "HellsBreathHeavy",

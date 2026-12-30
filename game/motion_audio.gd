@@ -32,6 +32,8 @@ func _ready():
 	cues = data.cues
 	steps = data.steps
 	for name in steps+data.impacts: streams[name] = load(ROOT+name+".wav")
+	if ResourceLoader.exists(ROOT+"dizzy-birds.wav"):
+		streams["dizzy-birds"] = load(ROOT+"dizzy-birds.wav")
 	for name in data.impacts+["counter"]:
 		if not name.begins_with("voice-"):
 			contact_bank[name] = load(ROOT+"impact-v2/"+name+".wav")
@@ -176,6 +178,8 @@ func update(sim):
 		if changed: before = -1. if f.age==0 else f.age-1.
 		if before==f.age: continue
 		var looped = before>f.age
+		if f.action=="Dizzy" and (changed or looped) and streams.has("dizzy-birds"):
+			play_cue(i,[0,"dizzy-birds",.48,1.])
 		if looped and not sim.clip(f).loop: continue
 		for row in cues[key]:
 			var at = row[0]

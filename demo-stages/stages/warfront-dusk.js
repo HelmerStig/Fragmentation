@@ -393,10 +393,11 @@
 
     // 3 Esplosioni d'artiglieria a fungo ancorate a TERRA sulla piana davanti alle macerie (explosion_plume.png)
     const explosions = [
-      { x: -10.8, z: -19.5, period: 4.8, offset: 0.4, scale: 7.2 },
-      { x: 1.2,   z: -21.0, period: 6.1, offset: 2.6, scale: 8.4 },
-      { x: 10.4,  z: -19.0, period: 4.4, offset: 1.5, scale: 6.8 }
+      { x: -10.8, z: -19.5, period: 4.8, offset: 0.4, scale: 7.2, prevCyc: 99 },
+      { x: 1.2,   z: -21.0, period: 6.1, offset: 2.6, scale: 8.4, prevCyc: 99 },
+      { x: 10.4,  z: -19.0, period: 4.4, offset: 1.5, scale: 6.8, prevCyc: 99 }
     ];
+    let prevShotCycle = 99;
     for (const ex of explosions) {
       ex.groundY = groundHeight(ex.x, ex.z);
       ex.mesh = {
@@ -632,7 +633,7 @@
       fireSprites,
       fireTex,
       fireGrid: [4, 3],
-      update(dt, time) {
+      update(dt, time, sequence) {
         // 1. Flicker luci fuoco relitto, barile e feritoia bunker
         const wfFlick = 0.85 + 0.15 * Math.sin(time * 10.2) * Math.cos(time * 4.7);
         wreckFireLight.col[0] = 2.6 * wfFlick;
@@ -649,8 +650,12 @@
         bunkerLight.col[1] = 0.34 * bkFlick;
         bunkerLight.col[2] = 0.16 * bkFlick;
 
-        // 2. Carro armato attivo: sparo periodico ogni 7.5s con rinculo e lampo alla bocca!
-        const shotCycle = (time + 2.2) % 7.5;
+        // 2. Carro armato attivo: sparo periodico ogni 7.5s con rinculo, lampo e suono sincronizzato!
+        const shotCycle = sequence?.shotCycle ?? (time + 2.2) % 7.5;
+        if (!sequence && shotCycle < prevShotCycle && prevShotCycle !== 99) {
+          window.StageAmbience?.triggerExplosion({ pan: 0.55, power: 1.05, kind: 'cannon' });
+        }
+        prevShotCycle = shotCycle;
         const recoil = shotCycle < 0.45 ? Math.sin((shotCycle / 0.45) * Math.PI) * 0.22 : 0;
         const tiltKick = shotCycle < 0.45 ? Math.sin((shotCycle / 0.45) * Math.PI) * -0.025 : 0;
         const flashAmt = shotCycle < 0.24 ? Math.pow(1 - shotCycle / 0.24, 1.4) : 0;
@@ -679,10 +684,18 @@
           searchlights[i*4+3]=Math.cos(a);
         }
 
-        // 4. Esplosioni d'artiglieria a fungo ancorate a terra + lampo arancione sincronizzato
+        // 4. Esplosioni d'artiglieria a fungo ancorate a terra + lampo + suono sincronizzato!
         let peakBlast = 0, blastX = 0;
         for (const ex of explosions) {
           const cyc = (time + ex.offset) % ex.period;
+          if (!sequence && cyc < ex.prevCyc && ex.prevCyc !== 99) {
+            window.StageAmbience?.triggerExplosion({
+              pan: Math.max(-0.85, Math.min(0.85, ex.x / 12.0)),
+              power: 1.05,
+              kind: 'artillery'
+            });
+          }
+          ex.prevCyc = cyc;
           if (cyc < 1.55) {
             const p = cyc / 1.55;
             const grow = p < 0.16 ? (p / 0.16) : 1.0;
@@ -716,10 +729,10 @@
         }
 
         // 6. Squadriglia aerea in volo continuo
-        const flightX = ((time * 1.45) % 64) - 32;
+        const flightX = sequence?.flightX ?? ((time * 1.45) % 64) - 32;
         for (let i = 0; i < planes.length; i++) {
           const pl = planes[i];
-          const py = 11.4 + pl.oy + Math.sin(time * 0.9 + i) * 0.14;
+          const py = (sequence?.altitude ?? 11.4) + pl.oy + Math.sin(time * 0.9 + i) * 0.14;
           pl.mesh.model = mat4TRS(flightX + pl.ox, py, pl.z, 0, 0, -0.03, pl.w, pl.h, 1);
         }
 

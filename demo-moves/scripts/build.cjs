@@ -57,10 +57,12 @@ const sources = {
     Victory01:'Trimmed/Victory01', Victory02:'Trimmed/Victory02', Victory03:'Trimmed/Victory03'},
   Nazy: Object.fromEntries(
     (fs.existsSync(path.join(root,'Nazy/Trimmed')) ? fs.readdirSync(path.join(root,'Nazy/Trimmed')) : [])
-      .filter(f=>f.endsWith('.json')&&f!=='GrabbedByNeck.json')
+      .filter(f=>f.endsWith('.json')&&f!=='GrabbedByNeck.json'&&f!=='TotalWarCap.json'&&!/^Dominion(Cast|Bash|Shoulder)\.json$/.test(f))
       .map(f=>f.slice(0,-5))
       .sort((a,b)=>{
         const order=['Idle','WalkForward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward'];
+        const supers=['FiringSquad','ToxicDominion','TotalWar'];
+        if(supers.includes(a)||supers.includes(b))return supers.indexOf(a)-supers.indexOf(b);
         if(a.startsWith('HellsBreath')&&b.startsWith('HellsBreath'))order.push('HellsBreath','HellsBreathMedium','HellsBreathHeavy');
         const ia=order.indexOf(a), ib=order.indexOf(b);
         return (ia<0?999:ia)-(ib<0?999:ib) || a.localeCompare(b);
@@ -81,6 +83,71 @@ for (const [name, moves] of Object.entries(sources)) {
     if (!cells.length || (turn ? cells.length!==16 || w!==3072 || h!==3072 : !meta.duration_s || w!==meta.size.w || h!==meta.size.h) ||
         cells.some(([x,y,a,b])=>x<0 || y<0 || x+a>w || y+b>h || a<=0 || b<=0)) throw Error(file);
     const entry = {name,move,file,ms:turn?2000:Math.round(meta.duration_s*1000),cells};
+    if(name==='Nazy'&&move==='TotalWar'){
+      const sequence=[],textures=[];
+      function take(part,first,last,n){
+        const base='Nazy/Trimmed/'+part;
+        const sheet=Object.values(JSON.parse(fs.readFileSync(path.join(root,base+'.json'),'utf8')).frames);
+        for(let i=0;i<n;i++){
+          const {x,y,w,h}=sheet[Math.round(first+(last-first)*i/(n-1))];
+          textures.push(base);
+          sequence.push([x,y,w,h]);
+        }
+      }
+      take(move,0,9,13);
+      take(move,9,11,14);
+      take(move,11,19,10);
+      take(move,20,37,60);
+      take(move,38,53,28);
+      take('Guard360',14,9,6);
+      take('TotalWarCap',9,21,14);
+      take('TotalWarCap',21,29,14);
+      take('TotalWarCap',29,41,15);
+      const contacts=[64,95,101,107,113,119];
+      Object.assign(entry,{level:3,contacts,highHits:[95,107],cells:sequence,textures,
+        keyframes:[[1,'Avvio'],[18,'Occhi'],[34,'Ordine'],[40,'Guanto'],[58,'Cannone'],
+          [64,'Impatto'],[85,'Squadriglia'],[101,'Incursione'],[119,'Esplosione'],[138,'Spalle'],[151,'Visiera']],
+        ms:5800,attack:{revision:'war1',description:'↓ ↘ → + Y RB · 3 barre · bombardamento',
+          fps:30,start:1,impact:64,activeEnd:119,end:174,startup:63,active:56,
+          recovery:55,hold:119,extra:6,onHit:'HeavyKnockback'}});
+    }
+    if(name==='Nazy'&&move==='ToxicDominion'){
+      const sequence=[],textures=[];
+      const segment=(part,first,last,length)=>{
+        const base='Nazy/Trimmed/'+part;
+        const sheet=Object.values(JSON.parse(fs.readFileSync(path.join(root,base+'.json'),'utf8')).frames);
+        for(let i=0;i<length;i++){
+          const {x,y,w,h}=sheet[Math.round(first+(last-first)*i/(length-1))];
+          sequence.push([x,y,w,h]);
+          textures.push(base);
+        }
+      };
+      segment(move,0,40,27);
+      // Skip the painted projectiles. Three independently timed cans replace them.
+      segment('DominionCast',6,14,9);
+      segment('DominionCast',22,42,21);
+      segment(move,55,55,43);
+      segment('DominionBash',6,15,12);
+      segment('DominionShoulder',7,15,9);
+      segment('DominionShoulder',32,50,23);
+      segment(move,40,0,30);
+      const contacts=[54,62,70,76,82,88,94,100,121];
+      Object.assign(entry,{level:2,contacts,highHits:[62,76,88,100],cells:sequence,textures,
+        ms:Math.round(sequence.length*1000/60),
+        attack:{revision:'gas1',description:'↓ ↘ → + AB · 2 barre · otto colpi di gas e spallata',
+          start:1,impact:54,activeEnd:121,end:sequence.length,startup:53,active:68,
+          recovery:53,hold:121,extra:6,onHit:'HeavyKnockback'}});
+    }
+    if(name==='Nazy'&&move==='FiringSquad'){
+      // Reuse the clean dual aim while keeping independent shot markers.
+      const contacts=[19,25,31,37,43,49,59];
+      const sequence=[...cells.slice(0,18),...Array(42).fill(cells[18]),...cells.slice(19)];
+      Object.assign(entry,{level:1,contacts,highHits:[19,31,43],cells:sequence,
+        ms:Math.round(sequence.length*1000/60),
+        attack:{revision:'dual1',description:'\u2193 \u2198 \u2192 + XY - 1 barra - sei colpi e finale doppio',
+          start:1,impact:19,activeEnd:59,end:sequence.length,startup:18,active:41,
+          recovery:27,hold:59,extra:4,onHit:'HeavyKnockback'}});
+    }
     if(name==='Nazy'&&move.startsWith('HellsBreath')){
       const [strength,angle,count,impact,muzzle,tilt]={
         HellsBreath:['Light',35,2,21,[699,98],0],

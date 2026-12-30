@@ -43,8 +43,8 @@ const finalWarning=(()=>{
     }
     return events;
   }
-  function load(card){
-    card.assets=['Idle',card.c.attack.onHit].map(move=>{
+  function load(card,moves=['Idle',card.c.attack.onHit]){
+    card.assets=moves.map(move=>{
       const clip=clips.find(c=>c.name==='KKK'&&c.move===move);
       const im=new Image();
       im.onload=()=>{card.shown=-1};
@@ -53,9 +53,9 @@ const finalWarning=(()=>{
     });
   }
   // All effects use ticks relative to the shot so seeking is deterministic.
-  function discharge(ctx,t,fire,smoke,target){
+  function discharge(ctx,t,fire,smoke,target,mx=670,my=216,range=406){
     ctx.save();
-    ctx.translate(670,216);
+    ctx.translate(mx,my);
     if(fire&&t<3){
       ctx.save();
       ctx.shadowColor='#ff6a09';ctx.shadowBlur=22;
@@ -64,7 +64,7 @@ const finalWarning=(()=>{
       for(const [x,y] of [[48,-14],[33,-55],[67,-22],[135,-38],[88,-6],[163,0],[83,10],[115,42],[61,21],[38,54],[42,13]])ctx.lineTo(x,y);
       ctx.fill();
       ctx.fillStyle='#fffde3';
-      ctx.fillRect(0,-2,target?406:900,4);
+      ctx.fillRect(0,-2,target?range:1536-mx,4);
       ctx.beginPath();ctx.ellipse(45,0,45,13,0,0,Math.PI*2);ctx.fill();
       ctx.restore();
     }
@@ -81,7 +81,8 @@ const finalWarning=(()=>{
     }
     if(t<30){
       const bounce=Math.max(0,t-25);
-      const y=t<25?-15*t+1.2304*t*t:394-9*bounce+1.14*bounce*bounce;
+      const floor=610-my;
+      const y=t<25?-15*t+(floor+375)/625*t*t:floor-9*bounce+1.14*bounce*bounce;
       ctx.translate(-96-6*t,y);ctx.rotate(t*.61);
       ctx.globalAlpha=Math.min(1,(30-t)/4);
       ctx.fillStyle='#a35a19';ctx.fillRect(-9,-5,18,10);
@@ -110,5 +111,5 @@ const finalWarning=(()=>{
       ctx.restore();
       if(hurt)hurtFx.impact(ctx,1080,y,age/12,mode);
   }
-  return {sounds,cues,load,draw,drawTarget};
+  return {sounds,cues,load,draw,drawTarget,discharge};
 })();

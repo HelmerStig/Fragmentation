@@ -1,4 +1,35 @@
 {
+  "TotalWar": {
+    "id": "cmya4cn8e000je7qqz2d0dfyz",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "TotalWarCap": {
+    "id": "cmya4cngj000ne7qqf5iomdxd",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "DominionShoulder": {
+    "id": "cmya4348100amnx9ff8kd6mst",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "ToxicDominion": {
+    "id": "cmya4014u009pnx9fqvz6pztz",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "DominionCast": {
+    "id": "cmya3zwk7001f6xz1u3cmavu1",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "DominionBash": {
+    "id": "cmya406hd001q6xz1mo9p6wdh",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "FiringSquad": {"id":"cmya33ogl0002xdkqrgxub9s5","frameCount":56,"speedMultiplier":1},
   "HellsBreath": {
     "id": "cmya24i4f002jha7plop8o05l",
     "frameCount": 56,

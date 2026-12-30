@@ -33,6 +33,10 @@ const vortexSfx={
 };
 
 function specialCues(c,leadMs){
+  if(c?.move==='Dizzy')return [[()=>0,'dizzy-birds',.58,1,'air',false]];
+  if(c?.move==='ToxicDominion')return toxicDominion.cues(c);
+  if(c?.move==='TotalWar')return totalWar.cues(c);
+  if(c?.move==='FiringSquad')return firingSquad.cues(c);
   if(c?.jet)return hellsBreath.cues(c);
   if(c?.cloud)return toxicCurtain.cues(c);
   if(c?.shots)return finalWarning.cues(c);
@@ -225,7 +229,7 @@ const voiceSfx=(()=>{
 const mobilitySfx=(()=>{
   const steps=['step-1','step-2','step-3','step-4'];
   const sounds=[...steps,'jump-push','jump-land','dash-air','dash-skid','crouch',
-    'fall-sweep','fall-heavy','fall-ko','fall-settle','rise-cloth','rise-plant','kick-heavy','punch-heavy'];
+    'fall-sweep','fall-heavy','fall-ko','fall-settle','rise-cloth','rise-plant','kick-heavy','punch-heavy','dizzy-birds'];
   function cues(c){
     const slave=c.name==='Slave';
     switch(c.move){

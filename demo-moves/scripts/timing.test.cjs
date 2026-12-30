@@ -300,6 +300,31 @@ for(const [suffix,angle,ticks] of [['',35,[20,26]],['Medium',55,[18,24,30]],['He
   }
   assert.equal(Object.values(require('../../'+c.file+'.json').frames).at(-1).sourceFrame,55);
 }
+{
+  const c=clips.find(c=>c.move==='FiringSquad');
+  const track=t.make(c,t.preset(c));
+  assert.equal(track.ticks,90);
+  assert.equal(c.level,1);
+  assert.deepEqual(track.hits.map(h=>h.at_tick),[18,24,30,36,42,48,58]);
+  assert.deepEqual(track.hits.map(h=>h.on_hit),[...Array(3).fill(['HurtHigh','HurtMedium']).flat(),'HeavyKnockback']);
+  const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/../firing-squad.js','utf8')+';firingSquad',
+    {finalWarning:warning,hurtFx:{impact(){}},inferno:{chargeLight(ctx,x,y,frame,release,level,actor){
+      assert.equal(actor.x-384,0);
+      assert.deepEqual(actor.region,c.cells[0]);
+    }}});
+  const shots=fx.cues(c).filter(row=>row[1]==='warning-shot');
+  assert.equal(shots.length,8);
+  assert.equal(shots[6][0](track),shots[7][0](track));
+  const card={c,track,im:{}};
+  fx.load(card);
+  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+  for(let tick=-1;tick<=90;tick++){
+    const sample=t.sample(track,Math.max(0,tick)*1000/60);
+    if(tick<0)sample.charge=8;
+    fx.draw(ctx,card,c.cells[sample.frame-1],sample,true,1,true,true);
+    fx.draw(ctx,card,c.cells[sample.frame-1],sample,false,0,false,false);
+  }
+}
 const curtain=vm.runInNewContext(fs.readFileSync(__dirname+'/../toxic-curtain.js','utf8')+';toxicCurtain',
   {finalWarning:warning,Image:class {}});
 for(const [suffix,expected] of [['',[30]],['Medium',[39,49]],['Heavy',[50,60,70]]]){
@@ -326,6 +351,73 @@ for(const [suffix,expected] of [['',[30]],['Medium',[39,49]],['Heavy',[50,60,70]
     curtain.draw(ctx,card,c.cells[sample.frame-1],sample,true,1,false);
   }
   assert.equal(puffs,before);
+}
+{
+  const c=clips.find(c=>c.move==='ToxicDominion'),track=t.make(c,t.preset(c));
+  assert.equal(track.ticks,180);
+  assert.equal(c.level,2);
+  assert.deepEqual(track.hits.map(h=>h.at_tick),[53,61,69,75,81,87,93,99,120]);
+  assert.equal(track.hits.at(-1).on_hit,'HeavyKnockback');
+  assert.equal(track.frames[120].duration_ticks,7);
+  assert.deepEqual(track.frames[0].region,track.frames.at(-1).region);
+  assert.equal(new Set(c.textures).size,4);
+  for(const f of track.frames){
+    const sheet=require('../../'+f.texture.replace('.png','.json'));
+    assert.ok(Object.values(sheet.frames).some(a=>a.x===f.region[0]&&a.y===f.region[1]));
+  }
+  const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/../toxic-dominion.js','utf8')+';toxicDominion',
+    {finalWarning:warning,toxicCurtain:curtain,Image:class {},hurtFx:{impact(){}},inferno:{chargeLight(){}},
+      document:{createElement:()=>({getContext:()=>null})}});
+  const card={c,track,im:{}};
+  fx.load(card,true);
+  assert.equal(fx.cues(c).filter(row=>row[1]==='gas-burst').length,3);
+  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+  for(let tick=0;tick<=180;tick++){
+    const sample=t.sample(track,tick*1000/60);
+    fx.draw(ctx,card,sample,true,1,true);
+    fx.draw(ctx,card,sample,false,0,false);
+  }
+}
+{
+  const c=clips.find(c=>c.move==='TotalWar'),track=t.make(c,t.preset(c));
+  assert.equal(c.level,3);
+  assert.equal(track.ticks,354);
+  assert.equal(track.frames[118].duration_ticks,8);
+  assert.deepEqual(track.hits.map(h=>h.frame),[64,95,101,107,113,119]);
+  assert.equal(track.hits.at(-1).on_hit,'HeavyKnockback');
+  assert.equal(new Set(c.textures).size,3);
+  for(const [frame] of c.keyframes)assert.equal(track.frames[frame-1].frame,frame);
+  for(const f of track.frames){
+    const sheet=require('../../'+f.texture.replace('.png','.json'));
+    assert.ok(Object.values(sheet.frames).some(a=>a.x===f.region[0]&&a.y===f.region[1]));
+  }
+  const fx=vm.runInNewContext(fs.readFileSync(__dirname+'/../total-war.js','utf8')+';totalWar',
+    {finalWarning:warning,Image:class {},hurtFx:{impact(){}},inferno:{chargeLight(){}}});
+  const card={c,track,im:{}};
+  fx.load(card);
+  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+  for(const f of track.frames){
+    const sample=t.sample(track,f.at_tick*1000/60);
+    fx.draw(ctx,card,sample,true,1,true,true,(cam,time,intensity,shot)=>{
+      if(f.frame===58)assert.equal(shot.shotCycle,0);
+      assert.ok(Number.isFinite(cam.fov));
+      return {};
+    });
+    fx.draw(ctx,card,sample,false,0,false,false);
+  }
+  for(const [frame,zoom] of [[13,1.19],[34,1.27],[138,1.31]]){
+    const scales=[],stack=[];
+    let scale=1;
+    const camera=Object.create(ctx);
+    camera.save=()=>stack.push(scale);
+    camera.restore=()=>{scale=stack.pop()};
+    camera.scale=x=>{scale*=x};
+    camera.drawImage=()=>scales.push(Math.abs(scale));
+    fx.draw(camera,card,{frame},true,0,false,false,()=>({}));
+    assert.deepEqual(scales,[zoom,zoom,zoom],'stage and fighters at frame '+frame);
+    assert.equal(scale,1);
+  }
+  for(const [marker] of fx.cues(c))assert.ok(Number.isFinite(marker(track)));
 }
 for(const move of Object.keys(nazy)){
   if(/^(FinalWarning|ToxicCurtain)(Medium|Heavy)$/.test(move))continue;

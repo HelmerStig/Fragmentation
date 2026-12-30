@@ -72,3 +72,6 @@ h2 a:after{content:'↗';color:var(--hot)}
 #download{color:#ff977c;background:#372723;border-color:#694135}
 @media(max-width:1020px){#workbench.editing{grid-template-columns:minmax(0,540px)}}
 @media(max-width:760px){body{display:block}aside{min-height:0;padding:16px}nav{display:flex;overflow:auto;white-space:nowrap;margin-top:12px}nav strong,aside small,header{display:none}p{margin-top:20px}button,select{padding:9px}}
+.shot-nav{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.shot-nav button{padding:5px 8px;font-size:11px;color:#ffbd85;border:1px solid #87472e;background:#261b1a}
+.shot-nav button:is(:hover,:focus-visible){color:#fff;background:#873414;box-shadow:0 0 9px #ff692e66}

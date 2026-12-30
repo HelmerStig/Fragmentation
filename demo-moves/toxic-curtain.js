@@ -122,5 +122,5 @@ const toxicCurtain=(()=>{
     if(t<8)capsule(ctx,card.can,px,py,Math.PI/2,1-Math.max(0,t)/8);
     if(t>=0&&t<22)dissolve(ctx,px,py,t);
   }
-  return {load,draw,sounds,cues};
+  return {load,draw,sounds,cues,capsule,dissolve,mist};
 })();

@@ -199,7 +199,7 @@ const timing = (() => {
       const fraction=c.contacts?(c.contacts[i]-c.contacts[0])/(c.contacts[count-1]-c.contacts[0]):i/(count-1);
       const frame=cfg.impact+Math.round(fraction*(cfg.activeEnd-cfg.impact));
       const high=c.highHits?.includes(c.contacts[i]);
-      return {frame,at_tick:frames[frame-cfg.start].at_tick,on_hit:i===count-1?'HeavyKnockback':high?'HurtHigh':c.level===2?'AirHurt':'HurtMedium'};
+      return {frame,at_tick:frames[frame-cfg.start].at_tick,on_hit:i===count-1?'HeavyKnockback':high?'HurtHigh':c.move==='ToxicDominion'?'HurtMedium':c.level===2?'AirHurt':'HurtMedium'};
     }):undefined;
     if(c.level)for(const f of frames){
       f.texture=(c.textures?.[f.frame-1]??(f.frame>c.split?c.second:c.file))+'.png';
