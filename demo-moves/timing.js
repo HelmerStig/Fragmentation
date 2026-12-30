@@ -89,7 +89,7 @@ const timing = (() => {
     'KKK/StandingMediumPunch':{description:'Diretto al corpo con caricamento al fianco',start:1,impact:13,activeEnd:15,end:28,startup:6,active:3,recovery:13},
     'KKK/StandingHeavyPunch':{description:'Pugno pesante ad arco discendente',start:3,impact:13,activeEnd:15,end:44,startup:10,active:4,recovery:20}
   };
-  const attackFor=c=>c.contact?null:attacks[key(c)];
+  const attackFor=c=>c.contact?null:c.attack||attacks[key(c)];
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function preset(c,source=false){
     const n=c.cells.length;
@@ -190,7 +190,12 @@ const timing = (() => {
     const impact=frames.find(f=>f.frame===cfg.impact);
     const cinematic=c.move==='BurningCross';
     const count=c.contacts?.length||(c.move==='JudgmentDay'?4:5);
-    const hits=c.level&&impact?Array.from({length:count},(_,i)=>{
+    const multi=c.jet||c.cloud;
+    const hits=multi&&impact?Array.from({length:multi.count},(_,i)=>{
+      const frame=cfg.impact+Math.round(i*(cfg.activeEnd-cfg.impact)/Math.max(1,multi.count-1));
+      return {frame,at_tick:frames[frame-cfg.start].at_tick,on_hit:c.attack.onHit};
+    }).filter((h,i,list)=>!i||list[i-1].frame!==h.frame):c.shots&&impact?[impact,...(c.shots.length>1&&cfg.activeEnd>cfg.impact?[frames[cfg.activeEnd-cfg.start]]:[])]
+      .map(f=>({frame:f.frame,at_tick:f.at_tick,on_hit:c.attack.onHit})):c.level&&impact?Array.from({length:count},(_,i)=>{
       const fraction=c.contacts?(c.contacts[i]-c.contacts[0])/(c.contacts[count-1]-c.contacts[0]):i/(count-1);
       const frame=cfg.impact+Math.round(fraction*(cfg.activeEnd-cfg.impact));
       const high=c.highHits?.includes(c.contacts[i]);

@@ -46,6 +46,13 @@ foreach($name in $settings.PSObject.Properties.Name){
  if($Character -eq 'Nazy'){
   # Single strikes, excluding baked impact flashes and trailing sparks (zero-based).
   $clean=@{
+   # Hold clean aim while the procedural jet is active.
+   'cmya24i4f002jha7plop8o05l'=(0..15)+(@(16)*16)+(35..55)
+   'cmya24g21000aepqdodawvbuw'=(0..10)+(33..35)+(@(36)*22)+(37..55)
+   'cmya249sm0006epqd1odxqqi4'=(0..11)+(21..25)+(@(30)*34)+(40..55)
+   'cmya1c6d8000pv2kzh9ydaeyf'=(0..6)+(8..14)+(17..55)
+   # Draw flash and smoke in the preview, keeping the clean recoil.
+   'cmya0rs96000m5n3yo9vuwj7w'=(0..28)+(34..55)
    'cmya01g120012qg09efyewpgv'=(3..20)
    # Clean grip and kick. Skip generated flashes and the stretched tunic.
    'cmy9zt46s005zlaqucscjx0xz'=@(0,3,7,17,18)+(23..44)
@@ -125,7 +132,7 @@ foreach($name in $settings.PSObject.Properties.Name){
   if($name -eq 'GrabbedByNeck' -and $Character -in 'Nazy','KKK'){
    $dy=617-$r.trim.y-$r.trim.h
   }
-  if($Character -eq 'Nazy' -and $name -in 'DriveImpact','FrontThrow','BackThrow'){
+  if($Character -eq 'Nazy' -and $name -in 'DriveImpact','FrontThrow','BackThrow','FinalWarning','ToxicCurtain','HellsBreath','HellsBreathMedium','HellsBreathHeavy'){
    $dy=617-$r.trim.y-$r.trim.h
   }
   if($Character -eq 'Nazy' -and $name -in 'Idle','WalkForward','Crouch','Block','CrouchBlock','HurtHigh','HurtMedium','HurtLow','HurtCrouched','Dizzy','Intro','TimeOver','Victory01','Victory02','Victory03'){

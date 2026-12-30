@@ -258,7 +258,77 @@ assert.equal(nazy.Grounded.start,26);
 assert.equal(nazy.CrouchingHeavyKick.on_hit,'SweepKnockdown');
 assert.equal(require('../../Nazy/Trimmed/CrouchBlock.json').frames[0].source,'Crouch');
 assert.equal(require('../../Nazy/Trimmed/AirHurt.json').frames[0].source,'Jump');
+const warning=vm.runInNewContext(fs.readFileSync(__dirname+'/../final-warning.js','utf8')+';finalWarning',{clips,Image:class {},hurtFx:{impact(){}}});
+const buffers=new Map();
+warning.sounds({sampleRate:44100,createBuffer:(_,length)=>({getChannelData:()=>new Float32Array(length)})},buffers);
+assert.equal(buffers.size,3);
+for(const [suffix,ticks] of [['',[17]],['Medium',[27]],['Heavy',[24,36]]]){
+  const m=nazy['FinalWarning'+suffix];
+  assert.deepEqual(m.hits.map(h=>h.at_tick),ticks);
+  const c=clips.find(c=>c.move===m.move),track=t.make(c,t.preset(c));
+  const card={c,track,im:{}};
+  warning.load(card);
+  const shots=warning.cues(c).filter(row=>row[1]==='warning-shot');
+  assert.equal(shots.length,ticks.length);
+  shots.forEach(([at],i)=>assert.equal(at(track),ticks[i]*1000/60));
+  for(let tick=0;tick<track.ticks;tick++){
+    const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+    warning.draw(ctx,card,c.cells[0],t.sample(track,tick*1000/60),false,0,true,true);
+  }
+  assert.equal(m.texture,'Nazy/Trimmed/FinalWarning.png');
+  for(const h of m.hits)assert.deepEqual(m.frames[h.frame-1].region,m.frames[28].region);
+}
+const jetFx=vm.runInNewContext(fs.readFileSync(__dirname+'/../hells-breath.js','utf8')+';hellsBreath',
+  {clips,Image:class {},hurtFx:{impact(){}}});
+const jetBuffers=new Map();
+jetFx.sounds({sampleRate:44100,createBuffer:(_,length)=>({getChannelData:()=>new Float32Array(length)})},jetBuffers);
+for(const [suffix,angle,ticks] of [['',35,[20,26]],['Medium',55,[18,24,30]],['Heavy',75,[21,27,33,39,45]]]){
+  const c=clips.find(c=>c.move==='HellsBreath'+suffix);
+  const track=t.make(c,t.preset(c));
+  assert.equal(c.jet.angle,angle);
+  assert.deepEqual(track.hits.map(h=>h.at_tick),ticks);
+  assert.ok(track.hits.every(h=>h.on_hit==='AirHurt'));
+  const [cue,key]=jetFx.cues(c)[0];
+  assert.ok(jetBuffers.has(key)&&cue(track)<track.impactMs);
+  const card={c,track,im:{}};
+  jetFx.load(card);
+  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+  for(const f of track.frames){
+    const sample=t.sample(track,f.at_tick*1000/60);
+    jetFx.draw(ctx,card,f.region,sample,true,1,true,true);
+    jetFx.draw(ctx,card,f.region,sample,false,0,false,false);
+  }
+  assert.equal(Object.values(require('../../'+c.file+'.json').frames).at(-1).sourceFrame,55);
+}
+const curtain=vm.runInNewContext(fs.readFileSync(__dirname+'/../toxic-curtain.js','utf8')+';toxicCurtain',
+  {finalWarning:warning,Image:class {}});
+for(const [suffix,expected] of [['',[30]],['Medium',[39,49]],['Heavy',[50,60,70]]]){
+  const c=clips.find(c=>c.move==='ToxicCurtain'+suffix);
+  const track=t.make(c,t.preset(c));
+  assert.deepEqual(track.hits.map(h=>h.at_tick),expected);
+  assert.equal(curtain.cues(c)[0][0](track),19*1000/60);
+  const card={c,track,im:{}};
+  warning.load(card);
+  curtain.load(card);
+  assert.equal(card.can.src,'assets/toxic-can.png');
+  let puffs=0;
+  const ctx=new Proxy({createRadialGradient(){puffs++;return {addColorStop(){}}}},
+    {get:(o,k)=>o[k]||(()=>{})});
+  for(let tick=0;tick<track.ticks;tick++){
+    const sample=t.sample(track,tick*1000/60);
+    curtain.draw(ctx,card,c.cells[sample.frame-1],sample,false,0,true);
+    if(tick<19)assert.equal(puffs,0);
+  }
+  assert.ok(puffs>0);
+  const before=puffs;
+  for(const hit of track.hits){
+    const sample=t.sample(track,hit.at_tick*1000/60);
+    curtain.draw(ctx,card,c.cells[sample.frame-1],sample,true,1,false);
+  }
+  assert.equal(puffs,before);
+}
 for(const move of Object.keys(nazy)){
+  if(/^(FinalWarning|ToxicCurtain)(Medium|Heavy)$/.test(move))continue;
   if(move==='WalkBackward'||move==='Guard360')continue;
   const cells=Object.values(require('../../Nazy/Trimmed/'+move+'.json').frames);
   for(const [index,cell] of cells.entries()){

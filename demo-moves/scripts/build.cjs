@@ -61,6 +61,7 @@ const sources = {
       .map(f=>f.slice(0,-5))
       .sort((a,b)=>{
         const order=['Idle','WalkForward','Crouch','Jump','JumpForward','JumpBackward','DashForward','DashBackward'];
+        if(a.startsWith('HellsBreath')&&b.startsWith('HellsBreath'))order.push('HellsBreath','HellsBreathMedium','HellsBreathHeavy');
         const ia=order.indexOf(a), ib=order.indexOf(b);
         return (ia<0?999:ia)-(ib<0?999:ib) || a.localeCompare(b);
       })
@@ -80,6 +81,51 @@ for (const [name, moves] of Object.entries(sources)) {
     if (!cells.length || (turn ? cells.length!==16 || w!==3072 || h!==3072 : !meta.duration_s || w!==meta.size.w || h!==meta.size.h) ||
         cells.some(([x,y,a,b])=>x<0 || y<0 || x+a>w || y+b>h || a<=0 || b<=0)) throw Error(file);
     const entry = {name,move,file,ms:turn?2000:Math.round(meta.duration_s*1000),cells};
+    if(name==='Nazy'&&move.startsWith('HellsBreath')){
+      const [strength,angle,count,impact,muzzle,tilt]={
+        HellsBreath:['Light',35,2,21,[699,98],0],
+        HellsBreathMedium:['Medium',55,3,19,[666,64],18],
+        HellsBreathHeavy:['Heavy',75,5,22,[658,76],39]
+      }[move];
+      const activeEnd=impact+6*(count-1);
+      entry.jet={strength,angle,count,muzzle,tilt};
+      entry.attack={revision:'jet1',description:'\u2192 \u2193 \u2198 + Pugno '+strength+' - '+angle+'\u00b0 / '+count+' colpi',
+        start:1,impact,activeEnd,end:cells.length,startup:impact-1,active:activeEnd-impact+1,
+        recovery:cells.length-activeEnd,onHit:'AirHurt'};
+    }
+    if(name==='Nazy'&&move==='ToxicCurtain'){
+      for(const [suffix,impact,count,size,rate,label] of [
+        ['',31,1,.65,1.35,'leggero - nube rapida'],
+        ['Medium',40,2,.92,1,'medio - nube persistente'],
+        ['Heavy',51,3,1.22,.78,'forte - tre colpi']
+      ]){
+        const activeEnd=impact+10*(count-1),end=activeEnd+32;
+        const sequence=cells.slice();
+        const rest=cells.slice(37);
+        while(sequence.length<end)sequence.push(rest[(sequence.length-cells.length)%rest.length]);
+        catalog.push({...entry,move:move+suffix,cells:sequence,ms:Math.round(end*1000/60),
+          cloud:{land:20,count,size,rate},attack:{revision:'gas1',
+            description:'\u2193 \u2199 \u2190 + Pugno '+label,start:1,impact,activeEnd,end,
+            startup:impact-1,active:activeEnd-impact+1,recovery:32,onHit:'HurtMedium'}});
+      }
+      continue;
+    }
+    if(name==='Nazy'&&move==='FinalWarning'){
+      // Reuse the clean recoil and return to aim before the second shot.
+      for(const [suffix,startup,recovery,onHit,label] of [
+        ['',17,30,'HurtHigh','leggero - tiro rapido'],
+        ['Medium',27,36,'HurtMedium','medio - tiro mirato'],
+        ['Heavy',24,42,'HurtMedium','forte - doppio tiro']
+      ]){
+        const heavy=suffix==='Heavy', active=heavy?13:1;
+        const sequence=heavy?[...cells.slice(0,29),...cells.slice(29,35),...cells.slice(23,29),...cells.slice(29)]:cells;
+        catalog.push({...entry,move:move+suffix,cells:sequence,shots:heavy?[29,41]:[29],
+          ms:Math.round(sequence.length*1000/60),
+          attack:{revision:'luger1',description:'\u2193 \u2198 \u2192 + Pugno '+label,start:1,impact:29,
+            activeEnd:heavy?41:29,end:sequence.length,startup,active,recovery,onHit}});
+      }
+      continue;
+    }
     catalog.push(entry);
     if(move==='WalkForward' && !moves.WalkBackward) catalog.push({...entry,move:'WalkBackward',cells:[...cells].reverse()});
   }

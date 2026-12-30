@@ -5,7 +5,8 @@ Object.assign(specialWidths,{IronBarrage:2,Tempest:2,Unchained:2});
 const usesFire=c=>c.move==='Purification'||c.move==='Hellfire';
 const usesHook=c=>c.move==='ChainHook'||c.move==='ChainUppercut';
 for(const c of combatClips)specialWidths[c.move]=c.move==='Overload'?1:2;
-const usesTarget=c=>(c.paired&&c.move!=='Overload')||usesHook(c)||c.move==='IronCyclone'||c.move==='GroundBreaker'||!!c.level;
+for(const c of clips)if(c.jet||c.shots||c.cloud)specialWidths[c.move]=2;
+const usesTarget=c=>!!c.jet||!!c.cloud||!!c.shots||(c.paired&&c.move!=='Overload')||usesHook(c)||c.move==='IronCyclone'||c.move==='GroundBreaker'||!!c.level;
 const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut',ChainHook:'Chain Hook',PhantomKick:'Phantom Kick',SpectralMarch:'Spectral March',Hellfire:'Hellfire',Purification:'Purification',Idle:'Idle',WalkForward:'Walk Forward',WalkBackward:'Walk Backward',Crouch:'Crouch',Jump:'Jump',
   BurningCross:'Burning Cross',JudgmentDay:'Judgment Day',Inferno:'Inferno',GroundBreaker:'Ground Breaker',HeavyKnockback:'Heavy Knockback',Dizzy:'Dizzy',KO:'KO',
   Intro:'Intro',TimeOver:'Time Over',
@@ -26,6 +27,9 @@ const names = {IronCyclone:'Iron Cyclone',ChainUppercut:'Chain Hook · Uppercut'
   HurtLow:'Hurt Low',HurtCrouched:'Hurt Crouched',
   SweepKnockdown:'Sweep Knockdown',Grounded:'Grounded',WakeUp:'Wake Up',Guard360:'Guard 360°',
   Victory01:'Victory 01',Victory02:'Victory 02',Victory03:'Victory 03'};
+for(const c of clips)if(c.jet)names[c.move]="Hell's Breath - "+c.jet.strength;
+Object.assign(names,{ToxicCurtain:'Toxic Curtain - Light',ToxicCurtainMedium:'Toxic Curtain - Medium',ToxicCurtainHeavy:'Toxic Curtain - Heavy'});
+Object.assign(names,{FinalWarning:'Final Warning - Light',FinalWarningMedium:'Final Warning - Medium',FinalWarningHeavy:'Final Warning - Heavy'});
 Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unchained'});
 Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
 Object.assign(names,{Surge:'Surge',Deflect:'Deflect',PerfectDeflect:'Perfect Deflect',Overload:'Overload',WallCrush:'Wall Crush'});
@@ -65,6 +69,9 @@ function visibility(card,visible){
   if(card.c.move==='GroundBreaker')groundBreaker.load(()=>{card.shown=-1});
   if(usesHook(card.c))chainHook.load(()=>{card.shown=-1},card.c.move==='ChainUppercut');
   if(card.c.paired)paired.load(card);
+  if(card.c.shots||card.c.cloud)finalWarning.load(card);
+  if(card.c.cloud)toxicCurtain.load(card);
+  if(card.c.jet)hellsBreath.load(card);
   const im=card.im=new Image();
   im.decoding='async';
   const full='../'+card.c.file+'.png';
@@ -366,7 +373,7 @@ const combatAudio=(()=>{
       if(layer.events.length)current??=[];
       $('#'+layer.id+'Mix').hidden=!layer.events.length&&!specialEvents.some(row=>row[4]===layer.id);
     }
-    if(chargeClip||c?.paired)current??=[];
+    if(chargeClip||c?.paired||c?.shots||c?.cloud||c?.jet)current??=[];
     speaker=move==='Intro'&&lines[c.name]?c.name:null;
     const baseMove=({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
     specialKey=specials[baseMove]||cinema[baseMove]?baseMove:null;
@@ -402,6 +409,9 @@ const combatAudio=(()=>{
     try{
       context??=new AudioContext({latencyHint:'interactive'});
       await context.resume();
+      finalWarning.sounds(context,buffers);
+      toxicCurtain.sounds(context,buffers);
+      hellsBreath.sounds(context,buffers);
       if(!master){
         // Leave headroom for simultaneous hit, clothing and voice transients.
         master=context.createGain();
@@ -594,7 +604,7 @@ function populate(card){
   $('#technique').textContent=attack?.description||'';
   if(attack?.onHit){
     const reaction=document.createElement('a');
-    reaction.href='#'+(c.level?(c.name==='Slave'?'KKK':'Slave'):c.name)+'/'+attack.onHit;
+    reaction.href='#'+(c.jet||c.shots||c.cloud?'KKK':c.level?(c.name==='Slave'?'KKK':'Slave'):c.name)+'/'+attack.onHit;
     reaction.textContent='Su colpo → '+names[attack.onHit];
     reaction.style.color='var(--hot)';
     $('#technique').append(document.createElement('br'),reaction);
@@ -860,9 +870,9 @@ function render(){
   $('#editor').hidden=!editing;
   $('#workbench').classList.toggle('editing',editing);
   $('#workbench').classList.toggle('panorama',editing&&!!specialWidths[list[0].move]);
-  $('#fire').hidden=!list.some(c=>usesFire(c)||c.level&&c.name==='KKK');
+  $('#fire').hidden=!list.some(c=>c.jet||c.shots||usesFire(c)||c.level&&c.name==='KKK');
   $('#target').hidden=!list.some(usesTarget);
-  $('#smoke').hidden=!list.some(c=>usesSmoke(c)||c.move==='Inferno');
+  $('#smoke').hidden=!list.some(c=>c.jet||c.cloud||c.shots||usesSmoke(c)||c.move==='Inferno');
   guardButton.hidden=!list.some(c=>guardFx.supports(c.move));
   hurtButton.hidden=!list.some(c=>hurtFx.supports(c.move)||usesTarget(c));
   $('#gallery').replaceChildren();
@@ -1038,6 +1048,12 @@ function tick(t){
       judgmentDay.draw(ctx,card,sample,targetEnabled,hitMode,fireEnabled);
     }else if(c.move==='Inferno'){
       inferno.draw(ctx,card,sample,targetEnabled,hitMode,smokeEnabled,fireEnabled);
+    }else if(c.jet){
+      hellsBreath.draw(ctx,card,[x*ratio,y*ratio,w*ratio,h*ratio],sample,targetEnabled,hitMode,fireEnabled,smokeEnabled);
+    }else if(c.cloud){
+      toxicCurtain.draw(ctx,card,[x*ratio,y*ratio,w*ratio,h*ratio],sample,targetEnabled,hitMode,smokeEnabled);
+    }else if(c.shots){
+      finalWarning.draw(ctx,card,[x*ratio,y*ratio,w*ratio,h*ratio],sample,targetEnabled,hitMode,fireEnabled,smokeEnabled);
     }else if(c.move==='GroundBreaker'){
       groundBreaker.draw(ctx,im,[x*ratio,y*ratio,w*ratio,h*ratio],sample,track,targetEnabled,hitMode);
     }else if(c.move==='IronCyclone'){

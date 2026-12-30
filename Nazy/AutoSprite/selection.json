@@ -1,4 +1,25 @@
 {
+  "HellsBreath": {
+    "id": "cmya24i4f002jha7plop8o05l",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "HellsBreathMedium": {
+    "id": "cmya24g21000aepqdodawvbuw",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "HellsBreathHeavy": {
+    "id": "cmya249sm0006epqd1odxqqi4",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "ToxicCurtain": {"id":"cmya1c6d8000pv2kzh9ydaeyf","frameCount":56,"speedMultiplier":1},
+  "FinalWarning": {
+    "id": "cmya0rs96000m5n3yo9vuwj7w",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
   "GrabbedByNeck": {
     "id": "cmya01g120012qg09efyewpgv",
     "frameCount": 49,

@@ -1,6 +1,8 @@
-/* Stage Nazy: Fronte di Guerra al Crepuscolo — HD-2D 3D con carro armato attivo,
- * bunker di cemento, filo spinato, fari antiaerei, esplosioni sull'orizzonte,
- * palloni frenati, squadriglia aerea, macerie, braci e cenere. */
+/* Stage Nazy: Fronte di Guerra al Crepuscolo — HD-2D 3D con asset pixel-art dettagliati:
+ * carro armato attivo con sparo e rinculo, relitto di carro in fiamme, bunker di cemento,
+ * cavalli di Frisia, sacchi di sabbia e casse munizioni, skyline di macerie europee,
+ * fari antiaerei, esplosioni a fungo sull'orizzonte, palloni frenati, squadriglia aerea,
+ * filo spinato ed elmetto in primo piano, braci, cenere e pozzanghere riflettenti. */
 (function (root) {
   'use strict';
 
@@ -30,45 +32,36 @@
   }
 
   function createWarfrontDuskStage(engine, assetBase = 'assets/') {
-    const { buildBox, buildPlane, buildQuad, buildWire, mat4TRS, uploadGeometry, loadTexture } = engine;
+    const { buildBox, buildPlane, buildQuad, mat4TRS, uploadGeometry, loadTexture } = engine;
     const rand = mulberry32(1944);
     const wf = assetBase + 'warfront/';
 
-    // --- Texture albedo + normal map ---
-    const groundTex = loadTexture(wf + 'ground_warfront.png', { repeat: true, fallback: [86, 76, 66, 255] });
+    // --- Texture tileable + normal map ---
+    const groundTex = loadTexture(wf + 'ground_warfront.png', { repeat: true, fallback: [76, 66, 56, 255] });
     const groundNrm = loadTexture(wf + 'ground_warfront_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-
-    const concreteTex = loadTexture(wf + 'concrete_ruin.png', { repeat: true, fallback: [106, 102, 98, 255] });
-    const concreteNrm = loadTexture(wf + 'concrete_ruin_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-
-    const tankTex = loadTexture(wf + 'tank_armor.png', { repeat: true, fallback: [68, 74, 68, 255] });
-    const tankNrm = loadTexture(wf + 'tank_armor_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-
-    const sandbagTex = loadTexture(wf + 'sandbag_burlap.png', { repeat: true, fallback: [126, 110, 82, 255] });
-    const sandbagNrm = loadTexture(wf + 'sandbag_burlap_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-
-    const crateTex = loadTexture(wf + 'ammo_crate.png', { repeat: true, fallback: [74, 82, 54, 255] });
-    const crateNrm = loadTexture(wf + 'ammo_crate_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
-
     const woodTex = loadTexture(assetBase + 'wood_weathered.png', { repeat: true, fallback: [76, 58, 44, 255] });
     const woodNrm = loadTexture(assetBase + 'wood_weathered_nrm.png', { repeat: true, fallback: [128, 128, 255, 255] });
 
-    const fireTex = loadTexture(assetBase + 'fire_spritesheet.png', { repeat: false, nearest: true, fallback: [0, 0, 0, 0] });
-
-    const ruinsTex = loadTexture(wf + 'ruins_skyline.png', { repeat: true, nearest: true, fallback: [24, 22, 26, 0] });
-    const barbedFgTex = loadTexture(wf + 'barbed_wire_fg.png', { repeat: true, nearest: false, fallback: [22, 18, 18, 0] });
+    // --- Sprite HD-2D dettagliati (pixel art nitida) ---
+    const fireTex        = loadTexture(assetBase + 'fire_spritesheet.png', { repeat: false, nearest: true, fallback: [0, 0, 0, 0] });
+    const tankHeavyTex   = loadTexture(wf + 'tank_heavy.png',       { repeat: false, nearest: true, fallback: [68, 74, 68, 0] });
+    const tankWreckTex   = loadTexture(wf + 'tank_wreck.png',       { repeat: false, nearest: true, fallback: [48, 44, 42, 0] });
+    const bunkerTex      = loadTexture(wf + 'bunker_concrete.png',  { repeat: false, nearest: true, fallback: [106, 102, 98, 0] });
+    const chevauxTex     = loadTexture(wf + 'chevaux_de_frise.png', { repeat: false, nearest: true, fallback: [80, 62, 46, 0] });
+    const sandbagsTex    = loadTexture(wf + 'sandbags_crates.png',  { repeat: false, nearest: true, fallback: [110, 96, 72, 0] });
+    const ruinsTex       = loadTexture(wf + 'ruins_skyline.png',    { repeat: true,  nearest: true, fallback: [24, 22, 26, 0] });
+    const bannerTex      = loadTexture(wf + 'tattered_banner.png',  { repeat: false, nearest: true, fallback: [120, 28, 26, 0] });
+    const craterTex      = loadTexture(wf + 'shell_crater.png',     { repeat: false, nearest: true, fallback: [28, 22, 20, 0] });
+    const barbedFgTex    = loadTexture(wf + 'barbed_wire_fg.png',   { repeat: false, nearest: true, fallback: [22, 18, 18, 0] });
+    const balloonTex     = loadTexture(wf + 'barrage_balloon.png',  { repeat: false, nearest: true, fallback: [44, 46, 54, 0] });
+    const planeTex       = loadTexture(wf + 'warplane.png',         { repeat: false, nearest: true, fallback: [26, 28, 34, 0] });
+    const helmetTex      = loadTexture(wf + 'helmet_prop.png',      { repeat: false, nearest: true, fallback: [48, 52, 48, 0] });
+    const plumeTex       = loadTexture(wf + 'explosion_plume.png',  { repeat: false, nearest: true, fallback: [255, 130, 36, 0] });
     const searchlightTex = loadTexture(wf + 'searchlight_beam.png', { repeat: false, nearest: false, fallback: [220, 234, 255, 0] });
-    const explosionTex = loadTexture(wf + 'explosion_flash.png', { repeat: false, nearest: false, fallback: [255, 140, 40, 0] });
-    const balloonTex = loadTexture(wf + 'barrage_balloon.png', { repeat: false, nearest: false, fallback: [44, 46, 54, 0] });
-    const planeTex = loadTexture(wf + 'warplane.png', { repeat: false, nearest: true, fallback: [26, 28, 34, 0] });
-    const bannerTex = loadTexture(wf + 'tattered_banner.png', { repeat: false, nearest: false, fallback: [120, 28, 26, 0] });
-    const craterTex = loadTexture(wf + 'shell_crater.png', { repeat: false, nearest: false, fallback: [28, 22, 20, 0] });
-    const helmetTex = loadTexture(wf + 'helmet_prop.png', { repeat: false, nearest: false, fallback: [48, 52, 48, 0] });
+    const flashTex       = loadTexture(wf + 'explosion_flash.png',  { repeat: false, nearest: false, fallback: [255, 160, 48, 0] });
 
     const neutralFloorTex = makeNeutralFloorTexture(engine);
     const darkMetalTex = engine.createSolidTexture(24, 25, 28, 255);
-    const slitGlowTex = engine.createSolidTexture(255, 168, 72, 255);
-    const wireTex = engine.createSolidTexture(36, 30, 26, 255);
 
     const meshes = [];
     const neutralMeshes = [];
@@ -76,12 +69,12 @@
     const spriteShadows = [];
     const fireSprites = [];
 
-    // --- 1. Terreno ondulato di trincea/strada bombardata (con pozzanghere riflettenti) ---
+    // --- 1. Terreno ondulato di trincea/ciottoli fangosi (con pozzanghere riflettenti) ---
     function groundHeight(x, z) {
       if (z > -2.8) return 0;
       const t = Math.min(1, (-z - 2.8) / 15);
-      const ridge = Math.sin(x * 0.16 - 0.4) * 0.55 + Math.cos(x * 0.09 + z * 0.08) * 0.35;
-      return (t * t) * (1.05 + ridge);
+      const ridge = Math.sin(x * 0.16 - 0.4) * 0.48 + Math.cos(x * 0.09 + z * 0.08) * 0.30;
+      return (t * t) * (0.95 + ridge);
     }
 
     function groundSlope(x, z) {
@@ -92,7 +85,7 @@
       ];
     }
 
-    function addShadow(x, z, sx, sz, alpha = 0.74, rotY = 0) {
+    function addShadow(x, z, sx, sz, alpha = 0.72, rotY = 0) {
       const y = groundHeight(x, z) + 0.022;
       const [hx, hz] = groundSlope(x, z);
       shadows.push({
@@ -101,14 +94,30 @@
       });
     }
 
-    const terrainGeo = uploadGeometry(buildPlane(72, 58, 48, 36, [20, 16], (x, z) => groundHeight(x, z - 18)));
+    function addSpriteShadow(tex, x, z, w, h, { wind = 0, castLen = 0.60, alpha = 0.56, footRatio = 0.04, flipX = false } = {}) {
+      spriteShadows.push({
+        tex,
+        basePos: [x, groundHeight(x, z), z],
+        size: [w, h],
+        castDir: [0.32, 0.94],
+        castLen,
+        slope: groundSlope(x, z),
+        footRatio,
+        wind,
+        uvRect: [0, 0, 1, 1],
+        flipX,
+        alpha
+      });
+    }
+
+    const terrainGeo = uploadGeometry(buildPlane(72, 58, 48, 36, [18, 15], (x, z) => groundHeight(x, z - 18)));
     meshes.push({
       geo: terrainGeo,
       tex: groundTex,
       normalTex: groundNrm,
       normalStrength: 1.45,
       model: mat4TRS(0, 0, -18, 0, 0, 0, 1, 1, 1),
-      color: [0.95, 0.91, 0.87, 1],
+      color: [0.96, 0.92, 0.88, 1],
       puddles: true
     });
 
@@ -123,10 +132,10 @@
     // Passerelle di legno da trincea (duckboards) sul piano di combattimento
     const duckboardGeo = uploadGeometry(buildBox(2.2, 0.055, 0.85, [0.9, 0.6]));
     for (const db of [
-      { x: -4.4, z: 0.7, ry: 0.06 },
-      { x: -2.0, z: 0.6, ry: -0.04 },
-      { x: 2.3, z: 0.55, ry: 0.05 },
-      { x: 4.8, z: 0.72, ry: -0.07 }
+      { x: -4.5, z: 0.72, ry: 0.06 },
+      { x: -2.1, z: 0.62, ry: -0.04 },
+      { x: 2.3,  z: 0.58, ry: 0.05 },
+      { x: 4.8,  z: 0.74, ry: -0.07 }
     ]) {
       meshes.push({
         geo: duckboardGeo,
@@ -138,77 +147,50 @@
       });
     }
 
-    // Cratere d'obice al centro-sinistra del campo
-    const craterGeo = uploadGeometry(buildPlane(2.7, 2.2, 1, 1, [1, 1]));
+    // Cratere d'obice dipinto sul terreno (shell_crater.png)
+    const craterGeo = uploadGeometry(buildPlane(2.8, 2.3, 1, 1, [1, 1]));
     meshes.push({
       geo: craterGeo,
       tex: craterTex,
-      model: mat4TRS(-0.85, 0.026, -1.35, 0, 0.25, 0, 1, 1, 1),
-      color: [0.95, 0.90, 0.85, 1],
-      alphaCutoff: 0.22
+      model: mat4TRS(-0.85, 0.026, -1.35, 0, 0.22, 0, 1, 1, 1),
+      color: [0.96, 0.92, 0.88, 1],
+      alphaCutoff: 0.30
     });
 
-    // --- 2. Muri di sacchi di sabbia, casse munizioni e barile in fiamme ---
-    const sandbagWallGeo = uploadGeometry(buildBox(2.5, 0.88, 0.78, [1.2, 0.85]));
-    const sandbagTopGeo = uploadGeometry(buildBox(2.0, 0.42, 0.62, [1.0, 0.5]));
-    const crateGeo = uploadGeometry(buildBox(0.95, 0.62, 0.72, [1, 1]));
-    const barrelGeo = uploadGeometry(buildBox(0.56, 0.98, 0.56, [0.8, 1.0]));
+    // Quad unitario (ancorato in basso) e aspetto standard 16:9 (1376/768 = 1.7917)
+    const unitQuad = uploadGeometry(buildQuad(1, 1, true));
+    const centerQuad = uploadGeometry(buildQuad(1, 1, false));
+    const A169 = 1376 / 768;
 
-    function addSandbagCluster(x, z, rotY, withCrates = true) {
-      const y = groundHeight(x, z);
+    // --- 2. Postazioni di sacchi di sabbia, casse munizioni e barile (sandbags_crates.png) ---
+    // bottomPad=0.1484 + base isometrica 3/4 -> affonda di 0.21*h per poggiare saldamente nel fango
+    for (const sb of [
+      { x: -5.4, z: -3.2, h: 1.95, ry: 0.12, flip: false, burning: true },
+      { x: 5.5,  z: -3.4, h: 1.88, ry: -0.15, flip: true, burning: false }
+    ]) {
+      const w = sb.h * A169;
+      const foot = 0.21;
+      const y = groundHeight(sb.x, sb.z) - sb.h * foot;
       meshes.push({
-        geo: sandbagWallGeo,
-        tex: sandbagTex,
-        normalTex: sandbagNrm,
-        normalStrength: 1.45,
-        model: mat4TRS(x, y + 0.40, z, 0, rotY, 0, 1, 1, 1),
-        color: [0.88, 0.83, 0.74, 1]
+        geo: unitQuad,
+        tex: sandbagsTex,
+        model: mat4TRS(sb.x, y, sb.z, 0, sb.ry, 0, sb.flip ? -w : w, sb.h, 1),
+        color: [0.92, 0.88, 0.84, 1],
+        alphaCutoff: 0.35
       });
-      meshes.push({
-        geo: sandbagTopGeo,
-        tex: sandbagTex,
-        normalTex: sandbagNrm,
-        normalStrength: 1.4,
-        model: mat4TRS(x + Math.sin(rotY) * 0.08, y + 0.98, z - Math.cos(rotY) * 0.05, 0, rotY + 0.04, 0, 1, 1, 1),
-        color: [0.84, 0.79, 0.70, 1]
-      });
-      addShadow(x, z, 2.8, 1.3, 0.72, rotY);
-      if (withCrates) {
-        meshes.push({
-          geo: crateGeo,
-          tex: crateTex,
-          normalTex: crateNrm,
-          normalStrength: 1.25,
-          model: mat4TRS(x + 1.55 * Math.cos(rotY), y + 0.30, z + 0.25, 0, rotY + 0.28, 0, 1, 1, 1),
-          color: [0.82, 0.80, 0.72, 1]
-        });
-        addShadow(x + 1.55 * Math.cos(rotY), z + 0.25, 1.15, 0.95, 0.65, rotY + 0.28);
-      }
+      addSpriteShadow(sandbagsTex, sb.x, sb.z, w, sb.h, { castLen: 0.42, alpha: 0.62, footRatio: foot, flipX: sb.flip });
+      addShadow(sb.x, sb.z, w * 0.78, 1.45, 0.72, sb.ry);
     }
 
-    addSandbagCluster(-5.8, -3.2, 0.22, true);
-    addSandbagCluster(5.6, -3.4, -0.24, true);
-    addSandbagCluster(-0.9, -4.6, 0.06, false);
-
-    // Barile d'acciaio bruciacchiato sul lato sinistro con fuoco vivo
-    const drumX = -3.7, drumZ = -3.65, drumY = groundHeight(drumX, drumZ);
-    meshes.push({
-      geo: barrelGeo,
-      tex: tankTex,
-      normalTex: tankNrm,
-      normalStrength: 1.3,
-      model: mat4TRS(drumX, drumY + 0.46, drumZ, 0.04, 0.35, -0.05, 1, 1, 1),
-      color: [0.58, 0.46, 0.40, 1],
-      emissive: [0.22, 0.06, 0.01]
-    });
-    addShadow(drumX, drumZ, 1.1, 1.0, 0.72);
+    // Fuoco vivo sul barile metallico della postazione sinistra
+    const drumX = -4.35, drumZ = -3.12, drumY = groundHeight(drumX, drumZ);
     for (let i = 0; i < 4; i++) {
       fireSprites.push({
-        x: drumX + (rand() - 0.5) * 0.22,
-        y: drumY + 0.92 + i * 0.14,
-        z: drumZ + 0.06,
-        w: 0.68 + rand() * 0.32,
-        h: 0.95 + rand() * 0.48,
+        x: drumX + (rand() - 0.5) * 0.24,
+        y: drumY + 0.82 + i * 0.14,
+        z: drumZ + 0.10,
+        w: 0.65 + rand() * 0.32,
+        h: 0.92 + rand() * 0.45,
         fps: 12 + rand() * 4,
         phase: rand() * 10,
         flip: rand() > 0.5,
@@ -216,111 +198,84 @@
       });
     }
 
-    // --- 3. Cavalli di Frisia 3D (travi incrociate + filo spinato) lungo il perimetro ---
-    const stakeGeo = uploadGeometry(buildBox(0.11, 1.48, 0.11, [0.4, 1.2]));
-    const railGeo = uploadGeometry(buildBox(2.45, 0.12, 0.12, [1.8, 0.4]));
-    function addChevalDeFrise(x, z, rotY) {
-      const y = groundHeight(x, z);
-      const ca = Math.cos(rotY), sa = Math.sin(rotY);
-      const place = (lx, ly, lz, rx, ry, rz, geo) => {
-        meshes.push({
-          geo,
-          tex: woodTex,
-          normalTex: woodNrm,
-          normalStrength: 1.3,
-          model: mat4TRS(x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca, rx, rotY + ry, rz, 1, 1, 1),
-          color: [0.58, 0.50, 0.44, 1]
-        });
-      };
-      place(0, 0.62, 0, 0, 0, 0, railGeo);
-      for (const sx of [-0.95, 0, 0.95]) {
-        place(sx, 0.62, 0, 0.62, 0, 0.08, stakeGeo);
-        place(sx, 0.62, 0, -0.62, 0, -0.08, stakeGeo);
-      }
-      // Filo spinato teso lungo le punte
-      const pL = [x - 1.25 * ca, y + 0.95, z + 1.25 * sa];
-      const pR = [x + 1.25 * ca, y + 0.95, z - 1.25 * sa];
-      meshes.push({ geo: uploadGeometry(buildWire(pL, pR, 0.18, 10, 0.024)), tex: wireTex, model: mat4TRS(0, 0, 0, 0, 0, 0, 1, 1, 1), color: [0.22, 0.18, 0.16, 1] });
-      meshes.push({ geo: uploadGeometry(buildWire([pL[0], y + 0.42, pL[2]], [pR[0], y + 0.42, pR[2]], 0.12, 10, 0.022)), tex: wireTex, model: mat4TRS(0, 0, 0, 0, 0, 0, 1, 1, 1), color: [0.20, 0.16, 0.15, 1] });
-      addShadow(x, z, 2.5, 0.9, 0.62, rotY);
+    // --- 3. Cavalli di Frisia con filo spinato (chevaux_de_frise.png) ---
+    // bottomPad=0.069 + base 3/4 -> affonda di 0.12*h
+    for (const cf of [
+      { x: -2.4, z: -4.4, h: 1.70, ry: 0.08, flip: false },
+      { x: 2.3,  z: -4.5, h: 1.70, ry: -0.10, flip: true },
+      { x: -8.6, z: -4.8, h: 1.78, ry: 0.18, flip: false },
+      { x: 8.7,  z: -4.9, h: 1.78, ry: -0.16, flip: true }
+    ]) {
+      const w = cf.h * A169;
+      const foot = 0.12;
+      const y = groundHeight(cf.x, cf.z) - cf.h * foot;
+      meshes.push({
+        geo: unitQuad,
+        tex: chevauxTex,
+        model: mat4TRS(cf.x, y, cf.z, 0, cf.ry, 0, cf.flip ? -w : w, cf.h, 1),
+        color: [0.90, 0.86, 0.82, 1],
+        alphaCutoff: 0.35
+      });
+      addSpriteShadow(chevauxTex, cf.x, cf.z, w, cf.h, { castLen: 0.45, alpha: 0.56, footRatio: foot, flipX: cf.flip });
+      addShadow(cf.x, cf.z, w * 0.72, 1.05, 0.62, cf.ry);
     }
 
-    addChevalDeFrise(-2.6, -4.4, 0.10);
-    addChevalDeFrise(2.4, -4.5, -0.12);
-    addChevalDeFrise(-8.8, -4.8, 0.24);
-    addChevalDeFrise(8.9, -4.9, -0.22);
+    // --- 4. CARRO ARMATO PESANTE ATTIVO (tank_heavy.png, destra, spara con rinculo!) ---
+    // bottomPad=0.047 + cingoli 3/4 -> affonda di 0.095*h
+    const tankX = 5.8, tankZ = -8.4;
+    const tankH = 3.70, tankW = tankH * A169;
+    const tankFoot = 0.095;
+    const tankY = groundHeight(tankX, tankZ) - tankH * tankFoot;
+    const tankMesh = {
+      geo: unitQuad,
+      tex: tankHeavyTex,
+      model: mat4TRS(tankX, tankY, tankZ, 0, -0.06, 0, tankW, tankH, 1),
+      color: [0.92, 0.90, 0.88, 1],
+      alphaCutoff: 0.35
+    };
+    meshes.push(tankMesh);
+    addSpriteShadow(tankHeavyTex, tankX, tankZ, tankW, tankH, { castLen: 0.52, alpha: 0.68, footRatio: tankFoot });
+    addShadow(tankX, tankZ, tankW * 0.82, 2.35, 0.80, -0.06);
 
-    // --- 4. CARRO ARMATO PESANTE ATTIVO 3D (destra, torretta rotante + sparo periodico!) ---
-    const tankX = 6.2, tankZ = -9.6, tankY = groundHeight(tankX, tankZ);
-    const tankBaseRot = -0.46; // Rivolto verso sinistra-avanti
-    const hullGeo = uploadGeometry(buildBox(4.3, 1.02, 2.35, [1.8, 0.9]));
-    const glacisGeo = uploadGeometry(buildBox(1.25, 0.78, 2.18, [0.9, 0.7]));
-    const trackGeo = uploadGeometry(buildBox(4.55, 0.74, 0.54, [2.4, 0.6]));
-    const turretGeo = uploadGeometry(buildBox(2.05, 0.76, 1.65, [1.0, 0.7]));
-    const mantletGeo = uploadGeometry(buildBox(0.45, 0.48, 0.92, [0.5, 0.5]));
-    const cannonBarrelGeo = uploadGeometry(buildBox(2.95, 0.18, 0.18, [1.4, 0.3]));
-    const cupolaGeo = uploadGeometry(buildBox(0.62, 0.26, 0.62, [0.5, 0.4]));
-
-    function tankLocal(lx, ly, lz, rx = 0, ry = 0, rz = 0, ox = 0, oz = 0) {
-      const ca = Math.cos(tankBaseRot), sa = Math.sin(tankBaseRot);
-      const wx = tankX + ox + lx * ca + lz * sa;
-      const wz = tankZ + oz - lx * sa + lz * ca;
-      return mat4TRS(wx, tankY + ly, wz, rx, tankBaseRot + ry, rz, 1, 1, 1);
-    }
-
-    const tankHullMesh = { geo: hullGeo, tex: tankTex, normalTex: tankNrm, normalStrength: 1.5, model: tankLocal(0, 0.98, 0), color: [0.84, 0.86, 0.82, 1], specPower: 14 };
-    const tankGlacisMesh = { geo: glacisGeo, tex: tankTex, normalTex: tankNrm, normalStrength: 1.5, model: tankLocal(-2.05, 0.88, 0, 0, 0, 0.48), color: [0.80, 0.82, 0.78, 1], specPower: 14 };
-    const tankTrackL = { geo: trackGeo, tex: darkMetalTex, model: tankLocal(0, 0.38, 1.15), color: [0.35, 0.33, 0.32, 1] };
-    const tankTrackR = { geo: trackGeo, tex: darkMetalTex, model: tankLocal(0, 0.38, -1.15), color: [0.30, 0.29, 0.28, 1] };
-    const tankTurretMesh = { geo: turretGeo, tex: tankTex, normalTex: tankNrm, normalStrength: 1.55, model: tankLocal(-0.15, 1.82, 0), color: [0.88, 0.90, 0.85, 1], specPower: 16 };
-    const tankCupolaMesh = { geo: cupolaGeo, tex: tankTex, normalTex: tankNrm, normalStrength: 1.3, model: tankLocal(0.25, 2.30, -0.22), color: [0.78, 0.80, 0.76, 1] };
-    const tankMantletMesh = { geo: mantletGeo, tex: tankTex, normalTex: tankNrm, normalStrength: 1.4, model: tankLocal(-1.25, 1.80, 0), color: [0.76, 0.78, 0.74, 1] };
-    const tankBarrelMesh = { geo: cannonBarrelGeo, tex: darkMetalTex, model: tankLocal(-2.75, 1.84, 0), color: [0.46, 0.48, 0.46, 1], specPower: 22 };
-    meshes.push(tankHullMesh, tankGlacisMesh, tankTrackL, tankTrackR, tankTurretMesh, tankCupolaMesh, tankMantletMesh, tankBarrelMesh);
-    addShadow(tankX, tankZ, 5.4, 3.2, 0.82, tankBaseRot);
-
-    // Muzzle flash sprite del carro armato (nascosto finché non spara)
-    const flashQuad = uploadGeometry(buildQuad(1, 1, false));
+    // Lampo di sparo alla bocca del cannone (lato sinistro dello sprite tank_heavy.png)
+    const muzzleBaseX = tankX - tankW * 0.44;
+    const muzzleBaseY = tankY + tankH * 0.68;
+    const muzzleBaseZ = tankZ + 0.18;
     const tankMuzzleMesh = {
-      geo: flashQuad,
-      tex: explosionTex,
-      model: mat4TRS(tankX, tankY + 1.85, tankZ, 0, 0, 0, 0.001, 0.001, 1),
-      color: [1.0, 0.88, 0.55, 0],
-      emissive: [2.2, 1.1, 0.3],
+      geo: centerQuad,
+      tex: flashTex,
+      model: mat4TRS(muzzleBaseX, muzzleBaseY, muzzleBaseZ, 0, 0, 0, 0.001, 0.001, 1),
+      color: [1.0, 0.88, 0.56, 0],
+      emissive: [2.4, 1.2, 0.32],
       blend: true
     };
     meshes.push(tankMuzzleMesh);
 
-    // --- 5. RELITTO DI CARRO IN FIAMME (sinistra-fondo) + BUNKER DI CEMENTO ARMATO ---
-    const wreckX = -7.8, wreckZ = -10.8, wreckY = groundHeight(wreckX, wreckZ);
+    // --- 5. RELITTO DI CARRO IN FIAMME (tank_wreck.png, sinistra) ---
+    // bottomPad=0.0964 + cingoli spezzati 3/4 -> affonda di 0.175*h così i cingoli poggiano bene nel fango
+    const wreckX = -6.8, wreckZ = -9.2;
+    const wreckH = 3.75, wreckW = wreckH * A169;
+    const wreckFoot = 0.175;
+    const wreckY = groundHeight(wreckX, wreckZ) - wreckH * wreckFoot;
     meshes.push({
-      geo: hullGeo,
-      tex: tankTex,
-      normalTex: tankNrm,
-      normalStrength: 1.5,
-      model: mat4TRS(wreckX, wreckY + 0.72, wreckZ, 0.14, 0.52, -0.18, 0.92, 0.92, 0.92),
-      color: [0.42, 0.38, 0.36, 1],
-      emissive: [0.16, 0.04, 0.01]
+      geo: unitQuad,
+      tex: tankWreckTex,
+      model: mat4TRS(wreckX, wreckY, wreckZ, 0, 0.08, 0, wreckW, wreckH, 1),
+      color: [0.88, 0.84, 0.82, 1],
+      emissive: [0.16, 0.04, 0.01],
+      alphaCutoff: 0.35
     });
-    meshes.push({
-      geo: turretGeo,
-      tex: tankTex,
-      normalTex: tankNrm,
-      normalStrength: 1.5,
-      model: mat4TRS(wreckX + 0.5, wreckY + 1.38, wreckZ + 0.3, -0.22, 1.15, 0.25, 0.88, 0.88, 0.88),
-      color: [0.36, 0.33, 0.32, 1],
-      emissive: [0.20, 0.05, 0.01]
-    });
-    addShadow(wreckX, wreckZ, 4.8, 3.0, 0.82, 0.52);
+    addSpriteShadow(tankWreckTex, wreckX, wreckZ, wreckW, wreckH, { castLen: 0.52, alpha: 0.68, footRatio: wreckFoot });
+    addShadow(wreckX, wreckZ, wreckW * 0.82, 2.4, 0.82, 0.08);
 
-    // Fiamme pixelate sul relitto del carro
+    // Fiamme pixelate che escono dalla torretta sventrata del relitto
     for (let i = 0; i < 8; i++) {
       fireSprites.push({
-        x: wreckX + (rand() - 0.5) * 1.9,
-        y: wreckY + 1.05 + rand() * 0.65,
-        z: wreckZ + 0.25 + (rand() - 0.5) * 0.7,
-        w: 1.05 + rand() * 0.75,
-        h: 1.45 + rand() * 0.95,
+        x: wreckX - 0.55 + (rand() - 0.5) * 1.55,
+        y: wreckY + 1.55 + rand() * 0.72,
+        z: wreckZ + 0.22 + (rand() - 0.5) * 0.35,
+        w: 1.0 + rand() * 0.72,
+        h: 1.42 + rand() * 0.92,
         fps: 11 + rand() * 5,
         phase: rand() * 12,
         flip: rand() > 0.5,
@@ -328,73 +283,59 @@
       });
     }
 
-    // Bunker di cemento armato sfondato (centro-sinistra arretrato)
-    const bnkX = -2.2, bnkZ = -13.2, bnkY = groundHeight(bnkX, bnkZ);
-    const bnkRot = 0.14;
-    const bnkBodyGeo = uploadGeometry(buildBox(4.8, 2.35, 3.2, [1.6, 1.0]));
-    const bnkRoofGeo = uploadGeometry(buildBox(5.3, 0.45, 3.65, [1.8, 1.2]));
-    const bnkSlitGeo = uploadGeometry(buildBox(2.4, 0.34, 0.12, [1, 1]));
+    // --- 6. BUNKER DI CEMENTO ARMATO (bunker_concrete.png) + STENDARDI + LAMPIONE ---
+    // bottomPad=0.0807 + base 3/4 in cemento -> affonda di 0.155*h per incastrarsi nella collina
+    const bnkX = -1.1, bnkZ = -12.6;
+    const bnkH = 3.60, bnkW = bnkH * A169;
+    const bnkFoot = 0.155;
+    const bnkY = groundHeight(bnkX, bnkZ) - bnkH * bnkFoot;
     meshes.push({
-      geo: bnkBodyGeo,
-      tex: concreteTex,
-      normalTex: concreteNrm,
-      normalStrength: 1.5,
-      model: mat4TRS(bnkX, bnkY + 1.08, bnkZ, 0, bnkRot, 0, 1, 1, 1),
-      color: [0.76, 0.74, 0.72, 1]
+      geo: unitQuad,
+      tex: bunkerTex,
+      model: mat4TRS(bnkX, bnkY, bnkZ, 0, 0.05, 0, bnkW, bnkH, 1),
+      color: [0.88, 0.86, 0.84, 1],
+      emissive: [0.08, 0.04, 0.01],
+      alphaCutoff: 0.35
     });
-    meshes.push({
-      geo: bnkRoofGeo,
-      tex: concreteTex,
-      normalTex: concreteNrm,
-      normalStrength: 1.5,
-      model: mat4TRS(bnkX, bnkY + 2.38, bnkZ, 0.03, bnkRot, -0.02, 1, 1, 1),
-      color: [0.68, 0.66, 0.64, 1]
-    });
-    // Feritoia illuminata dall'interno del bunker
-    const bunkerSlitMesh = {
-      geo: bnkSlitGeo,
-      tex: slitGlowTex,
-      model: mat4TRS(bnkX + Math.sin(bnkRot) * 1.62, bnkY + 1.48, bnkZ + Math.cos(bnkRot) * 1.62, 0, bnkRot, 0, 1, 1, 1),
-      color: [1.0, 0.66, 0.24, 1],
-      emissive: [1.4, 0.72, 0.18]
-    };
-    meshes.push(bunkerSlitMesh);
-    addShadow(bnkX, bnkZ, 5.6, 3.8, 0.80, bnkRot);
+    addSpriteShadow(bunkerTex, bnkX, bnkZ, bnkW, bnkH, { castLen: 0.50, alpha: 0.66, footRatio: bnkFoot });
+    addShadow(bnkX, bnkZ, bnkW * 0.86, 2.5, 0.80);
 
-    // Stendardi militari strappati che sventolano nel vento
-    const bannerQuad = uploadGeometry(buildQuad(1.35, 2.75, true));
+    // Stendardi militari strappati (tattered_banner.png, 768x1376 -> aspect 0.558)
+    const ABAN = 768 / 1376;
     for (const bn of [
-      { x: bnkX + 2.55, z: bnkZ + 0.8, s: 1.05, ry: 0.12 },
-      { x: -11.2, z: -12.6, s: 1.15, ry: 0.25 },
-      { x: 11.4, z: -14.2, s: 1.08, ry: -0.20 }
+      { x: bnkX + 3.15, z: bnkZ + 0.9, h: 3.1, ry: 0.10 },
+      { x: -10.8,       z: -11.6,      h: 3.3, ry: 0.22 },
+      { x: 11.2,        z: -12.8,      h: 3.2, ry: -0.18 }
     ]) {
+      const bw = bn.h * ABAN;
       meshes.push({
-        geo: bannerQuad,
+        geo: unitQuad,
         tex: bannerTex,
-        model: mat4TRS(bn.x, groundHeight(bn.x, bn.z) + 0.1, bn.z, 0, bn.ry, 0, bn.s, bn.s, 1),
-        color: [0.88, 0.82, 0.78, 1],
+        model: mat4TRS(bn.x, groundHeight(bn.x, bn.z) - 0.05, bn.z, 0, bn.ry, 0, bw, bn.h, 1),
+        color: [0.92, 0.86, 0.84, 1],
         alphaCutoff: 0.35,
-        wind: 0.28
+        wind: 0.26
       });
+      addSpriteShadow(bannerTex, bn.x, bn.z, bw, bn.h, { wind: 0.26, castLen: 0.55, alpha: 0.45 });
     }
 
     // Lampione piegato dai bombardamenti sul lato destro
-    const poleGeo = uploadGeometry(buildBox(0.11, 4.1, 0.11, [0.4, 2.0]));
+    const poleGeo = uploadGeometry(buildBox(0.10, 4.0, 0.10, [0.4, 2.0]));
     meshes.push({
       geo: poleGeo,
       tex: darkMetalTex,
-      model: mat4TRS(8.2, groundHeight(8.2, -5.8) + 1.9, -5.8, 0.12, -0.2, 0.24, 1, 1, 1),
-      color: [0.28, 0.29, 0.32, 1]
+      model: mat4TRS(8.4, groundHeight(8.4, -5.8) + 1.85, -5.8, 0.12, -0.2, 0.24, 1, 1, 1),
+      color: [0.26, 0.27, 0.30, 1]
     });
 
-    // --- 6. SKYLINE MACERIE EUROPEE + FARI ANTIAEREI + ESPLOSIONI + PALLONI FRENATI + AEREI ---
-    const skylineQuad = uploadGeometry(buildQuad(56, 13.5, true, 2));
+    // --- 7. SKYLINE MACERIE EUROPEE + FARI ANTIAEREI + ESPLOSIONI A FUNGO + PALLONI + AEREI ---
+    const skylineQuad = uploadGeometry(buildQuad(62, 17.3, true, 2));
     meshes.push({
       geo: skylineQuad,
       tex: ruinsTex,
-      model: mat4TRS(0, 1.4, -26.5, 0, 0, 0, 1, 1, 1),
-      color: [0.92, 0.86, 0.84, 1],
-      emissive: [0.14, 0.05, 0.02],
+      model: mat4TRS(0, 0.85, -26.5, 0, 0, 0, 1, 1, 1),
+      color: [0.94, 0.88, 0.85, 1],
+      emissive: [0.16, 0.06, 0.02],
       alphaCutoff: 0.35
     });
 
@@ -410,105 +351,104 @@
         geo: beamQuad,
         tex: searchlightTex,
         model: mat4TRS(sl.x, 1.2, sl.z, 0, 0, sl.baseAng, 1, 1, 1),
-        color: [0.76, 0.86, 1.0, 0.42],
+        color: [0.76, 0.86, 1.0, 0.40],
         emissive: [0.42, 0.50, 0.65],
         blend: true
       };
       meshes.push(sl.mesh);
     }
 
-    // 3 Zone di esplosioni d'artiglieria intermittenti sull'orizzonte
+    // 3 Esplosioni d'artiglieria a fungo sull'orizzonte (explosion_plume.png) + lampo
     const explosions = [
-      { x: -10.5, y: 4.2, z: -24.8, period: 5.4, offset: 0.8, scale: 6.2 },
-      { x: 0.6,   y: 4.6, z: -25.4, period: 6.8, offset: 3.1, scale: 7.0 },
-      { x: 10.8,  y: 4.0, z: -24.6, period: 4.9, offset: 2.0, scale: 5.8 }
+      { x: -10.4, y: 2.6, z: -25.2, period: 6.2, offset: 0.8, scale: 7.4 },
+      { x: 0.8,   y: 2.8, z: -25.8, period: 7.8, offset: 3.4, scale: 8.6 },
+      { x: 10.6,  y: 2.5, z: -25.0, period: 5.5, offset: 2.1, scale: 6.9 }
     ];
     for (const ex of explosions) {
       ex.mesh = {
-        geo: flashQuad,
-        tex: explosionTex,
+        geo: unitQuad,
+        tex: plumeTex,
         model: mat4TRS(ex.x, ex.y, ex.z, 0, 0, 0, 0.01, 0.01, 1),
-        color: [1.0, 0.72, 0.34, 0],
-        emissive: [2.4, 1.15, 0.28],
+        color: [1.0, 0.94, 0.88, 0],
+        emissive: [1.45, 0.65, 0.16],
         blend: true
       };
       meshes.push(ex.mesh);
     }
 
-    // 3 Palloni frenati (barrage balloons) sospesi tra le nuvole di fumo
-    const balloonQuad = uploadGeometry(buildQuad(3.6, 2.25, false));
+    // 3 Palloni frenati antiaerei (barrage_balloon.png)
     const balloons = [
-      { x: -9.8, y: 11.2, z: -24.5, s: 1.05, phase: 0.3 },
-      { x: 3.6,  y: 12.6, z: -26.0, s: 0.90, phase: 2.1 },
-      { x: 12.4, y: 10.5, z: -23.5, s: 1.12, phase: 4.4 }
+      { x: -10.2, y: 11.4, z: -24.5, h: 2.45, phase: 0.3, flip: false },
+      { x: 3.8,   y: 12.8, z: -26.0, h: 2.05, phase: 2.1, flip: true },
+      { x: 12.6,  y: 10.8, z: -23.5, h: 2.55, phase: 4.4, flip: false }
     ];
     for (const bl of balloons) {
+      bl.w = bl.h * A169;
       bl.mesh = {
-        geo: balloonQuad,
+        geo: centerQuad,
         tex: balloonTex,
-        model: mat4TRS(bl.x, bl.y, bl.z, 0, 0, 0, bl.s, bl.s, 1),
-        color: [0.85, 0.80, 0.78, 1],
-        alphaCutoff: 0.32
+        model: mat4TRS(bl.x, bl.y, bl.z, 0, 0, 0, bl.flip ? -bl.w : bl.w, bl.h, 1),
+        color: [0.90, 0.86, 0.84, 1],
+        alphaCutoff: 0.35
       };
       meshes.push(bl.mesh);
     }
 
-    // Squadriglia di 3 aerei da bombardamento in formazione lontana
-    const planeQuad = uploadGeometry(buildQuad(2.4, 1.2, false));
+    // Squadriglia di 3 bombardieri in formazione (warplane.png)
     const planes = [
-      { ox: 0,    oy: 0,    z: -24.2, s: 0.95 },
-      { ox: -2.8, oy: 0.85, z: -24.8, s: 0.82 },
-      { ox: -2.5, oy: -0.7, z: -23.8, s: 0.88 }
+      { ox: 0,    oy: 0,    z: -24.2, h: 1.55 },
+      { ox: -3.2, oy: 0.90, z: -24.8, h: 1.32 },
+      { ox: -2.8, oy: -0.75, z: -23.8, h: 1.42 }
     ];
     for (const pl of planes) {
+      pl.w = pl.h * A169;
       pl.mesh = {
-        geo: planeQuad,
+        geo: centerQuad,
         tex: planeTex,
-        model: mat4TRS(-24 + pl.ox, 11.5 + pl.oy, pl.z, 0, 0, 0, pl.s, pl.s, 1),
-        color: [0.75, 0.72, 0.74, 1],
+        model: mat4TRS(-24 + pl.ox, 11.5 + pl.oy, pl.z, 0, 0, 0, pl.w, pl.h, 1),
+        color: [0.88, 0.85, 0.84, 1],
         alphaCutoff: 0.35
       };
       meshes.push(pl.mesh);
     }
 
-    // --- 7. PRIMO PIANO (Foreground parallasse veloce: filo spinato + elmetto) ---
-    const fgWireQuad = uploadGeometry(buildQuad(4.8, 1.85, true, 1.5));
+    // --- 8. PRIMO PIANO (Foreground parallasse veloce: filo spinato + elmetto) ---
+    const fgWireH = 1.95, fgWireW = fgWireH * A169;
     meshes.push({
-      geo: fgWireQuad,
+      geo: unitQuad,
       tex: barbedFgTex,
-      model: mat4TRS(-5.3, -0.35, 3.15, 0, 0.14, 0.04, 1, 1, 1),
-      color: [0.22, 0.19, 0.18, 0.96],
+      model: mat4TRS(-4.8, -0.35, 3.15, 0, 0.14, 0.04, fgWireW, fgWireH, 1),
+      color: [0.85, 0.80, 0.78, 0.98],
       blend: true
     });
     meshes.push({
-      geo: fgWireQuad,
+      geo: unitQuad,
       tex: barbedFgTex,
-      model: mat4TRS(5.4, -0.38, 3.2, 0, -0.16, -0.05, 1, 1, 1),
-      color: [0.22, 0.19, 0.18, 0.96],
+      model: mat4TRS(4.9, -0.38, 3.20, 0, -0.16, -0.04, -fgWireW, fgWireH, 1),
+      color: [0.85, 0.80, 0.78, 0.98],
       blend: true
     });
-    const helmetQuad = uploadGeometry(buildQuad(0.76, 0.76, true));
+    // Elmetto abbandonato (bottomPad=0.1689 -> affonda di 0.19*h)
     meshes.push({
-      geo: helmetQuad,
+      geo: unitQuad,
       tex: helmetTex,
-      model: mat4TRS(-3.85, -0.06, 2.75, 0, 0.18, -0.12, 1, 1, 1),
-      color: [0.52, 0.54, 0.52, 1],
+      model: mat4TRS(-3.55, -0.22, 2.72, 0, 0.12, -0.05, 0.95, 0.95, 1),
+      color: [0.86, 0.84, 0.82, 1],
       alphaCutoff: 0.35
     });
 
-    // --- 8. Particelle 3D: fumo nero dal carro/cratere, braci, cenere in primo piano, foschia ---
+    // --- 9. Particelle 3D: fumo nero dal carro/cratere, braci, cenere in primo piano, foschia ---
     const particles = [];
 
-    // Colonna di fumo nero denso dal relitto in fiamme
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 36; i++) {
       const life = 3.2 + rand() * 2.4;
       const age = rand() * life;
       particles.push({
         type: 'wreckSmoke',
         kind: 2,
-        x: wreckX + (rand() - 0.5) * 1.4,
-        y: wreckY + 1.5 + age * 1.15,
-        z: wreckZ,
+        x: wreckX - 0.5 + (rand() - 0.5) * 1.4,
+        y: wreckY + 1.8 + age * 1.15,
+        z: wreckZ + 0.1,
         vx: 0.45 + rand() * 0.4,
         vy: 0.95 + rand() * 0.55,
         vz: (rand() - 0.5) * 0.25,
@@ -520,11 +460,10 @@
       });
     }
 
-    // Fumo leggero dal cratere d'obice e dal barile
     for (let i = 0; i < 16; i++) {
       const isDrum = i < 8;
       const ox = isDrum ? drumX : -0.85;
-      const oy = isDrum ? drumY + 1.3 : 0.18;
+      const oy = isDrum ? drumY + 1.45 : 0.18;
       const oz = isDrum ? drumZ : -1.35;
       const life = 2.4 + rand() * 1.8;
       const age = rand() * life;
@@ -546,11 +485,10 @@
       });
     }
 
-    // Scintille/braci dal relitto e dal barile
     for (let i = 0; i < 75; i++) {
       const isDrum = i < 24;
-      const ox = isDrum ? drumX : wreckX;
-      const oy = isDrum ? drumY + 1.0 : wreckY + 1.4;
+      const ox = isDrum ? drumX : (wreckX - 0.5);
+      const oy = isDrum ? drumY + 1.15 : (wreckY + 1.7);
       const oz = isDrum ? drumZ : wreckZ;
       const life = 1.6 + rand() * 2.2;
       const age = rand() * life;
@@ -572,7 +510,6 @@
       });
     }
 
-    // Cenere e faville in primo piano (davanti ai combattenti, z > 0)
     for (let i = 0; i < 58; i++) {
       const isAsh = i % 2 === 0;
       particles.push({
@@ -596,7 +533,6 @@
       });
     }
 
-    // Foschia di fumo di guerra rasoterra
     for (let i = 0; i < 22; i++) {
       particles.push({
         type: 'mist',
@@ -613,34 +549,32 @@
       });
     }
 
-    // --- 9. Luci dinamiche (max 6) ---
-    const wreckFireLight = { pos: [wreckX, wreckY + 2.4, wreckZ + 1.2], col: [2.4, 0.95, 0.24], radius: 13.5 };
-    const drumFireLight  = { pos: [drumX, drumY + 1.5, drumZ + 0.5], col: [1.85, 0.78, 0.20], radius: 7.5 };
-    const bunkerLight    = { pos: [bnkX, bnkY + 1.5, bnkZ + 2.0], col: [1.35, 0.74, 0.24], radius: 7.2 };
-    const tankCannonLight = { pos: [tankX - 3.5, tankY + 2.0, tankZ + 1.0], col: [0, 0, 0], radius: 16.0 };
-    const horizonBlastLight = { pos: [0, 5.5, -18.0], col: [0, 0, 0], radius: 28.0 };
+    // --- 10. Luci dinamiche (max 6) ---
+    const wreckFireLight    = { pos: [wreckX - 0.4, wreckY + 2.4, wreckZ + 1.4], col: [2.5, 1.0, 0.25], radius: 14.0 };
+    const drumFireLight     = { pos: [drumX, drumY + 1.5, drumZ + 0.6],          col: [1.85, 0.80, 0.22], radius: 7.8 };
+    const bunkerLight       = { pos: [bnkX + 0.6, bnkY + 1.4, bnkZ + 1.8],       col: [1.4, 0.76, 0.24], radius: 7.5 };
+    const tankCannonLight   = { pos: [muzzleBaseX, muzzleBaseY, muzzleBaseZ + 0.6], col: [0, 0, 0], radius: 16.5 };
+    const horizonBlastLight = { pos: [0, 5.5, -18.0],                            col: [0, 0, 0], radius: 28.0 };
     const lights = [wreckFireLight, drumFireLight, bunkerLight, tankCannonLight, horizonBlastLight];
 
     return {
       id: 'warfront-dusk',
       name: 'Fronte di Guerra · Crepuscolo',
       character: 'Nazy',
-      // Cielo plumbeo al crepuscolo di guerra, illuminato dal basso dagli incendi
       skyTop: [0.048, 0.058, 0.086],
-      skyMid: [0.115, 0.095, 0.105],
-      skyHorizon: [0.275, 0.145, 0.095],
+      skyMid: [0.118, 0.096, 0.106],
+      skyHorizon: [0.285, 0.148, 0.095],
       fireGlow: [1.0, 0.44, 0.12],
       moonDir: [-0.32, 0.76, -0.56],
-      moonColor: [0.36, 0.42, 0.54],
-      ambientSky: [0.18, 0.20, 0.26],
-      ambientGround: [0.12, 0.09, 0.08],
+      moonColor: [0.38, 0.44, 0.56],
+      ambientSky: [0.20, 0.22, 0.28],
+      ambientGround: [0.13, 0.10, 0.08],
       fogColor: [0.115, 0.092, 0.088],
-      fogDensity: 0.028,
-      mistHeight: 2.4,
-      mistDensity: 0.36,
-      // Profilo luce studiato per far staccare bene sia Nazy (divisa scura) sia KKK/Slave
+      fogDensity: 0.026,
+      mistHeight: 2.3,
+      mistDensity: 0.34,
       fighterLight: {
-        ambient: [0.54, 0.54, 0.60],
+        ambient: [0.56, 0.56, 0.62],
         contrast: 1.22,
         fireScale: 0.48,
         moonColor: [0.46, 0.54, 0.70]
@@ -657,9 +591,9 @@
       update(dt, time) {
         // 1. Flicker luci fuoco relitto, barile e feritoia bunker
         const wfFlick = 0.85 + 0.15 * Math.sin(time * 10.2) * Math.cos(time * 4.7);
-        wreckFireLight.col[0] = 2.55 * wfFlick;
-        wreckFireLight.col[1] = 1.02 * wfFlick;
-        wreckFireLight.col[2] = 0.24 * wfFlick;
+        wreckFireLight.col[0] = 2.6 * wfFlick;
+        wreckFireLight.col[1] = 1.05 * wfFlick;
+        wreckFireLight.col[2] = 0.26 * wfFlick;
 
         const dfFlick = 0.86 + 0.14 * Math.sin(time * 13.1 + 1.4);
         drumFireLight.col[0] = 1.85 * dfFlick;
@@ -667,36 +601,25 @@
         drumFireLight.col[2] = 0.22 * dfFlick;
 
         const bkFlick = 0.88 + 0.12 * Math.sin(time * 7.8 + 0.6);
-        bunkerLight.col[0] = 1.35 * bkFlick;
-        bunkerLight.col[1] = 0.72 * bkFlick;
+        bunkerLight.col[0] = 1.4 * bkFlick;
+        bunkerLight.col[1] = 0.74 * bkFlick;
         bunkerLight.col[2] = 0.22 * bkFlick;
 
-        // 2. Carro armato attivo: rotazione lenta torretta + sparo periodico ogni 7.5s con rinculo!
-        const turretYaw = Math.sin(time * 0.42) * 0.22;
+        // 2. Carro armato attivo: sparo periodico ogni 7.5s con rinculo e lampo alla bocca!
         const shotCycle = (time + 2.2) % 7.5;
-        const recoil = shotCycle < 0.42 ? Math.sin((shotCycle / 0.42) * Math.PI) * 0.36 : 0;
-        const flashAmt = shotCycle < 0.22 ? Math.pow(1 - shotCycle / 0.22, 1.5) : 0;
+        const recoil = shotCycle < 0.45 ? Math.sin((shotCycle / 0.45) * Math.PI) * 0.22 : 0;
+        const tiltKick = shotCycle < 0.45 ? Math.sin((shotCycle / 0.45) * Math.PI) * -0.025 : 0;
+        const flashAmt = shotCycle < 0.24 ? Math.pow(1 - shotCycle / 0.24, 1.4) : 0;
 
-        const totalYaw = tankBaseRot + turretYaw;
-        const ca = Math.cos(totalYaw), sa = Math.sin(totalYaw);
-        tankTurretMesh.model = mat4TRS(tankX - 0.12 * Math.cos(tankBaseRot), tankY + 1.82, tankZ + 0.12 * Math.sin(tankBaseRot), 0, totalYaw, 0, 1, 1, 1);
-        tankCupolaMesh.model = mat4TRS(tankX + 0.25 * ca - 0.22 * sa, tankY + 2.30, tankZ - 0.25 * sa - 0.22 * ca, 0, totalYaw, 0, 1, 1, 1);
-        tankMantletMesh.model = mat4TRS(tankX - 1.20 * ca, tankY + 1.80, tankZ + 1.20 * sa, 0, totalYaw, 0, 1, 1, 1);
-        const barrelDist = 2.65 - recoil;
-        tankBarrelMesh.model = mat4TRS(tankX - barrelDist * ca, tankY + 1.84, tankZ + barrelDist * sa, 0, totalYaw, 0, 1, 1, 1);
+        tankMesh.model = mat4TRS(tankX + recoil, tankY, tankZ, 0, -0.06, tiltKick, tankW, tankH, 1);
 
-        const muzzleX = tankX - 4.25 * ca;
-        const muzzleZ = tankZ + 4.25 * sa;
         if (flashAmt > 0.01) {
-          const ms = 1.6 + (1 - flashAmt) * 2.2;
-          tankMuzzleMesh.model = mat4TRS(muzzleX, tankY + 1.92, muzzleZ, 0, 0, time * 8, ms, ms, 1);
-          tankMuzzleMesh.color[3] = flashAmt * 0.95;
-          tankCannonLight.pos[0] = muzzleX;
-          tankCannonLight.pos[1] = tankY + 2.0;
-          tankCannonLight.pos[2] = muzzleZ + 0.6;
-          tankCannonLight.col[0] = 4.2 * flashAmt;
-          tankCannonLight.col[1] = 2.4 * flashAmt;
-          tankCannonLight.col[2] = 0.75 * flashAmt;
+          const ms = 1.8 + (1 - flashAmt) * 2.4;
+          tankMuzzleMesh.model = mat4TRS(muzzleBaseX + recoil * 0.5, muzzleBaseY, muzzleBaseZ, 0, 0, time * 7, ms, ms, 1);
+          tankMuzzleMesh.color[3] = flashAmt * 0.96;
+          tankCannonLight.col[0] = 4.4 * flashAmt;
+          tankCannonLight.col[1] = 2.5 * flashAmt;
+          tankCannonLight.col[2] = 0.80 * flashAmt;
         } else {
           tankMuzzleMesh.color[3] = 0;
           tankCannonLight.col[0] = tankCannonLight.col[1] = tankCannonLight.col[2] = 0;
@@ -708,42 +631,50 @@
           sl.mesh.model = mat4TRS(sl.x, 1.2, sl.z, 0, 0, ang, 1, 1, 1);
         }
 
-        // 4. Esplosioni d'artiglieria sull'orizzonte + lampo arancione sincronizzato
+        // 4. Esplosioni d'artiglieria a fungo sull'orizzonte + lampo arancione sincronizzato
         let peakBlast = 0, blastX = 0;
         for (const ex of explosions) {
           const cyc = (time + ex.offset) % ex.period;
-          if (cyc < 0.85) {
-            const p = cyc / 0.85;
-            const env = p < 0.18 ? (p / 0.18) : Math.pow(1 - (p - 0.18) / 0.82, 1.6);
-            const sc = ex.scale * (0.45 + p * 0.85);
-            ex.mesh.model = mat4TRS(ex.x, ex.y + p * 1.1, ex.z, 0, 0, 0, sc, sc * 0.85, 1);
-            ex.mesh.color[3] = env * 0.92;
-            if (env > peakBlast) { peakBlast = env; blastX = ex.x; }
+          if (cyc < 1.35) {
+            const p = cyc / 1.35;
+            const grow = p < 0.16 ? (p / 0.16) : 1.0;
+            const fade = p < 0.25 ? 1.0 : Math.pow(1 - (p - 0.25) / 0.75, 1.35);
+            const sc = ex.scale * (0.42 + grow * 0.45 + p * 0.30);
+            ex.mesh.model = mat4TRS(ex.x, ex.y, ex.z, 0, 0, 0, sc, sc, 1);
+            ex.mesh.color[3] = fade * 0.96;
+            const flashEnv = p < 0.20 ? (1 - p / 0.20) : 0;
+            if (flashEnv > peakBlast) { peakBlast = flashEnv; blastX = ex.x; }
           } else {
             ex.mesh.color[3] = 0;
           }
         }
         horizonBlastLight.pos[0] = blastX * 0.5;
-        horizonBlastLight.col[0] = 3.2 * peakBlast;
-        horizonBlastLight.col[1] = 1.45 * peakBlast;
-        horizonBlastLight.col[2] = 0.42 * peakBlast;
+        horizonBlastLight.col[0] = 3.4 * peakBlast;
+        horizonBlastLight.col[1] = 1.55 * peakBlast;
+        horizonBlastLight.col[2] = 0.44 * peakBlast;
 
-        // 5. Palloni frenati che ondeggiano leggermente nel vento
+        // 5. Palloni frenati che ondeggiano nel vento
         for (const bl of balloons) {
           const bob = Math.sin(time * 0.55 + bl.phase) * 0.28;
-          const sway = Math.sin(time * 0.35 + bl.phase) * 0.05;
-          bl.mesh.model = mat4TRS(bl.x + Math.cos(time * 0.25 + bl.phase) * 0.22, bl.y + bob, bl.z, 0, 0, sway, bl.s, bl.s, 1);
+          const sway = Math.sin(time * 0.35 + bl.phase) * 0.04;
+          bl.mesh.model = mat4TRS(
+            bl.x + Math.cos(time * 0.25 + bl.phase) * 0.22,
+            bl.y + bob,
+            bl.z,
+            0, 0, sway,
+            bl.flip ? -bl.w : bl.w, bl.h, 1
+          );
         }
 
-        // 6. Squadriglia aerea che attraversa lentamente il cielo in loop
-        const flightX = ((time * 1.45) % 62) - 31;
+        // 6. Squadriglia aerea in volo continuo
+        const flightX = ((time * 1.45) % 64) - 32;
         for (let i = 0; i < planes.length; i++) {
           const pl = planes[i];
           const py = 11.4 + pl.oy + Math.sin(time * 0.9 + i) * 0.14;
-          pl.mesh.model = mat4TRS(flightX + pl.ox, py, pl.z, 0, 0, -0.04, pl.s, pl.s, 1);
+          pl.mesh.model = mat4TRS(flightX + pl.ox, py, pl.z, 0, 0, -0.03, pl.w, pl.h, 1);
         }
 
-        // 7. Aggiornamento particelle
+        // 7. Particelle
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.age += dt;
@@ -772,9 +703,9 @@
           if (p.type === 'wreckSmoke') {
             if (p.age >= p.life) {
               p.age = 0;
-              p.x = wreckX + (rand() - 0.5) * 1.4;
-              p.y = wreckY + 1.4;
-              p.z = wreckZ + (rand() - 0.5) * 0.6;
+              p.x = wreckX - 0.5 + (rand() - 0.5) * 1.4;
+              p.y = wreckY + 1.8;
+              p.z = wreckZ + 0.1 + (rand() - 0.5) * 0.5;
             }
             const t = p.age / p.life;
             p.x += (p.vx + Math.sin(time * 1.8 + p.phase) * 0.25) * dt;

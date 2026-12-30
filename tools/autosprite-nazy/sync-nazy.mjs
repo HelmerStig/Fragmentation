@@ -9,6 +9,11 @@ const BASE = "https://www.autosprite.io/api/v1";
 
 // Only the two original crouching kicks had inverted names.
 const reviewedNames = {
+  cmya24i4f002jha7plop8o05l: "HellsBreath",
+  cmya24g21000aepqdodawvbuw: "HellsBreathMedium",
+  cmya249sm0006epqd1odxqqi4: "HellsBreathHeavy",
+  cmya1c6d8000pv2kzh9ydaeyf: "ToxicCurtain",
+  cmya0rs96000m5n3yo9vuwj7w: "FinalWarning",
   cmy9zmp3w00ajn2w5khxc8ehu: "DriveImpact",
   cmy91u2jw00ajgjib9is635sp: "CrouchingMediumKick",
   cmy91npar001emwhiqxe4gsns: "CrouchingHeavyKick",

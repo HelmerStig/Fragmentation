@@ -33,6 +33,9 @@ const vortexSfx={
 };
 
 function specialCues(c,leadMs){
+  if(c?.jet)return hellsBreath.cues(c);
+  if(c?.cloud)return toxicCurtain.cues(c);
+  if(c?.shots)return finalWarning.cues(c);
   if(c?.paired){
     const chargeSound=c.name==='KKK'?'fire-ignite':c.name==='Nazy'?'whoosh-punch-heavy':'chain-tension';
     const at=frame=>track=>track.frames[frame+1-track.cfg.start]?.at_tick*1000/60;
