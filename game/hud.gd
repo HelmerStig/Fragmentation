@@ -8,7 +8,8 @@ const SHADOW_SHADER = preload("res://cotton/hud_shadow.gdshader")
 const PORTRAIT_SHADER = preload("res://cotton/hud_portrait.gdshader")
 const PORTRAITS = {
 	"KKK": preload("res://generated/portrait-kkk.png"),
-	"Slave": preload("res://generated/portrait-slave.png")
+	"Slave": preload("res://generated/portrait-slave.png"),
+	"Nazy": preload("res://generated/portrait-nazy.png")
 }
 const ANNOUNCER_CLIPS = {
 	"ROUND 1": "res://generated/announcer-round-1.wav",

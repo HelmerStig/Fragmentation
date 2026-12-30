@@ -383,5 +383,35 @@
     "loopStart": null,
     "loopEnd": null,
     "speedMultiplier": 1
+  },
+  "KO": {
+    "id": "cmya5fyfh00bsj3c0p07sy3tg",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "Victory01": {
+    "id": "cmya5fhcv00b5j3c0svrwln3j",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "Victory02": {
+    "id": "cmya5fwok00boj3c0wf5mkmfk",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "Intro": {
+    "id": "cmya5g5ir0050jhpwpj146lbp",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "TimeOver": {
+    "id": "cmya5g65v003o5huxcn53pkgg",
+    "frameCount": 56,
+    "speedMultiplier": 1
+  },
+  "Victory03": {
+    "id": "cmya5gwyw0001ql1tuubyn9uv",
+    "frameCount": 56,
+    "speedMultiplier": 1
   }
 }

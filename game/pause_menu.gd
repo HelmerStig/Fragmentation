@@ -7,7 +7,8 @@ const Fight = preload("res://fight.gd")
 const VIRTUAL_SIZE := Vector2(1920.0, 1200.0)
 const PORTRAITS := {
 	"KKK": preload("res://generated/portrait-kkk.png"),
-	"Slave": preload("res://generated/portrait-slave.png")
+	"Slave": preload("res://generated/portrait-slave.png"),
+	"Nazy": preload("res://generated/portrait-nazy.png")
 }
 
 const COLOR_P1 := Color("#22ff44")

@@ -38,6 +38,7 @@ Object.assign(names,{IronBarrage:'Iron Barrage',Tempest:'Tempest',Unchained:'Unc
 Object.assign(names,{DriveImpact:'Shatter',FrontThrow:'Front Throw',BackThrow:'Back Throw',IronSwing:'Iron Swing',SkullCrusher:'Skull Crusher'});
 Object.assign(names,{Surge:'Surge',Deflect:'Deflect',PerfectDeflect:'Perfect Deflect',Overload:'Overload',WallCrush:'Wall Crush'});
 const victoryLabels={
+  Nazy:{Victory01:'Mento alto',Victory02:'Risata di scherno',Victory03:'Cappello e frustino'},
   KKK:{Victory01:'Arrogante',Victory02:'Risata',Victory03:'Scherno'},
   Slave:{Victory01:'Pugno alzato',Victory02:'Mano sul cuore',Victory03:'Urlo di vittoria'}
 };
@@ -155,7 +156,8 @@ const combatAudio=(()=>{
   const button=$('#combatAudio'),buffers=new Map();
   const lines={
     KKK:["Your judgment has come.","You should have stayed away.","Go on. Make your peace."],
-    Slave:["I'm done running.","You remember these chains?","This time, I walk free."]
+    Slave:["I'm done running.","You remember these chains?","This time, I walk free."],
+    Nazy:["Stillgestanden! Der Kampf beginnt!","Du wagst es, dich mir in den Weg zu stellen?","Ordnung wird heute mit Gewalt geschaffen!"]
   };
   const introLine=$('#introLine'),introFile=$('#introFile'),status=$('#introStatus');
   const recordings=new Map(),choices=new Map();
@@ -171,7 +173,12 @@ const combatAudio=(()=>{
     Inferno:{file:'kkk-inferno-sync',hit:2,lead:1370},
     JudgmentDay:{file:'kkk-judgment-day',hit:3,lead:1130},
     IronBarrage:{file:'slave-iron-barrage-sync',hit:3,lead:1230},
-    Tempest:{file:'slave-tempest',hit:4,lead:1320}
+    Tempest:{file:'slave-tempest',hit:4,lead:1320},
+    FinalWarning:{file:'nazy-final-warning',lead:420},
+    ToxicCurtain:{file:'nazy-toxic-curtain',lead:360},
+    HellsBreath:{file:'nazy-hells-breath',lead:340},
+    FiringSquad:{file:'nazy-firing-squad',hit:1,lead:850},
+    ToxicDominion:{file:'nazy-toxic-dominion',hit:1,lead:950}
   };
   let specialKey;
   const dialogueKey=()=>specialKey||(speaker?introLine.value:null);
@@ -181,17 +188,21 @@ const combatAudio=(()=>{
     KKK2:'audio/voice-kkk-intro-3.wav',
     Slave0:'audio/voice-slave-intro-1.wav',
     Slave1:'audio/voice-slave-intro-2.wav',
-    Slave2:'audio/voice-slave-intro-3.wav'
+    Slave2:'audio/voice-slave-intro-3.wav',
+    Nazy0:'audio/voice-nazy-intro-1.wav',
+    Nazy1:'audio/voice-nazy-intro-2.wav',
+    Nazy2:'audio/voice-nazy-intro-3.wav'
   };
   for(const [key,cue] of Object.entries(specials))bundled[key]='audio/voice-'+cue.file+'.wav';
   const loading=new Map();
   // Milliseconds relative to the first moving frame, including the charge freeze.
   const cinema={
     BurningCross:[[-500,.33],[1160,.06],[2140,0,2],[3930,0]],
-    Unchained:[[-500,0],[1250,0],[2460,0,2],[4120,0,2]]
+    Unchained:[[-500,0],[1250,0],[2460,0,2],[4120,0,2]],
+    TotalWar:[[-500,0],[1250,0],[2500,0,2],[4150,0,2]]
   };
   for(const [move,rows] of Object.entries(cinema)){
-    const file=move==='BurningCross'?'kkk-burning-cross':'slave-unchained';
+    const file=move==='BurningCross'?'kkk-burning-cross':move==='TotalWar'?'nazy-total-war':'slave-unchained';
     rows.forEach((_,i)=>{
       bundled[move+i]='audio/voice-'+file+'-0'+(i+1)+'.wav';
     });
@@ -384,7 +395,7 @@ const combatAudio=(()=>{
     }
     if(chargeClip||c?.paired||c?.shots||c?.cloud||c?.jet||move==='Dizzy')current??=[];
     speaker=move==='Intro'&&lines[c.name]?c.name:null;
-    const baseMove=({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
+    const baseMove=c?.shots?'FinalWarning':c?.cloud?'ToxicCurtain':c?.jet?'HellsBreath':({PhantomKick:'SpectralMarch',ChainUppercut:'ChainHook'})[move]||move;
     specialKey=specials[baseMove]||cinema[baseMove]?baseMove:null;
     if(specialKey){
       unlockDialogue();

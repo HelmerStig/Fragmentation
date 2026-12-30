@@ -193,7 +193,7 @@ const fireSfx=(()=>{
 // Vocal efforts are independent of impact sounds and use the attacker's own timing.
 const voiceSfx=(()=>{
   const takes=['breath','effort','power','gasp','hurt','ko'];
-  const sounds=['kkk','slave'].flatMap(id=>takes.map(t=>'voice-'+id+'-'+t));
+  const sounds=['kkk','slave','nazy'].flatMap(id=>takes.map(t=>'voice-'+id+'-'+t));
   const events={
     Block:[['impact','breath',.29]],CrouchBlock:[['impact','breath',.28,.94]],
     HurtHigh:[['impact','hurt',.77,1.05]],HurtMedium:[['impact','gasp',.68]],
@@ -211,7 +211,7 @@ const voiceSfx=(()=>{
     JudgmentDay:[[16,'power',.75,.9]],
   };
   function cues(c){
-    if(!['KKK','Slave'].includes(c?.name))return [];
+    if(!['KKK','Slave','Nazy'].includes(c?.name))return [];
     let rows=events[c.move];
     if(c.move==='SweepKnockdown')rows=[[c.name==='Slave'?26:31,'gasp',.57]];
     if(timing.hasPhases(c))rows=[[timing.jumpPhases(c)[1],'breath',.32,1.08]];

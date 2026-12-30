@@ -46,6 +46,12 @@ foreach($name in $settings.PSObject.Properties.Name){
  if($Character -eq 'Nazy'){
   # Single strikes, excluding baked impact flashes and trailing sparks (zero-based).
   $clean=@{
+   # Skip the baked impact ring and hold the last clean pose during the crop swings.
+   'cmya5fyfh00bsj3c0p07sy3tg'=(0..34)+(39..55)
+   'cmya5g5ir0050jhpwpj146lbp'=(0..33)+(@(33)*6)+(41..55)
+   'cmya5fhcv00b5j3c0svrwln3j'=(0..11)+(16..55)
+   'cmya5fwok00boj3c0wf5mkmfk'=(0..5)+(10..55)
+   'cmya5g65v003o5huxcn53pkgg'=(0..5)+(8..19)+(22..27)+(30..55)
    'cmya33ogl0002xdkqrgxub9s5'=(0..18)+(29..38)+(40..55)
    # Hold clean aim while the procedural jet is active.
    'cmya24i4f002jha7plop8o05l'=(0..15)+(@(16)*16)+(35..55)
@@ -232,7 +238,7 @@ foreach($name in $settings.PSObject.Properties.Name){
    }elseif($name -eq 'HeavyKnockback' -and $i -gt 17 -and $i -lt 35){
     $lift=[int](78*[Math]::Sin([Math]::PI*($i-17)/18))
    }
-   if($name -eq 'KO' -and $i -gt 39 -and $i -lt 45){
+   if($name -eq 'KO' -and $Character -ne 'Nazy' -and $i -gt 39 -and $i -lt 45){
     $lift=[int](12*[Math]::Sin([Math]::PI*($i-40)/5))
    }
    if($name -eq 'SweepKnockdown' -and $i -gt 10 -and $i -lt 31){
