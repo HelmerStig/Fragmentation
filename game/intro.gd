@@ -1,6 +1,7 @@
 extends Node2D
 
 const LINES = {
+	"Nazy":["Attenti! Inizia il combattimento!","Osi metterti sulla mia strada?","Oggi imporrò l'ordine con la forza!"],
 	"KKK":["È giunta l'ora del tuo giudizio.","Dovevi restare lontano.","Avanti. Fa' pace con la tua coscienza."],
 	"Slave":["Ho smesso di scappare.","Ti ricordi queste catene?","Stavolta me ne vado libero."]
 }
@@ -9,6 +10,7 @@ var shutter = 0.
 var title_font = preload("res://result_title.gd").make_font()
 
 const CUES = {
+	"Nazy":[],
 	"KKK":[[6,"robe-hem",.32],[30,"robe-turn",.4]],
 	"Slave":[[3,"chain-drag",.31],[26,"chain-tension",.51]]
 }

@@ -42,6 +42,7 @@ func _ready():
 	dust_sprite.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
 	for moves in sim.SPECIALS.values():
 		for move in moves:
+			if move in sim.SPECIALS.Nazy: continue
 			atlases[move] = load("res://generated/fx-"+move+".png")
 	chain.region_enabled = true
 	chain.z_index = -3 # The extended cable passes behind the opponent even before contact.
@@ -177,7 +178,7 @@ func special_heat(mat,follow):
 
 func fire_source():
 	var caster = fire_actor()
-	if sim.throws.collar() and sim.throws.time>=sim.throws.RELEASE:
+	if sim.throws.collar() and not sim.throws.nazy and sim.throws.time>=sim.throws.RELEASE:
 		var t = sim.throws.time-sim.throws.RELEASE
 		return Vector4(caster.x-640+caster.face*125,-365,.86*(1.-smoothstep(0.,5.,t)),.18)
 	if caster.action=="JudgmentDay":
@@ -413,6 +414,9 @@ func _draw():
 		if fighter.overload and sim.round_over=="": draw_overload(fighter)
 		if fighter.action=="Dizzy": draw_birds(fighter)
 	for f in sim.fighters:
+		if f.action in sim.SPECIALS.Nazy:
+			preload("res://nazy_fx.gd").paint(self,f,sim.clip(f))
+			continue
 		if f.action=="JudgmentDay": judgment(f)
 		if f.action=="Tempest": tempest(f)
 		if f.action=="Inferno": inferno(f)

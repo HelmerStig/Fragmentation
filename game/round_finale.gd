@@ -41,7 +41,7 @@ static func step(sim):
 		if f.action=="HeavyKnockback":
 			var edge = 128-sim.stage_extension
 			f.x = clampi(f.x-f.face*maxi(0,8-int(f.age/3)),edge,1280-edge)
-			if not f.landed and sim.boxes.pose(sim.clip(f),f.age).frame >= (31 if f.id=="Slave" else 36):
+			if not f.landed and sim.boxes.pose(sim.clip(f),f.age).frame >= sim.RULES[f.id].HEAVY_LAND:
 				f.landed = true
 				sim.dust_events.append({"x":f.x,"power":2,"dir":-f.face})
 			if f.age+1>=sim.clip(f).duration_ticks: sim.change(f,"Grounded")

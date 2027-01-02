@@ -15,6 +15,7 @@ var sim = Fight.new(256)
 var sheets = {}
 var rush_frames = [[],[]]
 var rush_echoes = []
+var upper_bodies = []
 var effects = preload("res://special_fx.gd").new()
 var stage
 var sprites = []
@@ -76,6 +77,13 @@ func _ready():
 		add_child(sprite)
 		sprite.material.set_shader_parameter("alternate",sprites.size()==1 and sim.lineup[0]==sim.lineup[1])
 		sprites.append(sprite)
+		var torso = Sprite2D.new()
+		torso.centered = false
+		torso.region_enabled = true
+		torso.use_parent_material = true
+		torso.hide()
+		sprite.add_child(torso)
+		upper_bodies.append(torso)
 		var echoes = []
 		for j in 3:
 			var echo = Sprite2D.new()
@@ -106,6 +114,13 @@ func _ready():
 		for move in ["Intro","Idle","Crouch","WalkForward","Dizzy","DriveImpact"]+Fight.RULES[f.id].SUPER_NAMES.slice(0,2)+Fight.JUMPS+Fight.DASHES+Fight.NORMALS+Fight.REACTIONS+Fight.DOWN_SEQUENCE+Fight.SPECIALS[f.id]:
 			var path = sim.clips[f.id+"/"+move].texture
 			sheets[path] = load("res://generated/"+path)
+	if "Nazy" in sim.lineup:
+		for move in ["FrontThrow","BackThrow"]:
+			var sheet = sim.clips["Nazy/"+move].texture
+			sheets[sheet] = load("res://generated/"+sheet)
+		for id in sim.lineup:
+			var sheet = id+"/Trimmed/GrabbedByNeck.png"
+			sheets[sheet] = load("res://generated/"+sheet)
 	for path in [sim.throws.FRONT_SHEET,sim.throws.COLLAR_SHEET,sim.throws.BACK_SHEET,sim.throws.SKULL,sim.throws.SWING]:
 		sheets[path] = load("res://generated/"+path)
 	# Keep all gameplay layers before the stage's screen-reading CRT pass.
@@ -350,7 +365,7 @@ func _process(_delta):
 		var clip = sim.clip(f)
 		var frame = sim.boxes.pose(clip,f.age)
 		if sim.throws.owner<0 and f.throw_tick>=0:
-			if f.id=="KKK" or f.throw_landed:
+			if f.id in ["KKK","Nazy"] or f.throw_landed:
 				frame = sim.throws.pose(sim,i)
 		if sim.throws.owner>=0:
 			frame = sim.throws.pose(sim,i)
@@ -384,7 +399,7 @@ func _process(_delta):
 		sprite.position = foot-Vector2(0,f.y+(156.-offset)*1.11)*unit
 		# The back throw sheet includes the pivot. Mirror only for the starting side.
 		var facing = f.face
-		if frame.get("texture","") in [sim.throws.BACK_SHEET,sim.throws.SWING]:
+		if frame.get("texture","") in [sim.throws.BACK_SHEET,sim.throws.SWING,"Nazy/Trimmed/BackThrow.png"]:
 			if sim.throws.owner>=0: facing = sim.throws.direction
 			elif f.throw_landed: facing = -f.face
 		sprite.scale = Vector2(facing,1)*unit*1.11
@@ -428,9 +443,11 @@ func _process(_delta):
 		var depth = -camera.to_local(point).z
 		var pixel = 2.*depth*tan(deg_to_rad(camera.fov*.5))*unit/size.y
 		project_shadow(i,f,sprite,point,pixel,prone,offset,frame_y,facing)
+		if f.id=="Nazy":
+			preload("res://nazy_fx.gd").pose(sprite,upper_bodies[i],f,clip,int(frame.frame))
 		if stage.night: fire_light(sprite.material,point)
 		sprite.material.set_shader_parameter("flame",flame)
-		if i==sim.throws.owner:
+		if i==sim.throws.owner and not sim.throws.nazy:
 			throw_arm.apply(sprite,sim.throws,int(frame.frame)-1)
 		if f.id=="Slave" and i==effects.chain_actor(): effects.update_chain(f,sprite.material)
 	charge_fx.update_charge(self,size,unit)

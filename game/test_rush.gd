@@ -6,6 +6,15 @@ func step(side,input):
 	sim.step(input if side==0 else 0,input if side==1 else 0)
 
 func _init():
+	for pair in [["KKK","Slave"],["Nazy","Slave"],["KKK","Nazy"],["Slave","Nazy"],["Nazy","KKK"]]:
+		sim.lineup=pair
+		if not run_pair():
+			quit(1)
+			return
+	print("OK Drive Rush both sides")
+	quit()
+
+func run_pair():
 	sim.training_mode = true
 	for i in 2:
 		var forward = F.RIGHT if i==0 else F.LEFT
@@ -61,7 +70,9 @@ func _init():
 		assert(sim.fighters[i].action=="DashForward" and not sim.fighters[i].rush)
 		assert(sim.fighters[i].drive==600)
 		var start_x = sim.fighters[i].x
-		for t in 19: step(i,0)
+		var dash_ticks = ceili(sim.clip(sim.fighters[i]).duration_ticks)
+		assert(dash_ticks==(28 if sim.fighters[i].id=="Nazy" else 19))
+		for t in dash_ticks: step(i,0)
 		assert(absi(sim.fighters[i].x-start_x)*3==F.Drive.RUSH_DISTANCE)
 		sim.reset()
 		var rival = sim.fighters[1-i]
@@ -81,5 +92,4 @@ func _init():
 		while sim.freeze: step(i,0)
 		step(i,0)
 		assert(sim.fighters[i].lights==2 and F.Drive.surge_energy(sim,sim.fighters[i])==0.)
-	print("OK Drive Rush both sides")
-	quit()
+	return true

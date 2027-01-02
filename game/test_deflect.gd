@@ -4,6 +4,15 @@ var sim=F.new(75)
 func step(side,defense,attack):
 	sim.step(defense if side==0 else attack,attack if side==0 else defense)
 func _init():
+	for pair in [["KKK","Slave"],["Nazy","Slave"],["KKK","Nazy"],["Slave","Nazy"],["Nazy","KKK"]]:
+		sim.lineup=pair
+		if not run_pair():
+			quit(1)
+			return
+	print("OK Deflect")
+	quit()
+
+func run_pair():
 	sim.training_mode=true
 	for i in 2:
 		for attack in [F.PUNCH,F.DOWN|F.LIGHT_KICK,F.DRIVE]:
@@ -44,5 +53,4 @@ func _init():
 		sim.shots.append({"owner":1-i,"age":-1,"burst":-1,"dir":sim.fighters[1-i].face,"speed":1.,"x":sim.fighters[1-i].x})
 		step(i,F.PARRY,0)
 		assert(sim.impacts.size()==1 and sim.impacts[0].perfect and sim.shots[0].burst==0)
-	print("OK Deflect")
-	quit()
+	return true

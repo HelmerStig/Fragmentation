@@ -1,7 +1,16 @@
 extends SceneTree
 const Fight=preload("res://fight.gd")
+var sim=Fight.new(180)
 func _init():
-	var sim=Fight.new(180)
+	for pair in [["KKK","Slave"],["Nazy","Slave"],["KKK","Nazy"],["Slave","Nazy"],["Nazy","KKK"]]:
+		sim.lineup=pair
+		if not run_pair():
+			quit(1)
+			return
+	print("OK Drive Impact")
+	quit()
+
+func run_pair():
 	sim.training_mode=true
 	for i in 2:
 		for mode in ["high","low","counter","empty","hit","miss","grab","stun"]:
@@ -62,5 +71,4 @@ func _init():
 		sim.special_contact(1,"GroundBreaker",Vector2.ZERO,-1)
 		sim.Drive.contacts(sim)
 		assert(sim.impacts[0].get("armored",false)==(t<2))
-	print("OK Drive Impact")
-	quit()
+	return true

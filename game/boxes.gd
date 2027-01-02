@@ -69,7 +69,7 @@ func _ready():
 	panel.add_theme_constant_override("separation",7)
 	add_child(panel)
 	label_for("FRAGMENTATION   /   COLLISIONI").add_theme_color_override("font_color",COLORS[1])
-	character = menu(["KKK","Slave"],refresh_moves)
+	character = menu(preload("res://fight.gd").RULES.keys(),refresh_moves)
 	animation = menu([],select_move)
 	menu(["Hurtbox   /   vulnerabilità","Hitbox   /   attacco"],select_mode)
 	info = label_for("")

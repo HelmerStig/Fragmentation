@@ -20,7 +20,11 @@ func run():
 	var audio = Probe.new()
 	var played = audio.played
 	root.add_child(audio)
-	assert(audio.cues.size()==76)
+	assert(audio.cues.size()==76+Fight.SPECIALS.Nazy.size())
+	for move in Fight.SPECIALS.Nazy:
+		var rows = audio.cues["Nazy/"+move]
+		assert(rows.size()>0 and rows[0][1].begins_with("voice-nazy-"))
+		assert(audio.streams[rows[0][1]].get_length()>0.)
 	for i in 2:
 		var prefix = ["voice-kkk-burning-cross-0","voice-slave-unchained-0"][i]
 		for miss in [false,true]:
@@ -124,5 +128,5 @@ func run():
 	audio.reset()
 	await create_timer(.15).timeout
 	audio.free()
-	print("OK 76 movement and attack audio timelines")
+	print("OK 85 movement and attack audio timelines")
 	quit()

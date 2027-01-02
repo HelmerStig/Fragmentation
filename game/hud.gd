@@ -46,14 +46,14 @@ var stun_bars = []
 var stun_shadows = []
 var super_bars = []
 var super_shadows = []
-var timer_shadow = ColorRect.new()
+var timer_shadow: ColorRect
 var name_labels = []
 var stun_labels = []
 var lv_labels = []
-var timer_label = Label.new()
-var mode_label = Label.new()
-var banner_label = Label.new()
-var sub_banner_label = Label.new()
+var timer_label: Label
+var mode_label: Label
+var banner_label: Label
+var sub_banner_label: Label
 
 var hp_trail = [100., 100.]
 var hp_hold = [0, 0]

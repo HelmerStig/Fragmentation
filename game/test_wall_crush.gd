@@ -2,6 +2,15 @@ extends SceneTree
 const F=preload("res://fight.gd")
 var sim=F.new()
 func _init():
+	for pair in [["KKK","Slave"],["Nazy","Slave"],["KKK","Nazy"],["Slave","Nazy"],["Nazy","KKK"]]:
+		sim.lineup=pair
+		if not run_pair():
+			quit(1)
+			return
+	print("OK Wall Crush")
+	quit()
+
+func run_pair():
 	sim.training_mode=true
 	sim.stage_extension=840
 	for i in 2:
@@ -43,5 +52,4 @@ func _init():
 				elif wall>=0:assert(held==(60 if mode=="overload" else 42) and dizzy,mode)
 				if mode=="guard": assert(v.hp==100)
 				if mode=="deflect":assert(not dizzy)
-	print("OK Wall Crush")
-	quit()
+	return true

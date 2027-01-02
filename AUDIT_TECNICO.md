@@ -20,7 +20,23 @@ I conteggi usano unità diverse. Il manifesto attuale contiene 106 clip. La proi
 
 ## P0 — Blocchi per un incontro con Nazy
 
-### 1. Il generatore pubblica dati incompleti
+### 1. Generatore degli atlanti — pubblicato e verificato in Godot
+
+Export pubblicato con **167 mosse e 172 atlanti**. Godot 4.7.2 ha caricato tutte le texture alle dimensioni previste. Le 106 mosse originali coincidono campo per campo. Ai 168 fogli della prima prova si aggiungono quattro dipendenze dirette di throws.gd. Superati i test delle prese, 880 casi della matrice e 360 casi di pressione su KKK e Slave.
+
+Il [confronto iniziale](benchmarks/atlas-deltas.csv) registra per 99 fogli il numero di componenti diversi, il massimo scarto e la somma degli scarti assoluti a 8 bit. In 87 casi cambiano anche alfa e colori premoltiplicati. Per evitare regressioni [atlas-baseline.json](tools/atlas-baseline.json) identifica le coppie sorgente e PNG già distribuite tramite SHA-256. I 103 PNG preesistenti sono rimasti identici. Le sorgenti modificate vengono rigenerate. Se manca un PNG storico, recuperarlo da Git per mantenere la resa originale. I 69 nuovi PNG coincidono con la prova isolata.
+
+| Comando | Effetto |
+|---|---|
+| `node tools/game-data.cjs --check` | Controlla riferimenti e regioni sorgente senza generare file |
+| `node tools/game-data.test.cjs` | Testa dipendenze, errori, pubblicazione e ripristino |
+| `node tools/game-data.cjs --preview` | Genera in una nuova cartella isolata sotto game |
+| `node tools/game-data.cjs --atlases-only` | Pubblica PNG e manifesto nel gioco senza rigenerare audio e stage |
+| `node tools/game-data.cjs` | Export completo, inclusi stage e audio |
+
+Il manifesto viene sostituito per ultimo. In caso di errore di scrittura gestito il generatore ripristina i file precedenti. Un arresto improvviso del processo può richiedere recupero manuale dalla cartella temporanea.
+
+#### Diagnosi iniziale prima della correzione
 
 [tools/game-data.cjs](tools/game-data.cjs), righe 4–23, scrive il manifesto prima di produrre gli atlanti. Filtra la texture principale per nome e aggiunge a mano risorse di KKK e Slave. Le dipendenze dei singoli frame possono quindi sfuggire al filtro.
 
@@ -34,20 +50,23 @@ Ho simulato la selezione senza sovrascrivere il gioco. Unendo `texture` e `frame
 
 Il conteggio non copre risorse esterne al manifesto come `GrabbedByNeck.png`, effetti e illustrazioni cinematiche. La proiezione perde anche il valore numerico `on_hit = 4` di DriveImpact per KKK e Slave. Verificare il comportamento in assenza del campo prima di accettare la differenza.
 
-- [ ] Raccogliere tutte le dipendenze per clip e frame più una lista esplicita di risorse esterne. Aggiungere un test che fallisca se manca anche un solo foglio.
-- [ ] Verificare Python e Pillow per [atlases.py](tools/atlases.py). Nell'ambiente è emerso solo l'alias WindowsApps di Python. L'esecuzione completa resta da provare.
-- [ ] Generare in una directory temporanea, verificare scala e coordinate dopo il ridimensionamento da 768 a 512, confrontare le 106 clip esistenti e pubblicare insieme manifesto e atlanti solo a controlli superati. Tenere separata la rigenerazione audio.
-- [ ] Importare in una copia pulita del progetto e caricare ogni texture con Godot. Criterio minimo per il catalogo attuale di Nazy — 54 su 54, nessun riferimento irrisolto, nessuna variazione ingiustificata per KKK e Slave.
+- [x] Raccogliere dipendenze per clip e frame e fogli esterni delle prese. Testare la mancanza di un foglio.
+- [x] Verificare [atlases.py](tools/atlases.py) con Python 3.14 e Pillow 12.3.0.
+- [x] Generare in isolamento, confrontare le 106 clip e verificare il caricamento in Godot.
+- [x] Verificare gli scarti, preservare i PNG storici e pubblicare gli atlanti nel gioco.
 
-### 2. Il combattimento presuppone due identità
+### 2. Roster interno — tre profili, due giocatori
 
-[fight.gd](game/fight.gd), righe 27–69, 128 e 241–374, usa tabelle per special, combo, parate e super con due soli personaggi. Alcuni percorsi indicizzano direttamente per ID, altri assegnano il comportamento di Slave per esclusione. Inserire un terzo ID nella selezione rischia errori a runtime o mosse errate. È un rischio dedotto dal codice, ancora da riprodurre in un incontro con Nazy.
+[fight.gd](game/fight.gd) registra i tre profili e controlla le clip obbligatorie in debug. [Nazy](game/combos/nazy.gd) usa valori iniziali di danno e combo da bilanciare. Il selettore delle collisioni segue il registro. Nazy resta fuori dal menu VS.
 
-- [ ] Definire un registro dei combattenti con ID, mosse, regole combo, ritratto e risorse obbligatorie. Validarlo prima del caricamento. Separare i due posti giocatore dalla dimensione del roster.
-- [ ] Provare prima Nazy contro ciascun avversario su uno stage esistente, invertendo i lati. Verificare movimento, orientamento, salto, guardia alta e bassa, reazioni, atterraggio, rialzo e tutti i 18 normali.
-- [ ] Verificare hitbox e hurtbox per avvio, attività e recupero con [boxes.gd](game/boxes.gd). Estendere il selettore dell'editor e aggiungere correzioni dove servono.
-- [ ] Portare Shatter, Surge, Deflect, Perfect Deflect, Overload e Wall Crush. In [combat-clips.js](demo-moves/combat-clips.js) la funzione `addNazyFracture` adatta il modello di Slave. Controllare costi, finestre, blocco e recupero nel motore.
-- [ ] Estendere [throws.gd](game/throws.gd) usando [paired.js](demo-moves/paired.js) come riferimento. Provare entrambe le prese con Nazy attaccante e vittima, anche all'angolo. Controllare aggancio, cambio lato, rilascio e ritorno al controllo.
+- [x] [Matrice dei normali](game/test_roster.gd) superata con 864 casi fra centro e angolo, colpo, guardia e mancanza di contatto, entrambi i lati e i due ruoli.
+- [x] [Quattro incontri su Cotton Field](game/test_roster_stage.gd) completati in modalità headless con avversario passivo, intro silenziata, avanzamento, pugno leggero e KO fino alla vittoria.
+- [x] Definire hitbox e hurtbox per i 18 normali di Nazy in [capsules.gd](game/capsules.gd). Verificati i fotogrammi di inizio attivit? e le collisioni simulate. Nazy ? disponibile anche nell?editor.
+- [x] Estendere le prove di Shatter, Surge, Deflect, Perfect Deflect, Overload e Wall Crush ai quattro abbinamenti con Nazy, oltre a KKK contro Slave. Lo scatto ordinario di Nazy dura 28 tick.
+- [x] Integrare le due prese di Nazy e le reazioni alle prese degli altri personaggi. [Test prese](game/test_throws.gd) con 200 casi su cinque coppie ordinate, inclusi angoli, interruzione e cambio lato. Su Cotton Field verificati 16 casi con caricamento dei fogli, limiti dei fotogrammi, danno e recupero.
+- [ ] Verificare in tempo reale la sovrapposizione delle mani nelle prese e le transizioni fra pose. Le prove su stage sono headless e non includono ascolto o valutazione visiva del rendering.
+- [x] Integrare le tre special nelle nove varianti di potenza. [Test di combattimento](game/test_nazy_specials.gd) superato su 192 casi con input, tempi di impatto, parata, Deflect, interruzione, colpi a vuoto e anti-air. [Verifica grafica su Cotton Field](game/test_special_stage.gd) con driver Windows e [anteprima delle nove varianti](benchmarks/nazy-specials.png). Collegate le tre voci esistenti. Restano da bilanciare danni e portate e da valutare il mix audio.
+- [ ] Collegare le super di Nazy prima di abilitarlo nel menu pubblico.
 - [ ] Aggiornare [cpu_controller.gd](game/cpu_controller.gd) e [cinema.gd](game/cinema.gd). Verificare che ogni azione CPU sia legale e che lo zoom coinvolga anche lo scenario.
 
 ## P1 — Mosse e presentazione
@@ -120,7 +139,7 @@ Con e senza CRT il combattimento riporta 60 FPS arrotondati. Entrambi i percenti
 
 ## Ordine di lavoro consigliato
 
-1. Correggere e testare l'export in isolamento, con controllo delle regressioni di DriveImpact e import pulito.
-2. Ottenere un incontro interno completo contro KKK e Slave su uno stage esistente, con controlli e collisioni verificati da entrambi i lati.
-3. Completare prese, special, super, CPU e fine round. Estendere matrice e test di pressione a Nazy prima di abilitarlo nel menu.
+1. Completato — export, controllo DriveImpact e import degli atlanti.
+2. Completati gli incontri interni su Cotton Field. Proseguire con la verifica visiva e le tecniche dedicate.
+3. Completare super, CPU e fine round. Estendere i test di pressione a Nazy prima di abilitarlo nel menu.
 4. Verificare le sei coppie nel menu, integrare lo stage e l'audio, ripetere benchmark ed export Windows.

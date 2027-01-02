@@ -24,8 +24,7 @@ const AIR_PUNCHES = ["JumpingLightPunch","JumpingMediumPunch","JumpingHeavyPunch
 const AIR_KICKS = ["JumpingLightKick","JumpingMediumKick","JumpingHeavyKick"]
 const AIR_NORMALS = AIR_PUNCHES+AIR_KICKS
 const NORMALS = PUNCHES+KICKS+CROUCH_PUNCHES+CROUCH_KICKS+AIR_NORMALS
-const SPECIALS = {"KKK":["Purification","Hellfire","SpectralMarch","PhantomKick"],
-	"Slave":["ChainHook","ChainUppercut","IronCyclone","GroundBreaker"]}
+
 const FX_UNIT = .74
 const FIRE_SPEED = [.92,1.15,1.42]
 # Source pivot, execution ticks and recovery ticks at 60 Hz. Keep the demo's
@@ -50,7 +49,18 @@ const SPECIAL_ACTIVE = {
 }
 const KICK_MASK = LIGHT_KICK|MEDIUM_KICK|HEAVY_KICK
 const PUNCH_MASK = PUNCH|MEDIUM|HEAVY
-const RULES = {"KKK":preload("res://combos/kkk.gd"),"Slave":preload("res://combos/slave.gd")}
+const RULES = {
+	"KKK":preload("res://combos/kkk.gd"),
+	"Slave":preload("res://combos/slave.gd"),
+	"Nazy":preload("res://combos/nazy.gd")
+}
+static var SPECIALS = special_lists()
+
+static func special_lists():
+	var lists = {}
+	for id in RULES: lists[id] = RULES[id].SPECIALS
+	return lists
+
 const HIT_REACTIONS = ["HurtHigh","HurtMedium","HurtLow","HurtCrouched"]
 const BUFFER_TICKS = 5
 const SCALE = [100,90,80,70,60,50,40,30]
@@ -125,11 +135,17 @@ func _init(offset_from_center=232):
 	assert(data.schema == "fragmentation.moves.v1" and data.ticks_per_second == 60)
 	for m in data.moves:
 		clips[m.character + "/" + m.move] = m
-	for id in ["KKK","Slave"]:
+	for id in RULES:
+		for move in NORMALS+JUMPS+DASHES+REACTIONS+DOWN_SEQUENCE+SPECIALS[id]+RULES[id].SUPER_NAMES+["Idle","WalkForward","WalkBackward","Crouch","Intro","Dizzy","DriveImpact","TimeOver","Victory01","Victory02","Victory03"]:
+			assert(clips.has(id+"/"+move),"Missing clip "+id+"/"+move)
 		clips[id+"/Parry"] = clips[id+"/Block"]
 	reset()
 
+func valid_lineup(pair):
+	return pair.size()==2 and RULES.has(pair[0]) and RULES.has(pair[1])
+
 func reset():
+	assert(valid_lineup(lineup),"Invalid lineup "+str(lineup))
 	wall_burst = {}
 	cinematic_ko = false
 	throws.owner = -1
@@ -238,8 +254,8 @@ func record_motion(f,buttons,pressed,dx):
 		f.down_tick = tick
 		f.diagonal = false
 	if buttons & DOWN and dx==f.face and tick-f.down_tick<=12: f.diagonal = true
-	if f.id=="Slave" and dx==f.face and buttons & DOWN and f.forward_tick<f.down_tick and tick-f.forward_tick<=16:
-		f.motion = -1
+	if f.id in ["Slave","Nazy"] and dx==f.face and buttons & DOWN and f.forward_tick<f.down_tick and tick-f.forward_tick<=16:
+		f.motion = 2 if f.id=="Nazy" else -1
 		f.motion_tick = tick
 	if dx and not buttons & DOWN and tick-f.down_tick<=12:
 		f.motion = dx*f.face
@@ -256,14 +272,10 @@ func special_input(f,buttons,pressed,dx):
 
 func begin_special(f,pressed,bare=false):
 	var kick = pressed & KICK_MASK
-	var move
+	var move = RULES[f.id].special(f.motion,kick,bare)
+	if move.is_empty(): return false
 	f.power = 1 if bare else 2 if pressed & (HEAVY|HEAVY_KICK) else 1 if pressed & (MEDIUM|MEDIUM_KICK) else 0
-	if f.id=="KKK":
-		if kick or bare: move = "SpectralMarch"
-		else: move = "Purification" if f.motion>0 else "Hellfire"
-	elif kick: move = "GroundBreaker"
-	elif f.motion<0: move = "IronCyclone"
-	else: move = "ChainHook"
+	if f.id=="Nazy": move += ["","Medium","Heavy"][f.power]
 	f.origin = f.x
 	f.clock = 0
 	f.kick_queued = false
@@ -280,7 +292,7 @@ func begin_special(f,pressed,bare=false):
 
 # Super playback will consume this gate once its assets and meter are available.
 func can_cancel_super(f,level):
-	if level<1 or level>3 or tick>f.cancel_until: return false
+	if level<1 or level>RULES[f.id].SUPER_NAMES.size() or tick>f.cancel_until: return false
 	if f.action in NORMALS: return f.action not in AIR_NORMALS
 	return level in RULES[f.id].SUPER_ROUTES.get(f.action,[])
 
@@ -414,7 +426,7 @@ func locomotion(f, buttons, pressed, dx):
 	if f.action=="SweepKnockdown":
 		f.x += roundi(f.push)
 		f.push = move_toward(f.push,0.,1.)
-		var land_frame = 26 if f.id=="Slave" else 31
+		var land_frame = RULES[f.id].SWEEP_LAND
 		if not f.landed and boxes.pose(clip(f),f.age).frame>=land_frame:
 			f.landed = true
 			dust_events.append({"x":f.x,"power":1,"dir":signi(int(f.push))})
@@ -425,7 +437,7 @@ func locomotion(f, buttons, pressed, dx):
 		if f.wall_hold>0:
 			Drive.wall_step(self,f)
 			return
-		var land_frame = 27 if f.id=="Slave" else 25
+		var land_frame = RULES[f.id].AIR_LAND
 		var c = clip(f)
 		var land_tick = c.frames[clampi(land_frame-c.start,0,c.frames.size()-1)].at_tick
 		if f.y>0:
@@ -458,7 +470,7 @@ func locomotion(f, buttons, pressed, dx):
 	if f.action=="HeavyKnockback":
 		f.x += roundi(f.push)
 		f.push = move_toward(f.push,0.,0.85)
-		var land_frame = 31 if f.id=="Slave" else 36
+		var land_frame = RULES[f.id].HEAVY_LAND
 		if not f.landed and boxes.pose(clip(f),f.age).frame>=land_frame:
 			f.landed = true
 			dust_events.append({"x":f.x,"power":2,"dir":signi(int(f.push))})
@@ -652,7 +664,7 @@ func score_hit(hit):
 	attacker.display_hits = attacker.hits
 	attacker.display_damage = attacker.damage
 	attacker.display_until = tick+65
-	if victim.action=="AirHurt": victim.juggles+=1
+	if victim.action=="AirHurt" and not hit.get("sustain",false): victim.juggles+=1
 
 func resolve_normals():
 	# Collect both contacts first so attacks on the same tick can trade.
@@ -670,7 +682,7 @@ func resolve_normals():
 		var point = boxes.contact_point(f,clip(f),victim,clip(victim))
 		if point==null: continue
 		var back = LEFT if victim.face==1 else RIGHT
-		var low = f.action in CROUCH_KICKS or (f.id=="KKK" and f.action=="CrouchingMediumPunch") or (f.id=="Slave" and f.action=="CrouchingHeavyPunch")
+		var low = f.action in CROUCH_KICKS or f.action==RULES[f.id].LOW_PUNCH
 		var crouched = victim.action in CROUCH_PUNCHES or victim.action in CROUCH_KICKS or victim.action in ["Crouch","CrouchBlock","HurtCrouched"]
 		var low_guard = victim.action=="CrouchBlock" or (victim.action=="Crouch" and (victim.previous & (DOWN|back))==(DOWN|back))
 		var high_guard = victim.action=="Block" or (victim.action=="WalkBackward" and (victim.previous & back)!=0)
@@ -725,6 +737,9 @@ func resolve_normals():
 			victim.landed = false
 			victim.push = hit.dir*([8.,11.,14.][power] if hit.anti_air else [6.,9.,12.][power])
 			victim.vy = [11.,15.,19.][power] if hit.anti_air else [7.,10.,13.][power]
+			if hit.get("sustain",false):
+				victim.vy = 4.7
+				victim.push = 0.
 			if hit.get("special","")=="IronBarrage" and hit.knock:
 				victim.vy = 23.
 				victim.push = hit.dir*11.
@@ -762,12 +777,13 @@ func resolve_normals():
 		if hit.has("next_hit"):
 			victim.stun = hit.next_hit+2
 			victim.push = hit.dir*1.5
-			if hit.special in LEVEL_THREE: victim.push = 0.
+			if hit.special in LEVEL_THREE or hit.get("sustain",false): victim.push = 0.
 		if hit.blocked and victim.overload: victim.stun += Drive.EXTRA_BLOCK
 		if hit.get("grab",false):
 			victim.stun = 32
 			victim.push = 0.
 		var reaction = "HurtMedium" if power==1 else "HurtHigh"
+		if hit.get("reaction","") in HIT_REACTIONS: reaction = hit.reaction
 		if hit.low or (hit.kick and power==0 and not hit.air): reaction = "HurtLow"
 		if hit.crouched: reaction = "HurtCrouched"
 		if hit.blocked: reaction = "CrouchBlock" if hit.crouched else "Block"
@@ -839,7 +855,7 @@ func read_command(f,keys):
 func try_super(i,input):
 	var f = fighters[i]
 	var level = f.super_level
-	if not level: return false
+	if level<1 or level>RULES[f.id].SUPER_NAMES.size(): return false
 	if f.action=="Parry": return false
 	if throws.owner>=0 or f.throw_tick>=0: return false
 	if match_rules and f.meter < level*100.: return false
@@ -1182,6 +1198,9 @@ func resolve_specials():
 		var m = clip(f)
 		var dt = f.age-m.impact_tick
 		if dt<0: continue
+		if f.id=="Nazy":
+			RULES[f.id].contact(self,i,m)
+			continue
 		var distance = (v.x-f.x)*f.face
 		var point = Vector2(v.x,-v.y-215)
 		if move=="Purification":

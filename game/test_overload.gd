@@ -4,6 +4,15 @@ var sim=F.new(80)
 func step(i,a,b=0):
 	sim.step(a if i==0 else b,b if i==0 else a)
 func _init():
+	for pair in [["KKK","Slave"],["Nazy","Slave"],["KKK","Nazy"],["Slave","Nazy"],["Nazy","KKK"]]:
+		sim.lineup=pair
+		if not run_pair():
+			quit(1)
+			return
+	print("OK Overload")
+	quit()
+
+func run_pair():
 	sim.training_mode=true
 	sim.match_rules=true
 	for i in 2:
@@ -41,12 +50,12 @@ func _init():
 			step(i,back,F.PUNCH if t==0 else 0)
 			if sim.impacts: break
 		assert(f.action=="Block" and f.stun==11 and f.hp==100)
-		for move in ["Purification" if i==1 else "GroundBreaker",F.LEVEL_THREE[1-i]]:
+		var attacker = sim.fighters[1-i].id
+		for move in F.SPECIALS[attacker]+F.RULES[attacker].SUPER_NAMES:
 			var hit={"target":i,"special":move,"strength":2,"blocked":true}
 			var hp=f.hp
 			sim.score_hit(hit)
 			assert(hit.damage>0 and f.hp==hp-hit.damage)
 		sim.next_round()
 		assert(not sim.fighters[i].overload and sim.fighters[i].drive==600)
-	print("OK Overload")
-	quit()
+	return true

@@ -30,8 +30,15 @@ func _ready():
 	variation.randomize()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"motion-audio.json"))
 	cues = data.cues
+	for move in preload("res://combos/nazy.gd").SPECIALS:
+		var key = "Nazy/"+move
+		if cues.has(key): continue
+		var voice = "final-warning" if move.begins_with("FinalWarning") else "toxic-curtain" if move.begins_with("ToxicCurtain") else "hells-breath"
+		cues[key] = [[0,"voice-nazy-"+voice,.75,1.,0.,"dialogue"]]
 	steps = data.steps
 	for name in steps+data.impacts: streams[name] = load(ROOT+name+".wav")
+	for name in ["voice-nazy-gasp","voice-nazy-hurt","voice-nazy-breath"]:
+		streams[name] = load(ROOT+name+".wav")
 	if ResourceLoader.exists(ROOT+"dizzy-birds.wav"):
 		streams["dizzy-birds"] = load(ROOT+"dizzy-birds.wav")
 	for name in data.impacts+["counter"]:
@@ -96,7 +103,8 @@ func update(sim):
 			if sim.wall_burst.boost: play_cue(side,[0,"chain-drop",.56,.74])
 		for i in 2:
 			if "drive-"+sim.fighters[i].id in sim.events:
-				play_cue(i,[0,"fire-ignite" if i==0 else "chain-tension",.72,.76])
+				var cue = {"KKK":"fire-ignite","Slave":"chain-tension"}.get(sim.fighters[i].id,"vortex-wind")
+				play_cue(i,[0,cue,.72,.76])
 				play_cue(i,[0,"whoosh-punch-heavy",.63,.65])
 			if "rush-"+sim.fighters[i].id in sim.events:
 				play_cue(i,[0,"vortex-wind",.43,1.65])
@@ -111,12 +119,16 @@ func update(sim):
 		if "throw-grip" in sim.events:
 			play_cue(sim.throws.owner,[0,"chain-tension" if sim.throws.swing() else "block-low",.64,.92])
 		if "throw-lift" in sim.events:
-			if sim.throws.collar(): play_cue(1,[0,"chain-link",.38,.88])
-			var sound = "chain-whip" if sim.throws.swing() else ("voice-slave-gasp" if sim.throws.collar() else "whoosh-punch-heavy")
-			play_cue(1 if sim.throws.collar() else sim.throws.owner,[0,sound,.76,.95])
+			var source = sim.throws.owner
+			var sound = "chain-whip" if sim.throws.swing() else "whoosh-punch-heavy"
+			if sim.throws.collar():
+				source = 1-source
+				if sim.fighters[source].id=="Slave": play_cue(source,[0,"chain-link",.38,.88])
+				sound = "voice-"+sim.fighters[source].id.to_lower()+"-gasp"
+			play_cue(source,[0,sound,.76,.95])
 		if "throw-release" in sim.events:
-			play_cue(0,[0,"whoosh-punch-heavy",.82,.83])
-			play_cue(0,[0,"fire-ignite",.32,1.26])
+			play_cue(sim.throws.owner,[0,"whoosh-punch-heavy",.82,.83])
+			if not sim.throws.nazy: play_cue(sim.throws.owner,[0,"fire-ignite",.32,1.26])
 		for hit in sim.impacts:
 			var target = hit.target
 			if hit.get("parried",false):
@@ -133,12 +145,12 @@ func update(sim):
 				continue
 			if hit.get("headbutt",false):
 				play_cue(target,[0,"punch-heavy",.96,.81,0.,enhanced])
-				play_cue(target,[0,"voice-kkk-hurt",.67,.96])
-				play_cue(1,[0,"chain-link",.38,1.08])
+				play_cue(target,[0,"voice-"+sim.fighters[target].id.to_lower()+"-hurt",.67,.96])
+				play_cue(1-target,[0,"chain-link",.38,1.08])
 				continue
 			if hit.get("special","")=="Throw":
 				play_cue(target,[0,"fall-heavy",.85,.88])
-				if not target: play_cue(target,[0,"chain-drop",.55,.91])
+				if sim.fighters[1-target].id=="Slave": play_cue(target,[0,"chain-drop",.55,.91])
 			if not hit.blocked and hit.has("special"):
 				var cues_on_hit = {
 					"ChainHook":[["chain-drop",.61,1.35],["punch-medium",.58,.91],["voice-kkk-gasp",.48,1.09]],

@@ -1,0 +1,414 @@
+{
+  "KKK/Trimmed/AirHurt.png": {
+    "source": "7dd09dfdff5d31859396f7c66e066108d76d9c2793f37e446b08da96809dc7c9",
+    "output": "a5db2bf9f826afea7f812de16b279e61f1c3df6e3eb4d8e3568e72e32c5995f2"
+  },
+  "KKK/Trimmed/BackThrow.png": {
+    "source": "c55c227cf16929c38b8c8712f753e35dcfabd33be3fa2fbc76b0c8e4bdfb41a5",
+    "output": "886d68a53e0699a57c09432d97151604c99866b08204b7a268aecf8de0d1b29f"
+  },
+  "KKK/Trimmed/Block.png": {
+    "source": "3ecbc5973cb4f66bd30117d60e538a368534686012ec0c5beac51a60784a9cef",
+    "output": "aed79f5790e037c5b02c4e4fed04eee0f021d3dfe2662d0731de946a235ca211"
+  },
+  "KKK/Trimmed/Crouch.png": {
+    "source": "59bd3594805688bde1ca77ae32bb6b31bb9274ae0c1bbabc70e22f77d69f0cd9",
+    "output": "b1f9ef78827ba0600c568d29b3919b12f011304c92ff4ad02b161268157775dd"
+  },
+  "KKK/Trimmed/CrouchBlock.png": {
+    "source": "f0089c5e5c40bafaad63ec8417f292ae6da8ea353467d23c8073878412e99a85",
+    "output": "8c2df3dd904defb349bcf8652394df7749cd1a5d1ab46098d92f4fd881885453"
+  },
+  "KKK/Trimmed/CrouchingHeavyKick.png": {
+    "source": "9cc7444dd63664e9990280539149486e93a7a0643ff454011229db19dc042527",
+    "output": "0ac7d3b043b731b6a6f4c830383c9ab73d12a974666523db7a6776d318c12aff"
+  },
+  "KKK/Trimmed/CrouchingHeavyPunch.png": {
+    "source": "f9a8548711a383e2d06f8fcee96e827d71c3d029bb3630b3dd38ba2ead7151b9",
+    "output": "89b2d81a5e84e2f7d81ab47e004ba7f2ac4fe957d0bebdd0eebde533abea275a"
+  },
+  "KKK/Trimmed/CrouchingLightKick.png": {
+    "source": "43f54cb67f59d2acd569526b9048643837f6d2ffb6cdeef5f94abe63afb9feae",
+    "output": "41d40d4a1a80f3e111b07fa417143ac83760dcb1a45296d990a779d5623794d9"
+  },
+  "KKK/Trimmed/CrouchingLightPunch.png": {
+    "source": "bebe879fc7cbb96b89bd4f074804f8bdce54cad411b1fcab758ea8e479d7e3de",
+    "output": "f077e8ed1ed85dc31062ac11bb0b2562a55d152346e88e15381e905bc7a9a361"
+  },
+  "KKK/Trimmed/CrouchingMediumKick.png": {
+    "source": "a74bf615f2db7cbeb98b008b58165cb25b3e67df5c10fac1d550cde2992e0575",
+    "output": "7c68e025b522c53e7d8161802f443e2f1d4e6327b00b4498f9da3252c6346a32"
+  },
+  "KKK/Trimmed/CrouchingMediumPunch.png": {
+    "source": "601a9e1b4ab7689fee8b06b3b53b4f08db05b12bf8f3e8aef0b9808387c01dc5",
+    "output": "453770fcb13e89fef93e2513e1cd53ffb105cb6b3eb7c502ab2ada7d7c7c4a6d"
+  },
+  "KKK/Trimmed/DashBackward.png": {
+    "source": "a6e880ca683747bd8a624208ea56a30120f8f26dc817d5e0b87190a10dd53ec6",
+    "output": "880e772b0ba75ff792810f65e656b6c552b8d2dbd35d86f16de0a81dd3ce5bcd"
+  },
+  "KKK/Trimmed/DashForward.png": {
+    "source": "58636ff45df8786011e7811671ea309e10dd0070cb85f1218dd8717be3ec304f",
+    "output": "a93ecaba69f53b73edeac1f191d4cbbf30c021cf7f1a61fd9ab01d5d12fb05c2"
+  },
+  "KKK/Trimmed/Dizzy.png": {
+    "source": "52f1efcb4d2c6ad452cf77a824bcab478466aab45364a76b5c9edac2c161d46e",
+    "output": "e54bd31e7eb7329ea8b5cdb52690f22bc17b65c55052189ac210b9af1643fe08"
+  },
+  "KKK/Trimmed/DriveImpact.png": {
+    "source": "4b59826cd789f2bad8d2a929714f511f35609066863979dd46ab1b2d72ca2817",
+    "output": "bcc5a0bb90c88b645eee34141ffb7f63c343a718b189dc625e7751201f81690f"
+  },
+  "KKK/Trimmed/FrontThrow.png": {
+    "source": "c06a41ae2533e084bd579d054ced3d0cf7aa6271be394a431475006d85d68f06",
+    "output": "5d9fd86acc09549f6c8795291372f0db5291a721b7229d1f99a1dee7ea59ac15"
+  },
+  "KKK/Trimmed/Grounded.png": {
+    "source": "768a10cbb058be6afaa5976c9bea951361c3e12dd6d9b134d6844a41d2589509",
+    "output": "141f1e44e251629c04397a67b93d63616246abd6ebe25d1d2604b938c4f4c6a7"
+  },
+  "KKK/Trimmed/HeavyKnockback.png": {
+    "source": "4c13e41ea1bf30fe2d5965a530903184b8cba97094af2ebc38fd05570190274b",
+    "output": "808fd9ad1992d20f076a5f7e07c68de1673e7e5e17ab4b4fdb8af5013e562360"
+  },
+  "KKK/Trimmed/Hellfire.png": {
+    "source": "2e693dd9466fd44a6b2426647c3f9fdfcdb8d2234f16a9015b600b33330b417e",
+    "output": "3fb4a5e81d66b2aceb6dde710ccbc6f53814b1f26f2e797b9fa2ff594ccda53c"
+  },
+  "KKK/Trimmed/HurtCrouched.png": {
+    "source": "a9d9837dc987daef244e17907b5c41f849152bd88eafa2c51152610cc8bf2bbd",
+    "output": "f056fc10c02546cbbb5ec951b142d459f08829abd3d6fb1ac48b80fa9ece4053"
+  },
+  "KKK/Trimmed/HurtHigh.png": {
+    "source": "236295320376da08293a106255248e7d7b7000bdb7a4ce1eee6e5747ef61220d",
+    "output": "5a2b7bd29d32027c582579f63ff32bf6adf4147c567488f8dcc222bb9eda8a23"
+  },
+  "KKK/Trimmed/HurtLow.png": {
+    "source": "e71dacfc9560b08ee0d994716690ee594670f9a3f2f2e1b7493f9360aa0e1931",
+    "output": "8a7258a48cf76e03b8cb0e54ba99bc50cdf128f36456e8700ae6ad13438aac48"
+  },
+  "KKK/Trimmed/HurtMedium.png": {
+    "source": "dac30b8c39daa72d244938753b480686394bf093de9ad8e0d21b3138df088184",
+    "output": "364948d3d6a414f5f910e20a0fe6ed1c780590e24eccca69a0a0d954a55f781a"
+  },
+  "KKK/Trimmed/Idle.png": {
+    "source": "24e4b064dd0765ab9ff6ce10ab7a4d3f0d863abd31e22179ae5562bafc35b1db",
+    "output": "985f312147c38402fd6347fc15a607b6fb853a0a0f01a177e75f332856069cfa"
+  },
+  "KKK/Trimmed/Intro.png": {
+    "source": "5978068ee516be60d5bfc76240950d72954ab0747e315451be856dee472f712e",
+    "output": "e178884c78f5e043d8ee9fb95835521a9ae2e8cba5ee5dad00da604653132e09"
+  },
+  "KKK/Trimmed/JudgmentDay.png": {
+    "source": "2a39602dc6a3785528a1d9d677564e56feedc9c585115c17c7b94393b6c9e1b1",
+    "output": "9edfecb538349a8b3187ea11a9268a8ee556c51d10973455cce7222686065e3a"
+  },
+  "KKK/Trimmed/Jump.png": {
+    "source": "1c6ed760bdea922b8d93fbf298f712cd7f53cd63322e5acfdf747b6ee6f2199c",
+    "output": "f5fd53dec89208848a0a9be41b2241ca8f86b28ab65385d35d6dfd0026cc3b36"
+  },
+  "KKK/Trimmed/JumpBackward.png": {
+    "source": "e17b9b67b8b25d5618d13198547bcb5b1ba63eca1edfc2329d5e73e3e015ae82",
+    "output": "529e57098c15777af704c2c6dbb0c9e44ef1271309e5a7fb581cbdf15e9f6a8e"
+  },
+  "KKK/Trimmed/JumpForward.png": {
+    "source": "08a9c3251eb675440200321d278fb59058273c09f60f43e50c9977cc7eebbf26",
+    "output": "8a81d59a9cb7048c5b24aa8651080742bfe8c4d989950a004788d1587cd82048"
+  },
+  "KKK/Trimmed/JumpingHeavyKick.png": {
+    "source": "f2b2668ab74a78fcb0b5fadf1d24a864f6a5ee914d2bbdce632d1035882611ad",
+    "output": "630953479e71ae07d2a2382160190c4a277476ade98ed1157bb4979195f5e38b"
+  },
+  "KKK/Trimmed/JumpingHeavyPunch.png": {
+    "source": "f760c8b735075c1db8835fcc5930c497b42163585104180a30927ca49abf8cb3",
+    "output": "c8e023713b757f9ce0529a4f97f50bd08c7c679ccd385b89fbe91250171c81d6"
+  },
+  "KKK/Trimmed/JumpingLightKick.png": {
+    "source": "87615d6a7b052c8942bcb837c533df324e60ad4b654030849b3cf12c5e27283f",
+    "output": "2bfbc4a0d711d31660d1f68729b1e9f73b3255e30c50a6d3670600aefa8b1a5f"
+  },
+  "KKK/Trimmed/JumpingLightPunch.png": {
+    "source": "56255c8f1a913010388a913bb93998130c68989947cfe0c5d23acc9b12e4edfd",
+    "output": "92fb812ca8dd9aa0472bbaf7a6fc5cca1ab7fe425cd7cd2a9dea6e9cb5eb9203"
+  },
+  "KKK/Trimmed/JumpingMediumKick.png": {
+    "source": "96c062f506fb94aa45234f2c4132801478ad80751056ab2c8ea8e7c46a0c3326",
+    "output": "891e6ed8e533df811375393ae85e3e4e83d48207a0bba3c9e484dc99033f1510"
+  },
+  "KKK/Trimmed/JumpingMediumPunch.png": {
+    "source": "e8b9c226c8a85582942fb26ed958905574f716f8abc755afac53d495d7453d91",
+    "output": "21a9c689de31246c26dc7ceeadcdd0ae371765b3a0e94ffbdf44b575b49b89d2"
+  },
+  "KKK/Trimmed/PhantomKick.png": {
+    "source": "f6480d39133684b043cb0e01d320258692ee2a0ccf4409d5b118777597ddbcb2",
+    "output": "053543c83a8fc2fed36934d3cafbdb5dbefbd045fbb8442dcb7a7439032eea1e"
+  },
+  "KKK/Trimmed/Purification.png": {
+    "source": "27b9b78f8ae295680de2a4daaa80da8f92b89d9308a7a42477a7ed85c69e5ec8",
+    "output": "af61b363add90544950c60118dc3d6a478316ebbb2a1e1f5c3f95540564aa1a7"
+  },
+  "KKK/Trimmed/SpectralMarch.png": {
+    "source": "a0325b916435814dd4c1f7cf10fceef857b90630154b499304ad49ce8a7cc558",
+    "output": "49a6d5c29a87e50f9a0729cac108a149e8f02fa4e6ee4cfb230fe662dfe9bda0"
+  },
+  "KKK/Trimmed/StandingHeavyKick.png": {
+    "source": "1de1003fc03fa95a6e9fc917c2c0ade64e7ee97571550017d50ce04b990b2417",
+    "output": "4e76a77108e810e3a0c09e7b65f8e88790cf139c05893d20442aa02e8bb75b88"
+  },
+  "KKK/Trimmed/StandingHeavyPunch.png": {
+    "source": "74d8ebf4b5f1d5c897e80cc1e1bec0ffaa855ae00d7ae7d95bc94472f7384776",
+    "output": "c259781bd9bc5889058b07e7fcacf1e799c9f45035a27cbd267f2f2c2431522c"
+  },
+  "KKK/Trimmed/StandingLightKick.png": {
+    "source": "8e53d2b95db110496aeb2b3ed247707a2d97f0ba0815608873fa49cc56ac851b",
+    "output": "6f782f48c1adfadb671dc2c312e164bcb73c9dc7e8910a2ea7808fb5182f7768"
+  },
+  "KKK/Trimmed/StandingLightPunch.png": {
+    "source": "d0d21202877a3e80d5bfd91323d1c62afaaff1c08d0dd0a3a362bb8dece2c454",
+    "output": "1abce7e833afce43f9f5633e215412fe200dc314313c85e94fd3701939f4ec73"
+  },
+  "KKK/Trimmed/StandingMediumKick.png": {
+    "source": "702c63d6ba230bfccd4cfa05b16ffa1828aaf508433b8f40fe72fbbf7abaa836",
+    "output": "a4d0c1acb3d9e9ef07a7d53c6c97b2ce2fdc8e281c8697b4ce3741420c172c40"
+  },
+  "KKK/Trimmed/StandingMediumPunch.png": {
+    "source": "8ad21d7049bd8837d0ccfee10631a15e880088242870b0e5aba48a3d1c347c8a",
+    "output": "eccc12202ea18f791b5e835b8836a6efa26adc39645b701cb68437d8bd5d8e2c"
+  },
+  "KKK/Trimmed/SweepKnockdown.png": {
+    "source": "7e172ff7fc7a7d82077e8917c7ba9c562a02b5e807aec55c28e359e1c187d68b",
+    "output": "26cf0e9729939a3108b222d36f3001c3aac32a2f4bd753cbae77f6374118cf3d"
+  },
+  "KKK/Trimmed/TimeOver.png": {
+    "source": "60ef9635b4aa401a5fa099d6d8df2c713ee9b21e4b6d26f3cdcd1d8e1e2816e4",
+    "output": "df996b1435e1c3517c54033dff14768e814ed0f814f1f4b8daa6705894b9511f"
+  },
+  "KKK/Trimmed/Victory01.png": {
+    "source": "ac837ce94b1f963b5de1442de20d948ba9fce8f6b0c4f68cc6be3f8bacdf9a5f",
+    "output": "9aeed89af9599c525242a5189aa0629f51d4645da655953a97377916747dd8a3"
+  },
+  "KKK/Trimmed/Victory02.png": {
+    "source": "1bf1e253d7f8f34eb4f4eec40a2e55405755f4c1fa118def4cbeef1b0570029d",
+    "output": "3064757bc84ea590d53015371daacf94291cef6df2b2b65e43cb0598d7c776df"
+  },
+  "KKK/Trimmed/Victory03.png": {
+    "source": "700ad3198ba5907833c9a52deaa626660e25136a2cb869a5e6560d56718b6d6f",
+    "output": "5561f96d57c68a36d9bf52408d3abd7d82d2c05d4f1adee072fb1b66d132b15b"
+  },
+  "KKK/Trimmed/WakeUp.png": {
+    "source": "17fd619fb742b2b0f4a94f42d4147fc76e11b8b361a0926a00f3ad724d3bc8a5",
+    "output": "691cc394afda0f78113982fd0c99cd4f98bb8f8650a7a8b76b91e1dd4d49d809"
+  },
+  "KKK/Trimmed/WalkForward.png": {
+    "source": "c71e4677aa127aa44aa9521d2ed9c1968dd625d58489dd5ab226b6f55b40135f",
+    "output": "b556690e7538c9ecc76fb16cfa1f25d4a5aa796f034eb5e0a76f4dfd27733f78"
+  },
+  "Slave/Trimmed/AirHurt.png": {
+    "source": "e408bb10c6402059291290692e15b065640389d60921299519be792a764a2cc8",
+    "output": "fd1703fbae34c147074cf765344619797769aa518a31cd6803d131543e424a6d"
+  },
+  "Slave/Trimmed/Block.png": {
+    "source": "03a89d56645584ea8db371da84851d67f7b9675f399f3968c31bf3fdb9cc2528",
+    "output": "32ef82196954a56829ad8e3b02547be9ea93bf58dc21d8d9dc18d8ce302b8ae3"
+  },
+  "Slave/Trimmed/ChainHook.png": {
+    "source": "0405fc9c4ffbe1939a5aee3441333fc4b321556bbe97732a1eafedd032d7f181",
+    "output": "ee05b10cc383f087d92bc96a330a535de96bdc6e5d1680cd08359f6d3ca92e95"
+  },
+  "Slave/Trimmed/ChainUppercut.png": {
+    "source": "8b796de2dd12030daf36b5c69514c66f284f03b9e166128a79f751e4df4e6a91",
+    "output": "5204dcccbf8f8ba642f3177385f0d8c92c51133a914a6e29d65ef6044393b2d6"
+  },
+  "Slave/Trimmed/Crouch.png": {
+    "source": "5a0862bba1e67487cb686fe19ab643b719d1d0e3493ece832faef9177f74830f",
+    "output": "a0050c72c2ef5be371543482e38db55c9e2ffa176afc907525151342d24a14a9"
+  },
+  "Slave/Trimmed/CrouchBlock.png": {
+    "source": "0044d1a34a1fb4a267e00cfaaf1b553681620abe4a4bbfaef95e37b87897c984",
+    "output": "5a65bc2d908dd2d80e1a023adac5c68e39cc9a6908304ceccebad46634441b8d"
+  },
+  "Slave/Trimmed/CrouchingHeavyKick.png": {
+    "source": "4480720f540d829a21f0b77de71280fa7fde92d51d85bc4a1576adcfb7f8fcec",
+    "output": "4bc168f1d61262b90bd88aa0740e6072a703d847a77ca5c9f296e2f284385995"
+  },
+  "Slave/Trimmed/CrouchingHeavyPunch.png": {
+    "source": "02a9b702d930bcd3cea536497c100b96909d15d307dbaf9ddbdec4b9fa639463",
+    "output": "43e882a07a47493ba228470faae9b86455c1316700f73362bf20c1c61ae578fa"
+  },
+  "Slave/Trimmed/CrouchingLightKick.png": {
+    "source": "453e3bdc1b8bced845287e92a47d2b17b5ab5f12da4551e91ddc9e4de65c11f4",
+    "output": "a664a9e3675308631e4e2f51e4da90aa376a6125356e71793d54c10800e71252"
+  },
+  "Slave/Trimmed/CrouchingLightPunch.png": {
+    "source": "dd5508d814fbc1f07fb648f44839570401dd9d8a3456d79fe95453e8340c3d58",
+    "output": "003a078ba224721bcbafc7ddd7655f5524cfabc81339ae99b3f7e66a450c24bc"
+  },
+  "Slave/Trimmed/CrouchingMediumKick.png": {
+    "source": "70f9dbee91cb8a8ad3940d184fbf80682bcfbe8da8d69543aeafb7f72bcc20d5",
+    "output": "910282c3b8ec045c5fb79679151e1377fbc9a492273eff4abd67a420c8e1cc22"
+  },
+  "Slave/Trimmed/CrouchingMediumPunch.png": {
+    "source": "35bb6ef442ac0ab4db48c22ba7fb13b754d5421b0cd4d4122e73d1357c25d24e",
+    "output": "a553418165169f9a9727ec93fe21c84302e328a8717bc8a72012dc288e1e9039"
+  },
+  "Slave/Trimmed/DashBackward.png": {
+    "source": "2aee7031798bc68673757fa23fdb367c30739f7aa1d85c7cd94fa63f3db52aa9",
+    "output": "ffac618c965837532f503e54f8db676208cd331e8208c847dcf9b7363ca7590a"
+  },
+  "Slave/Trimmed/DashForward.png": {
+    "source": "d632345d48aaa3e3df448b7f9aeb879fac9bf6cbcb51d1cd61a45636f7e32974",
+    "output": "3fcb3e587fb16dcb9e42fbe1877e60d350f49f96f38f3fbb0c8b10ffabe07d6e"
+  },
+  "Slave/Trimmed/Dizzy.png": {
+    "source": "ea25418202849d626a4a226e5525dc45e52b39dc05cae6ddf6d126d8f6ab42d4",
+    "output": "b954c7b422e36a8edbe109854c476c76612234a4dbfb60d3241723d1e2f279ae"
+  },
+  "Slave/Trimmed/DriveImpact.png": {
+    "source": "2a119c8e23d4cdddd59e460b68cc1d3242a32e81679288abbc9ab49965e25e45",
+    "output": "4cad64ff2d5d6b57d0a9faf2ea9b2de6a51ab20ed84d6a880fbc78d641f9d8b5"
+  },
+  "Slave/Trimmed/GrabbedByNeck.png": {
+    "source": "e053d4c277febee6595cb070a1e308f51a09c505acb9226775f4a5f39e7d9d8a",
+    "output": "651abe17f3b492bb1d81cdc61df648109449a5b3e23f1b9ba3b367981eaf427a"
+  },
+  "Slave/Trimmed/GroundBreaker.png": {
+    "source": "cbf3397b98fcaebbb4a2ce611445308e306b778b4acbc300a18bb4362c8330ff",
+    "output": "9b68cad61af2120f2573ce80dfe921ee9805304340f8a146dcd8a8ff1b551d00"
+  },
+  "Slave/Trimmed/Grounded.png": {
+    "source": "1ab558e51f513b73ad6e03655fea533253859b7f617515b426d8945a17d3f49b",
+    "output": "93cabc6cad0d72751bee1c3c4d0b50561befe2b9b8dae64cb4f98e61827ef97e"
+  },
+  "Slave/Trimmed/HeavyKnockback.png": {
+    "source": "d7c4a7d12c76c5d9aa78a4aef748aadf9d15aeaa0d9f0cceb0cf1b597b7eadf6",
+    "output": "8068a551441da3c16f2c2fc047beeec2e8d19f9d64d06077475109a1c4aa173a"
+  },
+  "Slave/Trimmed/HurtCrouched.png": {
+    "source": "bfe887b098edc0956cbdf73eb4c342529999d18dd7815d226a7f2f1f43a0f0fe",
+    "output": "d2ed4d929d1438c031c5d86b7876ebbfa0341ccdc597c68d3c664484955bfb83"
+  },
+  "Slave/Trimmed/HurtHigh.png": {
+    "source": "7cf650de0684b11e17fd9eedf6da8c36a39f41850b7d1b0b12e75f40728bde75",
+    "output": "11bff664bc52ebb19a276de4f4b6989bd07407dd383bfebb0705bb83be6c4733"
+  },
+  "Slave/Trimmed/HurtLow.png": {
+    "source": "c49f7d043a56e121109587bb459f4b155a5794ef152cb414ba3b6f7a3e6bbb1a",
+    "output": "6672f340a011ab25db57ed9bc2076188ddfc803f4b11d789bbe64976f575dfc1"
+  },
+  "Slave/Trimmed/HurtMedium.png": {
+    "source": "cec4a56453b21f96fd6f3929b22fa3b9811f8a0c9e08035982412a696fac6e0e",
+    "output": "9baec3d1fec45ca5200c959a9056890dd6beddb38d76425de3479074e4c26055"
+  },
+  "Slave/Trimmed/Idle.png": {
+    "source": "9611c13834f0fa90a313290dad1f5340eaa418b8d91955c92ef859eee514bb49",
+    "output": "ee5b93f418d311ec418ac9fc0000d824424a1f152fb2217cc502096fc5e61ac6"
+  },
+  "Slave/Trimmed/Intro.png": {
+    "source": "1d5f3582f07c3996478efcab67823007c3567aa06f5d812b276d7ee7905df7e6",
+    "output": "c4d8a6bf23f9e3fd8d94623a9401ab515c6cb9cd0b04e275fcf6cf18e5147ae6"
+  },
+  "Slave/Trimmed/IronBarrage.png": {
+    "source": "99ea39de07fa6aa769f871afa10259b143e9f70aec7116626e2182898d85a12b",
+    "output": "bbf0c82a4f37e95bb519af7d5abd377503fac1035ba85df4774aa1c922792178"
+  },
+  "Slave/Trimmed/IronCyclone.png": {
+    "source": "901d9356919bece706a5719ceff328f3c95eb3fc67ed40d360a7ba85944abae7",
+    "output": "30772c3dc980a3d2c1b189abf68cf2397ff108212a81e15cfdd3bc91e4ab07e4"
+  },
+  "Slave/Trimmed/IronSwing.png": {
+    "source": "892b06c7c0a7f6bff3a03cb8eacac03ab9b118a364dbdafccb2cd1d1fd08f50d",
+    "output": "43219363631ed15334a8bf0b95bb2657671a4fa7b1930a10fbe9fc67137bcd50"
+  },
+  "Slave/Trimmed/Jump.png": {
+    "source": "4466dea604408179b4fb67bbcb5b2cbeb93dec621df3037f83563afcedc5aac3",
+    "output": "8a049eccf303643988b4a124d5c6afad57a393a0de9e20021693f6f96e400d57"
+  },
+  "Slave/Trimmed/JumpBackward.png": {
+    "source": "49a0ec0a550e6c2667ec376d07830a01816cd6e56a18f9d085065d7069cd2b74",
+    "output": "cd659c51619a9088fee02a18c97758df31a08b81ca1fc2de47f077d1e670a70c"
+  },
+  "Slave/Trimmed/JumpForward.png": {
+    "source": "1031a962e4513f38b016461d0fc41096683a079f941cbc13a6714e5684ad8be6",
+    "output": "8802924d2a7362484d1a5626abebe19689c729d7979844d22f91100c4006b3e1"
+  },
+  "Slave/Trimmed/JumpingHeavyKick.png": {
+    "source": "9c96f2da9c0629ebfa385f872710e3a837e8ebd052b048bc61e6627221e01c65",
+    "output": "b5987a2f3a643a47660d2460ed6ab4e23416821558f4eb2eacaf0fc057fef5fc"
+  },
+  "Slave/Trimmed/JumpingHeavyPunch.png": {
+    "source": "6f3a6ef2b63c80019b7beaed91f500e7346e25d9937c690e5da5893aff2b72e4",
+    "output": "e2074ff4c9454d1814392afa58cafca03f7fd880cd34b6cece98dd1dc2657d5b"
+  },
+  "Slave/Trimmed/JumpingLightKick.png": {
+    "source": "b55d778ab5574d0c9fcfa37ada26078acad2165b2834ebf530ec7db642a663e1",
+    "output": "ed15bd21bcbc9515e1377665ba0895f11f2b32e99f0bd0623fcdbcad94fdccae"
+  },
+  "Slave/Trimmed/JumpingLightPunch.png": {
+    "source": "9f2404e4cb4d0e6e4545a2dfb1b9ed4b2fd4743d34c9b3bd49f42efbd619bb81",
+    "output": "6dd14b9bcc742a1fdda15dac20a8197543e0e491a4d5d8ae4e551979e6f95ce7"
+  },
+  "Slave/Trimmed/JumpingMediumKick.png": {
+    "source": "573e849df6c43d48cc6a1b0e1361cc777412200332ed7c5f53e48d6af9a3e171",
+    "output": "6e4be3352bc963fd3eca91da6741928a26aa7e37cd6750ba42b77d9fe949cbe1"
+  },
+  "Slave/Trimmed/JumpingMediumPunch.png": {
+    "source": "bee5327a52b8ada225815c075414a4936eb2ec717ab90f624d41d49379f120dc",
+    "output": "f61ce267b172b9fe5563016be95e6cc2cf01430717e9d6b9b5a85a69c49f3540"
+  },
+  "Slave/Trimmed/SkullCrusher.png": {
+    "source": "2991a2798a68ea54528c2f8da132ded0ed3c6afbea7da317870aefad3113c779",
+    "output": "81c6ba0ce4d3ff06abefbea1b8d2fcd0481f4d4487c3afb4eeda3512765a3276"
+  },
+  "Slave/Trimmed/StandingHeavyKick.png": {
+    "source": "4e13a4dd51028d61f15f531c7e8915e18fc9e5cfedb99479dcecc972a9912716",
+    "output": "b5053e88c71cb02fc5058cca5717634a63a6d6998b4ac95866ae56dd9c9910df"
+  },
+  "Slave/Trimmed/StandingHeavyPunch.png": {
+    "source": "35b28fc62b9936c171ee5bc4a28d03e526c243741a70ba6f7e37a4c8864f960b",
+    "output": "6cb97a0e394dfc52195cfcfce146915fd8943a5fe457c469016fcc90e379d0ca"
+  },
+  "Slave/Trimmed/StandingLightKick.png": {
+    "source": "3e7b6e4032ddb0d826876e908473501c0e624f6162bcbd3b2cc3fcc74a54c7b9",
+    "output": "9885b944259a8e12525ec090a52b32a2c48140128c8555eec00105c6b795c4be"
+  },
+  "Slave/Trimmed/StandingLightPunch.png": {
+    "source": "d26933b386fb828b776aa3bfd0c0fe8032a4c99a3e07c9d10369604975998b5e",
+    "output": "ee9af4e035b73fdd4e3d919d8c70a4f3c0ee1be3a4b22d650752d259478a63f0"
+  },
+  "Slave/Trimmed/StandingMediumKick.png": {
+    "source": "1e298b2ebbb4e97e9b22d093b8b314efb32f805b4548f22ed2cee1757cffab5d",
+    "output": "5be9b5c2da94dbe289239d84e57a1cefb6a229af5b508667417e6ea341a9538f"
+  },
+  "Slave/Trimmed/StandingMediumPunch.png": {
+    "source": "0911336d5868d31f10117de9f049f8320fab980a0055303b0a41e0bc472ce63f",
+    "output": "76c88520d6e815333da92af94a1eaf8f9e5465bea97830906733ec2552be170f"
+  },
+  "Slave/Trimmed/SweepKnockdown.png": {
+    "source": "e76318ff961b1c905800ee3b1d4c73d964d88460c1b2b03e78cada3af03ccf87",
+    "output": "74f39c8df63eca2558fa61add28ff60f0ae8b0742ee6513d8cffb69e965287d3"
+  },
+  "Slave/Trimmed/TimeOver.png": {
+    "source": "ca4c52d0d863310c34d5e33b2c95cc9948d94c876bd7982bc3a800355510a13a",
+    "output": "bd14839c86eebad2a58baa7769364f23fc50958e9affa358036cf30cb02dd840"
+  },
+  "Slave/Trimmed/Victory01.png": {
+    "source": "180aacaf5b98fdcf9a3f30914c29e7e94cc650ed8ad1aa349fa027b8d6f887b4",
+    "output": "df1de87d9249119b853bc2e03e7a59d21a58edf1a1bdd0677f39d9c4db9861cf"
+  },
+  "Slave/Trimmed/Victory02.png": {
+    "source": "869b5853408cb9f1009c7378ce068632590004e9252e26f001a3a52c036a111f",
+    "output": "62451b003358d559582a948e43ba15fb23f4d272b1367ea1613cb19be6986b7d"
+  },
+  "Slave/Trimmed/Victory03.png": {
+    "source": "b55f0e479c3878ab8735cab943440876454ccee6e52ac543f86f8e5dec3c543e",
+    "output": "3d442951cfe47bad01e662caef3a15554e2777776a35a0c1ccc33ab4a7da86b7"
+  },
+  "Slave/Trimmed/WakeUp.png": {
+    "source": "a637f8de8165b455a555dc652c96f1ae291d9a773ad5cf8727797edd7acaa30c",
+    "output": "f0c23c71639f65581735d783f55cdac975ed9581923bd71590d8ffe433ff567c"
+  },
+  "Slave/Trimmed/WalkForward.png": {
+    "source": "4f4fc1cf3203c9efe46bf94df69491e90601ab8d85ac746782a49e07390b200e",
+    "output": "1521fd70d8a72957b04e2c0ae170e3566db423451a7aee0cd5df0a8a74b73239"
+  }
+}

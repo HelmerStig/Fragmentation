@@ -38,6 +38,7 @@ static func key(m, f):
 
 # Top of the hood/head in each trimmed Crouch cell, in 512 px atlas units.
 const CROUCH_TOP = {
+	"Nazy":[91,91,91,92,95,99,107,113,122,128,134,137,141,143,143,144],
 	"KKK":[98,104,109,119,125,125,130,140,145,148,149,158,162,165,169,176,176,176],
 	"Slave":[87,88,90,93,101,107,114,118,124,128,134,137,143,145,146,146,146,146,146,146,146,145,145,145,144,144]
 }
@@ -46,7 +47,7 @@ static func crouch_parts(m,f):
 	var hood = m.character=="KKK"
 	var tops = CROUCH_TOP[m.character]
 	var top = tops[clampi(int(f.frame)-(8 if hood else 1),0,tops.size()-1)] if m.move=="Crouch" else tops.back()
-	var t = (top-98.)/78. if hood else (top-87.)/59.
+	var t = float(top-tops.front())/(tops.back()-tops.front())
 	var x = roundi(lerpf(277,302,t) if hood else lerpf(255,280,t))
 	var hip = roundi(lerpf(284,301,t) if hood else lerpf(246,266,t))
 	var radius = 33 if hood else 27
@@ -59,7 +60,30 @@ static func crouch_parts(m,f):
 static func anchor(m):
 	return int(m.frames[0].region[2]*256./m.frames[0].region[3])
 
+# Nazy's active limbs and crop, in 512 px gameplay cells.
+const NAZY_STRIKES = {
+	"CrouchingHeavyKick":[351,350,472,383,23],
+	"CrouchingLightKick":[342,347,458,375,22],
+	"CrouchingLightPunch":[327,221,378,235,22],
+	"CrouchingMediumKick":[338,348,475,377,24],
+	"CrouchingMediumPunch":[395,241,477,184,19],
+	"JumpingHeavyKick":[298,306,363,357,31],
+	"JumpingHeavyPunch":[334,253,436,330,31],
+	"JumpingLightKick":[292,232,333,275,29],
+	"JumpingLightPunch":[329,181,407,229,22],
+	"JumpingMediumKick":[337,252,425,305,24],
+	"JumpingMediumPunch":[375,281,421,451,17],
+	"StandingHeavyKick":[324,199,438,112,25],
+	"StandingHeavyPunch":[360,190,477,183,28],
+	"StandingLightKick":[327,281,446,301,23],
+	"StandingLightPunch":[371,194,506,178,15],
+	"StandingMediumKick":[328,281,404,247,24],
+	"StandingMediumPunch":[386,165,506,154,16]
+}
+
 static func strike(m,f):
+	if m.character=="Nazy" and NAZY_STRIKES.has(m.move):
+		return [{"id":"hit_0","capsule":NAZY_STRIKES[m.move].duplicate()}]
 	var slave = m.character=="Slave"
 	var c
 	match m.move:
@@ -88,7 +112,13 @@ static func strike(m,f):
 		"CrouchingMediumPunch":
 			c = [333,237,411,277,19] if slave else [348,296,447,373,18]
 		"CrouchingHeavyPunch":
-			if slave:
+			if m.character=="Nazy":
+				# Sweep from the crop tip on the last wind-up frame to the raised glove.
+				if f.frame==m.impact:
+					return [{"id":"hit_0","capsule":[345,192,405,188,23]},
+						{"id":"hit_1","capsule":[405,188,226,23,23]}]
+				c = [226,98,226,23,23]
+			elif slave:
 				c = [447,287,712,317 if f.frame==16 else 298,14]
 			else:
 				var lift = smoothstep(15.,21.,f.frame)
@@ -115,6 +145,24 @@ static func strike(m,f):
 	return [{"id":"hit_0","capsule":c}]
 
 const NORMAL_POSES = {
+	"Nazy/CrouchingHeavyKick":[351,196,346,214,309,247,297,309,197,378],
+	"Nazy/CrouchingHeavyPunch":[282,112,289,136,278,193,271,276],
+	"Nazy/CrouchingLightKick":[327,197,328,218,292,253,286,314,195,376],
+	"Nazy/CrouchingLightPunch":[289,183,291,205,269,253,259,314],
+	"Nazy/CrouchingMediumKick":[401,190,396,207,349,252,317,304],
+	"Nazy/CrouchingMediumPunch":[331,178,334,207,301,252,283,311],
+	"Nazy/JumpingHeavyKick":[299,130,301,150,253,182,273,268,343,333],
+	"Nazy/JumpingHeavyPunch":[286,125,287,145,250,184,222,266,145,370],
+	"Nazy/JumpingLightKick":[266,126,268,147,250,192,241,265,233,324],
+	"Nazy/JumpingLightPunch":[267,123,271,150,251,193,250,264,238,335],
+	"Nazy/JumpingMediumKick":[264,125,267,149,244,189,238,265,193,333],
+	"Nazy/JumpingMediumPunch":[303,126,305,148,263,188,234,264,181,345],
+	"Nazy/StandingHeavyKick":[231,128,234,150,234,199,261,274],
+	"Nazy/StandingHeavyPunch":[286,174,289,194,268,236,255,301],
+	"Nazy/StandingLightKick":[334,124,337,146,306,194,309,267,342,360],
+	"Nazy/StandingLightPunch":[293,135,295,155,267,202,261,287],
+	"Nazy/StandingMediumKick":[188,110,193,136,204,190,214,263,175,358],
+	"Nazy/StandingMediumPunch":[285,128,290,145,264,185,257,280],
 	"KKK/JumpingLightPunch":[284,145,288,167,251,197,225,279,180,397],
 	"KKK/JumpingMediumPunch":[316,178,320,202,277,236,255,293,222,339],
 	"KKK/JumpingHeavyPunch":[306,179,311,204,267,232,248,289,221,339],
